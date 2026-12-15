@@ -70,12 +70,13 @@ Status conventions: `[ ]` not done; `[x]` done only with evidence in log. Add `I
 |---|---|---|---|---|---|
 | 2026-12-15 | Planning handoff | Spec prepared only | — | Latest five designs inspected and included | Implementation not started; owner inputs pending |
 | 2026-12-15 | D1-01–D1-GATE | Complete locally; D1-03 blocked on owner inputs | `5287721` | `npm run check` (0 errors, 0 warnings, 7 hints), `npm run lint`, `npm test` (10/10), `npm run build`, `npm run seed:local` (migration + 51 seed changes), live `npm run preview` SSR smoke (HTTP 200), `npm run test:e2e` (4/4 desktop/mobile tests). Vertical slice code: `src/server/content/repository.ts`, `src/pages/api/admin/pages/home/`, `src/pages/admin/`, `tests/content-service.test.ts`. | Production credentials, domain, approved admin identities, Resend recipient/domain, privacy copy and approved media/offers remain owner blockers. Next: Day 2 public page sections after owner review. |
+| 2026-12-15 | D2-01–D2-GATE | Complete locally; owner content/media inputs remain pending | `a57a31c` | Home and Access Control routes, typed contracts/repository readers, reusable shared components, safe seed and asset inventory. `npm test` (14/14), `npm run check` (0 errors, 6 hints), `npm run lint`, `npm run build`, `npm run test:e2e` (15/15 across 1440/1024/768/390/360), local SSR smoke (Home and Access Control HTTP 200), inspected desktop/mobile screenshots. | Licensed font files, approved page imagery/rights, offer terms and production owner approvals remain blockers. Next: Day 3 Cloud Solutions, IT Infrastructure and Contact UI; keep D3 unchecked until this work is reviewed. |
 
 ## Release scorecard
 | Gate | Status | Evidence |
 |---|---|---|
 | G1 Build | Pass | `npm run build` |
-| G2 Function | Pass locally | `npm test` 10/10; `npm run test:e2e` 4/4; live preview SSR smoke |
+| G2 Function | Pass locally | `npm test` 14/14; `npm run test:e2e` 15/15 across five viewports; local preview SSR smoke |
 | G3 Security | Pass for Day 1 scope | Server-side Access JWT/origin checks and negative auth tests in `tests/auth.test.ts`; full production review remains Day 5 |
 | G4 Content | Pending owner | — |
 | G5 Deployment | Not run | — |
