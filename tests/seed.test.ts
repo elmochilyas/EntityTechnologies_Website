@@ -1,7 +1,7 @@
 import Database from 'better-sqlite3';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { getSectionDefinition, pageSlugSchema, sectionRegistry, validateSectionData } from '../src/content/schemas/contracts';
+import { pageSlugSchema, sectionRegistry, validateSectionData } from '../src/content/schemas/contracts';
 
 function createSeedDatabase() {
   const database = new Database(':memory:');
@@ -12,9 +12,9 @@ function createSeedDatabase() {
 }
 
 describe('approved page seed', () => {
-  it('initialises every Home and Access Control section with valid published data', () => {
+  it('initialises every implemented public section with valid published data', () => {
     const { database } = createSeedDatabase();
-    for (const slug of ['home', 'access-control'] as const) {
+    for (const slug of ['home', 'access-control', 'cloud-solutions', 'it-infrastructure', 'contact'] as const) {
       const page = pageSlugSchema.parse(slug);
       for (const definition of sectionRegistry[page]) {
         const row = database.prepare('SELECT published_data FROM page_sections WHERE page_slug = ? AND section_key = ?').get(slug, definition.key) as { published_data: string } | undefined;
@@ -35,8 +35,10 @@ describe('approved page seed', () => {
     expect(edited.draft_data).toBe('{"custom":"administrator edit"}');
   });
 
-  it('keeps unsupported future sections unimplemented', () => {
-    expect(getSectionDefinition('cloud-solutions', 'hero')?.implemented).toBe(false);
-    expect(getSectionDefinition('it-infrastructure', 'hero')?.implemented).toBe(false);
+  it('keeps only the optional contact location disabled until owner details are approved', () => {
+    expect(sectionRegistry.contact.find((definition) => definition.key === 'location')?.implemented).toBe(true);
+    const { database } = createSeedDatabase();
+    const location = database.prepare('SELECT published_data FROM page_sections WHERE page_slug = ? AND section_key = ?').get('contact', 'location') as { published_data: string };
+    expect(JSON.parse(location.published_data)).toEqual({ enabled: false });
   });
 });

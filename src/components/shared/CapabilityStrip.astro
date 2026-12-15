@@ -2,16 +2,18 @@
 import Icon from './Icon.astro';
 import type { HomeCapabilitiesContent, AccessBenefitsContent } from '../../content/schemas/contracts';
 
-interface Props { content: HomeCapabilitiesContent | AccessBenefitsContent; }
-const { content } = Astro.props;
+interface Props { content: HomeCapabilitiesContent | AccessBenefitsContent; links?: Record<string, string>; }
+const { content, links = {} } = Astro.props;
 ---
 
-<section class="capability-strip" aria-label="Technology capabilities"><div class="capability-strip__inner container">{content.items.map((item) => <div class="capability"><Icon name={item.icon} size={17} /><span>{item.label}</span></div>)}</div></section>
+<section class="capability-strip" aria-label="Technology capabilities"><div class="capability-strip__inner container">{content.items.map((item) => links[item.id] ? <a class="capability" href={links[item.id]}><Icon name={item.icon} size={17} /><span>{item.label}</span></a> : <div class="capability"><Icon name={item.icon} size={17} /><span>{item.label}</span></div>)}</div></section>
 
 <style>
   .capability-strip { background: var(--color-graphite); color: var(--color-white); overflow: hidden; }
   .capability-strip__inner { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); }
   .capability { align-items: center; border-right: 1px solid rgb(255 255 255 / 14%); color: rgb(255 255 255 / 82%); display: flex; font-size: .67rem; gap: .5rem; justify-content: center; min-height: 4rem; padding: .5rem; text-align: center; }
+  a.capability { text-decoration: none; }
+  a.capability:hover { background: rgb(255 255 255 / 8%); color: var(--color-white); }
   .capability:first-child { border-left: 1px solid rgb(255 255 255 / 14%); }
   .capability svg { color: #8fc9ee; flex: 0 0 auto; }
   @media (max-width: 900px) { .capability-strip__inner { grid-template-columns: repeat(4, 1fr); } .capability:nth-child(5) { border-left: 1px solid rgb(255 255 255 / 14%); } }

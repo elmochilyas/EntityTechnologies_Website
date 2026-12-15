@@ -1,0 +1,159 @@
+---
+import type { CompanySettings, ContactEnquiryContent, EnquiryType } from '../../content/schemas/contracts';
+import type { OfferCategory, ServiceSlug } from '../../content/schemas/contracts';
+import type { PublishedOffer } from '../../server/db/types';
+import DirectContactPanel from './DirectContactPanel.astro';
+
+interface Props {
+  content: ContactEnquiryContent;
+  services: ServiceSlug[];
+  type: EnquiryType | null;
+  offer: PublishedOffer | null;
+  notice: string | null;
+  company: CompanySettings | null;
+}
+
+const { content, services, type, offer, notice, company } = Astro.props;
+const serviceOptions: Array<{ id: ServiceSlug; label: string }> = [
+  { id: 'access-control', label: 'Access Control' },
+  { id: 'cloud-solutions', label: 'Cloud Solutions' },
+  { id: 'it-infrastructure', label: 'IT Infrastructure' },
+];
+const typeOptions: Array<{ id: EnquiryType; label: string }> = [
+  { id: 'new-installation', label: 'New installation' },
+  { id: 'upgrade', label: 'Existing system upgrade' },
+  { id: 'consultation', label: 'Consultation or advice' },
+  { id: 'support', label: 'Technical support' },
+  { id: 'other', label: 'Other enquiry' },
+];
+const offerCategory = offer?.category satisfies OfferCategory | undefined;
+---
+
+<section class="enquiry-section section-space" id="enquiry" aria-labelledby="enquiry-heading">
+  <div class="container enquiry-layout">
+    <div class="enquiry-form-column">
+      <p class="eyebrow">{content.eyebrow}</p><h2 class="font-heading" id="enquiry-heading">{content.heading}</h2><p class="enquiry-intro">{content.intro}</p>
+      <form class="enquiry-form" data-enquiry-form novalidate>
+        {offer && <div class="offer-context" data-offer-context data-offer-category={offerCategory}><div><p class="eyebrow">Selected offer</p><strong>{offer.content.name}</strong><p>{offer.content.summary}</p></div><button type="button" data-remove-offer>Remove offer context</button><input type="hidden" name="offerSlug" value={offer.slug} data-offer-slug /></div>}
+        {notice && <p class="context-notice" role="status" data-context-notice>{notice}</p>}
+        <fieldset class="form-fieldset"><legend>What can we help you with? <span aria-hidden="true">*</span></legend><p class="field-hint">Select one service, several services, or choose that you are not sure yet.</p><div class="choice-grid">{serviceOptions.map((option) => <label class:list={{ choice: true, 'choice--selected': services.includes(option.id) }}><input type="checkbox" name="services" value={option.id} checked={services.includes(option.id)} data-service-choice={option.id} /><span>{option.label}</span></label>)}<button class="choice choice--mode" type="button" data-multiple-toggle aria-pressed={services.length > 1 ? 'true' : 'false'}><span>Multiple Services</span></button><label class="choice"><input type="checkbox" name="services" value="unsure" checked={false} data-unsure-choice /><span>I'm not sure yet</span></label></div><p class="field-error" id="services-error" data-error-for="services" hidden></p></fieldset>
+        <fieldset class="form-fieldset"><legend>What are you looking for?</legend><div class="choice-grid choice-grid--types">{typeOptions.map((option) => <label class:list={{ choice: true, 'choice--selected': type === option.id }}><input type="radio" name="type" value={option.id} checked={type === option.id} /><span>{option.label}</span></label>)}</div></fieldset>
+        <div class="form-grid"><label for="fullName">Full name <span aria-hidden="true">*</span><input id="fullName" name="fullName" type="text" autocomplete="name" maxlength="100" required /><span class="field-error" id="fullName-error" data-error-for="fullName" hidden></span></label><label for="company">Company or organisation <span class="optional">(optional)</span><input id="company" name="company" type="text" autocomplete="organization" maxlength="150" /><span class="field-error" id="company-error" data-error-for="company" hidden></span></label><label for="email">Email address <span aria-hidden="true">*</span><input id="email" name="email" type="email" autocomplete="email" maxlength="254" required /><span class="field-error" id="email-error" data-error-for="email" hidden></span></label><label for="phone">Phone number <span class="optional">(optional)</span><input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="40" /><span class="field-error" id="phone-error" data-error-for="phone" hidden></span></label><label class="form-grid__wide" for="location">Project location <span class="optional">(optional)</span><input id="location" name="location" type="text" autocomplete="address-level2" maxlength="150" /><span class="field-error" id="location-error" data-error-for="location" hidden></span></label><label class="form-grid__wide" for="message">Tell us a little about your project <span aria-hidden="true">*</span><textarea id="message" name="message" rows="6" minlength="10" maxlength="3000" required></textarea><span class="field-hint">You do not need to know all the technical details. Tell us what you are looking to achieve.</span><span class="field-error" id="message-error" data-error-for="message" hidden></span></label></div>
+        <input class="honeypot" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" /><input type="hidden" name="submissionKey" value="" data-submission-key />
+        <div class="form-actions"><p class="privacy-note">By preparing an enquiry, you agree to review our <a href="/privacy-policy">provisional privacy notice</a> before live submission is enabled.</p><button class="button" type="button" data-enquiry-submit>Send your enquiry <span aria-hidden="true">↗</span></button></div>
+        <p class="form-status" role="status" aria-live="polite" data-form-status>{content.unavailableMessage}</p>
+      </form>
+    </div>
+    <DirectContactPanel content={content} company={company} />
+  </div>
+</section>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-enquiry-form]');
+  if (form) {
+    const status = form.querySelector<HTMLElement>('[data-form-status]');
+    const summary = form.querySelector<HTMLElement>('[data-context-notice]');
+    const serviceChoices = Array.from(form.querySelectorAll<HTMLInputElement>('[data-service-choice]'));
+    const unsureChoice = form.querySelector<HTMLInputElement>('[data-unsure-choice]');
+    const offerContext = form.querySelector<HTMLElement>('[data-offer-context]');
+    const offerSlug = form.querySelector<HTMLInputElement>('[data-offer-slug]');
+    const multipleToggle = form.querySelector<HTMLButtonElement>('[data-multiple-toggle]');
+    const key = form.querySelector<HTMLInputElement>('[data-submission-key]');
+    if (key && typeof crypto !== 'undefined' && 'randomUUID' in crypto) key.value = crypto.randomUUID();
+
+    const selectedServices = () => serviceChoices.filter((choice) => choice.checked).map((choice) => choice.value);
+    const announce = (message: string) => { if (status) status.textContent = message; };
+    const syncChoices = () => {
+      serviceChoices.forEach((choice) => choice.closest('label')?.classList.toggle('choice--selected', choice.checked));
+      unsureChoice?.closest('label')?.classList.toggle('choice--selected', Boolean(unsureChoice?.checked));
+      if (multipleToggle) multipleToggle.setAttribute('aria-pressed', String(selectedServices().length > 1));
+    };
+    serviceChoices.forEach((choice) => choice.addEventListener('change', () => {
+      if (choice.checked && unsureChoice) unsureChoice.checked = false;
+      const category = offerContext?.dataset.offerCategory;
+      if (category && !selectedServices().includes(category)) {
+        offerContext?.setAttribute('hidden', '');
+        if (offerSlug) offerSlug.value = '';
+        announce('The selected offer was removed because it no longer matches your selected service.');
+      }
+      syncChoices();
+    }));
+    unsureChoice?.addEventListener('change', () => {
+      if (unsureChoice.checked) serviceChoices.forEach((choice) => { choice.checked = false; });
+      if (unsureChoice.checked && offerContext) { offerContext.setAttribute('hidden', ''); if (offerSlug) offerSlug.value = ''; announce('The selected offer was removed because you chose that you are not sure yet.'); }
+      syncChoices();
+    });
+    multipleToggle?.addEventListener('click', () => { multipleToggle.setAttribute('aria-pressed', 'true'); announce('Multiple service selection is enabled. Choose the individual services that apply.'); });
+    form.querySelector('[data-remove-offer]')?.addEventListener('click', () => { offerContext?.setAttribute('hidden', ''); if (offerSlug) offerSlug.value = ''; announce('Offer context removed.'); });
+
+    const setError = (name: string, message: string) => {
+      const input = form.elements.namedItem(name) as HTMLInputElement | HTMLTextAreaElement | null;
+      const error = form.querySelector<HTMLElement>(`[data-error-for="${name}"]`);
+      if (input) input.setAttribute('aria-invalid', message ? 'true' : 'false');
+      if (error) { error.textContent = message; error.hidden = !message; }
+    };
+    form.querySelector<HTMLButtonElement>('[data-enquiry-submit]')?.addEventListener('click', () => {
+      const requiredFields = ['fullName', 'email', 'message'];
+      const errors: string[] = [];
+      requiredFields.forEach((name) => {
+        const input = form.elements.namedItem(name) as HTMLInputElement | HTMLTextAreaElement | null;
+        const value = input?.value.trim() ?? '';
+        const message = !value ? 'This field is required.' : name === 'email' && input && !input.validity.valid ? 'Enter a valid email address.' : name === 'message' && value.length < 10 ? 'Tell us a little more so we can understand the request.' : '';
+        setError(name, message);
+        if (message) errors.push(name);
+      });
+      const services = selectedServices();
+      const serviceError = services.length === 0 && !unsureChoice?.checked ? 'Choose a service or select that you are not sure yet.' : services.length > 3 ? 'Choose up to three services.' : '';
+      const servicesError = form.querySelector<HTMLElement>('[data-error-for="services"]');
+      if (servicesError) { servicesError.textContent = serviceError; servicesError.hidden = !serviceError; }
+      if (serviceError) errors.push('services');
+      if (errors.length) { announce('Please check the highlighted fields before continuing.'); const firstError = errors[0]; if (firstError) (form.elements.namedItem(firstError) as HTMLElement | null)?.focus(); return; }
+      announce('Enquiry submission is not connected in this local implementation. Your details have not been sent or stored.');
+    });
+    syncChoices();
+    if (summary) summary.removeAttribute('hidden');
+  }
+</script>
+
+<style>
+  .section-space { padding: var(--section-space) 0; }
+  .enquiry-section { background: var(--color-white); }
+  .enquiry-layout { align-items: start; display: grid; gap: clamp(2rem, 6vw, 6rem); grid-template-columns: minmax(0, 1.3fr) minmax(17rem, .7fr); }
+  .enquiry-form-column { min-width: 0; }
+  .enquiry-form-column h2 { font-size: clamp(2.3rem, 5vw, 4.6rem); letter-spacing: -.06em; line-height: .98; margin: .7rem 0 1rem; max-width: 42rem; }
+  .enquiry-intro { color: var(--color-supporting); line-height: 1.65; margin: 0; max-width: 38rem; }
+  .enquiry-form { margin-top: 2.5rem; }
+  .offer-context { align-items: center; background: var(--color-light-blue); border: 1px solid #bcd7e8; display: flex; gap: 1rem; justify-content: space-between; margin-bottom: 1.5rem; padding: 1rem; }
+  .offer-context strong { display: block; margin: .25rem 0; }
+  .offer-context p:not(.eyebrow) { color: var(--color-supporting); font-size: .85rem; line-height: 1.5; margin: 0; }
+  .offer-context button { background: transparent; border: 0; color: var(--color-blue); cursor: pointer; font-size: .75rem; font-weight: 700; text-decoration: underline; }
+  .context-notice { background: #fff8e8; border-left: 3px solid #c68b00; color: #6c5200; line-height: 1.5; margin: 0 0 1.5rem; padding: .75rem 1rem; }
+  .form-fieldset { border: 0; margin: 0 0 2rem; padding: 0; }
+  legend, label { font-size: .82rem; font-weight: 700; }
+  legend { margin-bottom: .75rem; }
+  legend > span, label > span[aria-hidden] { color: var(--color-blue); }
+  .field-hint, .optional { color: var(--color-supporting); font-size: .75rem; font-weight: 400; }
+  .field-hint { margin: -.25rem 0 .9rem; }
+  .choice-grid { display: grid; gap: .55rem; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .choice { align-items: center; border: 1px solid var(--color-border); cursor: pointer; display: flex; gap: .55rem; min-height: 2.9rem; padding: .7rem .8rem; }
+  .choice:hover, .choice--selected { border-color: var(--color-blue); color: var(--color-blue); }
+  .choice input { accent-color: var(--color-blue); margin: 0; }
+  .choice--mode { background: var(--color-white); color: var(--color-supporting); font: inherit; text-align: left; }
+  .choice--mode[aria-pressed="true"] { background: var(--color-light-blue); border-color: var(--color-blue); color: var(--color-blue); }
+  .choice-grid--types { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .form-grid { display: grid; gap: 1rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .form-grid label { display: grid; gap: .45rem; }
+  input, textarea { background: var(--color-white); border: 1px solid var(--color-border); border-radius: var(--radius-button); color: var(--color-graphite); min-height: 2.9rem; padding: .75rem .8rem; width: 100%; }
+  textarea { min-height: 8rem; resize: vertical; }
+  input:focus-visible, textarea:focus-visible { border-color: var(--color-blue); outline: 3px solid rgb(0 109 184 / 22%); outline-offset: 1px; }
+  input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--color-danger); }
+  .form-grid__wide { grid-column: 1 / -1; }
+  .field-error { color: var(--color-danger); font-size: .75rem; font-weight: 400; line-height: 1.4; }
+  .form-actions { align-items: end; display: flex; gap: 1rem; justify-content: space-between; margin-top: 1.5rem; }
+  .privacy-note { color: var(--color-supporting); font-size: .72rem; line-height: 1.5; margin: 0; max-width: 34rem; }
+  .privacy-note a { color: var(--color-blue); }
+  .form-status { background: var(--color-neutral); color: var(--color-supporting); font-size: .8rem; line-height: 1.5; margin: 1rem 0 0; padding: .8rem 1rem; }
+  .honeypot { height: 1px; left: -9999px; opacity: 0; position: absolute; width: 1px; }
+  @media (max-width: 900px) { .enquiry-layout { grid-template-columns: 1fr; } .direct-panel { order: -1; } }
+  @media (max-width: 680px) { .choice-grid, .choice-grid--types, .form-grid { grid-template-columns: 1fr; } .form-grid__wide { grid-column: auto; } .form-actions { align-items: stretch; flex-direction: column; } .form-actions .button { width: 100%; } .offer-context { align-items: start; flex-direction: column; } }
+</style>

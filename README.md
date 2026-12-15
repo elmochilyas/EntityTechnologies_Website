@@ -2,7 +2,7 @@
 
 **Planning baseline:** 15 December 2026 · **Target:** seven working calendar days from kickoff (15–21 December if starting today).
 
-Day 1 foundation and the CMS vertical slice, plus the complete Home and Access Control public pages, are implemented in this repository. Cloud, infrastructure, contact, media workflow and production deployment remain intentionally out of scope for this increment; see `TASKS.md` for evidence and blockers.
+Day 1 foundation and the CMS vertical slice, plus the complete Home, Access Control, Cloud Solutions, IT Infrastructure and Contact public pages, are implemented locally in this repository. The contact submission endpoint, media workflow and production deployment remain intentionally out of scope for this increment; see `TASKS.md` for evidence and blockers.
 
 ## Start here
 

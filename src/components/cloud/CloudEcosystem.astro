@@ -1,0 +1,38 @@
+---
+import type { EcosystemContent } from '../../content/schemas/contracts';
+import SectionHeading from '../shared/SectionHeading.astro';
+
+interface Props { content: EcosystemContent; }
+const { content } = Astro.props;
+---
+
+<section class="ecosystem section-space" aria-labelledby="ecosystem-heading">
+  <div class="container"><SectionHeading id="ecosystem-heading" eyebrow={content.eyebrow} heading={content.heading} intro={content.intro} />
+    <div class="ecosystem-layout">
+      <div class="ecosystem-diagram"><svg viewBox="0 0 760 430" role="img" aria-labelledby="ecosystem-title ecosystem-desc"><title id="ecosystem-title">Conceptual connected workplace ecosystem</title><desc id="ecosystem-desc">Users and devices connect through identity management to a cloud environment containing Microsoft 365, business email and SharePoint.</desc><rect class="cloud-shell" x="245" y="55" width="270" height="300" rx="18" /><path class="ecosystem-path" d="M150 120 245 145M150 310 245 275M610 120 515 145M610 310 515 275M380 28v27M380 355v45" /><circle class="node node--outer" cx="120" cy="120" r="30" /><circle class="node node--outer" cx="120" cy="310" r="30" /><circle class="node node--outer" cx="640" cy="120" r="30" /><circle class="node node--outer" cx="640" cy="310" r="30" /><rect class="node node--inner" x="300" y="95" width="160" height="58" rx="8" /><rect class="node node--inner" x="300" y="185" width="160" height="58" rx="8" /><rect class="node node--inner" x="300" y="275" width="160" height="58" rx="8" /><text x="120" y="125" text-anchor="middle">Users</text><text x="120" y="315" text-anchor="middle">Devices</text><text x="640" y="125" text-anchor="middle">Identity</text><text x="640" y="315" text-anchor="middle">Cloud</text><text x="380" y="130" text-anchor="middle">Microsoft 365</text><text x="380" y="220" text-anchor="middle">Email</text><text x="380" y="310" text-anchor="middle">SharePoint</text></svg><p class="diagram-note">Conceptual illustration — each organisation's technology environment should be assessed on its own requirements.</p></div>
+      <ol class="ecosystem-list">{content.items.map((item, index) => <li><span>{String(index + 1).padStart(2, '0')}</span><div><h3 class="font-heading">{item.label}</h3><p>{item.description}</p></div></li>)}</ol>
+    </div>
+  </div>
+</section>
+
+<style>
+  .section-space { padding: var(--section-space) 0; }
+  .ecosystem { background: var(--color-white); }
+  .ecosystem-layout { align-items: start; display: grid; gap: clamp(2rem, 7vw, 7rem); grid-template-columns: minmax(0, 1.25fr) minmax(15rem, .75fr); margin-top: 3.5rem; }
+  .ecosystem-diagram { background: var(--color-neutral); border: 1px solid var(--color-border); padding: clamp(1rem, 3vw, 2rem); }
+  .ecosystem-diagram svg { display: block; height: auto; width: 100%; }
+  .cloud-shell { fill: var(--color-white); stroke: #bcd7e8; stroke-width: 2; }
+  .ecosystem-path { fill: none; stroke: var(--color-blue); stroke-dasharray: 5 8; stroke-linecap: round; stroke-width: 3; }
+  .node { stroke: var(--color-blue); stroke-width: 2; }
+  .node--outer { fill: var(--color-light-blue); }
+  .node--inner { fill: var(--color-graphite); }
+  svg text { fill: var(--color-supporting); font-family: Inter, sans-serif; font-size: 13px; }
+  svg .node--inner + text, svg text:nth-last-child(-n + 3) { fill: var(--color-white); }
+  .diagram-note { color: var(--color-supporting); font-size: .75rem; line-height: 1.5; margin: 1rem 0 0; }
+  .ecosystem-list { display: grid; gap: 1rem; list-style: none; margin: 0; padding: 0; }
+  .ecosystem-list li { display: grid; gap: 1rem; grid-template-columns: 2.2rem 1fr; }
+  .ecosystem-list li > span { align-items: center; border: 1px solid var(--color-blue); border-radius: 50%; color: var(--color-blue); display: flex; font-size: .7rem; font-weight: 700; height: 2.2rem; justify-content: center; width: 2.2rem; }
+  .ecosystem-list h3 { font-size: 1rem; margin: .15rem 0 .35rem; }
+  .ecosystem-list p { color: var(--color-supporting); line-height: 1.55; margin: 0; }
+  @media (max-width: 800px) { .ecosystem-layout { grid-template-columns: 1fr; } }
+</style>

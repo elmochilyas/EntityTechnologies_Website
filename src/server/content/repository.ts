@@ -1,6 +1,6 @@
-import { getSectionDefinition, offerCategorySchema, offerSchema, offerSlugSchema, pageSlugSchema, sectionRegistry, validateSectionData, type AccessControlPageContent, type HeroContent, type HomePageContent, type OfferCategory, type PageSlug } from '../../content/schemas/contracts';
+import { companySettingsSchema, getSectionDefinition, offerCategorySchema, offerSchema, offerSlugSchema, pageSlugSchema, sectionRegistry, validateSectionData, type AccessControlPageContent, type CloudSolutionsPageContent, type ContactPageContent, type HeroContent, type HomePageContent, type InfrastructurePageContent, type OfferCategory, type PageSlug } from '../../content/schemas/contracts';
 import { parseJson, toJson } from '../db/json';
-import type { PageView, PublishedAccessControlView, PublishedHomeView, PublishedOffer, PublishedPageView, StoredPage, StoredSection } from '../db/types';
+import type { PageView, PublishedAccessControlView, PublishedCloudSolutionsView, PublishedContactView, PublishedHomeView, PublishedInfrastructureView, PublishedOffer, PublishedPageView, StoredPage, StoredSection } from '../db/types';
 
 export class ContentError extends Error {
   constructor(
@@ -97,6 +97,28 @@ export async function getPublishedHome(db: D1Database): Promise<PublishedHomeVie
 export async function getPublishedAccessControl(db: D1Database): Promise<PublishedAccessControlView> {
   const page = await getPublishedPageView(db, 'access-control');
   return { page: page.page, content: page.sections as AccessControlPageContent, offers: await getPublishedOffers(db, 'access-control') };
+}
+
+export async function getPublishedCloudSolutions(db: D1Database): Promise<PublishedCloudSolutionsView> {
+  const page = await getPublishedPageView(db, 'cloud-solutions');
+  return { page: page.page, content: page.sections as CloudSolutionsPageContent, offers: await getPublishedOffers(db, 'cloud-solutions') };
+}
+
+export async function getPublishedInfrastructure(db: D1Database): Promise<PublishedInfrastructureView> {
+  const page = await getPublishedPageView(db, 'it-infrastructure');
+  return { page: page.page, content: page.sections as InfrastructurePageContent, offers: await getPublishedOffers(db, 'it-infrastructure') };
+}
+
+export async function getPublishedCompanySettings(db: D1Database) {
+  const row = await db.prepare('SELECT value FROM site_settings WHERE key = ?1').bind('public_company').first<{ value: string }>();
+  if (!row) return null;
+  const parsed = companySettingsSchema.safeParse(parseJson(row.value));
+  return parsed.success ? parsed.data : null;
+}
+
+export async function getPublishedContact(db: D1Database): Promise<PublishedContactView> {
+  const page = await getPublishedPageView(db, 'contact');
+  return { page: page.page, content: page.sections as ContactPageContent, offers: await getPublishedOffers(db), company: await getPublishedCompanySettings(db) };
 }
 
 export async function getPublishedHero(db: D1Database) {

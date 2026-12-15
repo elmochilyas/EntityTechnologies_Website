@@ -3,9 +3,10 @@ import Header from '../components/website/Header.astro';
 import Footer from '../components/website/Footer.astro';
 import '../styles/global.css';
 
-interface Props { title: string; description?: string; currentPath?: string; draftPreview?: boolean; }
-const { title, description, currentPath = '/', draftPreview = false } = Astro.props;
+interface Props { title: string; description?: string; currentPath?: string; draftPreview?: boolean; indexable?: boolean; }
+const { title, description, currentPath = '/', draftPreview = false, indexable = true } = Astro.props;
 if (draftPreview) Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+if (!indexable) Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
 Astro.response.headers.set('Cache-Control', draftPreview ? 'private, no-store' : 'no-store');
 ---
 <!doctype html>
@@ -14,7 +15,7 @@ Astro.response.headers.set('Cache-Control', draftPreview ? 'private, no-store' :
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width" />
     <meta name="description" content={description} />
-    {draftPreview && <meta name="robots" content="noindex, nofollow" />}
+    {(!indexable || draftPreview) && <meta name="robots" content="noindex, nofollow" />}
     <link rel="canonical" href={new URL(currentPath, Astro.site ?? 'http://localhost:8787')} />
     <title>{title}</title>
   </head>

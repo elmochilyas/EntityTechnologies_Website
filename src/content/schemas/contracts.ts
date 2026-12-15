@@ -13,6 +13,14 @@ const stableId = (label: string) => plainText(label, 60).regex(/^[a-z0-9]+(?:-[a
 export const pageSlugSchema = z.enum(['home', 'access-control', 'cloud-solutions', 'it-infrastructure', 'contact']);
 export type PageSlug = z.infer<typeof pageSlugSchema>;
 
+export const serviceSlugSchema = z.enum(['access-control', 'cloud-solutions', 'it-infrastructure']);
+export type ServiceSlug = z.infer<typeof serviceSlugSchema>;
+
+export const enquiryTypeSchema = z.enum(['new-installation', 'upgrade', 'consultation', 'support', 'other']);
+export type EnquiryType = z.infer<typeof enquiryTypeSchema>;
+
+export const offerSlugSchema = z.string().trim().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(80);
+
 export const heroSchema = z.object({
   eyebrow: plainText('Eyebrow', 60),
   lines: z.array(plainText('Headline line', 50)).length(3, 'Exactly three headline lines are required'),
@@ -68,7 +76,7 @@ const attributeSchema = z.object({
 }).strict();
 
 const serviceCardSchema = z.object({
-  id: z.enum(['access-control', 'cloud-solutions', 'it-infrastructure']),
+  id: serviceSlugSchema,
   label: plainText('Service label', 60),
   benefit: plainText('Service benefit', 140),
   description: plainText('Service description', 300),
@@ -157,6 +165,14 @@ export const timelineSchema = z.object({
 }).strict();
 export type TimelineContent = z.infer<typeof timelineSchema>;
 
+export const shortTimelineSchema = z.object({
+  eyebrow: plainText('Eyebrow', 60),
+  heading: plainText('Heading', 120),
+  intro: plainText('Introduction', 600),
+  stages: z.array(timelineStageSchema).length(3),
+}).strict();
+export type ShortTimelineContent = z.infer<typeof shortTimelineSchema>;
+
 const disabledOptionalSchema = z.object({ enabled: z.literal(false) }).strict();
 
 export const industriesSchema = z.union([
@@ -244,6 +260,18 @@ export const commitmentsSchema = z.union([
 ]);
 export type CommitmentsContent = z.infer<typeof commitmentsSchema>;
 
+export const serviceCommitmentsSchema = z.union([
+  disabledOptionalSchema,
+  z.object({
+    enabled: z.literal(true),
+    eyebrow: plainText('Eyebrow', 60),
+    heading: plainText('Heading', 120),
+    intro: plainText('Introduction', 600),
+    items: z.array(commitmentSchema).length(4),
+  }).strict(),
+]);
+export type ServiceCommitmentsContent = z.infer<typeof serviceCommitmentsSchema>;
+
 export const faqSchema = z.object({
   eyebrow: plainText('Eyebrow', 60),
   heading: plainText('Heading', 120),
@@ -251,6 +279,188 @@ export const faqSchema = z.object({
   items: z.array(faqItemSchema).min(1).max(10),
 }).strict();
 export type FaqContent = z.infer<typeof faqSchema>;
+
+const serviceIntroductionBaseSchema = {
+  eyebrow: plainText('Eyebrow', 60),
+  heading: plainText('Heading', 120),
+  paragraphs: z.array(plainText('Paragraph', 600)).min(1).max(2),
+  bullets: z.array(plainText('Introduction point', 160)).min(2).max(5),
+  image: nullableImageRefSchema,
+  ctaLabel: plainText('CTA label', 40),
+};
+
+export const serviceIntroductionSchema = z.object(serviceIntroductionBaseSchema).strict();
+export type ServiceIntroductionContent = z.infer<typeof serviceIntroductionSchema>;
+
+const cloudCapabilitySchema = z.object({
+  id: z.enum(['microsoft-365', 'cloud-migrations', 'business-email', 'sharepoint', 'identity-management']),
+  label: plainText('Capability label', 80),
+  benefit: plainText('Capability benefit', 160),
+  description: plainText('Capability description', 360),
+  ctaLabel: plainText('CTA label', 40),
+}).strict();
+
+export const cloudCapabilitiesSchema = z.object({
+  eyebrow: plainText('Eyebrow', 60),
+  heading: plainText('Heading', 120),
+  intro: plainText('Introduction', 600),
+  items: z.array(cloudCapabilitySchema).length(5),
+}).strict();
+export type CloudCapabilitiesContent = z.infer<typeof cloudCapabilitiesSchema>;
+
+const ecosystemNodeSchema = z.object({
+  id: z.enum(['users', 'devices', 'microsoft-365', 'business-email', 'sharepoint', 'identity-management', 'cloud-environment']),
+  label: plainText('Ecosystem label', 80),
+  description: plainText('Ecosystem description', 220),
+}).strict();
+
+export const ecosystemSchema = z.object({
+  eyebrow: plainText('Eyebrow', 60),
+  heading: plainText('Heading', 120),
+  intro: plainText('Introduction', 600),
+  items: z.array(ecosystemNodeSchema).length(7),
+}).strict();
+export type EcosystemContent = z.infer<typeof ecosystemSchema>;
+
+const infrastructureCapabilitySchema = z.object({
+  id: z.enum(['networking', 'wifi', 'structured-cabling', 'cctv']),
+  label: plainText('Capability label', 80),
+  title: plainText('Capability title', 140),
+  description: plainText('Capability description', 360),
+  image: nullableImageRefSchema,
+  ctaLabel: plainText('CTA label', 40),
+}).strict();
+
+export const infrastructureCapabilitiesSchema = z.object({
+  eyebrow: plainText('Eyebrow', 60),
+  heading: plainText('Heading', 120),
+  intro: plainText('Introduction', 600),
+  items: z.array(infrastructureCapabilitySchema).length(4),
+}).strict();
+export type InfrastructureCapabilitiesContent = z.infer<typeof infrastructureCapabilitiesSchema>;
+
+const floorplanItemSchema = z.object({
+  id: z.enum(['reception', 'workspaces', 'meeting-room', 'equipment-room', 'devices', 'network-cabinet', 'wireless', 'cctv']),
+  title: plainText('Floor plan item title', 100),
+  description: plainText('Floor plan item description', 240),
+}).strict();
+
+export const floorplanSchema = z.object({
+  eyebrow: plainText('Eyebrow', 60),
+  heading: plainText('Heading', 120),
+  intro: plainText('Introduction', 600),
+  items: z.array(floorplanItemSchema).length(8),
+}).strict();
+export type FloorplanContent = z.infer<typeof floorplanSchema>;
+
+export const qualitySchema = z.object({
+  eyebrow: plainText('Eyebrow', 60),
+  heading: plainText('Heading', 120),
+  intro: plainText('Introduction', 600),
+  image: nullableImageRefSchema,
+  items: z.array(commitmentSchema).length(4),
+}).strict();
+export type QualityContent = z.infer<typeof qualitySchema>;
+
+const scenarioSchema = z.object({
+  id: z.enum(['new-installation', 'upgrade']),
+  label: plainText('Scenario label', 80),
+  heading: plainText('Scenario heading', 140),
+  description: plainText('Scenario description', 360),
+  bullets: z.array(plainText('Scenario point', 140)).min(3).max(6),
+  ctaLabel: plainText('CTA label', 40),
+}).strict();
+
+export const scenariosSchema = z.object({
+  eyebrow: plainText('Eyebrow', 60),
+  heading: plainText('Heading', 120),
+  intro: plainText('Introduction', 600),
+  items: z.array(scenarioSchema).length(2),
+}).strict();
+export type ScenariosContent = z.infer<typeof scenariosSchema>;
+
+export const contactHeroSchema = z.object({
+  eyebrow: plainText('Eyebrow', 60),
+  heading: plainText('Heading', 120),
+  description: plainText('Description', 600),
+}).strict();
+export type ContactHeroContent = z.infer<typeof contactHeroSchema>;
+
+export const contactEnquirySchema = z.object({
+  eyebrow: plainText('Eyebrow', 60),
+  heading: plainText('Heading', 120),
+  intro: plainText('Introduction', 600),
+  directPanelEyebrow: plainText('Direct panel eyebrow', 60),
+  directPanelHeading: plainText('Direct panel heading', 120),
+  directPanelDescription: plainText('Direct panel description', 600),
+  unavailableMessage: plainText('Unavailable submission message', 300),
+}).strict();
+export type ContactEnquiryContent = z.infer<typeof contactEnquirySchema>;
+
+const contactServiceLinkSchema = z.object({
+  id: serviceSlugSchema,
+  label: plainText('Service label', 80),
+  description: plainText('Service description', 240),
+}).strict();
+
+export const contactServicesSchema = z.object({
+  eyebrow: plainText('Eyebrow', 60),
+  heading: plainText('Heading', 120),
+  intro: plainText('Introduction', 600),
+  items: z.array(contactServiceLinkSchema).length(3),
+}).strict();
+export type ContactServicesContent = z.infer<typeof contactServicesSchema>;
+
+export const locationSchema = z.union([
+  disabledOptionalSchema,
+  z.object({
+    enabled: z.literal(true),
+    eyebrow: plainText('Eyebrow', 60),
+    heading: plainText('Heading', 120),
+    description: plainText('Description', 600),
+    serviceAreas: z.array(plainText('Service area', 120)).min(1).max(12),
+  }).strict(),
+]);
+export type LocationContent = z.infer<typeof locationSchema>;
+
+export const companySettingsSchema = z.object({
+  displayName: plainText('Company display name', 120),
+  description: plainText('Company description', 600).optional(),
+  publicEmail: z.string().trim().email().max(254).optional(),
+  publicPhone: z.string().trim().max(40).optional(),
+  serviceAreas: z.array(plainText('Service area', 120)).max(12).optional(),
+  openingHours: z.array(plainText('Opening hours', 160)).max(7).optional(),
+  address: z.object({
+    lines: z.array(plainText('Address line', 120)).min(1).max(5),
+  }).strict().optional(),
+}).strict();
+export type CompanySettings = z.infer<typeof companySettingsSchema>;
+
+export const enquiryServicesSchema = z.array(z.union([serviceSlugSchema, z.literal('unsure')])).min(1).max(3).superRefine((values, ctx) => {
+  const unsure = values.includes('unsure');
+  const actualServices = values.filter((value): value is ServiceSlug => value !== 'unsure');
+  if (unsure && actualServices.length > 0) ctx.addIssue({ code: 'custom', message: 'Choose unsure or one or more services, not both' });
+  if (new Set(actualServices).size !== actualServices.length) ctx.addIssue({ code: 'custom', message: 'Services must be unique' });
+});
+
+const enquiryCommonSchema = z.object({
+  fullName: plainText('Full name', 100).min(2),
+  company: z.string().trim().max(150),
+  email: z.string().trim().email().max(254),
+  phone: z.string().trim().max(40),
+  location: z.string().trim().max(150),
+  services: enquiryServicesSchema,
+  type: enquiryTypeSchema.nullable(),
+  offerSlug: offerSlugSchema.nullable(),
+  message: plainText('Message', 3000).min(10),
+  submissionKey: z.string().uuid(),
+  website: z.literal(''),
+}).strict();
+
+export const enquiryFormSchema = enquiryCommonSchema;
+export type EnquiryFormData = z.infer<typeof enquiryFormSchema>;
+export const enquirySubmissionSchema = enquiryCommonSchema.extend({ turnstileToken: plainText('Turnstile token', 4096) }).strict();
+export type EnquirySubmission = z.infer<typeof enquirySubmissionSchema>;
 
 export const offerCategorySchema = z.enum(['access-control', 'cloud-solutions', 'it-infrastructure']);
 
@@ -267,7 +477,6 @@ export const offerSchema = z.object({
   position: z.number().int().nonnegative().max(99),
 }).strict();
 export type OfferContent = z.infer<typeof offerSchema>;
-export const offerSlugSchema = z.string().trim().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(80);
 export type OfferCategory = OfferContent['category'];
 
 export const adminMutationResponseSchema = z.object({ ok: z.literal(true), data: z.record(z.string(), z.unknown()) });
@@ -298,37 +507,37 @@ export const sectionRegistry = {
     { key: 'cta', schemaVersion: 1, implemented: true, schema: finalCtaSchema },
   ],
   'cloud-solutions': [
-    { key: 'hero', schemaVersion: 1, implemented: false },
-    { key: 'benefits', schemaVersion: 1, implemented: false },
-    { key: 'introduction', schemaVersion: 1, implemented: false },
-    { key: 'capabilities', schemaVersion: 1, implemented: false },
-    { key: 'ecosystem', schemaVersion: 1, implemented: false },
-    { key: 'offer', schemaVersion: 1, implemented: false },
-    { key: 'process', schemaVersion: 1, implemented: false },
-    { key: 'commitments', schemaVersion: 1, implemented: false },
-    { key: 'faq', schemaVersion: 1, implemented: false },
-    { key: 'cta', schemaVersion: 1, implemented: false },
+    { key: 'hero', schemaVersion: 1, implemented: true, schema: serviceHeroSchema },
+    { key: 'benefits', schemaVersion: 1, implemented: true, schema: accessBenefitsSchema },
+    { key: 'introduction', schemaVersion: 1, implemented: true, schema: serviceIntroductionSchema },
+    { key: 'capabilities', schemaVersion: 1, implemented: true, schema: cloudCapabilitiesSchema },
+    { key: 'ecosystem', schemaVersion: 1, implemented: true, schema: ecosystemSchema },
+    { key: 'offer', schemaVersion: 1, implemented: true, schema: offerHeaderSchema },
+    { key: 'process', schemaVersion: 1, implemented: true, schema: timelineSchema },
+    { key: 'commitments', schemaVersion: 1, implemented: true, schema: serviceCommitmentsSchema },
+    { key: 'faq', schemaVersion: 1, implemented: true, schema: faqSchema },
+    { key: 'cta', schemaVersion: 1, implemented: true, schema: finalCtaSchema },
   ],
   'it-infrastructure': [
-    { key: 'hero', schemaVersion: 1, implemented: false },
-    { key: 'capabilities-strip', schemaVersion: 1, implemented: false },
-    { key: 'introduction', schemaVersion: 1, implemented: false },
-    { key: 'capabilities', schemaVersion: 1, implemented: false },
-    { key: 'floorplan', schemaVersion: 1, implemented: false },
-    { key: 'quality', schemaVersion: 1, implemented: false },
-    { key: 'scenarios', schemaVersion: 1, implemented: false },
-    { key: 'offer', schemaVersion: 1, implemented: false },
-    { key: 'process', schemaVersion: 1, implemented: false },
-    { key: 'faq', schemaVersion: 1, implemented: false },
-    { key: 'cta', schemaVersion: 1, implemented: false },
+    { key: 'hero', schemaVersion: 1, implemented: true, schema: serviceHeroSchema },
+    { key: 'capabilities-strip', schemaVersion: 1, implemented: true, schema: accessBenefitsSchema },
+    { key: 'introduction', schemaVersion: 1, implemented: true, schema: serviceIntroductionSchema },
+    { key: 'capabilities', schemaVersion: 1, implemented: true, schema: infrastructureCapabilitiesSchema },
+    { key: 'floorplan', schemaVersion: 1, implemented: true, schema: floorplanSchema },
+    { key: 'quality', schemaVersion: 1, implemented: true, schema: qualitySchema },
+    { key: 'scenarios', schemaVersion: 1, implemented: true, schema: scenariosSchema },
+    { key: 'offer', schemaVersion: 1, implemented: true, schema: offerHeaderSchema },
+    { key: 'process', schemaVersion: 1, implemented: true, schema: timelineSchema },
+    { key: 'faq', schemaVersion: 1, implemented: true, schema: faqSchema },
+    { key: 'cta', schemaVersion: 1, implemented: true, schema: finalCtaSchema },
   ],
   contact: [
-    { key: 'hero', schemaVersion: 1, implemented: false },
-    { key: 'enquiry', schemaVersion: 1, implemented: false },
-    { key: 'next', schemaVersion: 1, implemented: false },
-    { key: 'services', schemaVersion: 1, implemented: false },
-    { key: 'faq', schemaVersion: 1, implemented: false },
-    { key: 'location', schemaVersion: 1, implemented: false },
+    { key: 'hero', schemaVersion: 1, implemented: true, schema: contactHeroSchema },
+    { key: 'enquiry', schemaVersion: 1, implemented: true, schema: contactEnquirySchema },
+    { key: 'next', schemaVersion: 1, implemented: true, schema: shortTimelineSchema },
+    { key: 'services', schemaVersion: 1, implemented: true, schema: contactServicesSchema },
+    { key: 'faq', schemaVersion: 1, implemented: true, schema: faqSchema },
+    { key: 'location', schemaVersion: 1, implemented: true, schema: locationSchema },
   ],
 } as const;
 
@@ -358,6 +567,42 @@ export type AccessControlPageContent = {
   commitments: CommitmentsContent;
   faq: FaqContent;
   cta: FinalCtaContent;
+};
+
+export type CloudSolutionsPageContent = {
+  hero: ServiceHeroContent;
+  benefits: AccessBenefitsContent;
+  introduction: ServiceIntroductionContent;
+  capabilities: CloudCapabilitiesContent;
+  ecosystem: EcosystemContent;
+  offer: OfferHeaderContent;
+  process: TimelineContent;
+  commitments: ServiceCommitmentsContent;
+  faq: FaqContent;
+  cta: FinalCtaContent;
+};
+
+export type InfrastructurePageContent = {
+  hero: ServiceHeroContent;
+  'capabilities-strip': AccessBenefitsContent;
+  introduction: ServiceIntroductionContent;
+  capabilities: InfrastructureCapabilitiesContent;
+  floorplan: FloorplanContent;
+  quality: QualityContent;
+  scenarios: ScenariosContent;
+  offer: OfferHeaderContent;
+  process: TimelineContent;
+  faq: FaqContent;
+  cta: FinalCtaContent;
+};
+
+export type ContactPageContent = {
+  hero: ContactHeroContent;
+  enquiry: ContactEnquiryContent;
+  next: ShortTimelineContent;
+  services: ContactServicesContent;
+  faq: FaqContent;
+  location: LocationContent;
 };
 
 export function getSectionDefinition(page: PageSlug, key: string) {

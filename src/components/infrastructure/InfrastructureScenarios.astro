@@ -1,0 +1,25 @@
+---
+import type { ScenariosContent } from '../../content/schemas/contracts';
+import Button from '../shared/Button.astro';
+import SectionHeading from '../shared/SectionHeading.astro';
+
+interface Props { content: ScenariosContent; }
+const { content } = Astro.props;
+---
+
+<section class="scenarios section-space" aria-labelledby="scenarios-heading">
+  <div class="container"><SectionHeading id="scenarios-heading" eyebrow={content.eyebrow} heading={content.heading} intro={content.intro} /><div class="scenario-grid">{content.items.map((item) => <article><p class="eyebrow">{item.label}</p><h3 class="font-heading">{item.heading}</h3><p class="scenario-description">{item.description}</p><ul>{item.bullets.map((bullet) => <li>{bullet}</li>)}</ul><Button href={`/contact?service=it-infrastructure&type=${item.id}`}>{item.ctaLabel}</Button></article>)}</div></div>
+</section>
+
+<style>
+  .section-space { padding: var(--section-space) 0; }
+  .scenarios { background: var(--color-neutral); }
+  .scenario-grid { display: grid; gap: 1rem; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 3.5rem; }
+  .scenario-grid article { background: var(--color-white); border: 1px solid var(--color-border); padding: clamp(1.25rem, 3vw, 2.2rem); }
+  .scenario-grid h3 { font-size: clamp(1.7rem, 3vw, 2.8rem); letter-spacing: -.05em; line-height: 1; margin: .65rem 0 1rem; }
+  .scenario-description { color: var(--color-supporting); line-height: 1.65; margin: 0; }
+  .scenario-grid ul { color: var(--color-supporting); display: grid; gap: .45rem; list-style: none; margin: 1.4rem 0 1.8rem; padding: 0; }
+  .scenario-grid li { padding-left: 1.2rem; position: relative; }
+  .scenario-grid li::before { color: var(--color-blue); content: '—'; left: 0; position: absolute; }
+  @media (max-width: 700px) { .scenario-grid { grid-template-columns: 1fr; } }
+</style>

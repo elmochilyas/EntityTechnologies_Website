@@ -1,15 +1,15 @@
 ---
-import type { TimelineContent } from '../../content/schemas/contracts';
+import type { ShortTimelineContent, TimelineContent } from '../../content/schemas/contracts';
 import SectionHeading from './SectionHeading.astro';
 
-interface Props { content: TimelineContent; dark?: boolean; }
-const { content, dark = false } = Astro.props;
+interface Props { content: TimelineContent | ShortTimelineContent; dark?: boolean; id?: string; }
+const { content, dark = false, id = 'approach' } = Astro.props;
 ---
 
-<section class:list={{ 'timeline-section': true, 'timeline-section--dark': dark }} class="section-space" id="approach" aria-labelledby="timeline-heading">
+<section class:list={{ 'timeline-section': true, 'timeline-section--dark': dark }} class="section-space" id={id} aria-labelledby={`${id}-heading`}>
   <div class="container">
-    <SectionHeading id="timeline-heading" eyebrow={content.eyebrow} heading={content.heading} intro={content.intro} />
-    <ol class="timeline">
+    <SectionHeading id={`${id}-heading`} eyebrow={content.eyebrow} heading={content.heading} intro={content.intro} />
+    <ol class:list={{ timeline: true, 'timeline--short': content.stages.length === 3 }}>
       {content.stages.map((stage) => (
         <li class="timeline-item">
           <div class="timeline-number">{stage.number}</div>
@@ -25,11 +25,12 @@ const { content, dark = false } = Astro.props;
   .timeline-section--dark { background: var(--color-graphite); color: var(--color-white); }
   .timeline-section--dark .section-heading p:last-child, .timeline-section--dark .timeline-item p { color: rgb(255 255 255 / 68%); }
   .timeline { display: grid; gap: 0; grid-template-columns: repeat(4, 1fr); list-style: none; margin: 4rem 0 0; padding: 0; position: relative; }
+  .timeline--short { grid-template-columns: repeat(3, 1fr); }
   .timeline::before { background: linear-gradient(90deg, var(--color-blue), rgb(0 109 184 / 20%)); content: ''; height: 1px; left: 0; position: absolute; right: 0; top: 1.1rem; }
   .timeline-item { display: grid; gap: 1.25rem; grid-template-rows: 2.2rem auto; padding-right: 2rem; position: relative; }
   .timeline-number { align-items: center; background: var(--color-white); border: 1px solid var(--color-blue); border-radius: 50%; color: var(--color-blue); display: flex; font-size: .7rem; font-weight: 700; height: 2.2rem; justify-content: center; position: relative; width: 2.2rem; z-index: 1; }
   .timeline-section--dark .timeline-number { background: var(--color-graphite); }
   .timeline-item h3 { font-size: 1.1rem; margin: 0 0 .5rem; }
   .timeline-item p { color: var(--color-supporting); line-height: 1.6; margin: 0; max-width: 15rem; }
-  @media (max-width: 760px) { .timeline { gap: 1.5rem; grid-template-columns: 1fr; margin-top: 3rem; } .timeline::before { bottom: 1.1rem; height: auto; left: 1.1rem; right: auto; top: 1.1rem; width: 1px; } .timeline-item { gap: 1rem; grid-template-columns: 2.2rem 1fr; grid-template-rows: auto; padding: 0; } }
+  @media (max-width: 760px) { .timeline, .timeline--short { gap: 1.5rem; grid-template-columns: 1fr; margin-top: 3rem; } .timeline::before { bottom: 1.1rem; height: auto; left: 1.1rem; right: auto; top: 1.1rem; width: 1px; } .timeline-item { gap: 1rem; grid-template-columns: 2.2rem 1fr; grid-template-rows: auto; padding: 0; } }
 </style>

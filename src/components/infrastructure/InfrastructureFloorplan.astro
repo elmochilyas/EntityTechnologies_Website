@@ -1,0 +1,40 @@
+---
+import type { FloorplanContent } from '../../content/schemas/contracts';
+import SectionHeading from '../shared/SectionHeading.astro';
+
+interface Props { content: FloorplanContent; }
+const { content } = Astro.props;
+---
+
+<section class="floorplan section-space" id="floorplan" aria-labelledby="floorplan-heading">
+  <div class="container"><SectionHeading id="floorplan-heading" eyebrow={content.eyebrow} heading={content.heading} intro={content.intro} />
+    <div class="floorplan-layout">
+      <div class="floorplan-diagram"><svg viewBox="0 0 760 470" role="img" aria-labelledby="floorplan-title floorplan-desc"><title id="floorplan-title">Conceptual workplace infrastructure floor plan</title><desc id="floorplan-desc">A conceptual workplace layout showing reception, workspaces, a meeting room, an equipment room, devices, wireless access points, network cabinet and CCTV markers connected by blue infrastructure paths.</desc><rect class="plan-shell" x="35" y="35" width="690" height="400" rx="5" /><rect class="room room--reception" x="55" y="60" width="150" height="110" /><rect class="room room--workspace" x="225" y="60" width="220" height="165" /><rect class="room room--meeting" x="465" y="60" width="235" height="120" /><rect class="room room--workspace" x="55" y="205" width="270" height="205" /><rect class="room room--equipment" x="345" y="245" width="150" height="165" /><rect class="room room--workspace" x="515" y="205" width="185" height="205" /><path class="cable-path" d="M420 325 275 142M420 325 580 142M420 325 180 300M420 325 610 300" /><circle class="marker marker--ap" cx="275" cy="142" r="12" /><circle class="marker marker--ap" cx="580" cy="142" r="12" /><circle class="marker marker--cctv" cx="180" cy="300" r="10" /><circle class="marker marker--cctv" cx="610" cy="300" r="10" /><rect class="cabinet" x="390" y="295" width="60" height="60" rx="4" /><text x="130" y="120">Reception</text><text x="300" y="145">Workspaces</text><text x="535" y="125">Meeting room</text><text x="420" y="330">Network cabinet</text><text x="420" y="380">Equipment room</text><text x="275" y="138">Wi-Fi</text><text x="180" y="296">CCTV</text><text x="610" y="296">CCTV</text></svg><p class="diagram-note">Conceptual illustration only — not a surveyed coverage map, installation plan or engineering specification.</p></div>
+      <ol class="floorplan-list">{content.items.map((item, index) => <li><span>{String(index + 1).padStart(2, '0')}</span><div><h3 class="font-heading">{item.title}</h3><p>{item.description}</p></div></li>)}</ol>
+    </div>
+  </div>
+</section>
+
+<style>
+  .section-space { padding: var(--section-space) 0; }
+  .floorplan { background: var(--color-white); }
+  .floorplan-layout { align-items: start; display: grid; gap: clamp(2rem, 6vw, 6rem); grid-template-columns: minmax(0, 1.25fr) minmax(15rem, .75fr); margin-top: 3.5rem; }
+  .floorplan-diagram { background: var(--color-neutral); border: 1px solid var(--color-border); padding: clamp(.8rem, 2vw, 1.5rem); }
+  .floorplan-diagram svg { display: block; height: auto; width: 100%; }
+  .plan-shell { fill: #fafdff; stroke: var(--color-border); stroke-width: 2; }
+  .room { fill: var(--color-white); stroke: #bcd7e8; stroke-width: 2; }
+  .room--equipment { fill: #e8f2f8; stroke: var(--color-graphite); }
+  .cable-path { fill: none; stroke: var(--color-blue); stroke-dasharray: 5 7; stroke-linecap: round; stroke-width: 3; }
+  .marker { stroke: var(--color-blue); stroke-width: 2; }
+  .marker--ap { fill: #d9edf9; }
+  .marker--cctv { fill: var(--color-graphite); }
+  .cabinet { fill: var(--color-graphite); stroke: #8fc9ee; stroke-width: 2; }
+  svg text { fill: var(--color-supporting); font-family: Inter, sans-serif; font-size: 12px; }
+  .diagram-note { color: var(--color-supporting); font-size: .75rem; line-height: 1.5; margin: 1rem 0 0; }
+  .floorplan-list { display: grid; gap: 1rem; list-style: none; margin: 0; padding: 0; }
+  .floorplan-list li { display: grid; gap: 1rem; grid-template-columns: 2.2rem 1fr; }
+  .floorplan-list li > span { align-items: center; border: 1px solid var(--color-blue); border-radius: 50%; color: var(--color-blue); display: flex; font-size: .7rem; font-weight: 700; height: 2.2rem; justify-content: center; width: 2.2rem; }
+  .floorplan-list h3 { font-size: 1rem; margin: .15rem 0 .35rem; }
+  .floorplan-list p { color: var(--color-supporting); line-height: 1.55; margin: 0; }
+  @media (max-width: 800px) { .floorplan-layout { grid-template-columns: 1fr; } }
+</style>

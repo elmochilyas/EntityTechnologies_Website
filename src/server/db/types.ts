@@ -1,4 +1,4 @@
-import type { AccessControlPageContent, HomePageContent, OfferCategory, OfferContent, PageSlug, SeoMetadata, SectionKey } from '../../content/schemas/contracts';
+import type { AccessControlPageContent, CloudSolutionsPageContent, CompanySettings, ContactPageContent, HomePageContent, InfrastructurePageContent, OfferCategory, OfferContent, PageSlug, SeoMetadata, SectionKey } from '../../content/schemas/contracts';
 
 export interface AppEnv {
   DB: D1Database;
@@ -62,6 +62,25 @@ export interface PublishedAccessControlView {
   page: StoredPage;
   content: AccessControlPageContent;
   offers: PublishedOffer[];
+}
+
+export interface PublishedCloudSolutionsView {
+  page: StoredPage;
+  content: CloudSolutionsPageContent;
+  offers: PublishedOffer[];
+}
+
+export interface PublishedInfrastructureView {
+  page: StoredPage;
+  content: InfrastructurePageContent;
+  offers: PublishedOffer[];
+}
+
+export interface PublishedContactView {
+  page: StoredPage;
+  content: ContactPageContent;
+  offers: PublishedOffer[];
+  company: CompanySettings | null;
 }
 
 export type MutationResult =

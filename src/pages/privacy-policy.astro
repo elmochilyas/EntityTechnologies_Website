@@ -1,0 +1,38 @@
+---
+import PublicLayout from '../layouts/PublicLayout.astro';
+
+export const prerender = false;
+---
+
+<PublicLayout title="Privacy policy | Entity Technologies Ltd." description="Current privacy information for the Entity Technologies Ltd. website." currentPath="/privacy-policy" indexable={false}>
+  <article class="privacy-page section-space">
+    <div class="container privacy-layout">
+      <div>
+        <p class="eyebrow">LEGAL</p>
+        <h1 class="font-heading">Privacy policy</h1>
+        <p class="lead">This page explains the current position for this launch version of the Entity Technologies website.</p>
+      </div>
+      <div class="privacy-copy">
+        <h2 class="font-heading">Website content</h2>
+        <p>The public pages display approved content managed by Entity Technologies. Draft content is not intended to be publicly accessible.</p>
+        <h2 class="font-heading">Enquiry form</h2>
+        <p>The contact form is currently an interface preview. It validates required information in your browser but does not send or store enquiry details until the approved submission service is connected.</p>
+        <h2 class="font-heading">Contact details</h2>
+        <p>Public email, telephone, address and service-area details will only appear when they have been verified and approved for publication.</p>
+        <h2 class="font-heading">Updates</h2>
+        <p>This provisional page will be reviewed when the live contact, security and retention arrangements are implemented. It is not indexed while those details remain incomplete.</p>
+      </div>
+    </div>
+  </article>
+</PublicLayout>
+
+<style>
+  .section-space { padding: clamp(4.5rem, 10vw, 9rem) 0; }
+  .privacy-layout { display: grid; gap: clamp(3rem, 10vw, 9rem); grid-template-columns: minmax(14rem, .7fr) minmax(0, 1.3fr); }
+  h1 { font-size: clamp(3rem, 7vw, 6rem); letter-spacing: -.07em; line-height: .92; margin: .75rem 0 1.25rem; }
+  .lead { color: var(--color-supporting); line-height: 1.7; max-width: 28rem; }
+  .privacy-copy { border-top: 1px solid var(--color-border); }
+  .privacy-copy h2 { font-size: clamp(1.35rem, 2vw, 1.8rem); letter-spacing: -.04em; margin: 2rem 0 .65rem; }
+  .privacy-copy p { color: var(--color-supporting); line-height: 1.75; margin: 0 0 1.3rem; max-width: 48rem; }
+  @media (max-width: 760px) { .privacy-layout { grid-template-columns: 1fr; } }
+</style>

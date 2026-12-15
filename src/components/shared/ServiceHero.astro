@@ -1,0 +1,49 @@
+---
+import type { ServiceHeroContent } from '../../content/schemas/contracts';
+import Button from './Button.astro';
+import ResponsiveImage from './ResponsiveImage.astro';
+
+interface Props {
+  content: ServiceHeroContent;
+  currentLabel: string;
+  primaryHref: string;
+  secondaryHref: string;
+  highlight: string;
+  imageAlt: string;
+  fallbackLabel: string;
+}
+
+const { content, currentLabel, primaryHref, secondaryHref, highlight, imageAlt, fallbackLabel } = Astro.props;
+const [before, after] = content.heading.split(highlight);
+---
+
+<section class="service-hero engineering-grid" aria-labelledby="service-hero-heading">
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li aria-current="page">{currentLabel}</li></ol></nav>
+    <div class="service-hero__grid">
+      <div class="service-hero__copy"><p class="eyebrow">{content.eyebrow}</p><h1 class="font-heading" id="service-hero-heading">{before}<span>{highlight}</span>{after}</h1><p class="service-hero__description">{content.description}</p><div class="hero-actions"><Button href={primaryHref}>{content.primaryCtaLabel}</Button><Button href={secondaryHref} variant="secondary">{content.secondaryCtaLabel}</Button></div></div>
+      <div class="service-hero__visual"><ResponsiveImage image={content.image} alt={imageAlt} width={900} height={720} fallbackLabel={fallbackLabel} /><span class="annotation annotation--top">Technical visual</span><span class="annotation annotation--bottom">Conceptual fallback</span></div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .service-hero { background-color: var(--color-white); padding: 2rem 0 clamp(4.5rem, 8vw, 7.5rem); }
+  .breadcrumbs ol { display: flex; flex-wrap: wrap; gap: .5rem; list-style: none; margin: 0 0 2.5rem; padding: 0; }
+  .breadcrumbs li { color: var(--color-supporting); font-size: .75rem; }
+  .breadcrumbs li + li::before { color: var(--color-border); content: '/'; margin-right: .5rem; }
+  .breadcrumbs a { color: var(--color-supporting); text-decoration: none; }
+  .service-hero__grid { align-items: center; display: grid; gap: clamp(2.5rem, 8vw, 8rem); grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); }
+  .service-hero__grid > * { min-width: 0; }
+  .service-hero h1 { font-size: clamp(3rem, 6.5vw, 6rem); letter-spacing: -.07em; line-height: .93; margin: .75rem 0 1.4rem; max-width: 40rem; }
+  .service-hero h1 span { color: var(--color-blue); }
+  .service-hero__description { color: var(--color-supporting); font-size: clamp(1rem, 1.5vw, 1.15rem); line-height: 1.65; max-width: 34rem; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: 2rem; }
+  .service-hero__visual { min-height: 25rem; position: relative; }
+  .service-hero__visual :global(.image-fallback) { min-height: 25rem; }
+  .annotation { background: var(--color-graphite); color: var(--color-white); font-size: .65rem; letter-spacing: .12em; padding: .55rem .7rem; position: absolute; text-transform: uppercase; }
+  .annotation--top { left: -1rem; top: 15%; }
+  .annotation--bottom { bottom: 8%; right: -1rem; }
+  @media (max-width: 800px) { .service-hero__grid { grid-template-columns: 1fr; } .service-hero__visual { order: -1; } }
+  @media (max-width: 520px) { .service-hero h1 { font-size: clamp(2.8rem, 13vw, 4.5rem); } .hero-actions .button { flex: 1; } .annotation--top { left: .5rem; } .annotation--bottom { right: .5rem; } }
+</style>
