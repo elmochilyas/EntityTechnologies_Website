@@ -1,0 +1,28 @@
+---
+import Button from './Button.astro';
+import type { FinalCtaContent } from '../../content/schemas/contracts';
+
+interface Props { content: FinalCtaContent; primaryHref?: string; secondaryHref?: string; }
+const { content, primaryHref = '/contact', secondaryHref = '/#approach' } = Astro.props;
+---
+
+<section class="editorial-cta engineering-grid" aria-labelledby="editorial-cta-heading">
+  <div class="cta-geometry" aria-hidden="true"><span></span><span></span><i></i></div>
+  <div class="container editorial-cta__inner">
+    <div><p class="eyebrow">{content.eyebrow}</p><h2 class="font-heading" id="editorial-cta-heading">{content.heading}</h2><p class="editorial-cta__description">{content.description}</p></div>
+    <div class="editorial-cta__actions"><Button href={primaryHref}>{content.primaryCtaLabel}</Button><Button href={secondaryHref} variant="secondary">{content.secondaryCtaLabel}</Button></div>
+  </div>
+</section>
+
+<style>
+  .editorial-cta { background-color: var(--color-light-blue); overflow: hidden; padding: clamp(4.5rem, 9vw, 8rem) 0; position: relative; }
+  .editorial-cta__inner { align-items: end; display: grid; gap: 2rem; grid-template-columns: minmax(0, 1fr) auto; position: relative; z-index: 1; }
+  h2 { font-size: clamp(2.2rem, 5vw, 4.6rem); letter-spacing: -.06em; line-height: .98; margin: .75rem 0 1rem; max-width: 48rem; }
+  .editorial-cta__description { color: var(--color-supporting); line-height: 1.65; margin: 0; max-width: 38rem; }
+  .editorial-cta__actions { display: flex; flex-wrap: wrap; gap: .7rem; justify-content: flex-end; }
+  .cta-geometry { opacity: .6; position: absolute; right: 7%; top: 8%; transform: rotate(-45deg); }
+  .cta-geometry span { background: var(--color-blue); display: block; height: 9px; margin: .75rem; width: 210px; }
+  .cta-geometry span:first-child { background: var(--color-graphite); width: 160px; }
+  .cta-geometry i { background: var(--color-blue); border-radius: 50%; display: block; height: 8px; margin-left: 4rem; width: 8px; }
+  @media (max-width: 760px) { .editorial-cta__inner { align-items: start; grid-template-columns: 1fr; } .editorial-cta__actions { justify-content: flex-start; } .editorial-cta__actions .button { flex: 1; } .cta-geometry { right: -8rem; top: 1rem; transform: rotate(-45deg) scale(.7); } }
+</style>

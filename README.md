@@ -2,7 +2,7 @@
 
 **Planning baseline:** 15 December 2026 · **Target:** seven working calendar days from kickoff (15–21 December if starting today).
 
-Day 1 foundation and the CMS vertical slice are implemented in this repository. The remaining public page sections, media workflow, contact delivery and production deployment remain intentionally out of scope for this increment; see `TASKS.md` for evidence and blockers.
+Day 1 foundation and the CMS vertical slice, plus the complete Home and Access Control public pages, are implemented in this repository. Cloud, infrastructure, contact, media workflow and production deployment remain intentionally out of scope for this increment; see `TASKS.md` for evidence and blockers.
 
 ## Start here
 
@@ -35,6 +35,7 @@ The current Cloudflare adapter uses `cloudflare.config.ts` and the `cf` CLI. `np
 | `docs/10-DEPLOYMENT.md` | Local, staging, production, rollback and ownership |
 | `docs/11-DESIGN-HANDOFF.md` | Source inventory, defects, visual baseline, asset process |
 | `docs/12-CLIENT-HANDOVER.md` | Owner inputs, operations and approval checklist |
+| `docs/ASSET-IMPLEMENTATION-INVENTORY.md` | Day 2 local asset, font and pending-owner inventory |
 | `docs/DECISIONS.md` | Locked decisions, assumptions and decision log |
 | `docs/REFERENCES.md` | Official technical references |
 | `designs/` | Original five Stitch HTML files, screenshots, design system, overview image |

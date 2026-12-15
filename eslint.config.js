@@ -4,7 +4,7 @@ import astro from 'eslint-plugin-astro';
 
 export default tseslint.config(
   {
-    ignores: ['dist/**', 'node_modules/**', '.astro/**', '.wrangler/**', '.cloudflare/**', '.codebase-memory/**', 'designs/**', 'docs/**', 'assets/**', 'public/**'],
+    ignores: ['dist/**', 'node_modules/**', '.astro/**', '.wrangler/**', '.cloudflare/**', '.codebase-memory/**', 'designs/**', 'docs/**', 'assets/**', 'public/**', 'playwright-report/**', 'test-results/**'],
   },
   eslint.configs.recommended,
   ...tseslint.configs.recommended,

@@ -1,6 +1,6 @@
-import { getSectionDefinition, pageSlugSchema, validateSectionData, type PageSlug } from '../../content/schemas/contracts';
+import { getSectionDefinition, offerCategorySchema, offerSchema, offerSlugSchema, pageSlugSchema, sectionRegistry, validateSectionData, type AccessControlPageContent, type HeroContent, type HomePageContent, type OfferCategory, type PageSlug } from '../../content/schemas/contracts';
 import { parseJson, toJson } from '../db/json';
-import type { PageView, StoredPage, StoredSection } from '../db/types';
+import type { PageView, PublishedAccessControlView, PublishedHomeView, PublishedOffer, PublishedPageView, StoredPage, StoredSection } from '../db/types';
 
 export class ContentError extends Error {
   constructor(
@@ -53,13 +53,59 @@ export async function getPageView(db: D1Database, slug: PageSlug): Promise<PageV
   return { page: rowToPage(pageResult), sections: sectionResult.results.map(rowToSection) };
 }
 
+function validatePublishedSections(slug: PageSlug, page: PageView): Record<string, unknown> {
+  const sections: Record<string, unknown> = {};
+  for (const definition of sectionRegistry[slug]) {
+    if (!definition.implemented) continue;
+    const stored = page.sections.find((section) => section.sectionKey === definition.key);
+    if (!stored) throw new ContentError('INFRASTRUCTURE', `Published ${slug}.${definition.key} is unavailable`);
+    const parsed = validateSectionData(slug, definition.key, stored.publishedData);
+    if (!parsed.success) throw new ContentError('INFRASTRUCTURE', `Published ${slug}.${definition.key} is invalid`);
+    sections[definition.key] = parsed.data;
+  }
+  return sections;
+}
+
+export async function getPublishedPageView(db: D1Database, slug: PageSlug): Promise<PublishedPageView> {
+  const page = await getPageView(db, slug);
+  return { page: page.page, sections: validatePublishedSections(slug, page) };
+}
+
+export async function getPublishedOffers(db: D1Database, category?: OfferCategory): Promise<PublishedOffer[]> {
+  const query = category
+    ? 'SELECT id, slug, published_category, published_data FROM offers WHERE status = \'published\' AND published_category = ?1 AND published_data IS NOT NULL ORDER BY published_featured DESC, published_position ASC, slug ASC'
+    : 'SELECT id, slug, published_category, published_data FROM offers WHERE status = \'published\' AND published_data IS NOT NULL ORDER BY published_featured DESC, published_position ASC, slug ASC';
+  const result = category
+    ? await db.prepare(query).bind(category).all<Record<string, unknown>>()
+    : await db.prepare(query).all<Record<string, unknown>>();
+  const offers: PublishedOffer[] = [];
+  for (const row of result.results) {
+    const slug = offerSlugSchema.safeParse(row.slug);
+    const categoryValue = offerCategorySchema.safeParse(row.published_category);
+    const content = offerSchema.safeParse(parseJson(row.published_data as string));
+    if (!slug.success || !categoryValue.success || !content.success || categoryValue.data !== content.data.category) continue;
+    offers.push({ id: String(row.id), slug: slug.data, category: categoryValue.data, content: content.data });
+  }
+  return offers;
+}
+
+export async function getPublishedHome(db: D1Database): Promise<PublishedHomeView> {
+  const page = await getPublishedPageView(db, 'home');
+  return { page: page.page, content: page.sections as HomePageContent, offers: await getPublishedOffers(db) };
+}
+
+export async function getPublishedAccessControl(db: D1Database): Promise<PublishedAccessControlView> {
+  const page = await getPublishedPageView(db, 'access-control');
+  return { page: page.page, content: page.sections as AccessControlPageContent, offers: await getPublishedOffers(db, 'access-control') };
+}
+
 export async function getPublishedHero(db: D1Database) {
   const page = await getPageView(db, 'home');
   const section = page.sections.find((item) => item.sectionKey === 'hero');
   if (!section) throw new ContentError('INFRASTRUCTURE', 'Published homepage hero is unavailable');
   const parsed = validateSectionData('home', 'hero', section.publishedData);
   if (!parsed.success) throw new ContentError('INFRASTRUCTURE', 'Published homepage hero is invalid');
-  return { page, hero: parsed.data };
+  return { page, hero: parsed.data as HeroContent };
 }
 
 export async function getDraftHero(db: D1Database) {
@@ -68,7 +114,7 @@ export async function getDraftHero(db: D1Database) {
   if (!section) throw new ContentError('INFRASTRUCTURE', 'Draft homepage hero is unavailable');
   const parsed = validateSectionData('home', 'hero', section.draftData);
   if (!parsed.success) throw new ContentError('INFRASTRUCTURE', 'Draft homepage hero is invalid');
-  return { page, hero: parsed.data };
+  return { page, hero: parsed.data as HeroContent };
 }
 
 function assertPageAndSection(slug: PageSlug, sectionKey: string, expectedRevision: number, data: unknown) {

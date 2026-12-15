@@ -1,0 +1,29 @@
+---
+import type { AccessSystemContent } from '../../content/schemas/contracts';
+import SectionHeading from '../shared/SectionHeading.astro';
+
+interface Props { content: AccessSystemContent; }
+const { content } = Astro.props;
+---
+
+<section class="system-section section-space" id="access-system" aria-labelledby="system-heading">
+  <div class="container"><SectionHeading id="system-heading" eyebrow={content.eyebrow} heading={content.heading} intro={content.intro} /><div class="system-grid"><div class="diagram-card" aria-label="Conceptual access control relationship diagram"><svg viewBox="0 0 640 300" role="img" aria-labelledby="diagram-title diagram-desc"><title id="diagram-title">Conceptual access control flow</title><desc id="diagram-desc">A credential is presented to a reader, permissions are verified by an access control unit, and the entrance responds.</desc><path class="diagram-path" d="M80 150h120m40 0h120m40 0h120" /><circle cx="64" cy="150" r="25" /><rect x="200" y="116" width="80" height="68" rx="6" /><rect x="360" y="106" width="110" height="88" rx="6" /><path d="M530 106v88m0-88 35 22v44l-35 22" /><path class="diagram-pulse" d="M103 150h81m120 0h45m118 0h50" /><text x="64" y="205" text-anchor="middle">Credential</text><text x="240" y="210" text-anchor="middle">Reader</text><text x="415" y="220" text-anchor="middle">Control unit</text><text x="565" y="220" text-anchor="middle">Door</text></svg></div><ol class="system-stages">{content.stages.map((stage, index) => <li><span>{String(index + 1).padStart(2, '0')}</span><div><h3 class="font-heading">{stage.title}</h3><p>{stage.description}</p></div></li>)}</ol></div></div>
+</section>
+
+<style>
+  .section-space { background: var(--color-neutral); padding: var(--section-space) 0; }
+  .system-grid { align-items: center; display: grid; gap: clamp(2rem, 7vw, 7rem); grid-template-columns: minmax(0, 1.2fr) minmax(15rem, .8fr); margin-top: 3.5rem; }
+  .diagram-card { background: var(--color-white); border: 1px solid var(--color-border); padding: clamp(1rem, 3vw, 2.5rem); }
+  svg { display: block; height: auto; width: 100%; }
+  svg text { fill: var(--color-supporting); font-family: Inter, sans-serif; font-size: 13px; }
+  svg circle, svg rect { fill: var(--color-light-blue); stroke: var(--color-blue); stroke-width: 2; }
+  svg path { fill: none; stroke: var(--color-graphite); stroke-linecap: round; stroke-linejoin: round; stroke-width: 2; }
+  svg .diagram-path { stroke: rgb(0 109 184 / 30%); stroke-dasharray: 4 8; stroke-width: 4; }
+  svg .diagram-pulse { stroke: var(--color-blue); stroke-width: 4; }
+  .system-stages { display: grid; gap: 1.2rem; list-style: none; margin: 0; padding: 0; }
+  .system-stages li { display: grid; gap: 1rem; grid-template-columns: 2.4rem 1fr; }
+  .system-stages li > span { align-items: center; border: 1px solid var(--color-blue); border-radius: 50%; color: var(--color-blue); display: flex; font-size: .7rem; font-weight: 700; height: 2.4rem; justify-content: center; width: 2.4rem; }
+  .system-stages h3 { font-size: 1rem; margin: .2rem 0 .35rem; }
+  .system-stages p { color: var(--color-supporting); line-height: 1.55; margin: 0; }
+  @media (max-width: 800px) { .system-grid { grid-template-columns: 1fr; } }
+</style>

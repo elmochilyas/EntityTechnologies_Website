@@ -1,10 +1,10 @@
 ---
-interface Props { eyebrow?: string; heading: string; intro?: string; align?: 'left' | 'center'; }
-const { eyebrow, heading, intro, align = 'left' } = Astro.props;
+interface Props { id?: string; eyebrow?: string; heading: string; intro?: string; align?: 'left' | 'center'; }
+const { id, eyebrow, heading, intro, align = 'left' } = Astro.props;
 ---
 <div class={`section-heading section-heading--${align}`}>
   {eyebrow && <p class="eyebrow">{eyebrow}</p>}
-  <h2 class="font-heading">{heading}</h2>
+  <h2 class="font-heading" id={id}>{heading}</h2>
   {intro && <p>{intro}</p>}
 </div>
 <style>

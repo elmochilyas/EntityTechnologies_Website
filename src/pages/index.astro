@@ -1,15 +1,23 @@
 ---
 import { env } from 'cloudflare:workers';
+import CapabilityStrip from '../components/shared/CapabilityStrip.astro';
+import Commitments from '../components/shared/Commitments.astro';
+import EditorialCta from '../components/shared/EditorialCta.astro';
+import EditorialSplit from '../components/shared/EditorialSplit.astro';
+import OfferGrid from '../components/shared/OfferGrid.astro';
+import OptionalGallery from '../components/shared/OptionalGallery.astro';
+import ServiceCards from '../components/shared/ServiceCards.astro';
+import Timeline from '../components/shared/Timeline.astro';
 import HomeHero from '../components/website/HomeHero.astro';
 import PublicLayout from '../layouts/PublicLayout.astro';
-import { ContentError, getPublishedHero } from '../server/content/repository';
+import { ContentError, getPublishedHome } from '../server/content/repository';
 import type { AppEnv } from '../server/db/types';
 
 export const prerender = false;
-let hero;
+let home;
 let unavailable = false;
 try {
-  ({ hero } = await getPublishedHero((env as unknown as AppEnv).DB));
+  home = await getPublishedHome((env as unknown as AppEnv).DB);
 } catch (error) {
   if (error instanceof ContentError) unavailable = true;
   else throw error;
@@ -17,19 +25,27 @@ try {
   Astro.response.headers.set('Cache-Control', 'no-store');
 }
 ---
+
 {unavailable ? (
   <PublicLayout title="Temporarily unavailable | Entity Technologies Ltd." description="The published website content is temporarily unavailable.">
     <section class="unavailable container"><p class="eyebrow">Temporarily unavailable</p><h1 class="font-heading">We’re preparing the published website.</h1><p>The content service is temporarily unavailable. Please try again shortly.</p></section>
   </PublicLayout>
-) : (
-  <PublicLayout title={hero ? 'Entity Technologies Ltd. | Access Control, Cloud & IT Infrastructure' : 'Entity Technologies Ltd.'} description={hero?.description ?? 'Technology solutions designed around your business.'} currentPath="/">
-    {hero && <HomeHero content={hero} />}
-    <section class="day-one-note container" id="services" aria-labelledby="services-heading"><p class="eyebrow">Day 1 foundation</p><h2 id="services-heading" class="font-heading">A clear foundation for what comes next.</h2><p>The shared navigation and typography-led hero are now connected to published content. Service page sections will be introduced in the next delivery phase with the same typed content contracts.</p></section>
+) : home ? (
+  <PublicLayout title={home.page.publishedSeo.title} description={home.page.publishedSeo.description} currentPath="/">
+    <HomeHero content={home.content.hero} />
+    <CapabilityStrip content={home.content.capabilities} />
+    <EditorialSplit id="about" eyebrow={home.content.about.eyebrow} heading={home.content.about.heading} paragraphs={home.content.about.paragraphs} attributes={home.content.about.attributes} image={home.content.about.image} imageAlt="Professional technology installation" imageFallback="Approved installation imagery pending" ctaLabel={home.content.about.ctaLabel} ctaHref="/#approach" />
+    <ServiceCards content={home.content.services} />
+    <OfferGrid content={home.content.offers} offers={home.offers} id="solutions" />
+    <Commitments content={home.content.why} />
+    <Timeline content={home.content.process} />
+    {home.content.industries.enabled && <OptionalGallery content={home.content.industries} />}
+    <EditorialCta content={home.content.cta} primaryHref="/contact" secondaryHref="/#approach" />
   </PublicLayout>
-)}
+) : null}
+
 <style>
-  .unavailable, .day-one-note { padding: 7rem 0; }
-  .unavailable h1, .day-one-note h2 { font-size: clamp(2rem, 5vw, 4rem); letter-spacing: -.05em; line-height: 1; max-width: 42rem; }
-  .unavailable p:last-child, .day-one-note p:last-child { color: var(--color-supporting); line-height: 1.7; max-width: 42rem; }
-  .day-one-note { border-top: 1px solid var(--color-border); }
+  .unavailable { padding: 7rem 0; }
+  .unavailable h1 { font-size: clamp(2rem, 5vw, 4rem); letter-spacing: -.05em; line-height: 1; max-width: 42rem; }
+  .unavailable p:last-child { color: var(--color-supporting); line-height: 1.7; max-width: 42rem; }
 </style>

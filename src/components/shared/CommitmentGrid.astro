@@ -1,0 +1,20 @@
+---
+import type { CommitmentsContent } from '../../content/schemas/contracts';
+import SectionHeading from './SectionHeading.astro';
+
+interface Props { content: Extract<CommitmentsContent, { enabled: true }>; }
+const { content } = Astro.props;
+---
+
+<section class="commitment-section section-space" aria-labelledby="commitment-section-heading"><div class="container"><SectionHeading id="commitment-section-heading" eyebrow={content.eyebrow} heading={content.heading} /><div class="commitment-grid">{content.items.map((item) => <article><span aria-hidden="true">+</span><h3 class="font-heading">{item.label}</h3><p>{item.description}</p></article>)}</div></div></section>
+
+<style>
+  .section-space { padding: var(--section-space) 0; }
+  .commitment-section { background: var(--color-neutral); }
+  .commitment-grid { display: grid; gap: 1rem; grid-template-columns: repeat(5, 1fr); margin-top: 3.5rem; }
+  article { border-top: 1px solid var(--color-border); padding-top: 1rem; }
+  article > span { color: var(--color-blue); font-size: 1.3rem; }
+  h3 { font-size: 1rem; margin: 1.2rem 0 .45rem; }
+  p { color: var(--color-supporting); line-height: 1.55; margin: 0; }
+  @media (max-width: 760px) { .commitment-grid { grid-template-columns: repeat(2, 1fr); } }
+</style>

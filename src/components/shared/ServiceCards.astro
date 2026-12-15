@@ -1,0 +1,29 @@
+---
+import Icon from './Icon.astro';
+import ResponsiveImage from './ResponsiveImage.astro';
+import SectionHeading from './SectionHeading.astro';
+import type { HomeServicesContent } from '../../content/schemas/contracts';
+
+interface Props { content: HomeServicesContent; }
+const { content } = Astro.props;
+const destinations = { 'access-control': '/access-control', 'cloud-solutions': '/cloud-solutions', 'it-infrastructure': '/it-infrastructure' } as const;
+---
+
+<section class="services-section section-space" id="services" aria-labelledby="services-heading">
+  <div class="container"><SectionHeading id="services-heading" eyebrow={content.eyebrow} heading={content.heading} intro={content.intro} />
+    <div class="service-grid">
+      {content.items.map((item) => <article class="service-card"><ResponsiveImage image={item.image} alt={item.visualLabel} width={720} height={520} fallbackLabel={`${item.label} visual pending`} /><div class="service-card__body"><p class="eyebrow">{item.label}</p><h3 class="font-heading">{item.benefit}</h3><p>{item.description}</p><a class="text-link" href={destinations[item.id]}>{item.ctaLabel}<Icon name="arrow-up-right" size={15} /></a></div></article>)}
+    </div>
+  </div>
+</section>
+
+<style>
+  .section-space { padding: var(--section-space) 0; }
+  .service-grid { display: grid; gap: 1rem; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 3.5rem; }
+  .service-card { border: 1px solid var(--color-border); min-width: 0; }
+  .service-card__body { padding: 1.25rem; }
+  .service-card h3 { font-size: clamp(1.25rem, 2vw, 1.8rem); letter-spacing: -.04em; line-height: 1.05; margin: .55rem 0 .75rem; }
+  .service-card p:not(.eyebrow) { color: var(--color-supporting); line-height: 1.6; margin: 0 0 1rem; }
+  .text-link { align-items: center; color: var(--color-blue); display: inline-flex; font-size: .78rem; font-weight: 700; gap: .35rem; text-decoration: none; }
+  @media (max-width: 800px) { .service-grid { grid-template-columns: 1fr; } }
+</style>

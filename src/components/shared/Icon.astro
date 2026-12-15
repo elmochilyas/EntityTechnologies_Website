@@ -1,13 +1,13 @@
 ---
-import { ArrowUpRight, Menu, X } from 'lucide';
+import { ArrowUpRight, Cable, Camera, Cloud, DoorOpen, KeyRound, Layers, Mail, Menu, Network, Settings2, ShieldCheck, Wifi, X } from 'lucide';
 
-type IconName = 'arrow-up-right' | 'menu' | 'x';
+export type IconName = 'arrow-up-right' | 'menu' | 'x' | 'door-open' | 'cloud' | 'mail' | 'network' | 'cable' | 'wifi' | 'camera' | 'key-round' | 'shield-check' | 'layers' | 'settings-2';
 interface Props { name: IconName; size?: number; strokeWidth?: number; label?: string; }
 const { name, size = 18, strokeWidth = 1.8, label } = Astro.props;
-const icons = { 'arrow-up-right': ArrowUpRight, menu: Menu, x: X } as const;
+const icons = { 'arrow-up-right': ArrowUpRight, menu: Menu, x: X, 'door-open': DoorOpen, cloud: Cloud, mail: Mail, network: Network, cable: Cable, wifi: Wifi, camera: Camera, 'key-round': KeyRound, 'shield-check': ShieldCheck, layers: Layers, 'settings-2': Settings2 } as const;
 const icon = icons[name] as ReadonlyArray<readonly [string, Record<string, string>]>;
 ---
 
 <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width={strokeWidth} stroke-linecap="round" stroke-linejoin="round" aria-hidden={label ? undefined : 'true'} aria-label={label} role={label ? 'img' : undefined}>
-  {icon.map(([element, attributes]) => element === 'path' ? <path {...attributes} /> : null)}
+  {icon.map(([element, attributes]) => element === 'path' ? <path {...attributes} /> : element === 'line' ? <line {...attributes} /> : element === 'circle' ? <circle {...attributes} /> : element === 'polyline' ? <polyline {...attributes} /> : element === 'rect' ? <rect {...attributes} /> : element === 'polygon' ? <polygon {...attributes} /> : null)}
 </svg>

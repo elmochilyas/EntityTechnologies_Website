@@ -1,0 +1,49 @@
+---
+import Button from './Button.astro';
+import ResponsiveImage from './ResponsiveImage.astro';
+import type { ImageReference } from '../../content/schemas/contracts';
+
+interface Props {
+  id?: string;
+  eyebrow: string;
+  heading: string;
+  paragraphs: string[];
+  bullets?: string[];
+  attributes?: Array<{ label: string; description: string }>;
+  image: ImageReference | null;
+  imageAlt: string;
+  imageFallback: string;
+  ctaLabel: string;
+  ctaHref: string;
+  reverse?: boolean;
+}
+const { id, eyebrow, heading, paragraphs, bullets = [], attributes = [], image, imageAlt, imageFallback, ctaLabel, ctaHref, reverse = false } = Astro.props;
+---
+
+<section id={id} class:list={{ 'editorial-split': true, 'editorial-split--reverse': reverse }} class="section-space" aria-labelledby="editorial-split-heading">
+  <div class="container editorial-split__grid">
+    <div class="editorial-split__visual"><ResponsiveImage image={image} alt={imageAlt} width={900} height={720} fallbackLabel={imageFallback} /></div>
+    <div class="editorial-split__copy"><p class="eyebrow">{eyebrow}</p><h2 class="font-heading" id="editorial-split-heading">{heading}</h2>{paragraphs.map((paragraph) => <p class="body-copy">{paragraph}</p>)}{bullets.length > 0 && <ul class="editorial-split__bullets">{bullets.map((bullet) => <li>{bullet}</li>)}</ul>}{attributes.length > 0 && <div class="editorial-split__attributes">{attributes.map((attribute) => <div><strong>{attribute.label}</strong><span>{attribute.description}</span></div>)}</div>}<Button href={ctaHref}>{ctaLabel}</Button></div>
+  </div>
+</section>
+
+<style>
+  .section-space { padding: var(--section-space) 0; }
+  .editorial-split { background: var(--color-neutral); }
+  .editorial-split__grid { align-items: center; display: grid; gap: clamp(2rem, 8vw, 8rem); grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .editorial-split__grid > * { min-width: 0; }
+  .editorial-split--reverse .editorial-split__visual { order: 2; }
+  .editorial-split__visual { min-height: 20rem; }
+  .editorial-split__visual :global(.image-fallback) { min-height: 27rem; }
+  h2 { font-size: clamp(2rem, 4vw, 3.5rem); letter-spacing: -.055em; line-height: 1; margin: .7rem 0 1.2rem; max-width: 34rem; }
+  .body-copy { color: var(--color-supporting); line-height: 1.7; margin: 0 0 .8rem; max-width: 38rem; }
+  .editorial-split__bullets { display: grid; gap: .55rem; list-style: none; margin: 1.35rem 0 1.6rem; padding: 0; }
+  .editorial-split__bullets li { color: var(--color-supporting); padding-left: 1.2rem; position: relative; }
+  .editorial-split__bullets li::before { background: var(--color-blue); border-radius: 50%; content: ''; height: 6px; left: 0; position: absolute; top: .55rem; width: 6px; }
+  .editorial-split__attributes { display: grid; gap: .7rem; grid-template-columns: repeat(3, 1fr); margin: 1.7rem 0 1.8rem; }
+  .editorial-split__attributes div { border-top: 1px solid var(--color-border); padding-top: .65rem; }
+  .editorial-split__attributes strong, .editorial-split__attributes span { display: block; }
+  .editorial-split__attributes strong { font-size: .82rem; }
+  .editorial-split__attributes span { color: var(--color-supporting); font-size: .72rem; line-height: 1.45; margin-top: .35rem; }
+  @media (max-width: 760px) { .editorial-split__grid { gap: 2rem; grid-template-columns: minmax(0, 1fr); } .editorial-split--reverse .editorial-split__visual { order: 0; } .editorial-split__attributes { grid-template-columns: 1fr; } }
+</style>

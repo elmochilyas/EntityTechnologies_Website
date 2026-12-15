@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ContentError, discardDraft, getDraftHero, getPublishedHero, publishPage, saveSectionDraft } from '../src/server/content/repository';
+import { ContentError, discardDraft, getDraftHero, getPublishedHero, getPublishedOffers, publishPage, saveSectionDraft } from '../src/server/content/repository';
 import { createSqliteD1 } from './helpers/sqlite-d1';
 import { homeHeroDefaults } from '../src/content/schemas/contracts';
 
@@ -44,5 +44,17 @@ describe('draft and publication service', () => {
     await discardDraft(adapter, { slug: 'home', expectedRevision: draft.revision, actor: 'test@example.invalid' });
     expect((await getDraftHero(adapter)).hero.lines).toEqual(changed.lines);
     expect((await getPublishedHero(adapter)).hero.lines).toEqual(changed.lines);
+  });
+
+  it('only returns valid published offers and filters by service category', async () => {
+    const { adapter, database } = createSqliteD1();
+    const offer = JSON.stringify({
+      name: 'Approved access offer', headline: 'A considered access approach', category: 'access-control', summary: 'A published test offer.', description: 'A published test offer for repository filtering.', inclusions: ['Assessment'], image: null, ctaLabel: 'Discuss this offer', featured: true, position: 1,
+    });
+    database.prepare("INSERT INTO offers (id, slug, draft_data, published_data, published_category, published_featured, published_position, status, created_at, updated_at, published_at) VALUES (?, ?, ?, ?, ?, ?, ?, 'published', ?, ?, ?)").run('offer-1', 'approved-access-offer', offer, offer, 'access-control', 1, 1, new Date().toISOString(), new Date().toISOString(), new Date().toISOString());
+    database.prepare("INSERT INTO offers (id, slug, draft_data, published_category, status, created_at, updated_at) VALUES (?, ?, ?, ?, 'draft', ?, ?)").run('offer-2', 'draft-cloud-offer', offer.replace('access-control', 'cloud-solutions'), 'cloud-solutions', new Date().toISOString(), new Date().toISOString());
+    expect((await getPublishedOffers(adapter)).map((item) => item.slug)).toEqual(['approved-access-offer']);
+    expect((await getPublishedOffers(adapter, 'cloud-solutions')).map((item) => item.slug)).toEqual([]);
+    expect((await getPublishedOffers(adapter, 'access-control')).map((item) => item.category)).toEqual(['access-control']);
   });
 });

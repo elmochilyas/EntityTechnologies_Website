@@ -1,0 +1,24 @@
+---
+import ResponsiveImage from './ResponsiveImage.astro';
+import SectionHeading from './SectionHeading.astro';
+import type { EnvironmentsContent, IndustriesContent } from '../../content/schemas/contracts';
+
+type EnabledGallery = Extract<IndustriesContent | EnvironmentsContent, { enabled: true }>;
+interface Props { content: EnabledGallery; }
+const { content } = Astro.props;
+---
+
+<section class="gallery-section section-space" aria-labelledby="gallery-heading">
+  <div class="container"><SectionHeading eyebrow={content.eyebrow} heading={content.heading} /><div class="gallery-grid" id="gallery-heading">{content.items.map((item) => <figure><ResponsiveImage image={item.image} alt={item.label} width={620} height={480} fallbackLabel="Approved environment imagery pending" /><figcaption><strong>{item.label}</strong><span>{item.caption}</span></figcaption></figure>)}</div></div>
+</section>
+
+<style>
+  .section-space { padding: var(--section-space) 0; }
+  .gallery-section { background: var(--color-neutral); }
+  .gallery-grid { display: grid; gap: 1rem; grid-template-columns: repeat(4, 1fr); margin-top: 3rem; }
+  figure { margin: 0; min-width: 0; }
+  figure :global(.image-fallback) { min-height: 12rem; }
+  figcaption { background: var(--color-white); border: 1px solid var(--color-border); border-top: 0; display: grid; gap: .3rem; padding: .75rem; }
+  figcaption span { color: var(--color-supporting); font-size: .75rem; line-height: 1.45; }
+  @media (max-width: 760px) { .gallery-grid { grid-template-columns: repeat(2, 1fr); } }
+</style>

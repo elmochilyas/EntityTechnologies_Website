@@ -1,0 +1,48 @@
+---
+import Button from './Button.astro';
+import ResponsiveImage from './ResponsiveImage.astro';
+import SectionHeading from './SectionHeading.astro';
+import type { OfferHeaderContent } from '../../content/schemas/contracts';
+import type { PublishedOffer } from '../../server/db/types';
+
+interface Props { content: OfferHeaderContent; offers: PublishedOffer[]; id?: string; }
+const { content, offers, id = 'solutions' } = Astro.props;
+const offerHref = (offer: PublishedOffer) => `/contact?service=${encodeURIComponent(offer.category)}&offer=${encodeURIComponent(offer.slug)}`;
+---
+
+<section class="offer-section section-space" id={id} aria-labelledby="offer-heading">
+  <div class="container">
+    <SectionHeading id="offer-heading" eyebrow={content.eyebrow} heading={content.heading} intro={content.intro} />
+    {offers.length === 0 ? (
+      <div class="offer-empty"><p>{content.emptyState}</p><Button href="/contact">{content.emptyStateCtaLabel}</Button></div>
+    ) : (
+      <div class:list={{ 'offer-grid': true, 'offer-grid--many': offers.length >= 3 }}>
+        {offers.map((offer, index) => (
+          <article class:list={{ 'offer-card': true, 'offer-card--featured': index === 0 && offers.length >= 3 }}>
+            <ResponsiveImage image={offer.content.image} alt={offer.content.name} width={900} height={620} fallbackLabel="Approved offer imagery pending" />
+            <div class="offer-card__body"><p class="eyebrow">{offer.content.category.replaceAll('-', ' ')}</p><h3 class="font-heading">{offer.content.headline}</h3><p>{offer.content.summary}</p><ul>{offer.content.inclusions.slice(0, 4).map((item) => <li>{item}</li>)}</ul><a class="text-link" href={offerHref(offer)}>{offer.content.ctaLabel}<span aria-hidden="true">↗</span></a></div>
+          </article>
+        ))}
+      </div>
+    )}
+  </div>
+</section>
+
+<style>
+  .section-space { padding: var(--section-space) 0; }
+  .offer-grid { display: grid; gap: 1rem; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 3.5rem; }
+  .offer-grid--many { grid-template-columns: minmax(0, 1.3fr) minmax(0, .7fr); }
+  .offer-grid--many .offer-card:first-child { grid-row: span 2; }
+  .offer-card { background: var(--color-neutral); border: 1px solid var(--color-border); display: grid; grid-template-rows: auto 1fr; min-width: 0; }
+  .offer-grid--many .offer-card:not(:first-child) { grid-template-columns: minmax(8rem, .8fr) 1.2fr; grid-template-rows: 1fr; }
+  .offer-card__body { padding: clamp(1rem, 2vw, 1.6rem); }
+  .offer-card h3 { font-size: clamp(1.25rem, 2.2vw, 2rem); letter-spacing: -.04em; line-height: 1.02; margin: .55rem 0 .75rem; }
+  .offer-card p:not(.eyebrow) { color: var(--color-supporting); line-height: 1.6; margin: 0; }
+  .offer-card ul { color: var(--color-supporting); display: grid; gap: .35rem; list-style: none; margin: 1rem 0 1.2rem; padding: 0; }
+  .offer-card li::before { color: var(--color-blue); content: '—'; margin-right: .45rem; }
+  .text-link { color: var(--color-blue); font-size: .78rem; font-weight: 700; text-decoration: none; }
+  .text-link span { margin-left: .35rem; }
+  .offer-empty { align-items: center; background: var(--color-neutral); border: 1px solid var(--color-border); display: flex; gap: 2rem; justify-content: space-between; margin-top: 3.5rem; padding: clamp(1.5rem, 3vw, 2.5rem); }
+  .offer-empty p { color: var(--color-supporting); line-height: 1.6; margin: 0; max-width: 42rem; }
+  @media (max-width: 720px) { .offer-grid, .offer-grid--many { grid-template-columns: 1fr; } .offer-grid--many .offer-card:first-child { grid-row: auto; } .offer-grid--many .offer-card:not(:first-child) { grid-template-columns: 1fr; grid-template-rows: auto 1fr; } .offer-empty { align-items: flex-start; flex-direction: column; } }
+</style>

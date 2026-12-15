@@ -1,4 +1,4 @@
-import type { PageSlug, SeoMetadata, SectionKey } from '../../content/schemas/contracts';
+import type { AccessControlPageContent, HomePageContent, OfferCategory, OfferContent, PageSlug, SeoMetadata, SectionKey } from '../../content/schemas/contracts';
 
 export interface AppEnv {
   DB: D1Database;
@@ -38,6 +38,30 @@ export interface StoredSection {
 export interface PageView {
   page: StoredPage;
   sections: StoredSection[];
+}
+
+export interface PublishedPageView {
+  page: StoredPage;
+  sections: Record<string, unknown>;
+}
+
+export interface PublishedOffer {
+  id: string;
+  slug: string;
+  category: OfferCategory;
+  content: OfferContent;
+}
+
+export interface PublishedHomeView {
+  page: StoredPage;
+  content: HomePageContent;
+  offers: PublishedOffer[];
+}
+
+export interface PublishedAccessControlView {
+  page: StoredPage;
+  content: AccessControlPageContent;
+  offers: PublishedOffer[];
 }
 
 export type MutationResult =

@@ -14,11 +14,11 @@ Status conventions: `[ ]` not done; `[x]` done only with evidence in log. Add `I
 - [x] D1-GATE P0 Build/check/tests pass and vertical slice works; commit/evidence. **Do not build five hardcoded pages before this.**
 
 ## Day 2 — Home and Access Control (16 Dec)
-- [ ] D2-01 P0 Implement Home all sections with typed published content; three deliberate hero lines, no image, capability strip, about, service cards, offers data reader, verified structural counters, process, optional gallery, CTA. (US01/05)
-- [ ] D2-02 P0 Implement Access Control sections; 4 capabilities, conceptual SVG + visible explanation, optional environments, offer, process, FAQ, CTA; merge repetition if needed. (US02)
-- [ ] D2-03 P0 Build reusable FAQ, timeline, service/offer feature, image and contact CTA components; wire all existing route/anchor targets correctly; avoid duplicate markup. (03/11)
-- [ ] D2-04 P0 Replace mock logo, CDN fonts/icons/styles; use approved local licensed assets, inventory missing images and owner requests. No external hotlink. (11)
-- [ ] D2-GATE P0 Desktop/mobile home/access smoke, no JS-required core text, no placeholder contact info; compare screenshots, check/build, commit.
+- [x] D2-01 P0 Implement Home all sections with typed published content; three deliberate hero lines, no image, capability strip, about, service cards, offers data reader, verified structural counters, process, optional gallery, CTA. (US01/05) Evidence: `src/pages/index.astro`, typed section registry/contracts, safe local seed, and Home E2E assertions.
+- [x] D2-02 P0 Implement Access Control sections; 4 capabilities, conceptual SVG + visible explanation, optional environments, offer, process, FAQ, CTA; merge repetition if needed. (US02) Evidence: `src/pages/access-control.astro`, `src/components/access/SystemDiagram.astro`, safe local seed, and Access Control E2E assertions.
+- [x] D2-03 P0 Build reusable FAQ, timeline, service/offer feature, image and contact CTA components; wire all existing route/anchor targets correctly; avoid duplicate markup. (03/11) Evidence: shared `src/components/shared/` primitives and route/anchor/browser checks.
+- [x] D2-04 P0 Replace mock logo, CDN fonts/icons/styles; use approved local licensed assets, inventory missing images and owner requests. No external hotlink. (11) Evidence: supplied local logo in `public/brand/`, inline Lucide icons, system font fallback pending licensed files, and `docs/ASSET-IMPLEMENTATION-INVENTORY.md`; no production remote asset references.
+- [x] D2-GATE P0 Desktop/mobile home/access smoke, no JS-required core text, no placeholder contact info; compare screenshots, check/build, commit. Evidence: `npm run test:e2e` 15/15 across 1440/1024/768/390/360, `npm run check` 0 errors, `npm run lint`, `npm test` 14/14, `npm run build`, and inspected Home/Access screenshots under `test-results/`.
 
 ## Day 3 — Cloud, infrastructure, contact UI (17 Dec)
 - [ ] D3-01 P0 Implement Cloud Solutions: 5 capabilities in HTML, accessible tabs/details or static fallback, conceptual ecosystem, offer, process and FAQ. (US03)
