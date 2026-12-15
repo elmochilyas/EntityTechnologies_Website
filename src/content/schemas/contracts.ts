@@ -423,6 +423,9 @@ export const locationSchema = z.union([
 ]);
 export type LocationContent = z.infer<typeof locationSchema>;
 
+const approvedSocialHosts = new Set(['linkedin.com', 'www.linkedin.com', 'facebook.com', 'www.facebook.com', 'instagram.com', 'www.instagram.com', 'youtube.com', 'www.youtube.com', 'x.com', 'www.x.com', 'twitter.com', 'www.twitter.com']);
+const socialUrlSchema = z.string().trim().url().refine((value) => { try { const url = new URL(value); return url.protocol === 'https:' && approvedSocialHosts.has(url.hostname.toLowerCase()); } catch { return false; } }, 'Use an approved HTTPS social host');
+
 export const companySettingsSchema = z.object({
   displayName: plainText('Company display name', 120),
   description: plainText('Company description', 600).optional(),
@@ -433,6 +436,10 @@ export const companySettingsSchema = z.object({
   address: z.object({
     lines: z.array(plainText('Address line', 120)).min(1).max(5),
   }).strict().optional(),
+  socialLinks: z.array(z.object({
+    label: plainText('Social link label', 40),
+    url: socialUrlSchema,
+  }).strict()).max(6).optional(),
 }).strict();
 export type CompanySettings = z.infer<typeof companySettingsSchema>;
 
@@ -473,6 +480,7 @@ export const offerSchema = z.object({
   inclusions: z.array(plainText('Offer inclusion', 120)).min(1).max(12),
   image: nullableImageRefSchema,
   ctaLabel: plainText('Offer CTA label', 40),
+  priceText: plainText('Price text', 120).optional(),
   featured: z.boolean(),
   position: z.number().int().nonnegative().max(99),
 }).strict();

@@ -1,0 +1,14 @@
+---
+import { env } from 'cloudflare:workers';
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import OfferEditor from '../../../components/admin/OfferEditor.astro';
+import { requireAdmin } from '../../../server/auth/require-admin';
+import { getOffer } from '../../../server/admin/repository';
+import type { AppEnv } from '../../../server/db/types';
+
+export const prerender = false;
+const appEnv = env as unknown as AppEnv;
+const identity = await requireAdmin(Astro.request, appEnv);
+const offer = await getOffer(appEnv.DB, Astro.params.id ?? '');
+---
+<AdminLayout title="Edit offer" active="offers" identity={identity} revision={offer.revision}><OfferEditor offer={offer} /></AdminLayout>

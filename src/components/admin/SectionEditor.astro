@@ -1,0 +1,135 @@
+---
+interface Props {
+  slug: string;
+  sectionKey: string;
+  title: string;
+  description: string;
+  data: Record<string, unknown>;
+  revision: number;
+}
+
+const { slug, sectionKey, title, description, data, revision } = Astro.props;
+
+const labels: Record<string, string> = {
+  eyebrow: 'Eyebrow', heading: 'Heading', description: 'Description', intro: 'Introduction',
+  primaryCtaLabel: 'Primary CTA label', secondaryCtaLabel: 'Secondary CTA label', ctaLabel: 'CTA label',
+  lines: 'Headline lines', paragraphs: 'Paragraphs', bullets: 'Key points', items: 'Items', stages: 'Stages',
+  attributes: 'Attributes', counters: 'Statistics', commitments: 'Commitments', image: 'Image reference',
+  enabled: 'Show this optional section', question: 'Question', answer: 'Answer', title: 'Title', label: 'Label',
+  benefit: 'Benefit headline', visualLabel: 'Visual label', id: 'Fixed identifier', number: 'Stage number',
+  directPanelEyebrow: 'Direct panel eyebrow', directPanelHeading: 'Direct panel heading',
+  directPanelDescription: 'Direct panel description', unavailableMessage: 'Unavailable message',
+};
+const maxLengths: Record<string, number> = { eyebrow: 60, heading: 120, description: 600, intro: 600, primaryCtaLabel: 40, secondaryCtaLabel: 40, ctaLabel: 40, question: 180, answer: 1000, title: 140, label: 80, benefit: 160, visualLabel: 80, paragraphs: 600, bullets: 160 };
+const icons = ['door-open', 'cloud', 'mail', 'network', 'cable', 'wifi', 'camera', 'key-round', 'shield-check', 'layers', 'settings-2'];
+
+const escape = (value: unknown) => String(value ?? '').replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character] ?? character);
+const human = (key: string) => labels[key] ?? key.replace(/[-_]/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/^./, (value) => value.toUpperCase());
+const input = (key: string, value: unknown, path: string, relative = false) => {
+  const max = maxLengths[key];
+  const attr = relative ? `data-relative="${escape(path)}"` : `data-path="${escape(path)}"`;
+  const readonly = key === 'id' ? ' readonly aria-readonly="true"' : '';
+  const select = key === 'icon';
+  if (select) return `<label class="field"><span>${human(key)} <small>Fixed icon choice</small></span><select ${attr}${readonly}>${icons.map((icon) => `<option value="${icon}"${icon === value ? ' selected' : ''}>${human(icon)}</option>`).join('')}</select></label>`;
+  if (key === 'number') return `<label class="field"><span>${human(key)} <small>Fixed stage position</small></span><input ${attr} value="${escape(value)}" maxlength="2" readonly /></label>`;
+  const multiline = ['description', 'intro', 'paragraph', 'answer', 'caption'].some((part) => key.toLowerCase().includes(part));
+  return `<label class="field"><span>${human(key)}${max ? ` <small>0/${max}</small>` : ''}</span>${multiline ? `<textarea ${attr} maxlength="${max ?? 1000}" rows="4">${escape(value)}</textarea>` : `<input ${attr} value="${escape(value)}" maxlength="${max ?? 180}"${key === 'id' ? ' readonly' : ''} />`}</label>`;
+};
+
+const imageFields = (value: unknown, path: string, relative = false) => {
+  const image = value && typeof value === 'object' ? value as Record<string, unknown> : {};
+  const prefix = relative ? 'data-relative' : 'data-path';
+  const join = (suffix: string) => `${path}.${suffix}`;
+  return `<fieldset class="image-fields"><legend>Image reference</legend><p class="field-help">Only an approved media identifier can be saved. The media picker is part of the Day 5 library.</p><label class="field"><span>Media identifier</span><input ${prefix}="${escape(join('mediaId'))}" value="${escape(image.mediaId)}" placeholder="No approved media selected" /></label><label class="field"><span>Alternative text override</span><input ${prefix}="${escape(join('altOverride'))}" value="${escape(image.altOverride)}" maxlength="200" /></label><label class="check-field"><input type="checkbox" ${prefix}="${escape(join('decorative'))}"${image.decorative === true ? ' checked' : ''} /> <span>Decorative image</span></label></fieldset>`;
+};
+
+const renderValue = (key: string, value: unknown, path: string, relative = false): string => {
+  if (key === 'image') return imageFields(value, path, relative);
+  if (key === 'enabled') return `<label class="check-field"><input type="checkbox" ${relative ? 'data-relative' : 'data-path'}="${escape(path)}"${value === true ? ' checked' : ''} /> <span>${human(key)}</span></label>`;
+  if (typeof value === 'boolean') return `<label class="check-field"><input type="checkbox" ${relative ? 'data-relative' : 'data-path'}="${escape(path)}"${value ? ' checked' : ''} /> <span>${human(key)}</span></label>`;
+  if (typeof value === 'string' || typeof value === 'number') return input(key, value, path, relative);
+  if (Array.isArray(value)) {
+    const simple = value.every((item) => typeof item === 'string');
+    if (relative && simple) return `<div class="inline-list"><span class="inline-list-label">${human(key)}</span>${value.map((item, index) => `<label class="field"><span>${human(key)} ${index + 1}</span><textarea data-relative="${escape(`${path}.${index}`)}" maxlength="${maxLengths[key] ?? 240}" rows="2">${escape(item)}</textarea></label>`).join('')}</div>`;
+    const arrayPath = relative ? path : path;
+    const controls = value.map((item, index) => simple
+      ? `<div class="repeat-row" data-repeat-row><label class="field"><span>${human(key)} ${index + 1}</span><input data-relative="" data-array-index="${index}" value="${escape(item)}" maxlength="${maxLengths[key] ?? 240}" /></label>${key === 'items' && sectionKey === 'faq' ? `<button type="button" class="icon-button" data-remove-item aria-label="Remove item">Remove</button>` : ''}</div>`
+      : `<div class="repeat-row" data-repeat-row>${Object.entries(item as Record<string, unknown>).map(([childKey, childValue]) => renderValue(childKey, childValue, childKey, true)).join('')}<div class="repeat-actions"><button type="button" class="icon-button" data-move-up>Move up</button><button type="button" class="icon-button" data-move-down>Move down</button>${key === 'items' && sectionKey === 'faq' ? `<button type="button" class="icon-button" data-remove-item>Remove</button>` : ''}</div></div>`).join('');
+    const canAdd = key === 'items' && sectionKey === 'faq';
+    return `<fieldset class="repeater" data-array-path="${escape(arrayPath)}" data-simple="${simple ? 'true' : 'false'}"><legend>${human(key)} <small>${value.length} current</small></legend>${controls}${canAdd ? '<button type="button" class="button button--secondary add-item">Add question</button>' : '<p class="field-help">Fixed collection: identifiers and positions are code-owned.</p>'}</fieldset>`;
+  }
+  return '';
+};
+
+const rendered = Object.entries(data).map(([key, value]) => renderValue(key, value, key)).join('');
+---
+<form class="section-editor-form" data-editor-form data-slug={slug} data-section-key={sectionKey} data-revision={revision} data-initial={JSON.stringify(data)}>
+  <div class="section-editor-heading"><div><p class="eyebrow">Structured content</p><h2 class="font-heading">{title}</h2><p>{description}</p></div><span class="saved-state" data-saved-state>Saved draft</span></div>
+  <div class="field-list" set:html={rendered}></div>
+  <div class="editor-action-bar"><p class="editor-feedback" data-editor-feedback role="status" aria-live="polite"></p><div><a class="button button--secondary" href={`/admin/preview/${slug}`}>Preview saved draft</a><button class="button button--primary" type="submit">Save draft</button></div></div>
+</form>
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-editor-form]');
+  if (form) {
+    const feedback = form.querySelector<HTMLElement>('[data-editor-feedback]');
+    const saved = form.querySelector<HTMLElement>('[data-saved-state]');
+    const initial = JSON.parse(form.dataset.initial ?? '{}') as Record<string, unknown>;
+    let baseline = JSON.stringify(initial);
+    let busy = false;
+    const setPath = (target: Record<string, unknown>, path: string, value: unknown) => {
+      const parts = path.split('.'); let cursor: Record<string, unknown> = target;
+      parts.forEach((part, index) => { if (index === parts.length - 1) cursor[part] = value; else { if (!cursor[part] || typeof cursor[part] !== 'object') cursor[part] = {}; cursor = cursor[part] as Record<string, unknown>; } });
+    };
+    const controlValue = (element: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement) => element instanceof HTMLInputElement && element.type === 'checkbox' ? element.checked : element.value;
+    const readData = () => {
+      const data = JSON.parse(JSON.stringify(initial)) as Record<string, unknown>;
+      form.querySelectorAll<HTMLElement>('[data-array-path]').forEach((group) => {
+        const path = group.dataset.arrayPath ?? '';
+        const rows = [...group.querySelectorAll<HTMLElement>('[data-repeat-row]')];
+        const simple = group.dataset.simple === 'true';
+        const value = rows.map((row) => { if (simple) return controlValue(row.querySelector<HTMLInputElement>('[data-relative=""]')!); const item: Record<string, unknown> = {}; row.querySelectorAll<HTMLElement>('[data-relative]').forEach((control) => { const relative = control.dataset.relative; if (relative) setPath(item, relative, controlValue(control as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement)); }); return item; });
+        setPath(data, path, value);
+      });
+      form.querySelectorAll<HTMLElement>('[data-path]').forEach((control) => { const path = control.dataset.path; if (!path || control.closest('[data-repeat-row]')) return; setPath(data, path, controlValue(control as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement)); });
+      form.querySelectorAll<HTMLElement>('[data-image-root]').forEach((group) => { void group; });
+      const normaliseImages = (value: unknown): unknown => { if (Array.isArray(value)) return value.map(normaliseImages); if (!value || typeof value !== 'object') return value; const object = value as Record<string, unknown>; if ('mediaId' in object && object.mediaId === '') return null; return Object.fromEntries(Object.entries(object).map(([key, child]) => [key, normaliseImages(child)])); };
+      return normaliseImages(data) as Record<string, unknown>;
+    };
+    const dirty = () => JSON.stringify(readData()) !== baseline;
+    const markDirty = () => { if (saved) saved.textContent = 'Unsaved changes'; };
+    form.addEventListener('input', markDirty);
+    form.addEventListener('change', markDirty);
+    window.addEventListener('beforeunload', (event) => { if (dirty()) { event.preventDefault(); event.returnValue = ''; } });
+    form.querySelectorAll<HTMLButtonElement>('[data-remove-item]').forEach((button) => button.addEventListener('click', () => { button.closest('[data-repeat-row]')?.remove(); markDirty(); }));
+    form.querySelectorAll<HTMLButtonElement>('[data-move-up]').forEach((button) => button.addEventListener('click', () => { const row = button.closest<HTMLElement>('[data-repeat-row]'); if (row?.previousElementSibling) row.parentElement?.insertBefore(row, row.previousElementSibling); markDirty(); }));
+    form.querySelectorAll<HTMLButtonElement>('[data-move-down]').forEach((button) => button.addEventListener('click', () => { const row = button.closest<HTMLElement>('[data-repeat-row]'); if (row?.nextElementSibling) row.parentElement?.insertBefore(row.nextElementSibling, row); markDirty(); }));
+    form.querySelectorAll<HTMLButtonElement>('.add-item').forEach((button) => button.addEventListener('click', () => { const group = button.closest<HTMLElement>('[data-array-path]'); if (!group) return; const row = document.createElement('div'); row.className = 'repeat-row'; row.dataset.repeatRow = ''; row.innerHTML = '<label class="field"><span>Fixed identifier</span><input data-relative="id" value="question-' + Date.now() + '" readonly /></label><label class="field"><span>Question</span><input data-relative="question" maxlength="180" /></label><label class="field"><span>Answer</span><textarea data-relative="answer" maxlength="1000" rows="4"></textarea></label><div class="repeat-actions"><button type="button" class="icon-button" data-remove-item>Remove</button></div>'; row.querySelector('[data-remove-item]')?.addEventListener('click', () => { row.remove(); markDirty(); }); group.insertBefore(row, button); markDirty(); }));
+    form.addEventListener('submit', async (event) => { event.preventDefault(); if (busy) return; busy = true; if (feedback) feedback.textContent = 'Saving draft…'; try { const response = await fetch(`/api/admin/pages/${form.dataset.slug}/sections/${form.dataset.sectionKey}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json', Origin: window.location.origin }, body: JSON.stringify({ expectedRevision: Number(form.dataset.revision), data: readData() }) }); const result = await response.json() as { ok: boolean; data?: { revision?: number }; error?: { message?: string } }; if (!response.ok || !result.ok) throw new Error(result.error?.message ?? 'The draft could not be saved.'); if (result.data?.revision !== undefined) form.dataset.revision = String(result.data.revision); baseline = JSON.stringify(readData()); if (saved) saved.textContent = 'Saved draft'; if (feedback) feedback.textContent = 'Draft saved.'; } catch (error) { if (feedback) feedback.textContent = error instanceof Error ? error.message : 'The draft could not be saved.'; if (saved) saved.textContent = 'Save failed'; } finally { busy = false; } });
+    document.querySelectorAll<HTMLAnchorElement>('[data-section-link]').forEach((link) => link.addEventListener('click', (event) => { if (dirty() && !window.confirm('You have unsaved changes. Leave this section and discard them?')) event.preventDefault(); }));
+  }
+</script>
+<style>
+  .section-editor-form { background: var(--color-white); border: 1px solid var(--color-border); border-radius: var(--radius-card); overflow: hidden; }
+  .section-editor-heading { align-items: flex-start; border-bottom: 1px solid var(--color-border); display: flex; gap: 1rem; justify-content: space-between; padding: 1.5rem; }
+  .section-editor-heading h2 { font-size: clamp(1.5rem, 3vw, 2.3rem); margin: .35rem 0 .6rem; }
+  .section-editor-heading p:last-child { color: var(--color-supporting); line-height: 1.55; margin: 0; max-width: 44rem; }
+  .saved-state { background: var(--color-light-blue); border-radius: 999px; color: var(--color-blue); font-size: .75rem; font-weight: 700; padding: .45rem .7rem; white-space: nowrap; }
+  .field-list { display: grid; gap: 1rem; padding: 1.5rem; }
+  .field { color: var(--color-graphite); display: grid; font-size: .82rem; font-weight: 700; gap: .4rem; }
+  .field small, .repeater legend small { color: var(--color-supporting); font-size: .72rem; font-weight: 500; }
+  input, textarea, select { background: var(--color-white); border: 1px solid var(--color-border); border-radius: var(--radius-button); color: var(--color-graphite); font: inherit; min-height: 42px; padding: .65rem .75rem; width: 100%; }
+  textarea { min-height: 6rem; resize: vertical; }
+  input[readonly] { background: var(--color-neutral); color: var(--color-supporting); }
+  .check-field { align-items: center; color: var(--color-graphite); display: flex; font-size: .85rem; gap: .55rem; }
+  .check-field input { min-height: auto; width: 1rem; }
+  .repeater, .image-fields { border: 1px solid var(--color-border); border-radius: var(--radius-button); display: grid; gap: .8rem; margin: 0; padding: 1rem; }
+  .repeater legend, .image-fields legend { font-family: Manrope, sans-serif; font-size: .95rem; font-weight: 700; padding: 0 .3rem; }
+  .repeat-row { border-top: 1px solid var(--color-border); display: grid; gap: .8rem; padding: 1rem 0 0; }
+  .repeat-actions { display: flex; flex-wrap: wrap; gap: .4rem; }
+  .icon-button { background: transparent; border: 1px solid var(--color-border); border-radius: var(--radius-button); color: var(--color-supporting); cursor: pointer; font: inherit; font-size: .75rem; padding: .45rem .6rem; }
+  .field-help { color: var(--color-supporting); font-size: .78rem; line-height: 1.45; margin: 0; }
+  .editor-action-bar { align-items: center; border-top: 1px solid var(--color-border); display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; padding: 1rem 1.5rem; }
+  .editor-action-bar > div { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .editor-feedback { color: var(--color-supporting); font-size: .82rem; margin: 0; min-height: 1.3em; }
+  @media (max-width: 600px) { .section-editor-heading, .editor-action-bar { display: grid; } .editor-action-bar > div { grid-template-columns: 1fr; } .editor-action-bar .button { text-align: center; width: 100%; } }
+</style>

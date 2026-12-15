@@ -83,6 +83,32 @@ export interface PublishedContactView {
   company: CompanySettings | null;
 }
 
+export interface AdminOffer {
+  id: string;
+  slug: string;
+  draft: OfferContent;
+  published: OfferContent | null;
+  status: 'draft' | 'published' | 'archived';
+  revision: number;
+  publishedRevision: number;
+  publishedAt: string | null;
+  updatedAt: string;
+  createdAt: string;
+  publishedCategory: OfferCategory | null;
+  publishedFeatured: boolean;
+  publishedPosition: number;
+}
+
+export interface AdminAuditLog {
+  id: string;
+  actor: string;
+  action: string;
+  entityType: string;
+  entityId: string;
+  revision: number | null;
+  createdAt: string;
+}
+
 export type MutationResult =
   | { ok: true; revision: number }
   | { ok: false; code: 'CONFLICT' | 'NOT_FOUND' | 'VALIDATION'; message: string };

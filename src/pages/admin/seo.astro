@@ -1,0 +1,54 @@
+---
+import { env } from 'cloudflare:workers';
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { pageSlugSchema } from '../../content/schemas/contracts';
+import { requireAdmin } from '../../server/auth/require-admin';
+import { getAdminPage } from '../../server/admin/repository';
+import type { AppEnv } from '../../server/db/types';
+
+export const prerender = false;
+const appEnv = env as unknown as AppEnv;
+const identity = await requireAdmin(Astro.request, appEnv);
+const slug = pageSlugSchema.catch('home').parse(Astro.url.searchParams.get('slug') ?? 'home');
+const page = await getAdminPage(appEnv.DB, slug);
+const names: Record<string, string> = { home: 'Home', 'access-control': 'Access Control', 'cloud-solutions': 'Cloud Solutions', 'it-infrastructure': 'IT Infrastructure', contact: 'Contact' };
+const publicPath = slug === 'home' ? '/' : `/${slug}`;
+---
+<AdminLayout title="Search visibility" active="seo" identity={identity} revision={page.page.revision}><p class="intro">Manage how your website pages are described in search results and shared online. Saving here updates the page draft; publishing always publishes the complete saved page.</p><div class="seo-layout"><aside class="page-selector"><p class="eyebrow">Pages</p>{pageSlugSchema.options.map((item) => <a class:list-active={item === slug} href={`/admin/seo?slug=${item}`}>{names[item]}<small>{item === slug ? 'Editing draft' : 'Select page'}</small></a>)}</aside><section class="seo-card"><div class="card-heading"><div><p class="eyebrow">{names[slug]} · SEO metadata</p><h2 class="font-heading">Describe this page clearly.</h2></div><span class="status-chip">Draft revision {page.page.revision}</span></div><form id="seo-form" data-slug={slug} data-revision={page.page.revision}><label>SEO title <small>Recommended guidance: keep it concise and specific.</small><input name="title" value={page.page.draftSeo.title} maxlength="160" required /></label><label>Meta description <small>Recommended guidance: summarise the page; search engines decide final display.</small><textarea name="description" maxlength="320" rows="5" required>{page.page.draftSeo.description}</textarea></label><label class="check"><input name="indexable" type="checkbox" checked={page.page.draftSeo.indexable} /> Allow indexing after publication</label><label>Social sharing image ID <small>Optional approved media identifier; the Day 5 media picker will replace this input.</small><input name="shareImageId" value={page.page.draftSeo.shareImageId ?? ''} placeholder="No approved image selected" /></label><div class="search-preview"><p class="eyebrow">Approximate preview</p><a href={publicPath}>{page.page.draftSeo.title}</a><span>{publicPath}</span><p>{page.page.draftSeo.description}</p><small>Illustrative only. Search engines may display metadata differently.</small></div><div class="actions"><span id="seo-feedback" role="status" aria-live="polite"></span><button class="button button--primary" type="submit">Save SEO draft</button><button class="button button--dark" type="button" id="seo-publish">Publish page</button><a class="button button--secondary" href={`/admin/pages/${slug}`}>Back to page editor</a></div></form></section></div></AdminLayout>
+<script>
+  const seoForm = document.querySelector<HTMLFormElement>('#seo-form');
+  const seoFeedback = document.querySelector<HTMLElement>('#seo-feedback');
+  if (seoForm) {
+    const read = () => { const form = new FormData(seoForm); const share = String(form.get('shareImageId') ?? '').trim(); return { title: String(form.get('title') ?? ''), description: String(form.get('description') ?? ''), indexable: form.get('indexable') === 'on', ...(share ? { shareImageId: share } : {}) }; };
+    const call = async (path: string, method: string, body: unknown) => { if (seoFeedback) seoFeedback.textContent = 'Working…'; const response = await fetch(path, { method, headers: { 'Content-Type': 'application/json', Origin: window.location.origin }, body: JSON.stringify(body) }); const result = await response.json() as { ok: boolean; data?: { revision?: number; publishedRevision?: number }; error?: { message?: string } }; if (!response.ok || !result.ok) throw new Error(result.error?.message ?? 'The SEO operation failed.'); if (result.data?.revision !== undefined) seoForm.dataset.revision = String(result.data.revision); if (seoFeedback) seoFeedback.textContent = 'Saved successfully.'; return result; };
+    seoForm.addEventListener('submit', async (event) => { event.preventDefault(); try { await call(`/api/admin/pages/${seoForm.dataset.slug}/seo`, 'PATCH', { expectedRevision: Number(seoForm.dataset.revision), data: read() }); } catch (error) { if (seoFeedback) seoFeedback.textContent = error instanceof Error ? error.message : 'The SEO operation failed.'; } });
+    document.querySelector<HTMLButtonElement>('#seo-publish')?.addEventListener('click', async () => { if (!window.confirm('Publish the complete saved page draft, including SEO metadata?')) return; try { await call(`/api/admin/pages/${seoForm.dataset.slug}/publish`, 'POST', { expectedRevision: Number(seoForm.dataset.revision) }); if (seoFeedback) seoFeedback.textContent = 'Page published.'; } catch (error) { if (seoFeedback) seoFeedback.textContent = error instanceof Error ? error.message : 'The page could not be published.'; } });
+  }
+</script>
+<style>
+  .intro { color: var(--color-supporting); margin: -.8rem 0 1.5rem; max-width: 48rem; }
+  .seo-layout { align-items: start; display: grid; gap: 1.25rem; grid-template-columns: 14rem minmax(0, 1fr); }
+  .page-selector, .seo-card { background: var(--color-white); border: 1px solid var(--color-border); border-radius: var(--radius-card); overflow: hidden; }
+  .page-selector { padding: 1rem 0; position: sticky; top: 1rem; }
+  .page-selector .eyebrow { padding: 0 1rem; }
+  .page-selector a { border-left: 3px solid transparent; color: var(--color-graphite); display: grid; gap: .25rem; padding: .75rem 1rem; text-decoration: none; }
+  .page-selector a:hover, .page-selector a.list-active { background: var(--color-light-blue); border-left-color: var(--color-blue); color: var(--color-blue); }
+  .page-selector small { color: var(--color-supporting); font-size: .7rem; }
+  .card-heading { align-items: flex-start; border-bottom: 1px solid var(--color-border); display: flex; gap: 1rem; justify-content: space-between; padding: 1.5rem; }
+  .card-heading h2 { font-size: clamp(1.6rem, 3vw, 2.4rem); margin: .35rem 0 0; }
+  .status-chip { background: var(--color-light-blue); border-radius: 999px; color: var(--color-blue); font-size: .72rem; font-weight: 700; padding: .45rem .7rem; white-space: nowrap; }
+  #seo-form { display: grid; gap: 1rem; padding: 1.5rem; }
+  #seo-form > label { display: grid; gap: .4rem; font-size: .82rem; font-weight: 700; }
+  #seo-form label small { color: var(--color-supporting); font-size: .72rem; font-weight: 400; }
+  #seo-form input, #seo-form textarea { border: 1px solid var(--color-border); border-radius: var(--radius-button); font: inherit; padding: .7rem; width: 100%; }
+  .check { align-items: center; display: flex !important; gap: .5rem; }
+  .check input { width: 1rem !important; }
+  .search-preview { background: var(--color-neutral); border: 1px solid var(--color-border); border-radius: var(--radius-button); display: grid; gap: .35rem; padding: 1rem; }
+  .search-preview a { color: #1a0dab; font-size: 1.1rem; }
+  .search-preview span { color: #267347; font-size: .78rem; }
+  .search-preview p:not(.eyebrow) { color: var(--color-supporting); font-size: .82rem; line-height: 1.5; margin: 0; }
+  .search-preview small { color: var(--color-supporting); font-size: .7rem; }
+  .actions { align-items: center; border-top: 1px solid var(--color-border); display: flex; flex-wrap: wrap; gap: .5rem; padding-top: 1rem; }
+  #seo-feedback { color: var(--color-supporting); flex: 1 1 100%; font-size: .8rem; min-height: 1.2em; }
+  @media (max-width: 700px) { .seo-layout { grid-template-columns: 1fr; } .page-selector { position: static; } .page-selector a { display: inline-grid; margin: .25rem; padding: .5rem; } .page-selector { padding: .5rem; } }
+</style>

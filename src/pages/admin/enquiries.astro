@@ -1,0 +1,9 @@
+---
+import { env } from 'cloudflare:workers';
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { requireAdmin } from '../../server/auth/require-admin';
+import type { AppEnv } from '../../server/db/types';
+export const prerender = false;
+const identity = await requireAdmin(Astro.request, env as unknown as AppEnv);
+---
+<AdminLayout title="Enquiries" identity={identity}><section class="upcoming"><p class="eyebrow">Day 5 feature</p><h2 class="font-heading">The enquiries inbox is not connected yet.</h2><p>Durable contact submission, notifications, status changes and safe retry remain deferred to the contact task. No enquiry data is fabricated or exposed here.</p></section></AdminLayout>

@@ -1,0 +1,52 @@
+---
+import { env } from 'cloudflare:workers';
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { requireAdmin } from '../../server/auth/require-admin';
+import { getAdminSettings } from '../../server/admin/repository';
+import type { AppEnv } from '../../server/db/types';
+
+export const prerender = false;
+const appEnv = env as unknown as AppEnv;
+const identity = await requireAdmin(Astro.request, appEnv);
+const settings = await getAdminSettings(appEnv.DB);
+const data = settings.data ?? { displayName: 'Entity Technologies Ltd.' };
+const values = (value: string[] | undefined) => value ?? [];
+---
+<AdminLayout title="Company information" active="settings" identity={identity} revision={settings.revision}><p class="intro">Manage the shared business information displayed throughout your website. Optional values remain absent from public pages until configured and approved.</p><section class="settings-card"><div class="card-heading"><div><p class="eyebrow">Public company record</p><h2 class="font-heading">One shared source.</h2><p>Saving these approved details updates the public contact panel and future shared site components immediately.</p></div><span class="status-chip">Revision {settings.revision}</span></div><form id="settings-form" data-revision={settings.revision}><fieldset><legend>Company identity</legend><label>Display name<input name="displayName" value={data.displayName} maxlength="120" required /></label><label>Short company description<textarea name="description" maxlength="600" rows="4">{data.description ?? ''}</textarea></label></fieldset><fieldset><legend>Public contact</legend><p class="field-help">Do not enter the private enquiry recipient here. That remains server configuration.</p><div class="two-col"><label>Public business email<input type="email" name="publicEmail" value={data.publicEmail ?? ''} maxlength="254" /></label><label>Public telephone<input name="publicPhone" value={data.publicPhone ?? ''} maxlength="40" /></label></div><label>Approved address lines <small>One line per entry</small><div class="repeat-list" data-array="address.lines">{values(data.address?.lines).map((line) => <div class="repeat-row"><input data-item value={line} maxlength="120" /><button type="button" data-remove>Remove</button></div>)}<button type="button" class="button button--secondary" data-add="address.lines">Add address line</button></div></label></fieldset><fieldset><legend>Service areas and opening hours</legend><div class="two-col"><label>Service areas<div class="repeat-list" data-array="serviceAreas">{values(data.serviceAreas).map((item) => <div class="repeat-row"><input data-item value={item} maxlength="120" /><button type="button" data-remove>Remove</button></div>)}<button type="button" class="button button--secondary" data-add="serviceAreas">Add service area</button></div></label><label>Opening hours<div class="repeat-list" data-array="openingHours">{values(data.openingHours).map((item) => <div class="repeat-row"><input data-item value={item} maxlength="160" /><button type="button" data-remove>Remove</button></div>)}<button type="button" class="button button--secondary" data-add="openingHours">Add opening hours</button></div></label></div></fieldset><fieldset><legend>Approved social links</legend><p class="field-help">HTTPS links only. Leave empty until profiles are confirmed by the owner.</p><div class="repeat-list social-list" data-array="socialLinks">{(data.socialLinks ?? []).map((item) => <div class="repeat-row social-row"><input data-label value={item.label} maxlength="40" placeholder="Label" /><input data-url value={item.url} maxlength="300" placeholder="https://…" /><button type="button" data-remove>Remove</button></div>)}<button type="button" class="button button--secondary" data-add="socialLinks">Add social link</button></div></fieldset><div class="settings-actions"><span id="settings-feedback" role="status" aria-live="polite"></span><button class="button button--primary" type="submit">Save company information</button></div></form></section></AdminLayout>
+<script>
+  const settingsForm = document.querySelector<HTMLFormElement>('#settings-form');
+  const settingsFeedback = document.querySelector<HTMLElement>('#settings-feedback');
+  if (settingsForm) {
+    const addRow = (array: string) => { const group = settingsForm.querySelector<HTMLElement>(`[data-array="${array}"]`); const button = settingsForm.querySelector<HTMLButtonElement>(`[data-add="${array}"]`); if (!group || !button) return; const row = document.createElement('div'); row.className = 'repeat-row'; if (array === 'socialLinks') row.innerHTML = '<input data-label maxlength="40" placeholder="Label" /><input data-url maxlength="300" placeholder="https://…" /><button type="button" data-remove>Remove</button>'; else row.innerHTML = '<input data-item maxlength="160" /><button type="button" data-remove>Remove</button>'; row.querySelector('[data-remove]')?.addEventListener('click', () => row.remove()); group.insertBefore(row, button); };
+    settingsForm.querySelectorAll<HTMLButtonElement>('[data-add]').forEach((button) => button.addEventListener('click', () => addRow(button.dataset.add ?? '')));
+    settingsForm.querySelectorAll<HTMLButtonElement>('[data-remove]').forEach((button) => button.addEventListener('click', () => button.closest('.repeat-row')?.remove()));
+    const values = (path: string) => [...settingsForm.querySelectorAll<HTMLElement>(`[data-array="${path}"] [data-item]`)].map((input) => (input as HTMLInputElement).value.trim()).filter(Boolean);
+    const read = () => { const form = new FormData(settingsForm); const data: Record<string, unknown> = { displayName: String(form.get('displayName') ?? '').trim() }; const description = String(form.get('description') ?? '').trim(); const email = String(form.get('publicEmail') ?? '').trim(); const phone = String(form.get('publicPhone') ?? '').trim(); if (description) data.description = description; if (email) data.publicEmail = email; if (phone) data.publicPhone = phone; const areas = values('serviceAreas'); const hours = values('openingHours'); const lines = values('address.lines'); if (areas.length) data.serviceAreas = areas; if (hours.length) data.openingHours = hours; if (lines.length) data.address = { lines }; const socialLinks = [...settingsForm.querySelectorAll<HTMLElement>('[data-array="socialLinks"] .social-row')].map((row) => ({ label: (row.querySelector('[data-label]') as HTMLInputElement)?.value.trim(), url: (row.querySelector('[data-url]') as HTMLInputElement)?.value.trim() })).filter((item) => item.label || item.url); if (socialLinks.length) data.socialLinks = socialLinks; return data; };
+    settingsForm.addEventListener('submit', async (event) => { event.preventDefault(); if (settingsFeedback) settingsFeedback.textContent = 'Saving…'; try { const response = await fetch('/api/admin/settings', { method: 'PATCH', headers: { 'Content-Type': 'application/json', Origin: window.location.origin }, body: JSON.stringify({ expectedRevision: Number(settingsForm.dataset.revision), data: read() }) }); const result = await response.json() as { ok: boolean; data?: { revision?: number }; error?: { message?: string } }; if (!response.ok || !result.ok) throw new Error(result.error?.message ?? 'Company information could not be saved.'); if (result.data?.revision !== undefined) settingsForm.dataset.revision = String(result.data.revision); if (settingsFeedback) settingsFeedback.textContent = 'Company information saved.'; } catch (error) { if (settingsFeedback) settingsFeedback.textContent = error instanceof Error ? error.message : 'Company information could not be saved.'; } });
+  }
+</script>
+<style>
+  .intro { color: var(--color-supporting); margin: -.8rem 0 1.5rem; max-width: 50rem; }
+  .settings-card { background: var(--color-white); border: 1px solid var(--color-border); border-radius: var(--radius-card); max-width: 980px; overflow: hidden; }
+  .card-heading { align-items: flex-start; border-bottom: 1px solid var(--color-border); display: flex; gap: 1rem; justify-content: space-between; padding: 1.5rem; }
+  .card-heading h2 { font-size: clamp(1.6rem, 3vw, 2.4rem); margin: .35rem 0 .5rem; }
+  .card-heading p:last-child { color: var(--color-supporting); line-height: 1.5; margin: 0; }
+  .status-chip { background: var(--color-light-blue); border-radius: 999px; color: var(--color-blue); font-size: .72rem; font-weight: 700; padding: .45rem .7rem; white-space: nowrap; }
+  #settings-form { display: grid; gap: 0; }
+  fieldset { border: 0; border-bottom: 1px solid var(--color-border); display: grid; gap: 1rem; margin: 0; padding: 1.5rem; }
+  legend { font-family: Manrope, sans-serif; font-size: 1.05rem; font-weight: 700; margin-bottom: .25rem; }
+  label { display: grid; font-size: .82rem; font-weight: 700; gap: .4rem; }
+  label small, .field-help { color: var(--color-supporting); font-size: .72rem; font-weight: 400; }
+  input, textarea { border: 1px solid var(--color-border); border-radius: var(--radius-button); font: inherit; padding: .7rem; width: 100%; }
+  textarea { resize: vertical; }
+  .two-col { display: grid; gap: 1rem; grid-template-columns: 1fr 1fr; }
+  .repeat-list { display: grid; gap: .5rem; }
+  .repeat-row { display: flex; gap: .5rem; }
+  .repeat-row button { background: transparent; border: 1px solid var(--color-border); border-radius: var(--radius-button); color: var(--color-supporting); cursor: pointer; font: inherit; font-size: .72rem; padding: .45rem .6rem; white-space: nowrap; }
+  .repeat-list .button { justify-self: start; font-size: .72rem; }
+  .social-row { flex-wrap: wrap; }
+  .social-row input { flex: 1 1 12rem; }
+  .settings-actions { align-items: center; display: flex; flex-wrap: wrap; gap: 1rem; padding: 1.25rem 1.5rem; }
+  #settings-feedback { color: var(--color-supporting); flex: 1 1 100%; font-size: .8rem; min-height: 1.2em; }
+  @media (max-width: 600px) { .two-col { grid-template-columns: 1fr; } .card-heading { display: grid; } .repeat-row { align-items: start; flex-direction: column; } .repeat-row button { align-self: start; } }
+</style>

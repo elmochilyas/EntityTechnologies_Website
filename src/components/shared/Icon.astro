@@ -1,10 +1,10 @@
 ---
-import { ArrowUpRight, Cable, Camera, Cloud, DoorOpen, KeyRound, Layers, Mail, Menu, Network, Settings2, ShieldCheck, Wifi, X } from 'lucide';
+import { ArrowUpRight, Cable, Camera, Cloud, DoorOpen, FileText, Image, Inbox, KeyRound, Layers, LayoutDashboard, Mail, Menu, Network, Search, Settings2, ShieldCheck, Tag, Wifi, X } from 'lucide';
 
-export type IconName = 'arrow-up-right' | 'menu' | 'x' | 'door-open' | 'cloud' | 'mail' | 'network' | 'cable' | 'wifi' | 'camera' | 'key-round' | 'shield-check' | 'layers' | 'settings-2';
+export type IconName = 'arrow-up-right' | 'menu' | 'x' | 'door-open' | 'cloud' | 'mail' | 'network' | 'cable' | 'wifi' | 'camera' | 'key-round' | 'shield-check' | 'layers' | 'settings-2' | 'layout-dashboard' | 'file-text' | 'tag' | 'image' | 'inbox' | 'search';
 interface Props { name: IconName; size?: number; strokeWidth?: number; label?: string; }
 const { name, size = 18, strokeWidth = 1.8, label } = Astro.props;
-const icons = { 'arrow-up-right': ArrowUpRight, menu: Menu, x: X, 'door-open': DoorOpen, cloud: Cloud, mail: Mail, network: Network, cable: Cable, wifi: Wifi, camera: Camera, 'key-round': KeyRound, 'shield-check': ShieldCheck, layers: Layers, 'settings-2': Settings2 } as const;
+const icons = { 'arrow-up-right': ArrowUpRight, menu: Menu, x: X, 'door-open': DoorOpen, cloud: Cloud, mail: Mail, network: Network, cable: Cable, wifi: Wifi, camera: Camera, 'key-round': KeyRound, 'shield-check': ShieldCheck, layers: Layers, 'settings-2': Settings2, 'layout-dashboard': LayoutDashboard, 'file-text': FileText, tag: Tag, image: Image, inbox: Inbox, search: Search } as const;
 const icon = icons[name] as ReadonlyArray<readonly [string, Record<string, string>]>;
 ---
 

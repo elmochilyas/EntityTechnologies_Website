@@ -1,0 +1,9 @@
+---
+import { env } from 'cloudflare:workers';
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { requireAdmin } from '../../server/auth/require-admin';
+import type { AppEnv } from '../../server/db/types';
+export const prerender = false;
+const identity = await requireAdmin(Astro.request, env as unknown as AppEnv);
+---
+<AdminLayout title="Media library" identity={identity}><section class="upcoming"><p class="eyebrow">Day 5 feature</p><h2 class="font-heading">Media management is not connected yet.</h2><p>R2 upload, approval, private preview and immutable replacement are intentionally deferred to the media task. Existing image references remain protected and can be retained during text edits.</p></section></AdminLayout>

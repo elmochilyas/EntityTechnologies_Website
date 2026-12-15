@@ -1,0 +1,17 @@
+---
+import { env } from 'cloudflare:workers';
+import DraftPreview from '../../../components/admin/DraftPreview.astro';
+import { pageSlugSchema } from '../../../content/schemas/contracts';
+import { requireAdmin } from '../../../server/auth/require-admin';
+import { getAdminPageWithOffers } from '../../../server/admin/repository';
+import { getPublishedCompanySettings } from '../../../server/content/repository';
+import type { AppEnv } from '../../../server/db/types';
+
+export const prerender = false;
+const appEnv = env as unknown as AppEnv;
+await requireAdmin(Astro.request, appEnv);
+const slug = pageSlugSchema.parse(Astro.params.slug);
+const view = await getAdminPageWithOffers(appEnv.DB, slug);
+const company = await getPublishedCompanySettings(appEnv.DB);
+---
+<DraftPreview slug={slug} page={view.page} offers={view.offers} company={company} />

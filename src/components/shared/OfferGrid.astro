@@ -20,7 +20,7 @@ const offerHref = (offer: PublishedOffer) => `/contact?service=${encodeURICompon
         {offers.map((offer, index) => (
           <article class:list={{ 'offer-card': true, 'offer-card--featured': index === 0 && offers.length >= 3 }}>
             <ResponsiveImage image={offer.content.image} alt={offer.content.name} width={900} height={620} fallbackLabel="Approved offer imagery pending" />
-            <div class="offer-card__body"><p class="eyebrow">{offer.content.category.replaceAll('-', ' ')}</p><h3 class="font-heading">{offer.content.headline}</h3><p>{offer.content.summary}</p><ul>{offer.content.inclusions.slice(0, 4).map((item) => <li>{item}</li>)}</ul><a class="text-link" href={offerHref(offer)}>{offer.content.ctaLabel}<span aria-hidden="true">↗</span></a></div>
+            <div class="offer-card__body"><p class="eyebrow">{offer.content.category.replaceAll('-', ' ')}</p><h3 class="font-heading">{offer.content.headline}</h3>{offer.content.priceText && <p class="offer-price">{offer.content.priceText}</p>}<p>{offer.content.summary}</p><ul>{offer.content.inclusions.slice(0, 4).map((item) => <li>{item}</li>)}</ul><a class="text-link" href={offerHref(offer)}>{offer.content.ctaLabel}<span aria-hidden="true">↗</span></a></div>
           </article>
         ))}
       </div>
@@ -38,6 +38,7 @@ const offerHref = (offer: PublishedOffer) => `/contact?service=${encodeURICompon
   .offer-card__body { padding: clamp(1rem, 2vw, 1.6rem); }
   .offer-card h3 { font-size: clamp(1.25rem, 2.2vw, 2rem); letter-spacing: -.04em; line-height: 1.02; margin: .55rem 0 .75rem; }
   .offer-card p:not(.eyebrow) { color: var(--color-supporting); line-height: 1.6; margin: 0; }
+  .offer-card .offer-price { color: var(--color-graphite); font-family: Manrope, sans-serif; font-weight: 700; margin-bottom: .4rem; }
   .offer-card ul { color: var(--color-supporting); display: grid; gap: .35rem; list-style: none; margin: 1rem 0 1.2rem; padding: 0; }
   .offer-card li::before { color: var(--color-blue); content: '—'; margin-right: .45rem; }
   .text-link { color: var(--color-blue); font-size: .78rem; font-weight: 700; text-decoration: none; }

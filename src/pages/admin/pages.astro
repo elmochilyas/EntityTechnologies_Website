@@ -2,27 +2,31 @@
 import { env } from 'cloudflare:workers';
 import AdminLayout from '../../layouts/AdminLayout.astro';
 import { requireAdmin } from '../../server/auth/require-admin';
+import { getAdminPages } from '../../server/admin/repository';
 import type { AppEnv } from '../../server/db/types';
 
 export const prerender = false;
-await requireAdmin(Astro.request, env as unknown as AppEnv);
-const pages = [
-  ['home', 'Homepage'],
-  ['access-control', 'Access Control'],
-  ['cloud-solutions', 'Cloud Solutions'],
-  ['it-infrastructure', 'IT Infrastructure'],
-  ['contact', 'Contact'],
-] as const;
+const appEnv = env as unknown as AppEnv;
+const identity = await requireAdmin(Astro.request, appEnv);
+const pages = await getAdminPages(appEnv.DB);
+const names: Record<string, string> = { home: 'Home', 'access-control': 'Access Control', 'cloud-solutions': 'Cloud Solutions', 'it-infrastructure': 'IT Infrastructure', contact: 'Contact' };
+const routes: Record<string, string> = { home: '/', 'access-control': '/access-control', 'cloud-solutions': '/cloud-solutions', 'it-infrastructure': '/it-infrastructure', contact: '/contact' };
+const formatDate = (value: string | null) => value ? new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value)) : 'Not updated';
 ---
-<AdminLayout title="Pages"><section class="page-list"><div class="list-intro"><p class="eyebrow">Fixed-layout content</p><p>Only structured fields are editable. Layout, routes and CTA destinations remain code-owned.</p></div>{pages.map(([slug, label]) => <article><div><h2 class="font-heading">{label}</h2><p>{slug === 'home' ? 'Hero editor available' : 'Section schema registered · implementation follows'}</p></div><div class="row-actions"><a href={`/admin/pages/${slug}`}>Edit</a>{slug === 'home' && <a href="/admin/preview/home">Preview</a>}</div></article>)}</section></AdminLayout>
+<AdminLayout title="Website pages" active="pages" identity={identity}><p class="page-intro">Manage the content of your five public pages. Site structure, routes and CTA destinations remain code-owned.</p><section class="page-list"><div class="table-head"><span>Page</span><span>Publication</span><span>Updated</span><span>Actions</span></div>{pages.map((entry) => <article><div><h2 class="font-heading">{names[entry.page.slug]}</h2><p>{routes[entry.page.slug]}</p></div><span class:list-published={entry.page.publishedRevision === entry.page.revision} class="status">{entry.page.publishedRevision === entry.page.revision ? 'Published' : 'Draft changes'}</span><span class="date">{formatDate(entry.page.updatedAt)}</span><div class="row-actions"><a href={`/admin/pages/${entry.page.slug}`}>Edit</a><a href={`/admin/preview/${entry.page.slug}`}>Preview</a><a href={routes[entry.page.slug]}>View public</a></div></article>)}</section></AdminLayout>
 <style>
-  .page-list { background: var(--color-white); border: 1px solid var(--color-border); border-radius: var(--radius-card); max-width: 900px; overflow: hidden; }
-  .list-intro { border-bottom: 1px solid var(--color-border); padding: 1.5rem; }
-  .list-intro p:last-child { color: var(--color-supporting); margin: .5rem 0 0; }
-  .page-list article { align-items: center; border-bottom: 1px solid var(--color-border); display: flex; gap: 1rem; justify-content: space-between; padding: 1.3rem 1.5rem; }
+  .page-intro { color: var(--color-supporting); margin: -.8rem 0 1.5rem; }
+  .page-list { background: var(--color-white); border: 1px solid var(--color-border); border-radius: var(--radius-card); overflow: hidden; }
+  .table-head, .page-list article { align-items: center; display: grid; gap: 1rem; grid-template-columns: minmax(10rem, 1.3fr) minmax(8rem, .8fr) minmax(10rem, 1fr) minmax(14rem, 1.2fr); padding: 1rem 1.3rem; }
+  .table-head { background: var(--color-neutral); color: var(--color-supporting); font-size: .7rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+  .page-list article { border-top: 1px solid var(--color-border); }
   .page-list article:last-child { border-bottom: 0; }
   .page-list h2 { font-size: 1.1rem; margin: 0 0 .3rem; }
-  .page-list article p { color: var(--color-supporting); font-size: .82rem; margin: 0; }
+  .page-list article p, .date { color: var(--color-supporting); font-size: .78rem; margin: 0; }
+  .status { color: #946b00; font-size: .78rem; font-weight: 700; }
+  .status.list-published { color: #267347; }
   .row-actions { display: flex; gap: 1rem; }
   .row-actions a { color: var(--color-blue); font-size: .85rem; font-weight: 700; }
+  @media (max-width: 850px) { .table-head { display: none; } .page-list article { align-items: start; grid-template-columns: 1fr 1fr; } .row-actions { flex-wrap: wrap; gap: .7rem; grid-column: 1 / -1; } }
+  @media (max-width: 500px) { .page-list article { grid-template-columns: 1fr; } .row-actions { grid-column: auto; } }
 </style>

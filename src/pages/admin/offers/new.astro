@@ -1,0 +1,12 @@
+---
+import { env } from 'cloudflare:workers';
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import OfferEditor from '../../../components/admin/OfferEditor.astro';
+import { requireAdmin } from '../../../server/auth/require-admin';
+import type { AppEnv } from '../../../server/db/types';
+
+export const prerender = false;
+const appEnv = env as unknown as AppEnv;
+const identity = await requireAdmin(Astro.request, appEnv);
+---
+<AdminLayout title="Create offer" active="offers" identity={identity}><OfferEditor offer={null} /></AdminLayout>

@@ -3,8 +3,8 @@ import Header from '../components/website/Header.astro';
 import Footer from '../components/website/Footer.astro';
 import '../styles/global.css';
 
-interface Props { title: string; description?: string; currentPath?: string; draftPreview?: boolean; indexable?: boolean; }
-const { title, description, currentPath = '/', draftPreview = false, indexable = true } = Astro.props;
+interface Props { title: string; description?: string; currentPath?: string; draftPreview?: boolean; draftReturnPath?: string; indexable?: boolean; }
+const { title, description, currentPath = '/', draftPreview = false, draftReturnPath = '/admin/pages/home', indexable = true } = Astro.props;
 if (draftPreview) Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
 if (!indexable) Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
 Astro.response.headers.set('Cache-Control', draftPreview ? 'private, no-store' : 'no-store');
@@ -20,7 +20,7 @@ Astro.response.headers.set('Cache-Control', draftPreview ? 'private, no-store' :
     <title>{title}</title>
   </head>
   <body>
-    {draftPreview && <div class="draft-banner" role="status"><span>Draft preview</span><a href="/admin/pages/home">Return to editor</a></div>}
+    {draftPreview && <div class="draft-banner" role="status"><span>Draft preview</span><a href={draftReturnPath}>Return to editor</a></div>}
     <a class="skip-link" href="#main-content">Skip to content</a>
     <Header currentPath={currentPath} />
     <main id="main-content"><slot /></main>

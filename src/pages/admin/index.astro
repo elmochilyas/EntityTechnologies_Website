@@ -2,15 +2,49 @@
 import { env } from 'cloudflare:workers';
 import AdminLayout from '../../layouts/AdminLayout.astro';
 import { requireAdmin } from '../../server/auth/require-admin';
+import { getAdminOverview } from '../../server/admin/repository';
 import type { AppEnv } from '../../server/db/types';
 
 export const prerender = false;
-await requireAdmin(Astro.request, env as unknown as AppEnv);
+const appEnv = env as unknown as AppEnv;
+const identity = await requireAdmin(Astro.request, appEnv);
+const overview = await getAdminOverview(appEnv.DB);
+const names: Record<string, string> = { home: 'Home', 'access-control': 'Access Control', 'cloud-solutions': 'Cloud Solutions', 'it-infrastructure': 'IT Infrastructure', contact: 'Contact' };
+const routeFor = (slug: string) => slug === 'home' ? '/' : `/${slug}`;
+const formatDate = (value: string | null) => value ? new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value)) : 'Not updated';
 ---
-<AdminLayout title="Overview"><section class="admin-card"><p class="eyebrow">Protected workspace</p><h2 class="font-heading">Content operations are ready.</h2><p>Use Pages to edit the homepage hero, save a draft, preview it privately and publish it without a Worker rebuild.</p><a class="admin-link" href="/admin/pages/home">Open homepage editor →</a></section></AdminLayout>
+<AdminLayout title="Website overview" active="overview" identity={identity}><p class="overview-intro">Manage your website content, commercial offers and business information.</p><section class="summary-grid" aria-label="Website summary"><article><span>Website pages</span><strong>{overview.counts.pages ?? 'Unavailable'}</strong><small>Fixed primary routes</small></article><article><span>Published offers</span><strong>{overview.counts.offers ?? 'Unavailable'}</strong><small>Shared public records</small></article><article><span>New enquiries</span><strong>{overview.counts.enquiries ?? 'Unavailable'}</strong><small>Day 5 inbox</small></article><article><span>Media assets</span><strong>{overview.counts.media ?? 'Unavailable'}</strong><small>Day 5 library</small></article></section><div class="overview-grid"><section class="admin-panel"><div class="panel-heading"><div><p class="eyebrow">Website content</p><h2 class="font-heading">Five public pages</h2></div><a class="admin-link" href="/admin/pages">Manage pages →</a></div><div class="page-table">{overview.pages.map((entry) => <article><div><strong>{names[entry.page.slug]}</strong><span>{routeFor(entry.page.slug)}</span></div><div class="row-status"><span class:list-published={entry.page.publishedRevision === entry.page.revision}>{entry.page.publishedRevision === entry.page.revision ? 'Published' : 'Draft changes'}</span><small>{formatDate(entry.page.updatedAt)}</small></div><div class="row-actions"><a href={`/admin/pages/${entry.page.slug}`}>Edit</a><a href={`/admin/preview/${entry.page.slug}`}>Preview</a><a href={routeFor(entry.page.slug)}>View</a></div></article>)}</div></section><aside class="quick-actions admin-panel"><p class="eyebrow">Quick actions</p><h2 class="font-heading">Keep content current.</h2><a href="/admin/pages/home">Edit homepage</a><a href="/admin/offers/new">Create an offer</a><a href="/admin/settings">Manage company information</a><a href="/admin/seo">Update SEO settings</a></aside></div><section class="admin-panel activity"><div class="panel-heading"><div><p class="eyebrow">Audit trail</p><h2 class="font-heading">Recent activity</h2></div></div>{overview.activity.length ? <ul>{overview.activity.map((entry) => <li><span><strong>{entry.action}</strong><small>{entry.entityType} · {entry.entityId}</small></span><span><small>{entry.actor}</small><time datetime={entry.createdAt}>{formatDate(entry.createdAt)}</time></span></li>)}</ul> : <p class="empty-copy">No administrative activity recorded yet.</p>}</section></AdminLayout>
 <style>
-  .admin-card { background: var(--color-white); border: 1px solid var(--color-border); border-radius: var(--radius-card); max-width: 760px; padding: clamp(1.5rem, 4vw, 3rem); box-shadow: var(--shadow-soft); }
-  .admin-card h2 { font-size: clamp(2rem, 5vw, 3.5rem); letter-spacing: -.05em; line-height: 1; margin: .7rem 0 1rem; }
-  .admin-card p:not(.eyebrow) { color: var(--color-supporting); line-height: 1.7; max-width: 38rem; }
+  .overview-intro { color: var(--color-supporting); margin: -.8rem 0 1.5rem; }
+  .summary-grid { display: grid; gap: .8rem; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 1.5rem; }
+  .summary-grid article, .admin-panel { background: var(--color-white); border: 1px solid var(--color-border); border-radius: var(--radius-card); }
+  .summary-grid article { display: grid; gap: .3rem; padding: 1.1rem; }
+  .summary-grid span, .summary-grid small { color: var(--color-supporting); font-size: .75rem; }
+  .summary-grid strong { font-family: Manrope, sans-serif; font-size: 2rem; letter-spacing: -.05em; }
+  .overview-grid { display: grid; gap: 1.5rem; grid-template-columns: minmax(0, 1.7fr) minmax(15rem, .8fr); }
+  .admin-panel { overflow: hidden; }
+  .panel-heading { align-items: flex-end; border-bottom: 1px solid var(--color-border); display: flex; gap: 1rem; justify-content: space-between; padding: 1.2rem 1.3rem; }
+  .panel-heading h2 { font-size: 1.35rem; margin: .35rem 0 0; }
+  .admin-link, .row-actions a, .quick-actions a { color: var(--color-blue); font-size: .78rem; font-weight: 700; text-decoration: none; }
+  .page-table article { align-items: center; border-bottom: 1px solid var(--color-border); display: grid; gap: .8rem; grid-template-columns: minmax(8rem, 1.2fr) minmax(8rem, 1fr) auto; padding: 1rem 1.3rem; }
+  .page-table article:last-child { border-bottom: 0; }
+  .page-table article > div:first-child { display: grid; gap: .2rem; }
+  .page-table article span, .row-status small { color: var(--color-supporting); font-size: .75rem; }
+  .row-status { display: grid; gap: .2rem; }
+  .row-status span { color: #946b00; font-size: .75rem; font-weight: 700; }
+  .row-status span.list-published { color: #267347; }
+  .row-actions { display: flex; flex-wrap: wrap; gap: .7rem; }
+  .quick-actions { display: grid; align-content: start; gap: .7rem; padding: 1.3rem; }
+  .quick-actions h2 { font-size: 1.6rem; margin: 0 0 .6rem; }
+  .quick-actions .eyebrow { margin: 0; }
+  .activity { margin-top: 1.5rem; }
+  .activity ul { list-style: none; margin: 0; padding: 0; }
+  .activity li { align-items: center; border-bottom: 1px solid var(--color-border); display: flex; gap: 1rem; justify-content: space-between; padding: .9rem 1.3rem; }
+  .activity li:last-child { border-bottom: 0; }
+  .activity li span { display: grid; gap: .2rem; }
+  .activity small, .activity time { color: var(--color-supporting); font-size: .72rem; }
+  .empty-copy { color: var(--color-supporting); padding: 1.3rem; }
   .admin-link { color: var(--color-blue); font-weight: 700; }
+  @media (max-width: 1000px) { .summary-grid { grid-template-columns: repeat(2, 1fr); } .overview-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 650px) { .summary-grid { grid-template-columns: 1fr 1fr; } .page-table article { align-items: start; grid-template-columns: 1fr; } .row-actions { border-top: 1px solid var(--color-border); padding-top: .7rem; } .panel-heading { align-items: start; flex-direction: column; } }
 </style>

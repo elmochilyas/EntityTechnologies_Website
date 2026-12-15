@@ -2,7 +2,7 @@
 
 **Planning baseline:** 15 December 2026 · **Target:** seven working calendar days from kickoff (15–21 December if starting today).
 
-Day 1 foundation and the CMS vertical slice, plus the complete Home, Access Control, Cloud Solutions, IT Infrastructure and Contact public pages, are implemented locally in this repository. The contact submission endpoint, media workflow and production deployment remain intentionally out of scope for this increment; see `TASKS.md` for evidence and blockers.
+Day 1 foundation and the CMS vertical slice, the complete five-page public site, and the Day 4 administration/CMS/offer/settings surfaces are implemented locally in this repository. Media upload, contact submission, enquiry inbox and production deployment remain intentionally out of scope for this increment; see `TASKS.md` for evidence and blockers.
 
 ## Start here
 
@@ -14,7 +14,7 @@ Day 1 foundation and the CMS vertical slice, plus the complete Home, Access Cont
 
 The local homepage is served at `http://127.0.0.1:8787/`. The admin and preview routes are server-protected by Cloudflare Access JWT verification; unit tests use an explicit test-only identity injection and no browser or production bypass exists. No `.env`, `.dev.vars`, credentials or generated Cloudflare state should be committed.
 
-The current Cloudflare adapter uses `cloudflare.config.ts` and the `cf` CLI. `npm run seed:local` applies `migrations/0001_initial.sql` and executes the approved local seed via `cf d1 raw --local`; the persisted state is ignored under `.cloudflare/`.
+The current Cloudflare adapter uses `cloudflare.config.ts` and the `cf` CLI. `npm run seed:local` applies the versioned migrations in `migrations/` (including the additive Day 4 CAS markers) and executes the approved local seed via `cf d1 raw --local`; the persisted state is ignored under `.cloudflare/`.
 
 ## Document map
 

@@ -1,12 +1,18 @@
 ---
 import { navigation } from '../../content/navigation';
+import { env } from 'cloudflare:workers';
+import { getPublishedCompanySettings } from '../../server/content/repository';
+import type { AppEnv } from '../../server/db/types';
+
+let company = null;
+try { company = await getPublishedCompanySettings((env as unknown as AppEnv).DB); } catch { /* optional public settings stay absent */ }
 ---
 <footer class="site-footer">
   <div class="container footer-grid">
-    <div><a class="footer-brand" href="/"><span class="brand-mark">E</span><span>Entity Technologies Ltd.</span></a><p>Technology solutions designed around the way your organisation works.</p></div>
+    <div><a class="footer-brand" href="/"><span class="brand-mark">E</span><span>{company?.displayName ?? 'Entity Technologies Ltd.'}</span></a><p>{company?.description ?? 'Technology solutions designed around the way your organisation works.'}</p></div>
     <div><h2>Services</h2><nav aria-label="Footer services">{navigation.slice(1).map((item) => <a href={item.href}>{item.label}</a>)}</nav></div>
     <div><h2>Company</h2><nav aria-label="Footer company"><a href="/#about">About us</a><a href="/#solutions">Solutions</a><a href="/#approach">Our approach</a><a href="/contact">Contact</a></nav></div>
-    <div><h2>Legal</h2><nav aria-label="Footer legal"><a href="/privacy-policy">Privacy policy</a></nav><p class="unconfirmed">Public contact details will be added after owner approval.</p></div>
+    <div><h2>Legal</h2><nav aria-label="Footer legal"><a href="/privacy-policy">Privacy policy</a>{company?.publicEmail && <a href={`mailto:${company.publicEmail}`}>{company.publicEmail}</a>}{company?.socialLinks?.map((link) => <a href={link.url} rel="noreferrer">{link.label}</a>)}</nav>{!company && <p class="unconfirmed">Public contact details will be added after owner approval.</p>}</div>
   </div>
   <div class="container footer-meta"><span>© {new Date().getFullYear()} Entity Technologies Ltd.</span><span>Built for clear, dependable technology decisions.</span></div>
 </footer>

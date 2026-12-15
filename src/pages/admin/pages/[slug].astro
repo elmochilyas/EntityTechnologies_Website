@@ -1,0 +1,17 @@
+---
+import { env } from 'cloudflare:workers';
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import PageEditor from '../../../components/admin/PageEditor.astro';
+import { pageSlugSchema } from '../../../content/schemas/contracts';
+import { requireAdmin } from '../../../server/auth/require-admin';
+import { getAdminPage } from '../../../server/admin/repository';
+import type { AppEnv } from '../../../server/db/types';
+
+export const prerender = false;
+const slug = pageSlugSchema.parse(Astro.params.slug);
+const appEnv = env as unknown as AppEnv;
+const identity = await requireAdmin(Astro.request, appEnv);
+const page = await getAdminPage(appEnv.DB, slug);
+const title = slug === 'access-control' ? 'Edit Access Control' : slug === 'cloud-solutions' ? 'Edit Cloud Solutions' : slug === 'it-infrastructure' ? 'Edit IT Infrastructure' : 'Edit Contact';
+---
+<AdminLayout title={title} active="pages" identity={identity} revision={page.page.revision}><PageEditor page={page} slug={slug} /></AdminLayout>

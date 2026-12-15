@@ -1,5 +1,6 @@
 import { companySettingsSchema, getSectionDefinition, offerCategorySchema, offerSchema, offerSlugSchema, pageSlugSchema, sectionRegistry, validateSectionData, type AccessControlPageContent, type CloudSolutionsPageContent, type ContactPageContent, type HeroContent, type HomePageContent, type InfrastructurePageContent, type OfferCategory, type PageSlug } from '../../content/schemas/contracts';
 import { parseJson, toJson } from '../db/json';
+import { seoSchema } from '../../content/schemas/contracts';
 import type { PageView, PublishedAccessControlView, PublishedCloudSolutionsView, PublishedContactView, PublishedHomeView, PublishedInfrastructureView, PublishedOffer, PublishedPageView, StoredPage, StoredSection } from '../db/types';
 
 export class ContentError extends Error {
@@ -17,6 +18,24 @@ const now = () => new Date().toISOString();
 
 function resultChanges(result: D1Result | undefined) {
   return Number(result?.meta?.changes ?? 0);
+}
+
+function collectMediaIds(value: unknown, output: Set<string>) {
+  if (!value || typeof value !== 'object') return;
+  if (Array.isArray(value)) { value.forEach((item) => collectMediaIds(item, output)); return; }
+  for (const [key, child] of Object.entries(value)) {
+    if (key === 'mediaId' && typeof child === 'string') output.add(child);
+    else collectMediaIds(child, output);
+  }
+}
+
+async function assertApprovedMedia(db: D1Database, values: unknown[]) {
+  const ids = new Set<string>();
+  values.forEach((value) => collectMediaIds(value, ids));
+  if (ids.size === 0) return;
+  const placeholders = [...ids].map((_, index) => `?${index + 1}`).join(', ');
+  const rows = await db.prepare(`SELECT id FROM media WHERE id IN (${placeholders}) AND approval_state = 'approved' AND archived_at IS NULL`).bind(...ids).all<{ id: string }>();
+  if (rows.results.length !== ids.size) throw new ContentError('VALIDATION', 'Every referenced image must be approved and available');
 }
 
 function rowToPage(row: Record<string, unknown>): StoredPage {
@@ -155,6 +174,7 @@ export async function saveSectionDraft(
   options: { slug: PageSlug; sectionKey: string; data: unknown; expectedRevision: number; actor: string },
 ) {
   const data = assertPageAndSection(options.slug, options.sectionKey, options.expectedRevision, options.data);
+  await assertApprovedMedia(db, [data]);
   const mutationId = crypto.randomUUID();
   const changedAt = now();
   const nextRevision = options.expectedRevision + 1;
@@ -193,6 +213,9 @@ export async function publishPage(
     const validation = validateSectionData(options.slug, section.sectionKey, section.draftData);
     if (!validation.success) throw new ContentError('VALIDATION', typeof validation.error === 'string' ? validation.error : validation.error.issues[0]?.message ?? 'The draft contains invalid content');
   }
+  const seo = seoSchema.safeParse(page.page.draftSeo);
+  if (!seo.success) throw new ContentError('VALIDATION', 'The draft SEO metadata is invalid');
+  await assertApprovedMedia(db, [seo.data, ...implemented.map((section) => section.draftData)]);
 
   const mutationId = crypto.randomUUID();
   const changedAt = now();

@@ -1,0 +1,43 @@
+---
+import { env } from 'cloudflare:workers';
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { requireAdmin } from '../../server/auth/require-admin';
+import { listOffers } from '../../server/admin/repository';
+import type { AppEnv } from '../../server/db/types';
+
+export const prerender = false;
+const appEnv = env as unknown as AppEnv;
+const identity = await requireAdmin(Astro.request, appEnv);
+const filters: { category?: string; status?: string } = {};
+const categoryFilter = Astro.url.searchParams.get('category');
+const statusFilter = Astro.url.searchParams.get('status');
+if (categoryFilter) filters.category = categoryFilter;
+if (statusFilter) filters.status = statusFilter;
+const offers = await listOffers(appEnv.DB, filters);
+const categoryName: Record<string, string> = { 'access-control': 'Access Control', 'cloud-solutions': 'Cloud Solutions', 'it-infrastructure': 'IT Infrastructure' };
+const formatDate = (value: string) => new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value));
+---
+<AdminLayout title="Commercial offers" active="offers" identity={identity}><div class="offer-list-heading"><div><p class="intro">Create and manage the technology solutions presented on your website.</p></div><a class="button button--primary" href="/admin/offers/new">Create offer</a></div><form class="filters" method="get"><label>Category<select name="category"><option value="all">All categories</option><option value="access-control" selected={filters.category === 'access-control'}>Access Control</option><option value="cloud-solutions" selected={filters.category === 'cloud-solutions'}>Cloud Solutions</option><option value="it-infrastructure" selected={filters.category === 'it-infrastructure'}>IT Infrastructure</option></select></label><label>Status<select name="status"><option value="all">All statuses</option><option value="draft" selected={filters.status === 'draft'}>Draft</option><option value="published" selected={filters.status === 'published'}>Published</option><option value="archived" selected={filters.status === 'archived'}>Archived</option></select></label><button class="button button--secondary" type="submit">Filter</button></form><section class="offer-table"><div class="table-head"><span>Offer</span><span>Category</span><span>Status</span><span>Featured / position</span><span>Updated</span><span></span></div>{offers.items.length ? offers.items.map((offer) => <article><div><strong>{offer.draft.name || 'Untitled draft'}</strong><small>{offer.slug}</small></div><span>{categoryName[offer.draft.category]}</span><span class:list-published={offer.status === 'published'} class:list-archived={offer.status === 'archived'} class="status">{offer.status}</span><span>{offer.publishedFeatured ? 'Featured' : 'Standard'} · {offer.publishedPosition}</span><time datetime={offer.updatedAt}>{formatDate(offer.updatedAt)}</time><a class="row-link" href={`/admin/offers/${offer.id}`}>Manage</a></article>) : <div class="empty-state"><h2>No offers in this view.</h2><p>Create a draft offer when approved commercial content is available. Draft records stay off the public pages.</p><a class="button button--secondary" href="/admin/offers/new">Create draft offer</a></div>}</section><p class="list-note">Showing {offers.items.length} of {offers.total ?? 'an unavailable'} records. Public rendering uses only published shared offer records.</p></AdminLayout>
+<style>
+  .offer-list-heading { align-items: end; display: flex; gap: 1rem; justify-content: space-between; margin-bottom: 1.25rem; }
+  .intro { color: var(--color-supporting); margin: -.8rem 0 0; }
+  .filters { align-items: end; background: var(--color-white); border: 1px solid var(--color-border); border-radius: var(--radius-card); display: flex; flex-wrap: wrap; gap: .7rem; margin-bottom: 1rem; padding: 1rem; }
+  .filters label { display: grid; font-size: .75rem; font-weight: 700; gap: .3rem; min-width: 12rem; }
+  .filters select { border: 1px solid var(--color-border); border-radius: var(--radius-button); font: inherit; padding: .55rem; }
+  .offer-table { background: var(--color-white); border: 1px solid var(--color-border); border-radius: var(--radius-card); overflow: hidden; }
+  .table-head, .offer-table article { align-items: center; display: grid; gap: 1rem; grid-template-columns: minmax(10rem, 1.4fr) minmax(8rem, 1fr) minmax(6rem, .7fr) minmax(8rem, 1fr) minmax(10rem, 1fr) auto; padding: 1rem 1.25rem; }
+  .table-head { background: var(--color-neutral); color: var(--color-supporting); font-size: .68rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+  .offer-table article { border-top: 1px solid var(--color-border); font-size: .8rem; }
+  .offer-table article > div:first-child { display: grid; gap: .25rem; }
+  .offer-table small, .offer-table time { color: var(--color-supporting); font-size: .7rem; }
+  .status { color: #946b00; font-weight: 700; text-transform: capitalize; }
+  .status.list-published { color: #267347; }
+  .status.list-archived { color: var(--color-supporting); }
+  .row-link { color: var(--color-blue); font-weight: 700; text-decoration: none; }
+  .empty-state { padding: 2rem; }
+  .empty-state h2 { margin-top: 0; }
+  .empty-state p, .list-note { color: var(--color-supporting); line-height: 1.55; }
+  .list-note { font-size: .75rem; }
+  @media (max-width: 1000px) { .table-head { display: none; } .offer-table article { align-items: start; grid-template-columns: 1fr 1fr; } .offer-table article > :last-child { grid-column: 1 / -1; } }
+  @media (max-width: 600px) { .offer-list-heading { align-items: start; flex-direction: column; } .offer-list-heading .button { width: 100%; } .filters label, .filters .button { width: 100%; } .offer-table article { grid-template-columns: 1fr; } .offer-table article > :last-child { grid-column: auto; } }
+</style>

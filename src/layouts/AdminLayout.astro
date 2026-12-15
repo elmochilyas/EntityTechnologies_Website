@@ -1,34 +1,50 @@
 ---
 import '../styles/global.css';
 import Icon from '../components/shared/Icon.astro';
+import type { AdminIdentity } from '../server/auth/require-admin';
 
-interface Props { title: string; revision?: number; }
-const { title, revision } = Astro.props;
+interface Props { title: string; revision?: number; identity?: AdminIdentity; active?: string; breadcrumbs?: string[]; }
+const { title, revision, identity, active } = Astro.props;
 ---
 <!doctype html>
 <html lang="en-GB">
   <head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width" /><meta name="robots" content="noindex, nofollow" /><title>{title} · Entity Technologies</title></head>
   <body class="admin-body">
     <div class="admin-shell">
-      <aside class="admin-sidebar"><a class="admin-brand" href="/admin"><span class="brand-mark">E</span><span>Entity<br />Technologies</span></a><nav aria-label="Admin navigation"><a href="/admin">Overview</a><a class="active" href="/admin/pages">Pages</a><a href="/admin/offers">Offers</a><a href="/admin/media">Media</a><a href="/admin/enquiries">Enquiries</a><a href="/admin/settings">Settings</a></nav><a class="back-site" href="/">View public site <Icon name="arrow-up-right" size={15} /></a></aside>
-      <main class="admin-main"><header class="admin-topbar"><div><p class="eyebrow">Content administration</p><h1>{title}</h1></div><div class="admin-status">{revision !== undefined && <span>Revision {revision}</span>}<a href="/admin/preview/home">Preview</a></div></header><slot /></main>
+      <aside class="admin-sidebar" data-admin-sidebar><a class="admin-brand" href="/admin"><span class="brand-mark">E</span><span>Entity<br />Technologies</span></a><p class="admin-label">CONTENT MANAGEMENT</p><nav aria-label="Admin navigation"><a class:list-active={active === 'overview'} href="/admin"><Icon name="layout-dashboard" size={16} />Overview</a><a class:list-active={active === 'pages'} href="/admin/pages"><Icon name="file-text" size={16} />Website pages</a><a class:list-active={active === 'offers'} href="/admin/offers"><Icon name="tag" size={16} />Offers</a><span class="nav-disabled"><Icon name="image" size={16} />Media <small>Upcoming</small></span><span class="nav-disabled"><Icon name="inbox" size={16} />Enquiries <small>Upcoming</small></span><a class:list-active={active === 'seo'} href="/admin/seo"><Icon name="search" size={16} />SEO settings</a><a class:list-active={active === 'settings'} href="/admin/settings"><Icon name="settings-2" size={16} />Company settings</a></nav><div class="admin-identity">{identity ? <><small>Signed in as</small><span>{identity.email}</span></> : <small>Administrator identity verified server-side</small>}</div><a class="back-site" href="/">View public site <Icon name="arrow-up-right" size={15} /></a></aside>
+      <main class="admin-main"><header class="admin-topbar"><div class="topbar-heading"><button class="menu-toggle" type="button" aria-controls="admin-sidebar" aria-expanded="false" data-menu-toggle>Menu</button><div><p class="eyebrow">Content administration</p><p class="breadcrumbs">Dashboard / {title}</p><h1>{title}</h1></div></div><div class="admin-status">{revision !== undefined && <span>Revision {revision}</span>}<a href="/">View website <Icon name="arrow-up-right" size={14} /></a></div></header><slot /></main>
     </div>
   </body>
 </html>
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+  const sidebar = document.querySelector<HTMLElement>('[data-admin-sidebar]');
+  toggle?.addEventListener('click', () => { const open = sidebar?.classList.toggle('is-open') ?? false; toggle.setAttribute('aria-expanded', String(open)); });
+  document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && sidebar?.classList.contains('is-open')) { sidebar.classList.remove('is-open'); toggle?.setAttribute('aria-expanded', 'false'); toggle?.focus(); } });
+</script>
 <style>
   .admin-body { background: var(--color-neutral); }
   .admin-shell { display: grid; grid-template-columns: 250px 1fr; min-height: 100vh; }
   .admin-sidebar { background: var(--color-graphite); color: var(--color-white); display: flex; flex-direction: column; padding: 2rem 1.2rem; }
   .admin-brand { align-items: center; display: flex; font-family: Manrope, sans-serif; font-size: .95rem; font-weight: 700; gap: .7rem; line-height: 1.1; text-decoration: none; }
   .brand-mark { align-items: center; background: var(--color-white); color: var(--color-graphite); display: inline-flex; height: 32px; justify-content: center; width: 32px; }
-  .admin-sidebar nav { display: grid; gap: .3rem; margin-top: 3.5rem; }
-  .admin-sidebar nav a, .back-site { border-radius: var(--radius-button); color: rgb(255 255 255 / 68%); font-size: .86rem; padding: .8rem .9rem; text-decoration: none; }
-  .admin-sidebar nav a:hover, .admin-sidebar nav a.active { background: rgb(255 255 255 / 9%); color: var(--color-white); }
+  .admin-label { color: rgb(255 255 255 / 45%); font-size: .63rem; letter-spacing: .14em; margin: 2.5rem .9rem .55rem; }
+  .admin-sidebar nav { display: grid; gap: .3rem; }
+  .admin-sidebar nav a, .nav-disabled, .back-site { align-items: center; border-radius: var(--radius-button); color: rgb(255 255 255 / 68%); display: flex; font-size: .82rem; gap: .65rem; padding: .75rem .9rem; text-decoration: none; }
+  .admin-sidebar nav a:hover, .admin-sidebar nav a.list-active { background: rgb(255 255 255 / 9%); color: var(--color-white); }
+  .nav-disabled { color: rgb(255 255 255 / 35%); cursor: not-allowed; }
+  .nav-disabled small { font-size: .62rem; margin-left: auto; }
+  .admin-identity { border-top: 1px solid rgb(255 255 255 / 13%); display: grid; gap: .25rem; margin-top: auto; padding: 1rem .9rem; }
+  .admin-identity small { color: rgb(255 255 255 / 45%); font-size: .68rem; }
+  .admin-identity span { color: var(--color-white); font-size: .75rem; overflow-wrap: anywhere; }
   .back-site { align-items: center; display: flex; gap: .4rem; margin-top: auto; }
   .admin-main { min-width: 0; padding: clamp(1.5rem, 4vw, 4rem); }
   .admin-topbar { align-items: flex-end; display: flex; gap: 2rem; justify-content: space-between; margin-bottom: 2rem; }
+  .topbar-heading { align-items: flex-start; display: flex; gap: .75rem; }
+  .breadcrumbs { color: var(--color-supporting); font-size: .75rem; margin: .25rem 0 0; }
+  .menu-toggle { display: none; }
   .admin-topbar h1 { font-size: clamp(1.8rem, 3vw, 2.8rem); letter-spacing: -.05em; margin: .35rem 0 0; }
   .admin-status { align-items: center; color: var(--color-supporting); display: flex; font-size: .82rem; gap: 1rem; }
   .admin-status a { color: var(--color-blue); font-weight: 700; }
-  @media (max-width: 760px) { .admin-shell { grid-template-columns: 1fr; } .admin-sidebar { padding: 1rem var(--mobile-gutter); } .admin-sidebar nav { display: flex; flex-wrap: wrap; gap: .2rem; margin-top: 1rem; } .admin-sidebar nav a { padding: .55rem .65rem; } .back-site { margin-top: .5rem; } .admin-topbar { align-items: flex-start; flex-direction: column; gap: .8rem; } }
+  @media (max-width: 760px) { .admin-shell { grid-template-columns: 1fr; } .admin-sidebar { box-shadow: 0 12px 30px rgb(25 42 52 / 14%); left: 0; max-height: 100vh; overflow: auto; padding: 1rem var(--mobile-gutter); position: fixed; right: 0; top: 0; transform: translateY(-105%); transition: transform .2s ease; z-index: 10; } .admin-sidebar.is-open { transform: translateY(0); } .admin-label { margin: 1.2rem .65rem .35rem; } .admin-sidebar nav { display: grid; gap: .2rem; } .admin-sidebar nav a { padding: .65rem; } .admin-main { padding: 1.25rem var(--mobile-gutter); } .back-site { margin-top: .5rem; } .admin-topbar { align-items: flex-start; flex-direction: column; gap: .8rem; } .menu-toggle { background: var(--color-white); border: 1px solid var(--color-border); border-radius: var(--radius-button); cursor: pointer; display: inline-flex; font: inherit; font-size: .75rem; padding: .55rem .65rem; } }
 </style>
