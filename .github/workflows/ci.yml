@@ -62,10 +62,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          npm run preview > ci-preview.log 2>&1 &
+          setsid npm run preview > ci-preview.log 2>&1 &
           preview_pid=$!
           cleanup() {
-            kill "$preview_pid" 2>/dev/null || true
+            kill -- -"$preview_pid" 2>/dev/null || true
             wait "$preview_pid" 2>/dev/null || true
           }
           trap cleanup EXIT
