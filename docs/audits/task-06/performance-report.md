@@ -1,6 +1,6 @@
 # Performance report
 
-Date: 15 December 2026. Target: local production preview at `http://127.0.0.1:8787`, Lighthouse 13.0.1, mobile emulation width 390px, height 844px, device scale factor 2, simulated throttling. The Playwright Chromium executable was supplied explicitly because no system Chrome installation was available.
+Date: 15 December 2026. Measured implementation: `fcde1f7`; the later `fdd3d45` release-candidate correction changes only responsive grid minimum sizing after the text-zoom audit and does not materially change the measured performance path, so Lighthouse was not rerun. Target: local production preview at `http://127.0.0.1:8787`, Lighthouse 13.0.1, mobile emulation width 390px, height 844px, device scale factor 2, simulated throttling. The Playwright Chromium executable was supplied explicitly because no system Chrome installation was available.
 
 ## Lighthouse measurements
 

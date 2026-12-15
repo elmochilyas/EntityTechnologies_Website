@@ -2,7 +2,7 @@
 
 **Planning baseline:** 15 December 2026 · **Target:** seven working calendar days from kickoff (15–21 December if starting today).
 
-Day 1 foundation and the CMS vertical slice, the complete five-page public site, the Day 5 media/contact/enquiry/security slice and the local Day 6 SEO/QA/performance slice are implemented locally in this repository. Live collection remains behind the server-side staging/production privacy and provider configuration gate; production deployment and authenticated browser evidence remain owner-dependent. See `TASKS.md` for evidence and blockers.
+Day 1 foundation and the CMS vertical slice, the complete five-page public site, the Day 5 media/contact/enquiry/security slice, the Day 6 SEO/QA/performance slice and Stage 07A local release preparation are implemented locally in this repository. The current release candidate is `fdd3d45`; live collection remains behind the server-side staging/production privacy and provider configuration gate, and staging, production deployment and authenticated browser evidence remain owner-dependent. See `TASKS.md` for evidence and blockers.
 
 ## Start here
 

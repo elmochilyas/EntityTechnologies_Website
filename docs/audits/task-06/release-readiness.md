@@ -2,7 +2,7 @@
 
 ## Current status
 
-Local D6-01, D6-02 and D6-03 work is complete with the evidence in this folder and the final commit recorded in `TASKS.md`. D6-04 and D6-05 are blocked because the owner has not supplied authorised staging resources, Access identity, provider configuration or content approvals. D6-GATE is blocked. Do not start Day 7 or deploy production from this state.
+Local D6-01, D6-02 and D6-03 work is complete with the evidence in this folder and the final commit recorded in `TASKS.md`. D6-04 and D6-05 are blocked because the owner has not supplied authorised staging resources, Access identity, provider configuration or content approvals. D6-GATE is blocked. Stage 07A may prepare the local release candidate and owner checklist, but Stage 07B/07C and production deployment remain blocked from this state.
 
 The earlier D4-GATE also remains blocked: the CMS service and route evidence exists, but authenticated browser screenshots/manual mutation evidence cannot be produced without a real Cloudflare Access identity. This is an intentional fail-closed boundary.
 

@@ -33,5 +33,58 @@
 - Lighthouse mobile lab results, bundle/query review and known limitations are recorded in `docs/audits/task-06/`. They are not field or production metrics.
 - Staging, real Access, real Turnstile/Resend, disposable backup/restore and owner content/legal sign-off remain required before D6-GATE or production release.
 
+## Task 07 release-readiness checklist (canonical)
+
+This is the single consolidated checklist for the remaining release dependencies. It records the owner action, affected gate and current evidence without putting credentials or unverified business facts in the repository.
+
+| Item | Status | Responsible owner | Required action | Gate impact |
+|---|---|---|---|---|
+| Exact release candidate | Ready locally | Engineering | Use `fdd3d45`; do not deploy an uncommitted tree. | D6-GATE / D7-01 |
+| GitHub synchronisation and CI | Blocked | Repository owner/admin | Authorise a normal push of the reviewed branch, then configure or verify exact-SHA CI. Remote `main` is `41a91082`; local `main` is ahead by 13 commits and no `.github` workflow exists. | D7-01 / D7-GATE |
+| Legal company identity and public business details | Blocked | Client owner | Confirm legal name, domain, country/service area, public contacts, address/hours if applicable and approved company description. | D7-01 / G4 |
+| Cloudflare account, DNS and budget | Blocked | Client/Cloudflare owner | Provide delegated account access, current DNS/mail snapshot, intended staging and production hostnames, plan/quota approval and cutover approval. | D6-04 / D7-02 |
+| Administrator identity and recovery owner | Blocked | Client owner | Provide an approved Cloudflare Access administrator and backup/recovery owner with MFA. | D4-GATE / D6-05 / D7-03 |
+| Isolated staging resources | Blocked | Client/Cloudflare owner | Confirm or create one staging Worker, D1, private R2 bucket, hostname and Access policy; keep staging non-indexable and separate from production. | D6-04 / D6-05 |
+| Turnstile and contact privacy approval | Blocked | Client/privacy owner | Approve privacy notice/controller/retention/deletion position and provide a staging site/secret pair for the protected hostname. | D6-05 / D7-01 / D7-03 |
+| Resend sender, recipient and test mailbox | Blocked | Client/mail owner | Verify sending domain and From address, approve staging and production recipients, and authorise one synthetic enquiry receipt test. | D6-05 / D7-03 |
+| Public copy, claims, media rights and offers | Blocked | Client/content owner | Approve copy, FAQs, claims, photographs/rights/alt text and commercial terms, or explicitly acknowledge omitted optional sections. | D7-01 / G4 |
+| D1/R2 backup and restoration | Pending remote access | Client/Cloudflare owner | Confirm D1 backup/Time Travel capability, secure backup location/retention, R2 object recovery strategy and a disposable restoration exercise. Local seed/migrations are not a production backup. | D6-05 / D7-01 / D7-02 |
+| Production deployment and DNS approval | Blocked | Client/Cloudflare owner | Approve exact SHA, migration window, Worker deployment, canonical HTTPS host and alternate-origin protections. | D7-02 / D7-03 |
+| Client walkthrough and operational ownership | Pending production | Client owner + engineering | Complete the Pages, Media, Offers, Enquiries, SEO and Company settings walkthrough; confirm support, billing, renewals, retention and incident ownership. | D7-05 / G7 |
+
+## Task 07 Stage 07A evidence
+
+- Candidate `fdd3d45` is a committed, locally verified release candidate. `npm ci` passed after stopping only the workspace preview process that held the Windows LightningCSS binary; the host remains Node `24.20.0`, below the pinned `cf` package's `24.22.0` minimum for that major line.
+- Actual local checks: `npm run check` (0 errors, 0 warnings, 14 hints), `npm run lint`, `npm test` (28/28), `npm run build`, `npm audit` (1 low, 5 moderate, 0 high, 0 critical) and `npm run test:e2e -- --workers=4 --timeout=60000` (126 passed, 4 intentional skips across 130 tests and five viewport projects).
+- The full E2E rerun caught and corrected the Home commitments grid overflow at 200% text zoom; the focused mobile test and the complete suite pass on `fdd3d45`. This is the only code change after the Task 06 implementation commit and does not materially change the Lighthouse path measured in `fcde1f7`.
+- Lighthouse evidence remains local lab data, not production field data. The five-route measurements, LCP/CLS/TBT, transfer and query review remain in [`docs/audits/task-06/performance-report.md`](audits/task-06/performance-report.md); Worker CPU, staging latency, R2 transfer, real Turnstile and Resend behaviour remain unmeasured.
+
+### Intentional Playwright skips
+
+The same mobile-only text-zoom test is declared once and intentionally skipped in the non-mobile projects. It is not removed to inflate the count.
+
+| Project | Test | Associated functionality | Launch requirement | Verification / environment |
+|---|---|---|---|---|
+| `desktop` | `tests/e2e/no-js.spec.ts:26` | Home at 200% text zoom with reduced motion | No separate run; duplicate of the mobile representative | Mobile project passes on `fdd3d45`; no credentials required. |
+| `tablet` | `tests/e2e/no-js.spec.ts:26` | Home at 200% text zoom with reduced motion | No separate run; duplicate of the mobile representative | Mobile project passes on `fdd3d45`; no credentials required. |
+| `tablet-small` | `tests/e2e/no-js.spec.ts:26` | Home at 200% text zoom with reduced motion | No separate run; duplicate of the mobile representative | Mobile project passes on `fdd3d45`; no credentials required. |
+| `mobile-small` | `tests/e2e/no-js.spec.ts:26` | Home at 200% text zoom with reduced motion | No separate run; duplicate of the mobile representative | Mobile project passes on `fdd3d45`; no credentials required. |
+
+### Recovery and rollback status
+
+- Application rollback is documented conceptually in `docs/10-DEPLOYMENT.md` but has no remote Worker version to exercise.
+- Migration history is additive and locally reproducible through `npm run seed:local`; no production database exists in the available authorization scope, so no remote export, Time Travel restore or disposable remote restore was claimed.
+- R2 keys are immutable in the application, but no remote bucket inventory or recoverable object backup exists yet. D1 metadata alone would not constitute an R2 backup.
+- DNS, credential/access incident, content rollback and database reconciliation procedures remain owner-approved staging/production work, not local release evidence.
+
+## Environment status at Stage 07A
+
+| Environment | Deployment / URL | Worker, database and media state | Authentication / provider state |
+|---|---|---|---|
+| Local | Local preview only at `http://127.0.0.1:8787` | Worker `entity-technologies-website`; disposable local D1 `entity-local`; disposable local R2 `entity-local-media`; migrations and approved local seed applied | Local/test configuration only; admin test identity exists only in explicit local/test service paths; public collection remains disabled without approved settings. |
+| Staging | Not configured or deployed | No owner-confirmed staging Worker, D1, R2, hostname or Worker version | No real Access policy, Turnstile pair, Resend sender/recipient or approved test mailbox verified. |
+| Production | Not configured or deployed | No production Worker version, migration state, D1/R2 identifiers or backup evidence available | No production Access, Turnstile, Resend, privacy release or canonical domain verified. |
+| GitHub / CI | Remote configured; no push performed | `origin/main` resolves to `41a91082`; local candidate `fdd3d45` is ahead; no `.github` workflow exists | Exact-SHA CI result unavailable until the owner authorises synchronisation and provides/approves CI. |
+
 ## Release approval
-Owner signs off on public content, real contact/notification, access security, domain changes and budget. Developer confirms G1–G7. If missing actual contact recipient, domain approval, privacy notice or authorised admin identity, production release is blocked, but staging/local work continues. Optional unapproved stats/offers/industries can be omitted with explicit owner acknowledgement; do not block implementation on them. No false claim of completed deployment or client approval.
+Current release decision: **Local release candidate ready; staging blocked.** Owner signs off on public content, real contact/notification, access security, domain changes and budget. Developer confirms G1–G7. If missing actual contact recipient, domain approval, privacy notice or authorised admin identity, production release is blocked, but staging/local work continues. Optional unapproved stats/offers/industries can be omitted with explicit owner acknowledgement; do not block implementation on them. No false claim of completed deployment or client approval.

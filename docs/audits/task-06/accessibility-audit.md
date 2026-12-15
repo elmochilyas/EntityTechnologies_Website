@@ -2,6 +2,7 @@
 
 ## Automated results
 
+- The Task 07 Stage 07A rerun used release candidate `fdd3d45`; the full suite completed with the same 126 passed and four intentional skips after the mobile text-zoom grid correction.
 - `@axe-core/playwright` checks the five public routes with zero violations in the five configured projects: 360px, 390px, 768px, 1024px and 1440px viewport coverage. The final full run completed with 126 passed and four intentional skips; the skips are the single mobile-only 200% text-zoom test repeated in the other projects.
 - The final full suite is recorded in `TASKS.md`; targeted reruns included 5/5 desktop axe passes after fixing contrast, ARIA tabpanel semantics, the nested complementary landmark and link distinction.
 - JavaScript-disabled checks confirm a visible H1, header, footer, skip link, canonical metadata and no horizontal overflow on every public route. Contact continues to show an honest unavailable-submission message without sending or storing details.
