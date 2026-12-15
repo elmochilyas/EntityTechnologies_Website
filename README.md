@@ -2,15 +2,17 @@
 
 **Planning baseline:** 15 December 2026 · **Target:** seven working calendar days from kickoff (15–21 December if starting today).
 
-Day 1 foundation and the CMS vertical slice, the complete five-page public site, the Day 5 media/contact/enquiry/security slice, the Day 6 SEO/QA/performance slice and Stage 07A local release preparation are implemented locally in this repository. The current release candidate is `fdd3d45`; live collection remains behind the server-side staging/production privacy and provider configuration gate, and staging, production deployment and authenticated browser evidence remain owner-dependent. See `TASKS.md` for evidence and blockers.
+Day 1 foundation and the CMS vertical slice, the complete five-page public site, the Day 5 media/contact/enquiry/security slice, the Day 6 SEO/QA/performance slice and Stage 07A release preparation are implemented in this repository. The current release candidate is `2fae6bf`; GitHub is synchronised and exact-SHA CI run `49643225700` passed. Live collection remains behind the server-side staging/production privacy and provider configuration gate, and staging, production deployment and authenticated browser evidence remain owner-dependent. See `TASKS.md` for evidence and blockers.
 
 ## Start here
 
-1. Use Node.js `22.23.4` or newer and run `npm ci`.
+1. Use the pinned Node.js `22.23.4` from `.nvmrc` and run `npm ci`.
 2. Generate Cloudflare binding types with `npm run cf:typegen`.
 3. Seed the disposable local D1 with `npm run seed:local`, then run `npm run dev`.
 4. Use `npm run check`, `npm run lint`, `npm test`, `npm run build` and `npm run test:e2e` for the local gates. Playwright browsers must be installed once with `npx playwright install chromium webkit`.
 5. Use `TASKS.md` as the single execution tracker. Review the owner checklist before staging; production credentials and owner-approved content are not included.
+
+GitHub Actions runs on pushes and pull requests targeting `main` and reproduces the local gates without Cloudflare credentials or deployment steps. It uses the pinned Node baseline, isolated local D1 fixtures and both Playwright browsers required by the test matrix.
 
 The local homepage is served at `http://127.0.0.1:8787/`. The admin and preview routes are server-protected by Cloudflare Access JWT verification; unit tests use an explicit test-only identity injection and no browser or production bypass exists. No `.env`, `.dev.vars`, credentials or generated Cloudflare state should be committed.
 

@@ -39,8 +39,8 @@ This is the single consolidated checklist for the remaining release dependencies
 
 | Item | Status | Responsible owner | Required action | Gate impact |
 |---|---|---|---|---|
-| Exact release candidate | Ready locally | Engineering | Use `fdd3d45`; do not deploy an uncommitted tree. | D6-GATE / D7-01 |
-| GitHub synchronisation and CI | Blocked | Repository owner/admin | Authorise a normal push of the reviewed branch, then configure or verify exact-SHA CI. Remote `main` is `41a91082`; local `main` is ahead by 13 commits and no `.github` workflow exists. | D7-01 / D7-GATE |
+| Exact release candidate | Ready and CI-verified | Engineering | Use `2fae6bf`; exact-SHA CI run `49643225700` passed. Do not deploy an uncommitted tree. | D6-GATE / D7-01 |
+| GitHub synchronisation and CI | Verified for Stage 07A | Repository owner/admin | Existing `main` was advanced with the owner-authorised normal push from `41a91082` to `2fae6bf`; run `49643225700` passed. Keep Cloudflare deployment separately owner-gated. | D7-01 / D7-GATE |
 | Legal company identity and public business details | Blocked | Client owner | Confirm legal name, domain, country/service area, public contacts, address/hours if applicable and approved company description. | D7-01 / G4 |
 | Cloudflare account, DNS and budget | Blocked | Client/Cloudflare owner | Provide delegated account access, current DNS/mail snapshot, intended staging and production hostnames, plan/quota approval and cutover approval. | D6-04 / D7-02 |
 | Administrator identity and recovery owner | Blocked | Client owner | Provide an approved Cloudflare Access administrator and backup/recovery owner with MFA. | D4-GATE / D6-05 / D7-03 |
@@ -54,8 +54,10 @@ This is the single consolidated checklist for the remaining release dependencies
 
 ## Task 07 Stage 07A evidence
 
-- Candidate `fdd3d45` is a committed, locally verified release candidate. `npm ci` passed after stopping only the workspace preview process that held the Windows LightningCSS binary; the host remains Node `24.20.0`, below the pinned `cf` package's `24.22.0` minimum for that major line.
-- Actual local checks: `npm run check` (0 errors, 0 warnings, 14 hints), `npm run lint`, `npm test` (28/28), `npm run build`, `npm audit` (1 low, 5 moderate, 0 high, 0 critical) and `npm run test:e2e -- --workers=4 --timeout=60000` (126 passed, 4 intentional skips across 130 tests and five viewport projects).
+- Candidate `2fae6bf` is a committed, locally verified and GitHub-CI-verified release candidate. `npm ci` passed locally after stopping only the workspace preview process that held the Windows LightningCSS binary; local host Node `24.20.0` is below the pinned `cf` package's `24.22.0` minimum for that major line, while CI uses the exact `.nvmrc` baseline Node `22.23.4`.
+- Actual local checks: `npm run check` (0 errors, 0 warnings, 14 hints), `npm run lint`, `npm test` (28/28), `npm run build`, `npm run seed:local`, route/auth smoke, `npm audit` (0 low, 5 moderate, 0 high, 0 critical) and `npm run test:e2e -- --workers=4 --timeout=60000` (126 passed, 4 intentional skips across 130 tests and five viewport projects).
+- Exact GitHub Actions evidence: run `49643225700` for commit `2fae6bf` passed checkout, Node `22.23.4`, `npm ci`, Cloudflare type generation, check, lint, unit tests, production build, high/critical audit gate, Chromium/WebKit installation, isolated local D1 seed, local Worker smoke for all public routes plus unauthorised `/admin` and `/api/admin/offers`, and the full E2E suite. Runs `49641199476` and `49642094670` failed only on workflow defects discovered and corrected before the final run; they are retained as audit history.
+- Dependency audit: the former low `esbuild` advisory was removed by upgrading dev-only `tsx` to `4.23.16`; five moderate advisories remain upstream in the Astro 7 `svgo`/`css-select`/`css-what` build-time chain. The available automatic fix is a breaking Astro 5 downgrade, so `npm audit fix --force` was not used; CI fails on high or critical advisories.
 - The full E2E rerun caught and corrected the Home commitments grid overflow at 200% text zoom; the focused mobile test and the complete suite pass on `fdd3d45`. This is the only code change after the Task 06 implementation commit and does not materially change the Lighthouse path measured in `fcde1f7`.
 - Lighthouse evidence remains local lab data, not production field data. The five-route measurements, LCP/CLS/TBT, transfer and query review remain in [`docs/audits/task-06/performance-report.md`](audits/task-06/performance-report.md); Worker CPU, staging latency, R2 transfer, real Turnstile and Resend behaviour remain unmeasured.
 
@@ -65,10 +67,10 @@ The same mobile-only text-zoom test is declared once and intentionally skipped i
 
 | Project | Test | Associated functionality | Launch requirement | Verification / environment |
 |---|---|---|---|---|
-| `desktop` | `tests/e2e/no-js.spec.ts:26` | Home at 200% text zoom with reduced motion | No separate run; duplicate of the mobile representative | Mobile project passes on `fdd3d45`; no credentials required. |
-| `tablet` | `tests/e2e/no-js.spec.ts:26` | Home at 200% text zoom with reduced motion | No separate run; duplicate of the mobile representative | Mobile project passes on `fdd3d45`; no credentials required. |
-| `tablet-small` | `tests/e2e/no-js.spec.ts:26` | Home at 200% text zoom with reduced motion | No separate run; duplicate of the mobile representative | Mobile project passes on `fdd3d45`; no credentials required. |
-| `mobile-small` | `tests/e2e/no-js.spec.ts:26` | Home at 200% text zoom with reduced motion | No separate run; duplicate of the mobile representative | Mobile project passes on `fdd3d45`; no credentials required. |
+| `desktop` | `tests/e2e/no-js.spec.ts:26` | Home at 200% text zoom with reduced motion | No separate run; duplicate of the mobile representative | Mobile project passes on `2fae6bf`; no credentials required. |
+| `tablet` | `tests/e2e/no-js.spec.ts:26` | Home at 200% text zoom with reduced motion | No separate run; duplicate of the mobile representative | Mobile project passes on `2fae6bf`; no credentials required. |
+| `tablet-small` | `tests/e2e/no-js.spec.ts:26` | Home at 200% text zoom with reduced motion | No separate run; duplicate of the mobile representative | Mobile project passes on `2fae6bf`; no credentials required. |
+| `mobile-small` | `tests/e2e/no-js.spec.ts:26` | Home at 200% text zoom with reduced motion | No separate run; duplicate of the mobile representative | Mobile project passes on `2fae6bf`; no credentials required. |
 
 ### Recovery and rollback status
 
@@ -84,7 +86,7 @@ The same mobile-only text-zoom test is declared once and intentionally skipped i
 | Local | Local preview only at `http://127.0.0.1:8787` | Worker `entity-technologies-website`; disposable local D1 `entity-local`; disposable local R2 `entity-local-media`; migrations and approved local seed applied | Local/test configuration only; admin test identity exists only in explicit local/test service paths; public collection remains disabled without approved settings. |
 | Staging | Not configured or deployed | No owner-confirmed staging Worker, D1, R2, hostname or Worker version | No real Access policy, Turnstile pair, Resend sender/recipient or approved test mailbox verified. |
 | Production | Not configured or deployed | No production Worker version, migration state, D1/R2 identifiers or backup evidence available | No production Access, Turnstile, Resend, privacy release or canonical domain verified. |
-| GitHub / CI | Remote configured; no push performed | `origin/main` resolves to `41a91082`; local candidate `fdd3d45` is ahead; no `.github` workflow exists | Exact-SHA CI result unavailable until the owner authorises synchronisation and provides/approves CI. |
+| GitHub / CI | Synchronised and exact-SHA CI verified | `origin/main` resolves to `2fae6bf`; CI run `49643225700` passed; workflow is `.github/workflows/ci.yml` and contains no deployment step | GitHub is complete for Stage 07A. Cloudflare staging/production, provider and owner-approval gates remain separate and pending. |
 
 ## Release approval
-Current release decision: **Local release candidate ready; staging blocked.** Owner signs off on public content, real contact/notification, access security, domain changes and budget. Developer confirms G1–G7. If missing actual contact recipient, domain approval, privacy notice or authorised admin identity, production release is blocked, but staging/local work continues. Optional unapproved stats/offers/industries can be omitted with explicit owner acknowledgement; do not block implementation on them. No false claim of completed deployment or client approval.
+Current release decision: **GitHub synchronised; exact-SHA CI verified; staging configuration pending.** Owner signs off on public content, real contact/notification, access security, domain changes and budget. Developer confirms G1–G7. If missing actual contact recipient, domain approval, privacy notice or authorised admin identity, production release is blocked, but staging/local work continues. Optional unapproved stats/offers/industries can be omitted with explicit owner acknowledgement; do not block implementation on them. No false claim of completed staging deployment or client approval.
