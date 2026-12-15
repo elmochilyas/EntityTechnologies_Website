@@ -3,6 +3,8 @@ import { parseJson, toJson } from '../db/json';
 import { ContentError, getPageView, getPublishedOffers } from '../content/repository';
 import type { AdminAuditLog, AdminOffer, AppEnv, PageView, StoredPage } from '../db/types';
 import type { CompanySettings, OfferCategory, PageSlug } from '../../content/schemas/contracts';
+import { getEnquiryCounts, listEnquiries } from '../contact/repository';
+import { createMediaEligibilityGuard, createMediaPromotionStatement } from '../media/repository';
 
 const now = () => new Date().toISOString();
 const id = () => crypto.randomUUID();
@@ -67,21 +69,22 @@ async function count(db: D1Database, sql: string, ...values: unknown[]) {
 }
 
 export async function getAdminOverview(db: D1Database) {
-  const [offers, enquiries, media, activity, pages] = await Promise.all([
+  const [offers, enquiryCounts, media, activity, pages, recentEnquiries] = await Promise.all([
     count(db, "SELECT COUNT(*) AS count FROM offers WHERE status = 'published'"),
-    count(db, "SELECT COUNT(*) AS count FROM enquiries WHERE status = 'new'"),
+    getEnquiryCounts(db),
     count(db, 'SELECT COUNT(*) AS count FROM media WHERE archived_at IS NULL'),
     getAuditLogs(db, 8),
     getAdminPages(db),
+    listEnquiries(db, { pageSize: 5 }),
   ]);
-  return { pages, counts: { pages: pages.length, offers, enquiries, media }, activity };
+  return { pages, counts: { pages: pages.length, offers, enquiries: enquiryCounts.new, inProgressEnquiries: enquiryCounts.inProgress, resolvedEnquiries: enquiryCounts.resolved, notificationAttention: enquiryCounts.attention, media }, recentEnquiries: recentEnquiries.items, activity };
 }
 
 function mediaIds(value: unknown, output: Set<string>) {
   if (!value || typeof value !== 'object') return;
   if (Array.isArray(value)) { value.forEach((item) => mediaIds(item, output)); return; }
   for (const [key, child] of Object.entries(value)) {
-    if (key === 'mediaId' && typeof child === 'string') output.add(child);
+    if ((key === 'mediaId' || key === 'shareImageId') && typeof child === 'string') output.add(child);
     else mediaIds(child, output);
   }
 }
@@ -193,9 +196,12 @@ export async function publishOffer(db: D1Database, options: { id: string; expect
   await assertApprovedMedia(db, [current.draft]);
   const mutationId = id();
   const changedAt = now();
+  const mediaGuard = createMediaEligibilityGuard([current.draft], 8);
+  const mediaPromotion = createMediaPromotionStatement(db, [current.draft], { table: 'offers', id: options.id, revision: options.expectedRevision, mutationId }, changedAt);
   try {
     const results = await db.batch([
-      db.prepare('UPDATE offers SET published_data = draft_data, published_category = ?1, published_featured = ?2, published_position = ?3, status = \'published\', published_revision = revision, published_at = ?4, updated_at = ?4, last_mutation_id = ?5 WHERE id = ?6 AND revision = ?7').bind(current.draft.category, current.draft.featured ? 1 : 0, current.draft.position, changedAt, mutationId, options.id, options.expectedRevision),
+      db.prepare(`UPDATE offers SET published_data = draft_data, published_category = ?1, published_featured = ?2, published_position = ?3, status = 'published', published_revision = revision, published_at = ?4, updated_at = ?4, last_mutation_id = ?5 WHERE id = ?6 AND revision = ?7 AND ${mediaGuard.sql}`).bind(current.draft.category, current.draft.featured ? 1 : 0, current.draft.position, changedAt, mutationId, options.id, options.expectedRevision, ...mediaGuard.values),
+      ...(mediaPromotion ? [mediaPromotion] : []),
       db.prepare('INSERT INTO audit_logs (id, actor, action, entity_type, entity_id, revision, created_at) SELECT ?1, ?2, ?3, ?4, id, revision, ?6 FROM offers WHERE id = ?5 AND revision = ?7 AND last_mutation_id = ?8').bind(id(), options.actor, 'offer.publish', 'offer', options.id, changedAt, options.expectedRevision, mutationId),
     ]);
     if (changes(results[0]) !== 1) throw new ContentError('CONFLICT', 'The offer changed; reload before publishing');

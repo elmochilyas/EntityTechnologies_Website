@@ -1,0 +1,24 @@
+<dialog class="media-picker" data-media-picker-dialog aria-labelledby="media-picker-heading"><div class="media-picker__header"><div><p class="eyebrow">Approved media library</p><h2 id="media-picker-heading">Choose an image</h2></div><button type="button" data-media-picker-close>Close</button></div><p class="media-picker__feedback" data-media-picker-feedback role="status">Loading approved and draft assets…</p><div class="media-picker__grid" data-media-picker-list></div></dialog>
+<script>
+  const pickerDialog = document.querySelector<HTMLDialogElement>('[data-media-picker-dialog]');
+  const pickerList = pickerDialog?.querySelector<HTMLElement>('[data-media-picker-list]');
+  const pickerFeedback = pickerDialog?.querySelector<HTMLElement>('[data-media-picker-feedback]');
+  let pickerTarget: HTMLInputElement | null = null;
+  const loadPicker = async () => { if (!pickerList) return; pickerList.replaceChildren(); try { const response = await fetch('/api/admin/media?status=all'); const result = await response.json() as { ok: boolean; data?: { items?: Array<{ id: string; altText: string; approvalState: string; publicAt: string | null; mimeType: string; width: number; height: number }> }; error?: { message?: string } }; if (!response.ok || !result.ok) throw new Error(result.error?.message ?? 'The media library could not be loaded.'); const items = result.data?.items ?? []; if (!items.length) { if (pickerFeedback) pickerFeedback.textContent = 'No active media assets have been uploaded.'; return; } if (pickerFeedback) pickerFeedback.textContent = 'Select an asset. Draft assets remain blocked at publication until approved.'; items.forEach((item) => { const button = document.createElement('button'); button.type = 'button'; button.className = 'media-picker__item'; const image = document.createElement('img'); image.src = `/api/admin/media/${item.id}/file`; image.alt = item.altText; const label = document.createElement('strong'); label.textContent = item.altText; const meta = document.createElement('small'); meta.textContent = `${item.approvalState}${item.publicAt ? ' · published' : ''} · ${item.width} × ${item.height}`; button.appendChild(image); button.appendChild(label); button.appendChild(meta); button.addEventListener('click', () => { if (pickerTarget) { pickerTarget.value = item.id; pickerTarget.dispatchEvent(new Event('input', { bubbles: true })); pickerTarget.dispatchEvent(new Event('change', { bubbles: true })); } pickerDialog?.close(); }); pickerList.appendChild(button); }); } catch (error) { if (pickerFeedback) pickerFeedback.textContent = error instanceof Error ? error.message : 'The media library could not be loaded.'; } };
+  document.querySelectorAll<HTMLButtonElement>('[data-media-picker]').forEach((button) => button.addEventListener('click', () => { pickerTarget = button.closest<HTMLElement>('[data-image-fields]')?.querySelector<HTMLInputElement>('[data-media-target]') ?? button.parentElement?.querySelector<HTMLInputElement>('[data-media-target]') ?? null; pickerDialog?.showModal(); void loadPicker(); }));
+  pickerDialog?.querySelector<HTMLButtonElement>('[data-media-picker-close]')?.addEventListener('click', () => pickerDialog.close());
+</script>
+<style>
+  .media-picker { border: 1px solid var(--color-border); border-radius: var(--radius-card); max-width: 55rem; padding: 0; width: calc(100% - 2rem); }
+  .media-picker::backdrop { background: rgb(25 42 52 / 55%); }
+  .media-picker__header { align-items: start; border-bottom: 1px solid var(--color-border); display: flex; gap: 1rem; justify-content: space-between; padding: 1rem 1.25rem; }
+  .media-picker h2 { font-family: Manrope, sans-serif; font-size: 1.35rem; margin: .25rem 0 0; }
+  .media-picker__header button { background: transparent; border: 1px solid var(--color-border); border-radius: var(--radius-button); cursor: pointer; font: inherit; font-size: .75rem; padding: .5rem .7rem; }
+  .media-picker__feedback { color: var(--color-supporting); font-size: .8rem; padding: 0 1.25rem; }
+  .media-picker__grid { display: grid; gap: .8rem; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); max-height: 65vh; overflow: auto; padding: 0 1.25rem 1.25rem; }
+  .media-picker__item { background: var(--color-white); border: 1px solid var(--color-border); cursor: pointer; display: grid; gap: .35rem; padding: .45rem; text-align: left; }
+  .media-picker__item:hover, .media-picker__item:focus-visible { border-color: var(--color-blue); outline: 3px solid rgb(0 109 184 / 18%); }
+  .media-picker__item img { aspect-ratio: 4 / 3; background: var(--color-neutral); object-fit: cover; width: 100%; }
+  .media-picker__item strong { font-size: .75rem; overflow-wrap: anywhere; }
+  .media-picker__item small { color: var(--color-supporting); font-size: .68rem; }
+</style>

@@ -7,6 +7,7 @@ interface Props {
   data: Record<string, unknown>;
   revision: number;
 }
+import MediaPicker from './MediaPicker.astro';
 
 const { slug, sectionKey, title, description, data, revision } = Astro.props;
 
@@ -40,7 +41,7 @@ const imageFields = (value: unknown, path: string, relative = false) => {
   const image = value && typeof value === 'object' ? value as Record<string, unknown> : {};
   const prefix = relative ? 'data-relative' : 'data-path';
   const join = (suffix: string) => `${path}.${suffix}`;
-  return `<fieldset class="image-fields"><legend>Image reference</legend><p class="field-help">Only an approved media identifier can be saved. The media picker is part of the Day 5 library.</p><label class="field"><span>Media identifier</span><input ${prefix}="${escape(join('mediaId'))}" value="${escape(image.mediaId)}" placeholder="No approved media selected" /></label><label class="field"><span>Alternative text override</span><input ${prefix}="${escape(join('altOverride'))}" value="${escape(image.altOverride)}" maxlength="200" /></label><label class="check-field"><input type="checkbox" ${prefix}="${escape(join('decorative'))}"${image.decorative === true ? ' checked' : ''} /> <span>Decorative image</span></label></fieldset>`;
+  return `<fieldset class="image-fields" data-image-fields><legend>Image reference</legend><p class="field-help">Choose an existing asset. Draft images may be previewed but publication requires approval.</p><label class="field"><span>Media identifier</span><input data-media-target ${prefix}="${escape(join('mediaId'))}" value="${escape(image.mediaId)}" placeholder="No approved media selected" /><button class="icon-button" type="button" data-media-picker>Choose from media library</button></label><label class="field"><span>Alternative text override</span><input ${prefix}="${escape(join('altOverride'))}" value="${escape(image.altOverride)}" maxlength="200" /></label><label class="check-field"><input type="checkbox" ${prefix}="${escape(join('decorative'))}"${image.decorative === true ? ' checked' : ''} /> <span>Decorative image</span></label></fieldset>`;
 };
 
 const renderValue = (key: string, value: unknown, path: string, relative = false): string => {
@@ -68,6 +69,7 @@ const rendered = Object.entries(data).map(([key, value]) => renderValue(key, val
   <div class="field-list" set:html={rendered}></div>
   <div class="editor-action-bar"><p class="editor-feedback" data-editor-feedback role="status" aria-live="polite"></p><div><a class="button button--secondary" href={`/admin/preview/${slug}`}>Preview saved draft</a><button class="button button--primary" type="submit">Save draft</button></div></div>
 </form>
+<MediaPicker />
 <script>
   const form = document.querySelector<HTMLFormElement>('[data-editor-form]');
   if (form) {

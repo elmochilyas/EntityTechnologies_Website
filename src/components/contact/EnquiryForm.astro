@@ -11,9 +11,11 @@ interface Props {
   offer: PublishedOffer | null;
   notice: string | null;
   company: CompanySettings | null;
+  submissionEnabled: boolean;
+  turnstileSiteKey: string;
 }
 
-const { content, services, type, offer, notice, company } = Astro.props;
+const { content, services, type, offer, notice, company, submissionEnabled, turnstileSiteKey } = Astro.props;
 const serviceOptions: Array<{ id: ServiceSlug; label: string }> = [
   { id: 'access-control', label: 'Access Control' },
   { id: 'cloud-solutions', label: 'Cloud Solutions' },
@@ -33,21 +35,23 @@ const offerCategory = offer?.category satisfies OfferCategory | undefined;
   <div class="container enquiry-layout">
     <div class="enquiry-form-column">
       <p class="eyebrow">{content.eyebrow}</p><h2 class="font-heading" id="enquiry-heading">{content.heading}</h2><p class="enquiry-intro">{content.intro}</p>
-      <form class="enquiry-form" data-enquiry-form novalidate>
+      <form class="enquiry-form" data-enquiry-form data-submissions-enabled={submissionEnabled ? 'true' : 'false'} data-unavailable-message={content.unavailableMessage} novalidate>
         {offer && <div class="offer-context" data-offer-context data-offer-category={offerCategory}><div><p class="eyebrow">Selected offer</p><strong>{offer.content.name}</strong><p>{offer.content.summary}</p></div><button type="button" data-remove-offer>Remove offer context</button><input type="hidden" name="offerSlug" value={offer.slug} data-offer-slug /></div>}
         {notice && <p class="context-notice" role="status" data-context-notice>{notice}</p>}
         <fieldset class="form-fieldset"><legend>What can we help you with? <span aria-hidden="true">*</span></legend><p class="field-hint">Select one service, several services, or choose that you are not sure yet.</p><div class="choice-grid">{serviceOptions.map((option) => <label class:list={{ choice: true, 'choice--selected': services.includes(option.id) }}><input type="checkbox" name="services" value={option.id} checked={services.includes(option.id)} data-service-choice={option.id} /><span>{option.label}</span></label>)}<button class="choice choice--mode" type="button" data-multiple-toggle aria-pressed={services.length > 1 ? 'true' : 'false'}><span>Multiple Services</span></button><label class="choice"><input type="checkbox" name="services" value="unsure" checked={false} data-unsure-choice /><span>I'm not sure yet</span></label></div><p class="field-error" id="services-error" data-error-for="services" hidden></p></fieldset>
         <fieldset class="form-fieldset"><legend>What are you looking for?</legend><div class="choice-grid choice-grid--types">{typeOptions.map((option) => <label class:list={{ choice: true, 'choice--selected': type === option.id }}><input type="radio" name="type" value={option.id} checked={type === option.id} /><span>{option.label}</span></label>)}</div></fieldset>
         <div class="form-grid"><label for="fullName">Full name <span aria-hidden="true">*</span><input id="fullName" name="fullName" type="text" autocomplete="name" maxlength="100" required /><span class="field-error" id="fullName-error" data-error-for="fullName" hidden></span></label><label for="company">Company or organisation <span class="optional">(optional)</span><input id="company" name="company" type="text" autocomplete="organization" maxlength="150" /><span class="field-error" id="company-error" data-error-for="company" hidden></span></label><label for="email">Email address <span aria-hidden="true">*</span><input id="email" name="email" type="email" autocomplete="email" maxlength="254" required /><span class="field-error" id="email-error" data-error-for="email" hidden></span></label><label for="phone">Phone number <span class="optional">(optional)</span><input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="40" /><span class="field-error" id="phone-error" data-error-for="phone" hidden></span></label><label class="form-grid__wide" for="location">Project location <span class="optional">(optional)</span><input id="location" name="location" type="text" autocomplete="address-level2" maxlength="150" /><span class="field-error" id="location-error" data-error-for="location" hidden></span></label><label class="form-grid__wide" for="message">Tell us a little about your project <span aria-hidden="true">*</span><textarea id="message" name="message" rows="6" minlength="10" maxlength="3000" required></textarea><span class="field-hint">You do not need to know all the technical details. Tell us what you are looking to achieve.</span><span class="field-error" id="message-error" data-error-for="message" hidden></span></label></div>
         <input class="honeypot" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" /><input type="hidden" name="submissionKey" value="" data-submission-key />
-        <div class="form-actions"><p class="privacy-note">By preparing an enquiry, you agree to review our <a href="/privacy-policy">provisional privacy notice</a> before live submission is enabled.</p><button class="button" type="button" data-enquiry-submit>Send your enquiry <span aria-hidden="true">↗</span></button></div>
-        <p class="form-status" role="status" aria-live="polite" data-form-status>{content.unavailableMessage}</p>
+        {submissionEnabled && <div class="turnstile-wrap"><div class="cf-turnstile" data-sitekey={turnstileSiteKey} data-action="contact" data-expired-callback="entityTurnstileExpired" data-error-callback="entityTurnstileError"></div><p class="field-error" data-turnstile-error hidden></p></div>}
+        <div class="form-actions"><p class="privacy-note">Please review our <a href="/privacy-policy">provisional privacy notice</a> before submitting an enquiry.</p><button class="button" type="submit" data-enquiry-submit>Send your enquiry <span aria-hidden="true">↗</span></button></div>
+        <p class="form-status" role="status" aria-live="polite" data-form-status>{submissionEnabled ? 'Complete the verification before sending your enquiry.' : content.unavailableMessage}</p>
       </form>
     </div>
     <DirectContactPanel content={content} company={company} />
   </div>
 </section>
 
+{submissionEnabled && <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
 <script>
   const form = document.querySelector<HTMLFormElement>('[data-enquiry-form]');
   if (form) {
@@ -59,6 +63,11 @@ const offerCategory = offer?.category satisfies OfferCategory | undefined;
     const offerSlug = form.querySelector<HTMLInputElement>('[data-offer-slug]');
     const multipleToggle = form.querySelector<HTMLButtonElement>('[data-multiple-toggle]');
     const key = form.querySelector<HTMLInputElement>('[data-submission-key]');
+    const submitButton = form.querySelector<HTMLButtonElement>('[data-enquiry-submit]');
+    const turnstileError = form.querySelector<HTMLElement>('[data-turnstile-error]');
+    const submissionsEnabled = form.dataset.submissionsEnabled === 'true';
+    const unavailableMessage = form.dataset.unavailableMessage ?? 'The enquiry service is not connected in this environment.';
+    let busy = false;
     if (key && typeof crypto !== 'undefined' && 'randomUUID' in crypto) key.value = crypto.randomUUID();
 
     const selectedServices = () => serviceChoices.filter((choice) => choice.checked).map((choice) => choice.value);
@@ -92,7 +101,13 @@ const offerCategory = offer?.category satisfies OfferCategory | undefined;
       if (input) input.setAttribute('aria-invalid', message ? 'true' : 'false');
       if (error) { error.textContent = message; error.hidden = !message; }
     };
-    form.querySelector<HTMLButtonElement>('[data-enquiry-submit]')?.addEventListener('click', () => {
+    const resetTurnstile = () => { const api = (window as Window & { turnstile?: { reset: () => void } }).turnstile; api?.reset(); const token = form.querySelector<HTMLInputElement>('[name="cf-turnstile-response"]'); if (token) token.value = ''; };
+    const showTurnstileError = (message: string) => { if (turnstileError) { turnstileError.textContent = message; turnstileError.hidden = !message; } };
+    (window as Window & { entityTurnstileExpired?: () => void; entityTurnstileError?: () => void }).entityTurnstileExpired = () => showTurnstileError('The verification expired. Please complete it again.');
+    (window as Window & { entityTurnstileExpired?: () => void; entityTurnstileError?: () => void }).entityTurnstileError = () => showTurnstileError('The verification service is temporarily unavailable.');
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (busy || !submitButton || !key) return;
       const requiredFields = ['fullName', 'email', 'message'];
       const errors: string[] = [];
       requiredFields.forEach((name) => {
@@ -102,17 +117,36 @@ const offerCategory = offer?.category satisfies OfferCategory | undefined;
         setError(name, message);
         if (message) errors.push(name);
       });
-      const services = selectedServices();
+      const services = unsureChoice?.checked ? ['unsure'] : selectedServices();
       const serviceError = services.length === 0 && !unsureChoice?.checked ? 'Choose a service or select that you are not sure yet.' : services.length > 3 ? 'Choose up to three services.' : '';
       const servicesError = form.querySelector<HTMLElement>('[data-error-for="services"]');
       if (servicesError) { servicesError.textContent = serviceError; servicesError.hidden = !serviceError; }
       if (serviceError) errors.push('services');
-      if (errors.length) { announce('Please check the highlighted fields before continuing.'); const firstError = errors[0]; if (firstError) (form.elements.namedItem(firstError) as HTMLElement | null)?.focus(); return; }
-      announce('Enquiry submission is not connected in this local implementation. Your details have not been sent or stored.');
+      if (!submissionsEnabled) {
+        if (errors.length) { announce('Please check the highlighted fields before continuing.'); const firstError = errors[0]; if (firstError) (form.elements.namedItem(firstError) as HTMLElement | null)?.focus(); return; }
+        announce(unavailableMessage);
+        return;
+      }
+      const token = (form.querySelector<HTMLInputElement>('[name="cf-turnstile-response"]')?.value ?? '').trim();
+      if (!token) { showTurnstileError('Complete the verification before sending your enquiry.'); errors.push('turnstile'); }
+      if (errors.length) { announce('Please check the highlighted fields before continuing.'); const firstError = errors[0]; if (firstError && firstError !== 'turnstile') (form.elements.namedItem(firstError) as HTMLElement | null)?.focus(); return; }
+      busy = true; submitButton.disabled = true; announce('Sending your enquiry…'); showTurnstileError('');
+      const value = (name: string) => String(new FormData(form).get(name) ?? '');
+      const requestBody = { fullName: value('fullName'), company: value('company'), email: value('email'), phone: value('phone'), location: value('location'), services, type: (form.querySelector<HTMLInputElement>('input[name="type"]:checked')?.value ?? ''), offerSlug: value('offerSlug'), message: value('message'), submissionKey: key.value, turnstileToken: token, website: value('website') };
+      try {
+        const response = await fetch('/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: window.location.origin }, body: JSON.stringify(requestBody) });
+        const result = await response.json() as { ok: boolean; data?: { reference?: string; notificationPending?: boolean }; error?: { message?: string; fields?: Record<string, string> } };
+        if (!response.ok || !result.ok) { Object.entries(result.error?.fields ?? {}).forEach(([name, message]) => setError(name, message)); throw new Error(result.error?.message ?? 'The enquiry could not be submitted.'); }
+        announce('Thank you for getting in touch. Your enquiry has been received. Our team will review your requirements and contact you using the details you provided.');
+        if (result.data?.reference && status) status.textContent = `Thank you for getting in touch. Your enquiry has been received. Reference: ${result.data.reference}`;
+        resetTurnstile(); if (key && typeof crypto !== 'undefined' && 'randomUUID' in crypto) key.value = crypto.randomUUID();
+      } catch (error) { announce(error instanceof Error ? error.message : 'The enquiry could not be submitted. Please try again.'); if (responseMessageIsTurnstile(error)) resetTurnstile(); }
+      finally { busy = false; submitButton.disabled = false; }
     });
     syncChoices();
     if (summary) summary.removeAttribute('hidden');
   }
+  function responseMessageIsTurnstile(error: unknown) { return error instanceof Error && /verification|turnstile/i.test(error.message); }
 </script>
 
 <style>
@@ -153,6 +187,7 @@ const offerCategory = offer?.category satisfies OfferCategory | undefined;
   .privacy-note { color: var(--color-supporting); font-size: .72rem; line-height: 1.5; margin: 0; max-width: 34rem; }
   .privacy-note a { color: var(--color-blue); }
   .form-status { background: var(--color-neutral); color: var(--color-supporting); font-size: .8rem; line-height: 1.5; margin: 1rem 0 0; padding: .8rem 1rem; }
+  .turnstile-wrap { margin-top: 1rem; min-height: 4.5rem; }
   .honeypot { height: 1px; left: -9999px; opacity: 0; position: absolute; width: 1px; }
   @media (max-width: 900px) { .enquiry-layout { grid-template-columns: 1fr; } .direct-panel { order: -1; } }
   @media (max-width: 680px) { .choice-grid, .choice-grid--types, .form-grid { grid-template-columns: 1fr; } .form-grid__wide { grid-column: auto; } .form-actions { align-items: stretch; flex-direction: column; } .form-actions .button { width: 100%; } .offer-context { align-items: start; flex-direction: column; } }

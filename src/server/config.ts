@@ -12,6 +12,9 @@ const configSchema = z.object({
   RESEND_API_KEY: z.string().optional(),
   MAIL_FROM: z.string().optional(),
   ENQUIRY_RECIPIENT: z.string().optional(),
+  RATE_LIMIT_SECRET: z.string().optional(),
+  CONTACT_SUBMISSIONS_ENABLED: z.string().optional(),
+  CONTACT_PRIVACY_APPROVED: z.string().optional(),
 });
 
 export function readConfig(env: AppEnv) {
@@ -26,13 +29,24 @@ export function readConfig(env: AppEnv) {
     RESEND_API_KEY: env.RESEND_API_KEY,
     MAIL_FROM: env.MAIL_FROM,
     ENQUIRY_RECIPIENT: env.ENQUIRY_RECIPIENT,
+    RATE_LIMIT_SECRET: env.RATE_LIMIT_SECRET,
+    CONTACT_SUBMISSIONS_ENABLED: env.CONTACT_SUBMISSIONS_ENABLED,
+    CONTACT_PRIVACY_APPROVED: env.CONTACT_PRIVACY_APPROVED,
   });
   if (!parsed.success) throw new Error('Invalid application configuration');
   if (parsed.data.ENVIRONMENT === 'production') {
-    const required = ['ACCESS_ISSUER', 'ACCESS_AUD', 'MAIL_FROM', 'ENQUIRY_RECIPIENT'] as const;
+    const required = ['ACCESS_ISSUER', 'ACCESS_AUD', 'MAIL_FROM', 'ENQUIRY_RECIPIENT', 'TURNSTILE_SECRET_KEY', 'RATE_LIMIT_SECRET'] as const;
     if (required.some((key) => !parsed.data[key])) throw new Error('Production configuration is incomplete');
   }
   return parsed.data;
+}
+
+export function contactSubmissionsEnabled(env: AppEnv) {
+  const config = readConfig(env);
+  return (config.ENVIRONMENT === 'staging' || config.ENVIRONMENT === 'production')
+    && config.CONTACT_SUBMISSIONS_ENABLED === 'true'
+    && config.CONTACT_PRIVACY_APPROVED === 'true'
+    && Boolean(config.TURNSTILE_SECRET_KEY && config.MAIL_FROM && config.ENQUIRY_RECIPIENT && config.RATE_LIMIT_SECRET);
 }
 
 export function trustedOrigin(env: AppEnv) {

@@ -15,10 +15,11 @@ interface Props {
 
 const { src, image, alt, width, height, loading = 'lazy', class: className = '', fallbackLabel, focalPosition = '50% 50%' } = Astro.props;
 const imageAlt = image?.decorative ? '' : (image?.altOverride ?? alt);
+const imageSrc = src ?? (image ? `${Astro.url.pathname.startsWith('/admin/preview') ? '/api/admin/media' : '/media'}/${image.mediaId}${Astro.url.pathname.startsWith('/admin/preview') ? '/file' : ''}` : undefined);
 ---
 
-{src ? (
-  <img class={className} src={src} alt={imageAlt} width={width} height={height} loading={loading} decoding="async" style={`object-position: ${focalPosition}`} />
+{imageSrc ? (
+  <img class={className} src={imageSrc} alt={imageAlt} width={width} height={height} loading={loading} decoding="async" style={`object-position: ${focalPosition}`} />
 ) : (
   <div class={`image-fallback ${className}`} role={image?.decorative ? undefined : 'img'} aria-label={image?.decorative ? undefined : fallbackLabel} style={`aspect-ratio: ${width} / ${height}`}>
     <span class="image-fallback__line image-fallback__line--one"></span>

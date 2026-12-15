@@ -8,3 +8,6 @@ TURNSTILE_SECRET_KEY=local-test-secret
 RESEND_API_KEY=re_local_placeholder
 MAIL_FROM=Website <notifications@example.invalid>
 ENQUIRY_RECIPIENT=owner@example.invalid
+RATE_LIMIT_SECRET=local-rate-limit-secret
+CONTACT_SUBMISSIONS_ENABLED=false
+CONTACT_PRIVACY_APPROVED=false

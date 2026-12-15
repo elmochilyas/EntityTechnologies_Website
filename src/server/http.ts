@@ -16,7 +16,19 @@ export function failure(code: string, message: string, status: number, fields?: 
 export async function boundedJson(request: Request, maximumBytes = 16_384) {
   const contentLength = Number(request.headers.get('Content-Length') ?? 0);
   if (contentLength > maximumBytes) throw new Error('Request body is too large');
-  const body = await request.text();
-  if (new TextEncoder().encode(body).byteLength > maximumBytes) throw new Error('Request body is too large');
-  return JSON.parse(body) as unknown;
+  if (!request.body) return JSON.parse('') as unknown;
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = []; let total = 0;
+  try {
+    while (true) {
+      const next = await reader.read();
+      if (next.done) break;
+      total += next.value.byteLength;
+      if (total > maximumBytes) { await reader.cancel(); throw new Error('Request body is too large'); }
+      chunks.push(next.value);
+    }
+  } finally { reader.releaseLock(); }
+  const bytes = new Uint8Array(total); let offset = 0;
+  for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+  return JSON.parse(new TextDecoder().decode(bytes)) as unknown;
 }

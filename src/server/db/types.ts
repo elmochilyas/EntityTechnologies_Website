@@ -14,6 +14,9 @@ export interface AppEnv {
   RESEND_API_KEY?: string;
   MAIL_FROM?: string;
   ENQUIRY_RECIPIENT?: string;
+  RATE_LIMIT_SECRET?: string;
+  CONTACT_SUBMISSIONS_ENABLED?: string;
+  CONTACT_PRIVACY_APPROVED?: string;
 }
 
 export interface StoredPage {
@@ -107,6 +110,54 @@ export interface AdminAuditLog {
   entityId: string;
   revision: number | null;
   createdAt: string;
+}
+
+export type EnquiryStatus = 'new' | 'in_progress' | 'resolved' | 'archived';
+export type EnquiryEmailStatus = 'pending' | 'sending' | 'accepted' | 'failed' | 'unknown';
+
+export interface AdminEnquirySummary {
+  id: string;
+  createdAt: string;
+  fullName: string;
+  company: string | null;
+  services: string[];
+  status: EnquiryStatus;
+  emailStatus: EnquiryEmailStatus;
+}
+
+export interface AdminEnquiry extends AdminEnquirySummary {
+  submissionKey: string;
+  email: string;
+  phone: string | null;
+  location: string | null;
+  type: string | null;
+  offerId: string | null;
+  offerName: string | null;
+  message: string;
+  updatedAt: string;
+  emailAttempts: number;
+  emailAttemptKey: string | null;
+  emailFirstAttemptAt: string | null;
+  emailLastAttemptAt: string | null;
+  providerId: string | null;
+  emailErrorCode: string | null;
+  notificationFingerprint: string | null;
+}
+
+export interface AdminMedia {
+  id: string;
+  mimeType: string;
+  byteSize: number;
+  width: number;
+  height: number;
+  altText: string;
+  sourceNote: string | null;
+  approvalState: 'draft' | 'approved';
+  publicAt: string | null;
+  archivedAt: string | null;
+  createdAt: string;
+  createdBy: string;
+  revision: number;
 }
 
 export type MutationResult =

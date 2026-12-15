@@ -30,9 +30,11 @@ export function createSqliteD1() {
   database.pragma('foreign_keys = ON');
   const migrationPath = fileURLToPath(new URL('../../migrations/0001_initial.sql', import.meta.url));
   const casMigrationPath = fileURLToPath(new URL('../../migrations/0002_admin_cas.sql', import.meta.url));
+  const task05MigrationPath = fileURLToPath(new URL('../../migrations/0003_task05.sql', import.meta.url));
   const seedPath = fileURLToPath(new URL('../fixtures/content.sql', import.meta.url));
   database.exec(readFileSync(migrationPath, 'utf8'));
   database.exec(readFileSync(casMigrationPath, 'utf8'));
+  database.exec(readFileSync(task05MigrationPath, 'utf8'));
   database.exec(readFileSync(seedPath, 'utf8'));
   const adapter = {
     prepare(sql: string) { return new Prepared(database, sql); },

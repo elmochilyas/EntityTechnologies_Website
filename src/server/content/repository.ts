@@ -2,6 +2,7 @@ import { companySettingsSchema, getSectionDefinition, offerCategorySchema, offer
 import { parseJson, toJson } from '../db/json';
 import { seoSchema } from '../../content/schemas/contracts';
 import type { PageView, PublishedAccessControlView, PublishedCloudSolutionsView, PublishedContactView, PublishedHomeView, PublishedInfrastructureView, PublishedOffer, PublishedPageView, StoredPage, StoredSection } from '../db/types';
+import { createMediaEligibilityGuard, createMediaPromotionStatement } from '../media/repository';
 
 export class ContentError extends Error {
   constructor(
@@ -24,7 +25,7 @@ function collectMediaIds(value: unknown, output: Set<string>) {
   if (!value || typeof value !== 'object') return;
   if (Array.isArray(value)) { value.forEach((item) => collectMediaIds(item, output)); return; }
   for (const [key, child] of Object.entries(value)) {
-    if (key === 'mediaId' && typeof child === 'string') output.add(child);
+    if ((key === 'mediaId' || key === 'shareImageId') && typeof child === 'string') output.add(child);
     else collectMediaIds(child, output);
   }
 }
@@ -219,12 +220,16 @@ export async function publishPage(
 
   const mutationId = crypto.randomUUID();
   const changedAt = now();
+  const publishValues = [seo.data, ...implemented.map((section) => section.draftData)];
+  const mediaGuard = createMediaEligibilityGuard(publishValues, 6);
+  const mediaPromotion = createMediaPromotionStatement(db, publishValues, { table: 'pages', id: options.slug, revision: options.expectedRevision, mutationId }, changedAt);
   const statements = [
     db
       .prepare(
-        'UPDATE pages SET published_seo = draft_seo, published_revision = revision, published_at = ?1, updated_at = ?1, updated_by = ?2, last_mutation_id = ?3 WHERE slug = ?4 AND revision = ?5',
+        `UPDATE pages SET published_seo = draft_seo, published_revision = revision, published_at = ?1, updated_at = ?1, updated_by = ?2, last_mutation_id = ?3 WHERE slug = ?4 AND revision = ?5 AND ${mediaGuard.sql}`,
       )
-      .bind(changedAt, options.actor, mutationId, options.slug, options.expectedRevision),
+      .bind(changedAt, options.actor, mutationId, options.slug, options.expectedRevision, ...mediaGuard.values),
+    ...(mediaPromotion ? [mediaPromotion] : []),
     ...implemented.map((section) =>
       db
         .prepare(
@@ -240,7 +245,8 @@ export async function publishPage(
   ];
   const results = await db.batch(statements);
   if (resultChanges(results[0]) !== 1) throw new ContentError('CONFLICT', 'The page changed; reload before publishing');
-  if (implemented.some((_, index) => resultChanges(results[index + 1]) !== 1)) {
+  const sectionOffset = mediaPromotion ? 2 : 1;
+  if (implemented.some((_, index) => resultChanges(results[index + sectionOffset]) !== 1)) {
     throw new ContentError('INFRASTRUCTURE', 'The page could not be published safely');
   }
   return { publishedRevision: options.expectedRevision };
