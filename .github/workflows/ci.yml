@@ -1,0 +1,104 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Verify application
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate Cloudflare binding types
+        run: npm run cf:typegen
+
+      - name: Check TypeScript and Astro
+        run: npm run check
+
+      - name: Lint source
+        run: npm run lint
+
+      - name: Run unit tests
+        run: npm test
+
+      - name: Build production Worker
+        run: npm run build
+
+      - name: Fail on high or critical dependency advisories
+        run: npm audit --audit-level=high
+
+      - name: Install Playwright Chromium and system dependencies
+        run: npx playwright install --with-deps chromium
+
+      - name: Initialise isolated local D1 fixtures
+        run: npm run seed:local
+
+      - name: Smoke test local Worker runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm run preview > ci-preview.log 2>&1 &
+          preview_pid=$!
+          cleanup() {
+            kill "$preview_pid" 2>/dev/null || true
+            wait "$preview_pid" 2>/dev/null || true
+          }
+          trap cleanup EXIT
+
+          for attempt in {1..60}; do
+            if curl --silent --show-error --fail http://127.0.0.1:8787/ > /dev/null; then
+              break
+            fi
+            if [ "$attempt" -eq 60 ]; then
+              echo "Local Worker preview did not become ready"
+              exit 1
+            fi
+            sleep 1
+          done
+
+          for route in / /access-control /cloud-solutions /it-infrastructure /contact /robots.txt /sitemap.xml; do
+            curl --silent --show-error --fail "http://127.0.0.1:8787${route}" > /dev/null
+          done
+
+          test "$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:8787/admin)" = "401"
+          test "$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:8787/api/admin/offers)" = "401"
+
+      - name: Run end-to-end tests
+        run: npm run test:e2e -- --workers=4 --timeout=60000
+
+      - name: Upload bounded failure reports
+        if: failure()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: ci-reports-${{ github.run_id }}
+          path: |
+            playwright-report/
+            test-results/
+            ci-preview.log
+          if-no-files-found: ignore
+          retention-days: 7
