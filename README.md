@@ -1,13 +1,20 @@
 # Entity Technologies Ltd. — implementation handoff
 
-**Planning baseline:** 15 December 2026 · **Target:** seven working calendar days from kickoff (15–21 December if starting today). This is a specification and design handoff, not an implemented application. All build tasks start unchecked.
+**Planning baseline:** 15 December 2026 · **Target:** seven working calendar days from kickoff (15–21 December if starting today).
+
+Day 1 foundation and the CMS vertical slice are implemented in this repository. The remaining public page sections, media workflow, contact delivery and production deployment remain intentionally out of scope for this increment; see `TASKS.md` for evidence and blockers.
 
 ## Start here
 
-1. Extract this folder into a new project directory; make it the repository root (do not overwrite an existing repository). Keep `AGENTS.md` and `TASKS.md` at root.
-2. Give your coding agent `AGENTS.md` and the kickoff prompt in `START-AGENT.md`. Ask it to inspect the existing directory first, then execute Day 1 only and verify the gates before moving on.
-3. Use `TASKS.md` as the single execution tracker. Update it with evidence after each completed task; see `docs/DECISIONS.md` for changes.
-4. Review the owner checklist on Day 1, not Day 7. A staging build can proceed without production credentials, but never expose a fake contact or unsafe admin route.
+1. Use Node.js `22.23.4` or newer and run `npm ci`.
+2. Generate Cloudflare binding types with `npm run cf:typegen`.
+3. Seed the disposable local D1 with `npm run seed:local`, then run `npm run dev`.
+4. Use `npm run check`, `npm run lint`, `npm test`, `npm run build` and `npm run test:e2e` for the local gates. Playwright browsers must be installed once with `npx playwright install chromium webkit`.
+5. Use `TASKS.md` as the single execution tracker. Review the owner checklist before staging; production credentials and owner-approved content are not included.
+
+The local homepage is served at `http://127.0.0.1:8787/`. The admin and preview routes are server-protected by Cloudflare Access JWT verification; unit tests use an explicit test-only identity injection and no browser or production bypass exists. No `.env`, `.dev.vars`, credentials or generated Cloudflare state should be committed.
+
+The current Cloudflare adapter uses `cloudflare.config.ts` and the `cf` CLI. `npm run seed:local` applies `migrations/0001_initial.sql` and executes the approved local seed via `cf d1 raw --local`; the persisted state is ignored under `.cloudflare/`.
 
 ## Document map
 

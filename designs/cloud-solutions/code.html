@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+
+<html class="scroll-smooth" lang="en-GB"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Cloud Solutions | Entity Technologies Ltd.</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Manrope:wght@500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-background": "#191c1e",
+            "surface-container-lowest": "#ffffff",
+            "tertiary": "#0b1519",
+            "surface-container-low": "#f2f4f6",
+            "secondary-fixed-dim": "#9fcaff",
+            "surface-container-high": "#e6e8ea",
+            "primary": "#04151f",
+            "surface": "#f8f9fb",
+            "on-surface": "#191c1e",
+            "surface-container": "#eceef0",
+            "error": "#ba1a1a",
+            "on-secondary-fixed": "#001d36",
+            "secondary-fixed": "#d2e4ff",
+            "on-surface-variant": "#43474b",
+            "on-primary": "#ffffff",
+            "on-tertiary-container": "#869097",
+            "error-container": "#ffdad6",
+            "on-tertiary-fixed-variant": "#3e484e",
+            "on-secondary-container": "#004172",
+            "surface-variant": "#e0e3e5",
+            "tertiary-container": "#20292e",
+            "secondary": "#0061a5",
+            "on-secondary-fixed-variant": "#00497e",
+            "on-tertiary-fixed": "#131d22",
+            "outline": "#73787b",
+            "on-secondary": "#ffffff",
+            "background": "#f8f9fb",
+            "outline-variant": "#c3c7cb",
+            "primary-container": "#192a34",
+            "tertiary-fixed-dim": "#bec8cf",
+            "surface-container-highest": "#e0e3e5",
+            "primary-fixed-dim": "#b7c9d6",
+            "on-primary-fixed-variant": "#384954",
+            "surface-tint": "#50616c",
+            "inverse-on-surface": "#eff1f3",
+            "on-error-container": "#93000a",
+            "on-primary-fixed": "#0c1d27",
+            "on-tertiary": "#ffffff",
+            "on-error": "#ffffff",
+            "on-primary-container": "#80919e",
+            "tertiary-fixed": "#dae4eb",
+            "inverse-primary": "#b7c9d6",
+            "secondary-container": "#65afff",
+            "inverse-surface": "#2d3133",
+            "primary-fixed": "#d3e5f3",
+            "surface-dim": "#d8dadc",
+            "surface-bright": "#f8f9fb"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-md": "1rem",
+            "space-sm": "0.5rem",
+            "gutter": "1.5rem",
+            "space-section": "6rem",
+            "space-xs": "0.25rem",
+            "space-xl": "2.5rem",
+            "margin": "5rem",
+            "space-lg": "1.5rem",
+            "margin-mobile": "1.25rem",
+            "space-section-lg": "7.5rem"
+          },
+          "fontFamily": {
+            "headline-lg-mobile": ["Manrope"],
+            "label-sm": ["Inter"],
+            "headline-sm": ["Manrope"],
+            "body-md": ["Inter"],
+            "display-xl-mobile": ["Manrope"],
+            "label-lg": ["Inter"],
+            "headline-md": ["Manrope"],
+            "headline-lg": ["Manrope"],
+            "body-sm": ["Inter"],
+            "title-md": ["Manrope"],
+            "body-lg": ["Inter"],
+            "display-xl": ["Manrope"]
+          },
+          "fontSize": {
+            "headline-lg-mobile": ["30px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "label-sm": ["12px", { "lineHeight": "16px", "letterSpacing": "0.04em", "fontWeight": "600" }],
+            "headline-sm": ["24px", { "lineHeight": "30px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "body-md": ["16px", { "lineHeight": "26px", "fontWeight": "400" }],
+            "display-xl-mobile": ["36px", { "lineHeight": "42px", "letterSpacing": "-0.025em", "fontWeight": "700" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600" }],
+            "headline-md": ["32px", { "lineHeight": "38px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "headline-lg": ["44px", { "lineHeight": "50px", "letterSpacing": "-0.025em", "fontWeight": "700" }],
+            "body-sm": ["14px", { "lineHeight": "22px", "fontWeight": "400" }],
+            "title-md": ["18px", { "lineHeight": "26px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
+            "display-xl": ["64px", { "lineHeight": "70px", "letterSpacing": "-0.03em", "fontWeight": "700" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+    }
+    .arch-grid {
+      background-image: linear-gradient(to right, rgba(195, 199, 203, 0.25) 1px, transparent 1px),
+                        linear-gradient(to bottom, rgba(195, 199, 203, 0.25) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+    .arch-grid-dark {
+      background-image: linear-gradient(to right, rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+                        linear-gradient(to bottom, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+  </style>
+</head>
+<body class="bg-surface-container-lowest text-on-surface font-body-md text-body-md antialiased selection:bg-secondary-fixed selection:text-on-secondary-fixed">
+<!-- SHARED HEADER -->
+<header class="sticky top-0 z-50 w-full bg-surface-container-lowest/95 backdrop-blur-sm">
+<div class="max-w-7xl mx-auto px-5 md:px-20 h-20 flex justify-between items-center w-full">
+<a class="flex items-center gap-3 shrink-0" href="#">
+<img alt="Entity Technologies Ltd." class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBr-t76TojfmYGJZSptJ8KxPMd1VcGa0VDSfeO_Rt8ZI7tYF4tpOSKrChvmqPO3OCqypf3OZdiCUg7XUDpbBdg0lazcWkX8chlYj-2GfMW6kHu8BbHs84RNYtPhhWQZfJp6zK3PPuGuMrNNhoWaVMt8KxnTAqIGabRD-a0ttQvIRvMIoTJDEld3LFtuI60d8O67SUoQSQvCtA8DCbHRoWpgrjEr_pxZPn6fNTuojmG84i8biJ7X7iH2kg"/>
+</a>
+<nav aria-label="Primary Navigation" class="hidden md:flex items-center gap-8">
+<a class="text-on-surface-variant font-label-lg text-label-lg hover:text-on-surface transition-colors duration-150" href="#">Home</a>
+<a class="text-on-surface-variant font-label-lg text-label-lg hover:text-on-surface transition-colors duration-150" href="#">Access Control</a>
+<a class="text-secondary font-label-lg text-label-lg border-b-2 border-secondary pb-1" href="#">Cloud Solutions</a>
+<a class="text-on-surface-variant font-label-lg text-label-lg hover:text-on-surface transition-colors duration-150" href="#">IT Infrastructure</a>
+</nav>
+<div class="flex items-center gap-4">
+<a class="inline-flex items-center gap-2 bg-secondary text-on-secondary font-label-lg text-label-lg px-5 py-2.5 rounded-lg hover:bg-on-secondary-fixed-variant transition-colors duration-150 active:scale-[0.98]" href="#contact-cta">
+<span>Get in touch</span>
+<span class="text-label-sm">↗</span>
+</a>
+</div>
+</div>
+</header>
+<main>
+<!-- SECTION 01: CLOUD SOLUTIONS HERO -->
+<section class="relative bg-surface-container-lowest overflow-hidden border-b border-outline-variant/50">
+<div class="max-w-7xl mx-auto px-5 md:px-20 py-16 md:py-24 min-h-[620px] flex items-center">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center w-full">
+<!-- Left 55% -->
+<div class="lg:col-span-7 flex flex-col items-start">
+<nav aria-label="Breadcrumb" class="mb-6">
+<ol class="flex items-center gap-2 font-body-sm text-body-sm text-on-surface-variant">
+<li><a class="hover:text-secondary transition-colors" href="#">Home</a></li>
+<li class="text-outline-variant">/</li>
+<li class="text-on-surface font-medium">Cloud Solutions</li>
+</ol>
+</nav>
+<span class="inline-block font-label-sm text-label-sm text-secondary bg-secondary-fixed/50 px-3 py-1 rounded-lg mb-5 tracking-wider">
+              MODERN WORKPLACE SOLUTIONS
+            </span>
+<h1 class="font-headline-lg-mobile text-headline-lg-mobile md:font-headline-lg md:text-headline-lg text-primary mb-6">
+              Empower your team to <span class="text-secondary">work smarter</span>, from anywhere.
+            </h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-xl mb-9">
+              Bring your people, applications and information together with secure cloud solutions designed around the way your organisation works.
+            </p>
+<div class="flex flex-wrap items-center gap-4">
+<a class="inline-flex items-center gap-2 bg-secondary text-on-secondary font-label-lg text-label-lg px-6 py-3.5 rounded-lg hover:bg-on-secondary-fixed-variant transition-colors duration-150" href="#contact-cta">
+<span>Discuss your cloud project</span>
+<span>↗</span>
+</a>
+<a class="inline-flex items-center gap-2 bg-surface-container-lowest text-primary border border-outline-variant font-label-lg text-label-lg px-6 py-3.5 rounded-lg hover:bg-surface-container-low transition-colors duration-150" href="#capabilities">
+<span>Explore our solutions</span>
+<span>↓</span>
+</a>
+</div>
+</div>
+<!-- Right 45%: Semi-isometric technical ecosystem composition -->
+<div class="lg:col-span-5">
+<div class="relative bg-surface-container-low border border-outline-variant rounded-xl p-6 md:p-8 arch-grid overflow-hidden">
+<!-- Central Cloud Environment Node -->
+<div class="relative z-10 flex flex-col items-center">
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-5 w-full max-w-xs shadow-sm mb-6">
+<div class="flex items-center justify-between mb-3">
+<div class="flex items-center gap-2.5">
+<span class="w-8 h-8 rounded-lg bg-secondary-fixed/60 text-secondary flex items-center justify-center">
+<span class="material-symbols-outlined text-title-md">cloud_done</span>
+</span>
+<div>
+<p class="font-label-lg text-label-lg text-primary">Central Cloud</p>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Coordinated Environment</p>
+</div>
+</div>
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+</div>
+<div class="h-1.5 w-full bg-surface-container rounded-full overflow-hidden">
+<div class="h-full w-4/5 bg-secondary rounded-full"></div>
+</div>
+</div>
+<!-- Fine blue connection paths -->
+<div class="w-full flex justify-center mb-2">
+<div class="w-px h-6 bg-secondary/60"></div>
+</div>
+<div class="w-3/4 h-px bg-secondary/40 mb-4 relative">
+<span class="absolute left-0 top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-secondary"></span>
+<span class="absolute left-1/2 -translate-x-1/2 top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-secondary"></span>
+<span class="absolute right-0 top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-secondary"></span>
+</div>
+<!-- Connected Workplace Nodes Grid -->
+<div class="grid grid-cols-2 gap-3 w-full">
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-3.5 flex items-center gap-3">
+<span class="material-symbols-outlined text-secondary">laptop_mac</span>
+<div>
+<p class="font-label-sm text-label-sm text-primary">Workstations</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Desktop &amp; Laptop</p>
+</div>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-3.5 flex items-center gap-3">
+<span class="material-symbols-outlined text-secondary">smartphone</span>
+<div>
+<p class="font-label-sm text-label-sm text-primary">Mobile Access</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">iOS &amp; Android</p>
+</div>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-3.5 flex items-center gap-3">
+<span class="material-symbols-outlined text-secondary">mail</span>
+<div>
+<p class="font-label-sm text-label-sm text-primary">Business Email</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Exchange Online</p>
+</div>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-3.5 flex items-center gap-3">
+<span class="material-symbols-outlined text-secondary">shield_person</span>
+<div>
+<p class="font-label-sm text-label-sm text-primary">User Identity</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Access Control</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- SECTION 02: DIGITAL WORKPLACE BENEFITS STRIP -->
+<section class="bg-surface-container-low border-b border-outline-variant">
+<div class="max-w-7xl mx-auto px-5 md:px-20 py-7">
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-outline-variant">
+<div class="flex items-center gap-3.5 py-3 sm:py-0 sm:pr-6">
+<span class="material-symbols-outlined text-secondary">public</span>
+<span class="font-label-lg text-label-lg text-primary">Work from anywhere.</span>
+</div>
+<div class="flex items-center gap-3.5 py-3 sm:py-0 sm:px-6">
+<span class="material-symbols-outlined text-secondary">groups</span>
+<span class="font-label-lg text-label-lg text-primary">Collaborate more effectively.</span>
+</div>
+<div class="flex items-center gap-3.5 py-3 sm:py-0 sm:px-6">
+<span class="material-symbols-outlined text-secondary">verified_user</span>
+<span class="font-label-lg text-label-lg text-primary">Manage access securely.</span>
+</div>
+<div class="flex items-center gap-3.5 py-3 sm:py-0 sm:pl-6">
+<span class="material-symbols-outlined text-secondary">hub</span>
+<span class="font-label-lg text-label-lg text-primary">Simplify your digital workplace.</span>
+</div>
+</div>
+</div>
+</section>
+<!-- SECTION 03: MODERNISE YOUR WORKPLACE -->
+<section class="bg-surface-container-lowest py-24 md:py-30">
+<div class="max-w-7xl mx-auto px-5 md:px-20">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+<!-- Left: Authentic Workplace Photo -->
+<div class="lg:col-span-6">
+<div class="rounded-xl overflow-hidden border border-outline-variant bg-surface-container-low">
+<img class="w-full h-[420px] object-cover" data-alt="Contemporary British corporate office interior with two professionals naturally collaborating over modern laptops at a clean light-oak desk. Soft natural daylight streams through architectural windows, creating a calm, high-key modern aesthetic. The colour palette features crisp whites, muted slate greys, and subtle navy accents, conveying engineering precision and quiet professionalism." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBo8MPhJiavGHwX-D6_Z8o22dmRgK9el4YFj9kBYrPnUvOUg_scDRuME2DGuTkUm1JXWh4eURIz90OYgVN-9HRNDllWvkUYj5CuETQRSgeIlIZoDJ8ijinCelAlFnxkY0F0zjDkKM8xVuJLYuRUyld-r46KY3PQX-O4OWRLD_p2Z5R3pCCSy_jQMG-4hkKVgFnPithzXVh3RxC6sEsGxNHTHulmR3awcPrk2JjAWdAT"/>
+</div>
+</div>
+<!-- Right: Copy & Supporting Elements -->
+<div class="lg:col-span-6">
+<span class="inline-block font-label-sm text-label-sm text-secondary mb-3 tracking-wider">
+              BUILT AROUND THE WAY YOU WORK
+            </span>
+<h2 class="font-headline-md text-headline-md text-primary mb-5">
+              Bring your people, tools and information together.
+            </h2>
+<p class="font-body-md text-body-md text-on-surface-variant mb-8">
+              Modern organisations need technology that helps their teams stay connected, access information and work efficiently. Entity Technologies helps you build a cloud environment tailored to your business.
+            </p>
+<div class="divide-y divide-outline-variant border-t border-b border-outline-variant mb-8">
+<div class="py-4 flex items-center gap-3.5">
+<span class="material-symbols-outlined text-secondary">forum</span>
+<span class="font-label-lg text-label-lg text-primary">Connected teams.</span>
+</div>
+<div class="py-4 flex items-center gap-3.5">
+<span class="material-symbols-outlined text-secondary">folder_shared</span>
+<span class="font-label-lg text-label-lg text-primary">Accessible information.</span>
+</div>
+<div class="py-4 flex items-center gap-3.5">
+<span class="material-symbols-outlined text-secondary">settings_applications</span>
+<span class="font-label-lg text-label-lg text-primary">Centrally managed technology.</span>
+</div>
+</div>
+<a class="inline-flex items-center gap-2 font-label-lg text-label-lg text-secondary hover:text-on-secondary-fixed-variant transition-colors" href="#cloud-ready-offer">
+<span>Discover what your workplace could become</span>
+<span>↗</span>
+</a>
+</div>
+</div>
+</div>
+</section>
+<!-- SECTION 04: OUR CLOUD CAPABILITIES (INTERACTIVE CAPABILITIES EXPLORER) -->
+<section class="bg-surface-container-low py-24 md:py-30 border-t border-b border-outline-variant" id="capabilities">
+<div class="max-w-7xl mx-auto px-5 md:px-20">
+<div class="max-w-2xl mb-14">
+<span class="inline-block font-label-sm text-label-sm text-secondary mb-3 tracking-wider">
+            OUR CLOUD EXPERTISE
+          </span>
+<h2 class="font-headline-md text-headline-md text-primary mb-4">
+            Build the digital workplace your business needs.
+          </h2>
+<p class="font-body-md text-body-md text-on-surface-variant">
+            Explore the technologies that help your organisation communicate, collaborate and operate securely.
+          </p>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+<!-- Left Column: 5 Selectable Capabilities -->
+<div class="lg:col-span-5 flex flex-col divide-y divide-outline-variant border-t border-b border-outline-variant" id="capability-tabs">
+<button class="cap-tab text-left py-5 px-4 flex items-center justify-between transition-colors bg-surface-container-lowest border-l-4 border-secondary" data-cap="m365" type="button">
+<div class="flex items-center gap-4">
+<span class="font-label-sm text-label-sm text-secondary">01</span>
+<span class="font-title-md text-title-md text-primary">Microsoft 365</span>
+</div>
+<span class="material-symbols-outlined text-secondary">arrow_forward</span>
+</button>
+<button class="cap-tab text-left py-5 px-4 flex items-center justify-between transition-colors hover:bg-surface-container-lowest/60 border-l-4 border-transparent" data-cap="migrations" type="button">
+<div class="flex items-center gap-4">
+<span class="font-label-sm text-label-sm text-on-surface-variant">02</span>
+<span class="font-title-md text-title-md text-on-surface-variant">Cloud migrations</span>
+</div>
+<span class="material-symbols-outlined text-outline">arrow_forward</span>
+</button>
+<button class="cap-tab text-left py-5 px-4 flex items-center justify-between transition-colors hover:bg-surface-container-lowest/60 border-l-4 border-transparent" data-cap="email" type="button">
+<div class="flex items-center gap-4">
+<span class="font-label-sm text-label-sm text-on-surface-variant">03</span>
+<span class="font-title-md text-title-md text-on-surface-variant">Business email</span>
+</div>
+<span class="material-symbols-outlined text-outline">arrow_forward</span>
+</button>
+<button class="cap-tab text-left py-5 px-4 flex items-center justify-between transition-colors hover:bg-surface-container-lowest/60 border-l-4 border-transparent" data-cap="sharepoint" type="button">
+<div class="flex items-center gap-4">
+<span class="font-label-sm text-label-sm text-on-surface-variant">04</span>
+<span class="font-title-md text-title-md text-on-surface-variant">SharePoint</span>
+</div>
+<span class="material-symbols-outlined text-outline">arrow_forward</span>
+</button>
+<button class="cap-tab text-left py-5 px-4 flex items-center justify-between transition-colors hover:bg-surface-container-lowest/60 border-l-4 border-transparent" data-cap="identity" type="button">
+<div class="flex items-center gap-4">
+<span class="font-label-sm text-label-sm text-on-surface-variant">05</span>
+<span class="font-title-md text-title-md text-on-surface-variant">Identity management</span>
+</div>
+<span class="material-symbols-outlined text-outline">arrow_forward</span>
+</button>
+</div>
+<!-- Right Column: Dynamic Technical Visual & Info -->
+<div class="lg:col-span-7 bg-surface-container-lowest border border-outline-variant rounded-xl p-8 md:p-10">
+<div class="bg-surface-container-low border border-outline-variant rounded-lg p-6 mb-8 arch-grid" id="cap-visual">
+<div class="flex items-center justify-between mb-6">
+<span class="font-label-sm text-label-sm text-secondary bg-secondary-fixed/60 px-3 py-1 rounded-lg" id="cap-badge">MICROSOFT 365</span>
+<span class="material-symbols-outlined text-secondary" id="cap-icon">apps</span>
+</div>
+<div class="grid grid-cols-3 gap-3" id="cap-nodes">
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-3.5">
+<span class="material-symbols-outlined text-secondary mb-2">description</span>
+<p class="font-label-sm text-label-sm text-primary">Core Applications</p>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-3.5">
+<span class="material-symbols-outlined text-secondary mb-2">video_chat</span>
+<p class="font-label-sm text-label-sm text-primary">Team Collaboration</p>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-3.5">
+<span class="material-symbols-outlined text-secondary mb-2">devices</span>
+<p class="font-label-sm text-label-sm text-primary">Connected Devices</p>
+</div>
+</div>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-primary mb-3" id="cap-title">
+              Give your team the tools to achieve more.
+            </h3>
+<p class="font-body-md text-body-md text-on-surface-variant mb-6" id="cap-desc">
+              Bring business applications, communication and collaboration together with Microsoft 365 solutions configured around your organisation.
+            </p>
+<a class="inline-flex items-center gap-2 font-label-lg text-label-lg text-secondary hover:text-on-secondary-fixed-variant transition-colors" href="#contact-cta">
+<span>Discuss this capability</span>
+<span>↗</span>
+</a>
+</div>
+</div>
+</div>
+</section>
+<!-- SECTION 05: CONNECTED WORKPLACE ECOSYSTEM -->
+<section class="bg-surface-container-lowest py-24 md:py-30">
+<div class="max-w-7xl mx-auto px-5 md:px-20">
+<div class="text-center max-w-2xl mx-auto mb-16">
+<span class="inline-block font-label-sm text-label-sm text-secondary mb-3 tracking-wider">
+            CONNECTED BY DESIGN
+          </span>
+<h2 class="font-headline-md text-headline-md text-primary mb-4">
+            Make your technology work better together.
+          </h2>
+<p class="font-body-md text-body-md text-on-surface-variant">
+            A well-planned cloud environment connects your people, information and business applications within one coordinated digital workplace.
+          </p>
+</div>
+<!-- Architectural Technical Ecosystem Diagram -->
+<div class="bg-surface-container-low border border-outline-variant rounded-xl p-8 md:p-12 arch-grid">
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
+<!-- Left Column Nodes -->
+<div class="flex flex-col gap-4">
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-5 flex items-center gap-4">
+<span class="material-symbols-outlined text-secondary">apps</span>
+<div>
+<p class="font-label-lg text-label-lg text-primary">Microsoft 365</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Productivity &amp; communication suite</p>
+</div>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-5 flex items-center gap-4">
+<span class="material-symbols-outlined text-secondary">mail</span>
+<div>
+<p class="font-label-lg text-label-lg text-primary">Business email</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Domain-aligned cloud messaging</p>
+</div>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-5 flex items-center gap-4">
+<span class="material-symbols-outlined text-secondary">folder_shared</span>
+<div>
+<p class="font-label-lg text-label-lg text-primary">SharePoint</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Structured document collaboration</p>
+</div>
+</div>
+</div>
+<!-- Central Cloud Hub -->
+<div class="flex flex-col items-center justify-center py-6">
+<div class="bg-primary-container text-on-primary rounded-xl p-8 w-full text-center border border-outline-variant">
+<span class="material-symbols-outlined text-secondary-fixed text-headline-md mb-3">cloud_sync</span>
+<p class="font-title-md text-title-md text-on-primary mb-1">Central Cloud Environment</p>
+<p class="font-body-sm text-body-sm text-on-primary-container">Coordinated Workplace Architecture</p>
+</div>
+</div>
+<!-- Right Column Nodes -->
+<div class="flex flex-col gap-4">
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-5 flex items-center gap-4">
+<span class="material-symbols-outlined text-secondary">admin_panel_settings</span>
+<div>
+<p class="font-label-lg text-label-lg text-primary">User identity management</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Permissions &amp; access governance</p>
+</div>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-5 flex items-center gap-4">
+<span class="material-symbols-outlined text-secondary">database</span>
+<div>
+<p class="font-label-lg text-label-lg text-primary">Cloud-hosted information</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Accessible company data</p>
+</div>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-5 flex items-center gap-4">
+<span class="material-symbols-outlined text-secondary">devices</span>
+<div>
+<p class="font-label-lg text-label-lg text-primary">Desktop &amp; mobile devices</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Consistent multi-device access</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- SECTION 06: CLOUD-READY BUSINESS OFFER -->
+<section class="bg-primary-container text-on-primary py-24 md:py-30" id="cloud-ready-offer">
+<div class="max-w-7xl mx-auto px-5 md:px-20">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+<div class="lg:col-span-7">
+<span class="inline-block font-label-sm text-label-sm text-secondary-fixed mb-3 tracking-wider">
+              TAILORED DIGITAL WORKPLACE SOLUTION
+            </span>
+<p class="font-label-lg text-label-lg text-on-primary-container mb-2">CLOUD-READY BUSINESS</p>
+<h2 class="font-headline-md text-headline-md text-on-primary mb-5">
+              Give your business a smarter way to work.
+            </h2>
+<p class="font-body-md text-body-md text-on-primary-container mb-8 max-w-xl">
+              Bring essential workplace technology together with a coordinated cloud solution designed around your organisation.
+            </p>
+<ul class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-10">
+<li class="flex items-start gap-3">
+<span class="material-symbols-outlined text-secondary-fixed text-title-md">check_circle</span>
+<span class="font-body-sm text-body-sm text-on-primary">Microsoft 365 configuration</span>
+</li>
+<li class="flex items-start gap-3">
+<span class="material-symbols-outlined text-secondary-fixed text-title-md">check_circle</span>
+<span class="font-body-sm text-body-sm text-on-primary">Professional business email</span>
+</li>
+<li class="flex items-start gap-3">
+<span class="material-symbols-outlined text-secondary-fixed text-title-md">check_circle</span>
+<span class="font-body-sm text-body-sm text-on-primary">Cloud migration planning and implementation</span>
+</li>
+<li class="flex items-start gap-3">
+<span class="material-symbols-outlined text-secondary-fixed text-title-md">check_circle</span>
+<span class="font-body-sm text-body-sm text-on-primary">SharePoint document collaboration</span>
+</li>
+<li class="flex items-start gap-3">
+<span class="material-symbols-outlined text-secondary-fixed text-title-md">check_circle</span>
+<span class="font-body-sm text-body-sm text-on-primary">User identity and access management</span>
+</li>
+<li class="flex items-start gap-3">
+<span class="material-symbols-outlined text-secondary-fixed text-title-md">check_circle</span>
+<span class="font-body-sm text-body-sm text-on-primary">Technical configuration and support</span>
+</li>
+</ul>
+<div class="flex flex-wrap items-center gap-4">
+<a class="inline-flex items-center gap-2 bg-secondary text-on-secondary font-label-lg text-label-lg px-6 py-3.5 rounded-lg hover:bg-on-secondary-fixed-variant transition-colors" href="#contact-cta">
+<span>Request a tailored quotation</span>
+<span>↗</span>
+</a>
+<a class="inline-flex items-center gap-2 bg-transparent text-on-primary border border-on-primary-container/50 font-label-lg text-label-lg px-6 py-3.5 rounded-lg hover:bg-tertiary-container transition-colors" href="#contact-cta">
+<span>Discuss your workplace requirements</span>
+</a>
+</div>
+</div>
+<div class="lg:col-span-5">
+<div class="bg-tertiary-container border border-on-primary-container/20 rounded-xl p-8 arch-grid-dark">
+<div class="flex items-center justify-between mb-6 pb-4 border-b border-on-primary-container/20">
+<span class="font-label-sm text-label-sm text-secondary-fixed">WORKPLACE ARCHITECTURE</span>
+<span class="material-symbols-outlined text-secondary-fixed">cloud_done</span>
+</div>
+<div class="space-y-4">
+<div class="bg-primary-container border border-on-primary-container/20 rounded-lg p-4 flex items-center justify-between">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-secondary-fixed">laptop_mac</span>
+<span class="font-label-lg text-label-lg text-on-primary">Microsoft 365 &amp; Email</span>
+</div>
+<span class="font-label-sm text-label-sm text-secondary-fixed">Configured</span>
+</div>
+<div class="bg-primary-container border border-on-primary-container/20 rounded-lg p-4 flex items-center justify-between">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-secondary-fixed">folder_shared</span>
+<span class="font-label-lg text-label-lg text-on-primary">Shared Documents</span>
+</div>
+<span class="font-label-sm text-label-sm text-secondary-fixed">Synchronised</span>
+</div>
+<div class="bg-primary-container border border-on-primary-container/20 rounded-lg p-4 flex items-center justify-between">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-secondary-fixed">smartphone</span>
+<span class="font-label-lg text-label-lg text-on-primary">Mobile &amp; Identity</span>
+</div>
+<span class="font-label-sm text-label-sm text-secondary-fixed">Protected</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- SECTION 07: CLOUD MIGRATION PROCESS -->
+<section class="bg-surface-container-lowest py-24 md:py-30 border-b border-outline-variant">
+<div class="max-w-7xl mx-auto px-5 md:px-20">
+<div class="max-w-2xl mb-12">
+<span class="inline-block font-label-sm text-label-sm text-secondary mb-3 tracking-wider">
+            MOVE FORWARD WITH CONFIDENCE
+          </span>
+<h2 class="font-headline-md text-headline-md text-primary mb-4">
+            Modernise your systems with a clear plan.
+          </h2>
+<p class="font-body-md text-body-md text-on-surface-variant">
+            We help you move from your existing technology environment towards a cloud solution designed around your business requirements.
+          </p>
+</div>
+<!-- Visual Journey Strip -->
+<div class="bg-surface-container-low border border-outline-variant rounded-xl px-6 py-5 mb-14 flex flex-col sm:flex-row items-center justify-between gap-4">
+<span class="font-label-lg text-label-lg text-on-surface-variant">EXISTING SYSTEMS</span>
+<span class="hidden sm:block flex-1 h-px bg-outline-variant mx-4"></span>
+<span class="font-label-lg text-label-lg text-secondary">PLANNED TRANSITION</span>
+<span class="hidden sm:block flex-1 h-px bg-outline-variant mx-4"></span>
+<span class="font-label-lg text-label-lg text-primary">MODERN CLOUD WORKPLACE</span>
+</div>
+<!-- 4-Stage Horizontal Timeline -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+<div class="border-t-2 border-secondary pt-6">
+<div class="flex items-center justify-between mb-4">
+<span class="font-headline-md text-headline-md text-secondary">01</span>
+<span class="material-symbols-outlined text-on-surface-variant">search</span>
+</div>
+<h3 class="font-title-md text-title-md text-primary mb-2">Assess</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+              Understand your existing systems, users and business requirements.
+            </p>
+</div>
+<div class="border-t-2 border-outline-variant pt-6">
+<div class="flex items-center justify-between mb-4">
+<span class="font-headline-md text-headline-md text-primary">02</span>
+<span class="material-symbols-outlined text-on-surface-variant">architecture</span>
+</div>
+<h3 class="font-title-md text-title-md text-primary mb-2">Plan</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+              Develop a migration approach suited to your organisation.
+            </p>
+</div>
+<div class="border-t-2 border-outline-variant pt-6">
+<div class="flex items-center justify-between mb-4">
+<span class="font-headline-md text-headline-md text-primary">03</span>
+<span class="material-symbols-outlined text-on-surface-variant">cloud_upload</span>
+</div>
+<h3 class="font-title-md text-title-md text-primary mb-2">Migrate and configure</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+              Implement the agreed migration and configure the selected services.
+            </p>
+</div>
+<div class="border-t-2 border-outline-variant pt-6">
+<div class="flex items-center justify-between mb-4">
+<span class="font-headline-md text-headline-md text-primary">04</span>
+<span class="material-symbols-outlined text-on-surface-variant">support_agent</span>
+</div>
+<h3 class="font-title-md text-title-md text-primary mb-2">Handover and support</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+              Help your team transition to the new environment and provide ongoing technical assistance.
+            </p>
+</div>
+</div>
+</div>
+</section>
+<!-- SECTION 08: WHY MODERNISE WITH ENTITY? -->
+<section class="bg-surface-container-low py-24 md:py-30 border-b border-outline-variant">
+<div class="max-w-7xl mx-auto px-5 md:px-20">
+<div class="max-w-2xl mb-14">
+<span class="inline-block font-label-sm text-label-sm text-secondary mb-3 tracking-wider">
+            TECHNOLOGY THAT WORKS FOR YOU
+          </span>
+<h2 class="font-headline-md text-headline-md text-primary">
+            Focus on your business, not the complexity of your technology.
+          </h2>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+<div class="lg:col-span-6">
+<div class="rounded-xl overflow-hidden border border-outline-variant bg-surface-container-lowest">
+<img class="w-full h-[380px] object-cover" data-alt="Wide architectural photograph of a modern British corporate workspace with glass partitions, clean desks, and focused team members working on laptops. Soft natural lighting illuminates the minimalist interior, dominated by crisp white surfaces, charcoal graphite frames, and subtle blue accents, reflecting operational clarity and trustworthiness." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCo_jWewyN5HNhgVRgsG6HrRgXeZ6r6fTvhN1IFU1UTjSL8INXbki16CRO_xdu0I6v_IXL1uJgNVtFMALLsdYUQWh2a2qvPKU7peAvbslfPSSnWXIxphLr1nNt3iPJWuZcHSIHR0pEuCGPsa9b-qcq0yt7aFU8m7kW_5azPBU-ABu-Q0X2MFxNOVebPKKsDoc8CG89WENW9bqEAW0wQY-1EICULVoEhep62VJKbh6af"/>
+</div>
+</div>
+<div class="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-8">
+<div class="border-t border-outline-variant pt-5">
+<span class="material-symbols-outlined text-secondary mb-3">tune</span>
+<h3 class="font-title-md text-title-md text-primary mb-2">Solutions tailored to your business</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Select cloud technologies around your organisation's requirements.</p>
+</div>
+<div class="border-t border-outline-variant pt-5">
+<span class="material-symbols-outlined text-secondary mb-3">engineering</span>
+<h3 class="font-title-md text-title-md text-primary mb-2">Professional configuration</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Configure systems to support your business operations.</p>
+</div>
+<div class="border-t border-outline-variant pt-5">
+<span class="material-symbols-outlined text-secondary mb-3">integration_instructions</span>
+<h3 class="font-title-md text-title-md text-primary mb-2">Coordinated implementation</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Receive assistance from initial planning through implementation.</p>
+</div>
+<div class="border-t border-outline-variant pt-5">
+<span class="material-symbols-outlined text-secondary mb-3">headset_mic</span>
+<h3 class="font-title-md text-title-md text-primary mb-2">Ongoing technical support</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Help keep your digital workplace operating effectively.</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- SECTION 09: FREQUENTLY ASKED QUESTIONS -->
+<section class="bg-surface-container-lowest py-24 md:py-30 border-b border-outline-variant">
+<div class="max-w-7xl mx-auto px-5 md:px-20">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-12">
+<div class="lg:col-span-5">
+<h2 class="font-headline-md text-headline-md text-primary mb-4">
+              Everything you need to plan your move to the cloud.
+            </h2>
+<p class="font-body-md text-body-md text-on-surface-variant mb-6">
+              Clear answers to common questions about Microsoft 365, migrations, and ongoing cloud support.
+            </p>
+<a class="inline-flex items-center gap-2 font-label-lg text-label-lg text-secondary hover:text-on-secondary-fixed-variant transition-colors" href="#contact-cta">
+<span>Have another question? Talk to our team</span>
+<span>↗</span>
+</a>
+</div>
+<div class="lg:col-span-7 divide-y divide-outline-variant border-t border-b border-outline-variant" id="faq-accordion">
+<!-- FAQ 1 -->
+<div class="py-5">
+<button aria-expanded="false" class="faq-btn w-full flex items-center justify-between text-left gap-4" type="button">
+<span class="font-title-md text-title-md text-primary">Is Microsoft 365 suitable for our organisation?</span>
+<span class="material-symbols-outlined text-secondary faq-icon">add</span>
+</button>
+<div class="faq-panel hidden pt-3">
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+                  Microsoft 365 is flexible enough to support small teams and larger multi-site organisations alike. We review your current workflows and licensing needs to recommend an appropriate configuration.
+                </p>
+</div>
+</div>
+<!-- FAQ 2 -->
+<div class="py-5">
+<button aria-expanded="false" class="faq-btn w-full flex items-center justify-between text-left gap-4" type="button">
+<span class="font-title-md text-title-md text-primary">Can you migrate our existing business email?</span>
+<span class="material-symbols-outlined text-secondary faq-icon">add</span>
+</button>
+<div class="faq-panel hidden pt-3">
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+                  Yes. We plan and carry out migrations from legacy mail servers or existing cloud providers to Exchange Online, working to minimise disruption to your team's daily communication.
+                </p>
+</div>
+</div>
+<!-- FAQ 3 -->
+<div class="py-5">
+<button aria-expanded="false" class="faq-btn w-full flex items-center justify-between text-left gap-4" type="button">
+<span class="font-title-md text-title-md text-primary">Will we keep our existing email addresses and domain?</span>
+<span class="material-symbols-outlined text-secondary faq-icon">add</span>
+</button>
+<div class="faq-panel hidden pt-3">
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+                  Yes. Your existing domain name and email addresses are retained and configured within the new cloud environment so your external contacts experience no change.
+                </p>
+</div>
+</div>
+<!-- FAQ 4 -->
+<div class="py-5">
+<button aria-expanded="false" class="faq-btn w-full flex items-center justify-between text-left gap-4" type="button">
+<span class="font-title-md text-title-md text-primary">How long does a cloud migration typically take?</span>
+<span class="material-symbols-outlined text-secondary faq-icon">add</span>
+</button>
+<div class="faq-panel hidden pt-3">
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+                  Timescales depend on the number of users, data volume, and existing systems. Following an initial assessment, we provide a clear schedule tailored to your organisation.
+                </p>
+</div>
+</div>
+<!-- FAQ 5 -->
+<div class="py-5">
+<button aria-expanded="false" class="faq-btn w-full flex items-center justify-between text-left gap-4" type="button">
+<span class="font-title-md text-title-md text-primary">How does SharePoint help with document management?</span>
+<span class="material-symbols-outlined text-secondary faq-icon">add</span>
+</button>
+<div class="faq-panel hidden pt-3">
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+                  SharePoint provides a structured central space for storing, organising, and collaborating on company files with version history and controlled access permissions.
+                </p>
+</div>
+</div>
+<!-- FAQ 6 -->
+<div class="py-5">
+<button aria-expanded="false" class="faq-btn w-full flex items-center justify-between text-left gap-4" type="button">
+<span class="font-title-md text-title-md text-primary">How are user identities and access permissions managed?</span>
+<span class="material-symbols-outlined text-secondary faq-icon">add</span>
+</button>
+<div class="faq-panel hidden pt-3">
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+                  We configure centralised identity management so you can control who has access to specific applications and files, alongside multi-factor authentication where appropriate.
+                </p>
+</div>
+</div>
+<!-- FAQ 7 -->
+<div class="py-5">
+<button aria-expanded="false" class="faq-btn w-full flex items-center justify-between text-left gap-4" type="button">
+<span class="font-title-md text-title-md text-primary">Do you provide ongoing cloud support after migration?</span>
+<span class="material-symbols-outlined text-secondary faq-icon">add</span>
+</button>
+<div class="faq-panel hidden pt-3">
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+                  Yes. We offer ongoing technical support and administration assistance to help keep your cloud environment operating smoothly as your business evolves.
+                </p>
+</div>
+</div>
+<!-- FAQ 8 -->
+<div class="py-5">
+<button aria-expanded="false" class="faq-btn w-full flex items-center justify-between text-left gap-4" type="button">
+<span class="font-title-md text-title-md text-primary">How do we request a quotation for our business?</span>
+<span class="material-symbols-outlined text-secondary faq-icon">add</span>
+</button>
+<div class="faq-panel hidden pt-3">
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+                  Simply get in touch with our team to arrange an initial conversation. We will discuss your requirements and prepare a tailored quotation for your project.
+                </p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- SECTION 10: FINAL CONTACT CTA -->
+<section class="bg-secondary-fixed/30 py-24 md:py-30" id="contact-cta">
+<div class="max-w-4xl mx-auto px-5 md:px-20 text-center">
+<h2 class="font-headline-lg-mobile text-headline-lg-mobile md:font-headline-lg md:text-headline-lg text-primary mb-5">
+          Ready to give your business a smarter way to work?
+        </h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant mb-9 max-w-2xl mx-auto">
+          Whether you're moving to the cloud, modernising your workplace or improving the way your team collaborates, let's find the right solution for your organisation.
+        </p>
+<div class="flex flex-wrap justify-center items-center gap-4">
+<a class="inline-flex items-center gap-2 bg-secondary text-on-secondary font-label-lg text-label-lg px-6 py-3.5 rounded-lg hover:bg-on-secondary-fixed-variant transition-colors" href="#">
+<span>Discuss your cloud project</span>
+<span>↗</span>
+</a>
+<a class="inline-flex items-center gap-2 bg-surface-container-lowest text-primary border border-outline-variant font-label-lg text-label-lg px-6 py-3.5 rounded-lg hover:bg-surface-container-low transition-colors" href="#">
+<span>Request a quotation</span>
+</a>
+</div>
+</div>
+</section>
+</main>
+<!-- SHARED FOOTER -->
+<footer class="w-full bg-primary-container text-on-primary">
+<div class="max-w-7xl mx-auto px-5 md:px-20 py-16 w-full">
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-12">
+<!-- Column 1: Brand -->
+<div>
+<img alt="Entity Technologies Ltd." class="h-8 w-auto object-contain brightness-0 invert mb-5" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBr-t76TojfmYGJZSptJ8KxPMd1VcGa0VDSfeO_Rt8ZI7tYF4tpOSKrChvmqPO3OCqypf3OZdiCUg7XUDpbBdg0lazcWkX8chlYj-2GfMW6kHu8BbHs84RNYtPhhWQZfJp6zK3PPuGuMrNNhoWaVMt8KxnTAqIGabRD-a0ttQvIRvMIoTJDEld3LFtuI60d8O67SUoQSQvCtA8DCbHRoWpgrjEr_pxZPn6fNTuojmG84i8biJ7X7iH2kg"/>
+<p class="font-body-sm text-body-sm text-on-primary-container">
+            British technology specialists delivering Access Control, Cloud Solutions, and IT Infrastructure for modern organisations.
+          </p>
+</div>
+<!-- Column 2: Services -->
+<div>
+<h3 class="font-title-md text-title-md text-on-primary mb-4">Services</h3>
+<ul class="space-y-2.5">
+<li><a class="font-body-sm text-body-sm text-on-primary-container hover:text-on-primary transition-colors duration-150" href="#">Access Control</a></li>
+<li><a class="font-body-sm text-body-sm text-on-primary-container hover:text-on-primary transition-colors duration-150" href="#">Cloud Solutions</a></li>
+<li><a class="font-body-sm text-body-sm text-on-primary-container hover:text-on-primary transition-colors duration-150" href="#">IT Infrastructure</a></li>
+</ul>
+</div>
+<!-- Column 3: Company -->
+<div>
+<h3 class="font-title-md text-title-md text-on-primary mb-4">Company</h3>
+<ul class="space-y-2.5">
+<li><a class="font-body-sm text-body-sm text-on-primary-container hover:text-on-primary transition-colors duration-150" href="#">About Us</a></li>
+<li><a class="font-body-sm text-body-sm text-on-primary-container hover:text-on-primary transition-colors duration-150" href="#">Careers</a></li>
+<li><a class="font-body-sm text-body-sm text-on-primary-container hover:text-on-primary transition-colors duration-150" href="#">Contact</a></li>
+</ul>
+</div>
+<!-- Column 4: Get in touch -->
+<div>
+<h3 class="font-title-md text-title-md text-on-primary mb-4">Get in touch</h3>
+<ul class="space-y-2.5 font-body-sm text-body-sm text-on-primary-container">
+<li>enquiries@entitytechnologies.co.uk</li>
+<li>+44 (0) 20 7946 0000</li>
+<li>United Kingdom</li>
+</ul>
+</div>
+</div>
+<div class="pt-8 border-t border-outline-variant/20 flex flex-col sm:flex-row justify-between items-center gap-4">
+<p class="font-body-sm text-body-sm text-on-primary-container">
+          © 2025 Entity Technologies Ltd. All rights reserved.
+        </p>
+<div class="flex items-center gap-6">
+<a class="font-body-sm text-body-sm text-on-primary-container hover:text-on-primary transition-colors duration-150" href="#">Privacy Policy</a>
+<a class="font-body-sm text-body-sm text-on-primary-container hover:text-on-primary transition-colors duration-150" href="#">Terms of Service</a>
+<a class="font-body-sm text-body-sm text-on-primary-container hover:text-on-primary transition-colors duration-150" href="#">Cookie Policy</a>
+</div>
+</div>
+</div>
+</footer>
+<script>
+    // Interactive Capabilities Explorer
+    const capData = {
+      m365: {
+        badge: "MICROSOFT 365",
+        icon: "apps",
+        title: "Give your team the tools to achieve more.",
+        desc: "Bring business applications, communication and collaboration together with Microsoft 365 solutions configured around your organisation.",
+        nodes: [
+          { icon: "description", label: "Core Applications" },
+          { icon: "video_chat", label: "Team Collaboration" },
+          { icon: "devices", label: "Connected Devices" }
+        ]
+      },
+      migrations: {
+        badge: "CLOUD MIGRATIONS",
+        icon: "cloud_upload",
+        title: "Move to the cloud with minimal disruption.",
+        desc: "Structured planning and coordinated execution to transition your email, files, and workloads from legacy systems into a modern cloud environment.",
+        nodes: [
+          { icon: "assessment", label: "System Assessment" },
+          { icon: "sync_alt", label: "Phased Transition" },
+          { icon: "verified", label: "Post-Migration Care" }
+        ]
+      },
+      email: {
+        badge: "BUSINESS EMAIL",
+        icon: "mail",
+        title: "Reliable, domain-aligned business communication.",
+        desc: "Professional Exchange Online email hosting configured for your domain, keeping calendars, contacts, and messages synchronised across devices.",
+        nodes: [
+          { icon: "alternate_email", label: "Custom Domain" },
+          { icon: "calendar_month", label: "Shared Calendars" },
+          { icon: "security", label: "Spam & Threat Filtering" }
+        ]
+      },
+      sharepoint: {
+        badge: "SHAREPOINT",
+        icon: "folder_shared",
+        title: "Organise and share company knowledge securely.",
+        desc: "Centralised document libraries and team sites that make it straightforward to store, version, and collaborate on files from anywhere.",
+        nodes: [
+          { icon: "topic", label: "Document Libraries" },
+          { icon: "history", label: "Version Control" },
+          { icon: "lock_person", label: "Granular Permissions" }
+        ]
+      },
+      identity: {
+        badge: "IDENTITY MANAGEMENT",
+        icon: "admin_panel_settings",
+        title: "Control who accesses your systems and data.",
+        desc: "Centralised user identity management and multi-factor authentication policies designed to protect your digital workplace.",
+        nodes: [
+          { icon: "passkey", label: "Single Sign-On" },
+          { icon: "phonelink_lock", label: "Multi-Factor Auth" },
+          { icon: "manage_accounts", label: "Role-Based Access" }
+        ]
+      }
+    };
+
+    const tabs = document.querySelectorAll('.cap-tab');
+    const capBadge = document.getElementById('cap-badge');
+    const capIcon = document.getElementById('cap-icon');
+    const capTitle = document.getElementById('cap-title');
+    const capDesc = document.getElementById('cap-desc');
+    const capNodes = document.getElementById('cap-nodes');
+
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        tabs.forEach(t => {
+          t.classList.remove('bg-surface-container-lowest', 'border-secondary');
+          t.classList.add('border-transparent');
+          t.querySelectorAll('span')[0].classList.replace('text-secondary', 'text-on-surface-variant');
+          t.querySelectorAll('span')[1].classList.replace('text-primary', 'text-on-surface-variant');
+          t.querySelectorAll('span')[2].classList.replace('text-secondary', 'text-outline');
+        });
+
+        tab.classList.add('bg-surface-container-lowest', 'border-secondary');
+        tab.classList.remove('border-transparent');
+        tab.querySelectorAll('span')[0].classList.replace('text-on-surface-variant', 'text-secondary');
+        tab.querySelectorAll('span')[1].classList.replace('text-on-surface-variant', 'text-primary');
+        tab.querySelectorAll('span')[2].classList.replace('text-outline', 'text-secondary');
+
+        const key = tab.getAttribute('data-cap');
+        const data = capData[key];
+        capBadge.textContent = data.badge;
+        capIcon.textContent = data.icon;
+        capTitle.textContent = data.title;
+        capDesc.textContent = data.desc;
+
+        capNodes.innerHTML = data.nodes.map(n => `
+          <div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-3.5">
+            <span class="material-symbols-outlined text-secondary mb-2">${n.icon}</span>
+            <p class="font-label-sm text-label-sm text-primary">${n.label}</p>
+          </div>
+        `).join('');
+      });
+    });
+
+    // FAQ Accordion
+    document.querySelectorAll('.faq-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const panel = btn.nextElementSibling;
+        const icon = btn.querySelector('.faq-icon');
+        const isOpen = btn.getAttribute('aria-expanded') === 'true';
+
+        btn.setAttribute('aria-expanded', !isOpen);
+        panel.classList.toggle('hidden');
+        icon.textContent = isOpen ? 'add' : 'remove';
+      });
+    });
+  </script>
+</body></html>

@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+
+<html class="scroll-smooth" lang="en-GB"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Contact — Entity Technologies Ltd.</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Manrope:wght@600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "tertiary-fixed": "#dae4eb",
+            "surface-container-highest": "#e0e3e5",
+            "surface": "#f8f9fb",
+            "on-primary-container": "#80919e",
+            "background": "#f8f9fb",
+            "surface-tint": "#50616c",
+            "surface-variant": "#e0e3e5",
+            "on-surface": "#191c1e",
+            "on-secondary": "#ffffff",
+            "outline-variant": "#c3c7cb",
+            "on-secondary-fixed-variant": "#00497e",
+            "on-error-container": "#93000a",
+            "secondary-fixed": "#d2e4ff",
+            "on-tertiary-fixed": "#131d22",
+            "surface-container": "#eceef0",
+            "on-primary-fixed-variant": "#384954",
+            "on-tertiary-fixed-variant": "#3e484e",
+            "surface-bright": "#f8f9fb",
+            "on-surface-variant": "#43474b",
+            "tertiary": "#0b1519",
+            "inverse-surface": "#2d3133",
+            "on-background": "#191c1e",
+            "surface-container-low": "#f2f4f6",
+            "on-tertiary": "#ffffff",
+            "on-secondary-fixed": "#001d36",
+            "on-error": "#ffffff",
+            "secondary-fixed-dim": "#9fcaff",
+            "primary-container": "#192a34",
+            "primary": "#04151f",
+            "secondary-container": "#65afff",
+            "primary-fixed": "#d3e5f3",
+            "surface-container-high": "#e6e8ea",
+            "on-primary": "#ffffff",
+            "inverse-primary": "#b7c9d6",
+            "error-container": "#ffdad6",
+            "primary-fixed-dim": "#b7c9d6",
+            "error": "#ba1a1a",
+            "on-primary-fixed": "#0c1d27",
+            "secondary": "#0061a5",
+            "inverse-on-surface": "#eff1f3",
+            "on-secondary-container": "#004172",
+            "surface-dim": "#d8dadc",
+            "tertiary-container": "#20292e",
+            "on-tertiary-container": "#869097",
+            "surface-container-lowest": "#ffffff",
+            "tertiary-fixed-dim": "#bec8cf",
+            "outline": "#73787b"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "margin-mobile": "1.25rem",
+            "space-xl": "2.5rem",
+            "margin": "5rem",
+            "space-sm": "0.5rem",
+            "space-section-lg": "7.5rem",
+            "space-md": "1rem",
+            "space-lg": "1.5rem",
+            "gutter": "1.5rem",
+            "space-section": "6rem",
+            "space-xs": "0.25rem"
+          },
+          "fontFamily": {
+            "display-xl-mobile": [
+              "Manrope"
+            ],
+            "headline-lg-mobile": [
+              "Manrope"
+            ],
+            "body-lg": [
+              "Inter"
+            ],
+            "body-sm": [
+              "Inter"
+            ],
+            "headline-lg": [
+              "Manrope"
+            ],
+            "title-md": [
+              "Manrope"
+            ],
+            "label-sm": [
+              "Inter"
+            ],
+            "headline-sm": [
+              "Manrope"
+            ],
+            "body-md": [
+              "Inter"
+            ],
+            "display-xl": [
+              "Manrope"
+            ],
+            "headline-md": [
+              "Manrope"
+            ],
+            "label-lg": [
+              "Inter"
+            ]
+          },
+          "fontSize": {
+            "display-xl-mobile": [
+              "36px",
+              {
+                "lineHeight": "42px",
+                "letterSpacing": "-0.025em",
+                "fontWeight": "700"
+              }
+            ],
+            "headline-lg-mobile": [
+              "30px",
+              {
+                "lineHeight": "36px",
+                "letterSpacing": "-0.02em",
+                "fontWeight": "700"
+              }
+            ],
+            "body-lg": [
+              "18px",
+              {
+                "lineHeight": "28px",
+                "fontWeight": "400"
+              }
+            ],
+            "body-sm": [
+              "14px",
+              {
+                "lineHeight": "22px",
+                "fontWeight": "400"
+              }
+            ],
+            "headline-lg": [
+              "44px",
+              {
+                "lineHeight": "50px",
+                "letterSpacing": "-0.025em",
+                "fontWeight": "700"
+              }
+            ],
+            "title-md": [
+              "18px",
+              {
+                "lineHeight": "26px",
+                "letterSpacing": "-0.01em",
+                "fontWeight": "600"
+              }
+            ],
+            "label-sm": [
+              "12px",
+              {
+                "lineHeight": "16px",
+                "letterSpacing": "0.04em",
+                "fontWeight": "600"
+              }
+            ],
+            "headline-sm": [
+              "24px",
+              {
+                "lineHeight": "30px",
+                "letterSpacing": "-0.015em",
+                "fontWeight": "600"
+              }
+            ],
+            "body-md": [
+              "16px",
+              {
+                "lineHeight": "26px",
+                "fontWeight": "400"
+              }
+            ],
+            "display-xl": [
+              "64px",
+              {
+                "lineHeight": "70px",
+                "letterSpacing": "-0.03em",
+                "fontWeight": "700"
+              }
+            ],
+            "headline-md": [
+              "32px",
+              {
+                "lineHeight": "38px",
+                "letterSpacing": "-0.02em",
+                "fontWeight": "600"
+              }
+            ],
+            "label-lg": [
+              "14px",
+              {
+                "lineHeight": "20px",
+                "letterSpacing": "0.01em",
+                "fontWeight": "600"
+              }
+            ]
+          }
+        },
+      },
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+    }
+    .material-symbols-filled {
+      font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+  </style>
+</head>
+<body class="bg-surface-container-lowest text-on-surface font-body-md text-body-md antialiased selection:bg-secondary-fixed selection:text-on-secondary-fixed">
+<!-- SHARED HEADER -->
+<header class="sticky top-0 z-50 w-full bg-surface-container-lowest/95 dark:bg-primary/95 backdrop-blur-sm border-b border-outline-variant dark:border-primary-container">
+<div class="max-w-7xl mx-auto px-5 md:px-20 h-20 flex justify-between items-center w-full">
+<a class="flex items-center gap-3 focus:outline-none" href="#">
+<img alt="Entity Technologies Ltd." class="h-9 w-auto object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBq3CPxb2D7Z3ylVEst2-ZYnZpnYDDa-ROl2Y7oUalOVNmHyzofJ74RhYutSTsrTZOtqlSSznThaAAoa50Tk_7nOawTgjVwXQZkhI_-g-1oDnG-fKirNz_WUzTVmjBStlIislD8XTHaXEq597ibqYRpH2UCdPcJlQ0AlvAL1WODrDp4b4oQ9RSspeQOZg2CMRiMon1rXciUNMzwhNrL-yfvTCaPm-oXn8MvJwIb9IEZxDiIFqqhM7hQ3g"/>
+<span class="font-title-md text-title-md text-primary dark:text-on-primary tracking-tight hidden sm:inline">Entity Technologies Ltd.</span>
+</a>
+<nav aria-label="Main navigation" class="hidden md:flex items-center gap-8">
+<a class="text-on-surface-variant dark:text-on-primary-container font-label-lg text-label-lg hover:text-on-surface dark:hover:text-on-primary transition-colors duration-150" href="#">Home</a>
+<a class="text-on-surface-variant dark:text-on-primary-container font-label-lg text-label-lg hover:text-on-surface dark:hover:text-on-primary transition-colors duration-150" href="#">Access Control</a>
+<a class="text-on-surface-variant dark:text-on-primary-container font-label-lg text-label-lg hover:text-on-surface dark:hover:text-on-primary transition-colors duration-150" href="#">Cloud Solutions</a>
+<a class="text-on-surface-variant dark:text-on-primary-container font-label-lg text-label-lg hover:text-on-surface dark:hover:text-on-primary transition-colors duration-150" href="#">IT Infrastructure</a>
+</nav>
+<div class="flex items-center gap-3">
+<a aria-current="page" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-secondary text-on-secondary font-label-lg text-label-lg ring-2 ring-secondary-fixed ring-offset-2 ring-offset-surface-container-lowest transition-all duration-150 active:scale-95" href="#project-enquiry">
+<span>Get in touch</span>
+<span class="w-1.5 h-1.5 rounded-full bg-on-secondary"></span>
+</a>
+<button aria-label="Toggle navigation menu" class="md:hidden p-2 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors" id="mobile-menu-btn" type="button">
+<span class="material-symbols-outlined">menu</span>
+</button>
+</div>
+</div>
+<!-- Mobile Navigation Drawer -->
+<div class="hidden md:hidden border-t border-outline-variant bg-surface-container-lowest px-5 py-4 space-y-3" id="mobile-menu">
+<a class="block py-2 text-on-surface-variant font-label-lg text-label-lg hover:text-on-surface" href="#">Home</a>
+<a class="block py-2 text-on-surface-variant font-label-lg text-label-lg hover:text-on-surface" href="#">Access Control</a>
+<a class="block py-2 text-on-surface-variant font-label-lg text-label-lg hover:text-on-surface" href="#">Cloud Solutions</a>
+<a class="block py-2 text-on-surface-variant font-label-lg text-label-lg hover:text-on-surface" href="#">IT Infrastructure</a>
+</div>
+</header>
+<main>
+<!-- SECTION 01 — CONTACT HERO -->
+<section class="bg-surface-container-lowest border-b border-outline-variant/60">
+<div class="max-w-7xl mx-auto px-5 md:px-20 py-14 md:py-20 min-h-[360px] flex items-center">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center w-full">
+<!-- Left ~70% -->
+<div class="lg:col-span-8 space-y-5">
+<nav aria-label="Breadcrumb" class="flex items-center gap-2 font-body-sm text-body-sm text-on-surface-variant">
+<a class="hover:text-secondary transition-colors" href="#">Home</a>
+<span class="text-outline-variant">/</span>
+<span class="text-on-surface font-medium">Contact</span>
+</nav>
+<p class="font-label-sm text-label-sm text-secondary uppercase tracking-wider">LET'S TALK ABOUT YOUR BUSINESS</p>
+<h1 class="font-display-xl-mobile text-display-xl-mobile md:font-display-xl md:text-display-xl text-primary-container">
+              Let's build <span class="text-secondary">something better</span>, together.
+            </h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-2xl">
+              Whether you're securing your premises, modernising your workplace or upgrading your infrastructure, let's find the right technology solution for your business.
+            </p>
+<div class="pt-2">
+<a class="inline-flex items-center gap-2 font-label-lg text-label-lg text-secondary hover:text-on-secondary-fixed-variant transition-colors group" href="#project-enquiry">
+<span>Tell us about your project</span>
+<span class="material-symbols-outlined text-[18px] group-hover:translate-y-0.5 transition-transform">arrow_downward</span>
+</a>
+</div>
+</div>
+<!-- Right ~30% Engineering Geometric Details -->
+<div class="lg:col-span-4 hidden lg:flex justify-end">
+<div class="relative w-72 h-72 border border-outline-variant/60 rounded-xl bg-surface-container-low/50 overflow-hidden p-6 flex items-center justify-center">
+<!-- Subtle Architectural Grid -->
+<div class="absolute inset-0 grid grid-cols-4 grid-rows-4 pointer-events-none">
+<div class="border-r border-b border-outline-variant/30"></div>
+<div class="border-r border-b border-outline-variant/30"></div>
+<div class="border-r border-b border-outline-variant/30"></div>
+<div class="border-b border-outline-variant/30"></div>
+<div class="border-r border-b border-outline-variant/30"></div>
+<div class="border-r border-b border-outline-variant/30"></div>
+<div class="border-r border-b border-outline-variant/30"></div>
+<div class="border-b border-outline-variant/30"></div>
+<div class="border-r border-b border-outline-variant/30"></div>
+<div class="border-r border-b border-outline-variant/30"></div>
+<div class="border-r border-b border-outline-variant/30"></div>
+<div class="border-b border-outline-variant/30"></div>
+<div class="border-r border-outline-variant/30"></div>
+<div class="border-r border-outline-variant/30"></div>
+<div class="border-r border-outline-variant/30"></div>
+<div></div>
+</div>
+<!-- Three Diagonal Brand Segments & Connection Nodes -->
+<div class="relative w-44 h-44 flex items-center justify-center">
+<div class="absolute w-32 h-2.5 bg-primary-container rounded-full -rotate-45 -translate-y-8 -translate-x-4"></div>
+<div class="absolute w-36 h-2.5 bg-secondary rounded-full -rotate-45"></div>
+<div class="absolute w-28 h-2.5 bg-primary-container/40 rounded-full -rotate-45 translate-y-8 translate-x-4"></div>
+<!-- Fine connection paths & nodes -->
+<div class="absolute top-5 right-6 w-2.5 h-2.5 rounded-full bg-secondary ring-4 ring-secondary-fixed"></div>
+<div class="absolute bottom-6 left-6 w-2 h-2 rounded-full bg-primary-container"></div>
+<div class="absolute top-6 left-10 w-16 h-px bg-outline-variant"></div>
+<div class="absolute bottom-10 right-6 w-12 h-px bg-secondary/50"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- SECTION 02 & 03 — PROJECT ENQUIRY EXPERIENCE & DIRECT CONTACT PANEL -->
+<section class="bg-surface-container-lowest py-16 md:py-24" id="project-enquiry">
+<div class="max-w-7xl mx-auto px-5 md:px-20">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-start">
+<!-- Left Column (~65%): Project Enquiry Form -->
+<div class="lg:col-span-8">
+<div class="mb-10">
+<p class="font-label-sm text-label-sm text-secondary uppercase tracking-wider mb-3">START YOUR PROJECT</p>
+<h2 class="font-headline-lg-mobile text-headline-lg-mobile md:font-headline-lg md:text-headline-lg text-primary-container mb-3">
+                Tell us what your business needs.
+              </h2>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-2xl">
+                Share a few details about your requirements, and we'll help you explore the right solution.
+              </p>
+</div>
+<form class="space-y-10" id="enquiry-form" novalidate="">
+<!-- Part A: Select your service -->
+<div>
+<label class="block font-title-md text-title-md text-primary-container mb-4">
+                  What can we help you with?
+                </label>
+<div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3" id="service-options">
+<!-- Preselected Option -->
+<button class="service-card active-service relative flex items-center gap-3 p-4 rounded-lg border border-secondary bg-secondary-fixed/40 text-left transition-all duration-150" data-service="Access Control" type="button">
+<span class="material-symbols-outlined text-secondary text-[22px]">verified_user</span>
+<span class="font-label-lg text-label-lg text-primary-container flex-1">Access Control</span>
+<span class="service-check material-symbols-outlined text-secondary text-[18px]">check_circle</span>
+</button>
+<button class="service-card relative flex items-center gap-3 p-4 rounded-lg border border-outline-variant bg-surface-container-lowest hover:border-secondary/60 text-left transition-all duration-150" data-service="Cloud Solutions" type="button">
+<span class="material-symbols-outlined text-on-surface-variant text-[22px]">cloud_done</span>
+<span class="font-label-lg text-label-lg text-primary-container flex-1">Cloud Solutions</span>
+<span class="service-check hidden material-symbols-outlined text-secondary text-[18px]">check_circle</span>
+</button>
+<button class="service-card relative flex items-center gap-3 p-4 rounded-lg border border-outline-variant bg-surface-container-lowest hover:border-secondary/60 text-left transition-all duration-150" data-service="IT Infrastructure" type="button">
+<span class="material-symbols-outlined text-on-surface-variant text-[22px]">dns</span>
+<span class="font-label-lg text-label-lg text-primary-container flex-1">IT Infrastructure</span>
+<span class="service-check hidden material-symbols-outlined text-secondary text-[18px]">check_circle</span>
+</button>
+<button class="service-card relative flex items-center gap-3 p-4 rounded-lg border border-outline-variant bg-surface-container-lowest hover:border-secondary/60 text-left transition-all duration-150" data-service="Multiple Services" type="button">
+<span class="material-symbols-outlined text-on-surface-variant text-[22px]">layers</span>
+<span class="font-label-lg text-label-lg text-primary-container flex-1">Multiple Services</span>
+<span class="service-check hidden material-symbols-outlined text-secondary text-[18px]">check_circle</span>
+</button>
+<button class="service-card relative flex items-center gap-3 p-4 rounded-lg border border-outline-variant bg-surface-container-lowest hover:border-secondary/60 text-left transition-all duration-150 sm:col-span-2 md:col-span-1" data-service="I'm not sure yet" type="button">
+<span class="material-symbols-outlined text-on-surface-variant text-[22px]">help_outline</span>
+<span class="font-label-lg text-label-lg text-primary-container flex-1">I'm not sure yet</span>
+<span class="service-check hidden material-symbols-outlined text-secondary text-[18px]">check_circle</span>
+</button>
+</div>
+</div>
+<!-- Part B: Enquiry type -->
+<div>
+<label class="block font-title-md text-title-md text-primary-container mb-4">
+                  What are you looking for?
+                </label>
+<div class="flex flex-wrap gap-2.5" id="enquiry-chips">
+<button class="enquiry-chip px-4 py-2 rounded-lg border border-secondary bg-secondary-fixed/40 text-secondary font-label-lg text-label-lg transition-all duration-150" data-type="New installation" type="button">
+                    New installation
+                  </button>
+<button class="enquiry-chip px-4 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:border-secondary/60 font-label-lg text-label-lg transition-all duration-150" data-type="Existing system upgrade" type="button">
+                    Existing system upgrade
+                  </button>
+<button class="enquiry-chip px-4 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:border-secondary/60 font-label-lg text-label-lg transition-all duration-150" data-type="Consultation or advice" type="button">
+                    Consultation or advice
+                  </button>
+<button class="enquiry-chip px-4 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:border-secondary/60 font-label-lg text-label-lg transition-all duration-150" data-type="Technical support" type="button">
+                    Technical support
+                  </button>
+<button class="enquiry-chip px-4 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:border-secondary/60 font-label-lg text-label-lg transition-all duration-150" data-type="Other enquiry" type="button">
+                    Other enquiry
+                  </button>
+</div>
+</div>
+<!-- Part C: Contact details -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+<div>
+<label class="block font-label-lg text-label-lg text-primary-container mb-2" for="full-name">
+                    Full name <span class="text-secondary">*</span>
+</label>
+<input class="w-full h-14 px-4 rounded-lg border border-outline-variant bg-surface-container-lowest text-primary-container placeholder:text-on-surface-variant/60 font-body-md text-body-md focus:border-secondary focus:ring-2 focus:ring-secondary-fixed focus:outline-none transition-all" id="full-name" name="full-name" placeholder="Your full name" required="" type="text"/>
+</div>
+<div>
+<label class="block font-label-lg text-label-lg text-primary-container mb-2" for="company">
+                    Company or organisation <span class="text-on-surface-variant font-normal text-body-sm">(Optional)</span>
+</label>
+<input class="w-full h-14 px-4 rounded-lg border border-outline-variant bg-surface-container-lowest text-primary-container placeholder:text-on-surface-variant/60 font-body-md text-body-md focus:border-secondary focus:ring-2 focus:ring-secondary-fixed focus:outline-none transition-all" id="company" name="company" placeholder="Company name" type="text"/>
+</div>
+<div>
+<label class="block font-label-lg text-label-lg text-primary-container mb-2" for="email">
+                    Email address <span class="text-secondary">*</span>
+</label>
+<input class="w-full h-14 px-4 rounded-lg border border-outline-variant bg-surface-container-lowest text-primary-container placeholder:text-on-surface-variant/60 font-body-md text-body-md focus:border-secondary focus:ring-2 focus:ring-secondary-fixed focus:outline-none transition-all" id="email" name="email" placeholder="you@company.com" required="" type="email"/>
+</div>
+<div>
+<label class="block font-label-lg text-label-lg text-primary-container mb-2" for="phone">
+                    Phone number <span class="text-on-surface-variant font-normal text-body-sm">(Optional)</span>
+</label>
+<input class="w-full h-14 px-4 rounded-lg border border-outline-variant bg-surface-container-lowest text-primary-container placeholder:text-on-surface-variant/60 font-body-md text-body-md focus:border-secondary focus:ring-2 focus:ring-secondary-fixed focus:outline-none transition-all" id="phone" name="phone" placeholder="Your contact number" type="tel"/>
+</div>
+<div class="md:col-span-2">
+<label class="block font-label-lg text-label-lg text-primary-container mb-2" for="location">
+                    Project location <span class="text-on-surface-variant font-normal text-body-sm">(Optional)</span>
+</label>
+<input class="w-full h-14 px-4 rounded-lg border border-outline-variant bg-surface-container-lowest text-primary-container placeholder:text-on-surface-variant/60 font-body-md text-body-md focus:border-secondary focus:ring-2 focus:ring-secondary-fixed focus:outline-none transition-all" id="location" name="location" placeholder="Town, city or business location" type="text"/>
+</div>
+</div>
+<!-- Part D: Project requirements -->
+<div>
+<label class="block font-title-md text-title-md text-primary-container mb-2" for="requirements">
+                  Tell us a little about your project.
+                </label>
+<textarea class="w-full p-4 rounded-lg border border-outline-variant bg-surface-container-lowest text-primary-container placeholder:text-on-surface-variant/60 font-body-md text-body-md focus:border-secondary focus:ring-2 focus:ring-secondary-fixed focus:outline-none transition-all resize-y" id="requirements" name="requirements" placeholder="Describe your requirements, existing systems or what you would like to achieve..." rows="5"></textarea>
+<p class="mt-2 font-body-sm text-body-sm text-on-surface-variant">
+                  You don't need to know all the technical details. Just tell us what you're looking to achieve.
+                </p>
+</div>
+<!-- Part E: Privacy & Submit -->
+<div class="pt-2 border-t border-outline-variant/60 space-y-5">
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+                  By submitting this form, you agree to our <a class="text-secondary underline underline-offset-2 hover:text-on-secondary-fixed-variant" href="#">Privacy Policy</a>.
+                </p>
+<div class="flex flex-col sm:flex-row sm:items-center gap-4">
+<button class="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-lg bg-secondary hover:bg-on-secondary-fixed-variant text-on-secondary font-label-lg text-label-lg transition-all duration-150 active:scale-95" type="submit">
+<span>Send your enquiry</span>
+<span class="material-symbols-outlined text-[18px]">north_east</span>
+</button>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+                    Your enquiry will be used to help us understand your requirements.
+                  </p>
+</div>
+<!-- Inline Form Feedback -->
+<div class="hidden p-4 rounded-lg bg-secondary-fixed/50 border border-secondary text-primary-container font-body-sm text-body-sm flex items-center gap-3" id="form-feedback">
+<span class="material-symbols-outlined text-secondary">check_circle</span>
+<span>Thank you for your enquiry. A member of the Entity Technologies Ltd. team will review your requirements and be in touch shortly.</span>
+</div>
+</div>
+</form>
+</div>
+<!-- Right Column (~35%): Direct Contact Information Panel -->
+<aside class="lg:col-span-4 lg:sticky lg:top-28">
+<div class="bg-primary-container text-on-primary rounded-xl p-8 md:p-10 relative overflow-hidden">
+<div class="relative z-10">
+<p class="font-label-sm text-label-sm text-secondary-fixed uppercase tracking-wider mb-3">SPEAK TO OUR TEAM</p>
+<h3 class="font-headline-sm text-headline-sm text-on-primary mb-3">
+                  Prefer a conversation?
+                </h3>
+<p class="font-body-sm text-body-sm text-on-primary-container mb-8">
+                  Get in touch directly to discuss your technology requirements.
+                </p>
+<div class="divide-y divide-outline-variant/20 border-t border-b border-outline-variant/20">
+<!-- Email -->
+<a class="py-5 flex items-start justify-between gap-4 group" href="mailto:enquiries@entitytechnologies.co.uk">
+<div class="flex items-start gap-3.5">
+<span class="material-symbols-outlined text-secondary-fixed text-[22px] mt-0.5">mail</span>
+<div>
+<p class="font-label-sm text-label-sm text-on-primary-container uppercase tracking-wider mb-1">Email us</p>
+<p class="font-body-sm text-body-sm text-on-primary group-hover:text-secondary-fixed transition-colors break-all">enquiries@entitytechnologies.co.uk</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-on-primary-container group-hover:text-secondary-fixed group-hover:translate-x-0.5 transition-all text-[18px] mt-1">arrow_forward</span>
+</a>
+<!-- Phone -->
+<a class="py-5 flex items-start justify-between gap-4 group" href="tel:+442000000000">
+<div class="flex items-start gap-3.5">
+<span class="material-symbols-outlined text-secondary-fixed text-[22px] mt-0.5">call</span>
+<div>
+<p class="font-label-sm text-label-sm text-on-primary-container uppercase tracking-wider mb-1">Give us a call</p>
+<p class="font-body-sm text-body-sm text-on-primary group-hover:text-secondary-fixed transition-colors">+44 (0) 20 0000 0000</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-on-primary-container group-hover:text-secondary-fixed group-hover:translate-x-0.5 transition-all text-[18px] mt-1">arrow_forward</span>
+</a>
+<!-- Service Area -->
+<div class="py-5 flex items-start gap-3.5">
+<span class="material-symbols-outlined text-secondary-fixed text-[22px] mt-0.5">location_on</span>
+<div>
+<p class="font-label-sm text-label-sm text-on-primary-container uppercase tracking-wider mb-1">Service area</p>
+<p class="font-body-sm text-body-sm text-on-primary">United Kingdom</p>
+</div>
+</div>
+<!-- Business Hours -->
+<div class="py-5 flex items-start gap-3.5">
+<span class="material-symbols-outlined text-secondary-fixed text-[22px] mt-0.5">schedule</span>
+<div>
+<p class="font-label-sm text-label-sm text-on-primary-container uppercase tracking-wider mb-1">Business hours</p>
+<p class="font-body-sm text-body-sm text-on-primary">Monday – Friday, 09:00 – 17:30 (to be confirmed)</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Subtle Engineering Connection Paths & Entity Diagonal Geometry -->
+<div class="mt-10 pt-6 relative h-16 flex items-end justify-end pointer-events-none opacity-40">
+<div class="w-full h-px bg-outline-variant/30 absolute top-4 left-0"></div>
+<div class="w-2 h-2 rounded-full bg-secondary-fixed absolute top-3 left-1/3"></div>
+<div class="flex items-center gap-2">
+<div class="w-12 h-1.5 bg-secondary-fixed rounded-full -rotate-45"></div>
+<div class="w-16 h-1.5 bg-on-primary rounded-full -rotate-45"></div>
+<div class="w-10 h-1.5 bg-on-primary-container rounded-full -rotate-45"></div>
+</div>
+</div>
+</div>
+</aside>
+</div>
+</div>
+</section>
+<!-- SECTION 04 — WHAT HAPPENS NEXT? -->
+<section class="bg-surface-container-low py-16 md:py-24 border-t border-b border-outline-variant/50">
+<div class="max-w-7xl mx-auto px-5 md:px-20">
+<div class="max-w-2xl mb-14">
+<p class="font-label-sm text-label-sm text-secondary uppercase tracking-wider mb-3">A SIMPLE APPROACH</p>
+<h2 class="font-headline-lg-mobile text-headline-lg-mobile md:font-headline-lg md:text-headline-lg text-primary-container mb-4">
+            Take the first step. We'll work through the rest together.
+          </h2>
+<p class="font-body-md text-body-md text-on-surface-variant">
+            From your initial enquiry to a proposed solution, we help you understand the next steps.
+          </p>
+</div>
+<!-- 3-Stage Connected Workflow -->
+<div class="relative grid grid-cols-1 md:grid-cols-3 gap-10 md:gap-8">
+<!-- Continuous Connection Path (Desktop) -->
+<div class="hidden md:block absolute top-7 left-0 right-0 h-px bg-outline-variant z-0"></div>
+<!-- Stage 01 -->
+<div class="relative z-10 flex flex-col">
+<div class="flex items-center gap-4 mb-5 bg-surface-container-low pr-4 w-fit">
+<span class="font-headline-lg text-headline-lg text-secondary/30 leading-none">01</span>
+<div class="w-11 h-11 rounded-lg bg-surface-container-lowest border border-outline-variant flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[22px]">edit_note</span>
+</div>
+</div>
+<h3 class="font-title-md text-title-md text-primary-container mb-2">Share your requirements</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+              Tell us about your organisation, your existing technology and what you want to achieve.
+            </p>
+</div>
+<!-- Stage 02 -->
+<div class="relative z-10 flex flex-col">
+<div class="flex items-center gap-4 mb-5 bg-surface-container-low pr-4 w-fit">
+<span class="font-headline-lg text-headline-lg text-secondary/30 leading-none">02</span>
+<div class="w-11 h-11 rounded-lg bg-surface-container-lowest border border-outline-variant flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[22px]">forum</span>
+</div>
+</div>
+<h3 class="font-title-md text-title-md text-primary-container mb-2">Discuss your options</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+              We'll explore your requirements and discuss suitable technology solutions.
+            </p>
+</div>
+<!-- Stage 03 -->
+<div class="relative z-10 flex flex-col">
+<div class="flex items-center gap-4 mb-5 bg-surface-container-low pr-4 w-fit">
+<span class="font-headline-lg text-headline-lg text-secondary/30 leading-none">03</span>
+<div class="w-11 h-11 rounded-lg bg-surface-container-lowest border border-outline-variant flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[22px]">architecture</span>
+</div>
+</div>
+<h3 class="font-title-md text-title-md text-primary-container mb-2">Plan your solution</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+              Receive a proposed approach and quotation based on your agreed requirements.
+            </p>
+</div>
+</div>
+</div>
+</section>
+<!-- SECTION 05 — EXPLORE OUR EXPERTISE -->
+<section class="bg-surface-container-lowest py-16 md:py-24">
+<div class="max-w-7xl mx-auto px-5 md:px-20">
+<div class="max-w-2xl mb-12">
+<p class="font-label-sm text-label-sm text-secondary uppercase tracking-wider mb-3">NOT SURE WHERE TO START?</p>
+<h2 class="font-headline-lg-mobile text-headline-lg-mobile md:font-headline-lg md:text-headline-lg text-primary-container">
+            Discover what technology could do for your business.
+          </h2>
+</div>
+<div class="divide-y divide-outline-variant border-t border-b border-outline-variant">
+<!-- Row 1: Access Control -->
+<a class="py-7 flex flex-col md:flex-row md:items-center justify-between gap-4 group hover:bg-surface-container-low/50 px-2 -mx-2 rounded-lg transition-colors" href="#">
+<div class="flex items-start md:items-center gap-4 md:gap-6">
+<div class="w-11 h-11 rounded-lg bg-secondary-fixed/50 text-secondary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[22px]">verified_user</span>
+</div>
+<div class="flex flex-col md:flex-row md:items-center gap-1 md:gap-8">
+<h3 class="font-title-md text-title-md text-primary-container min-w-[180px]">Access Control</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">Secure your premises and manage authorised access.</p>
+</div>
+</div>
+<span class="inline-flex items-center gap-1.5 font-label-lg text-label-lg text-secondary group-hover:translate-x-1 transition-transform shrink-0 pl-15 md:pl-0">
+<span>Explore Access Control</span>
+<span class="material-symbols-outlined text-[18px]">north_east</span>
+</span>
+</a>
+<!-- Row 2: Cloud Solutions -->
+<a class="py-7 flex flex-col md:flex-row md:items-center justify-between gap-4 group hover:bg-surface-container-low/50 px-2 -mx-2 rounded-lg transition-colors" href="#">
+<div class="flex items-start md:items-center gap-4 md:gap-6">
+<div class="w-11 h-11 rounded-lg bg-secondary-fixed/50 text-secondary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[22px]">cloud_done</span>
+</div>
+<div class="flex flex-col md:flex-row md:items-center gap-1 md:gap-8">
+<h3 class="font-title-md text-title-md text-primary-container min-w-[180px]">Cloud Solutions</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">Connect your people, information and digital workplace.</p>
+</div>
+</div>
+<span class="inline-flex items-center gap-1.5 font-label-lg text-label-lg text-secondary group-hover:translate-x-1 transition-transform shrink-0 pl-15 md:pl-0">
+<span>Explore Cloud Solutions</span>
+<span class="material-symbols-outlined text-[18px]">north_east</span>
+</span>
+</a>
+<!-- Row 3: IT Infrastructure -->
+<a class="py-7 flex flex-col md:flex-row md:items-center justify-between gap-4 group hover:bg-surface-container-low/50 px-2 -mx-2 rounded-lg transition-colors" href="#">
+<div class="flex items-start md:items-center gap-4 md:gap-6">
+<div class="w-11 h-11 rounded-lg bg-secondary-fixed/50 text-secondary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[22px]">dns</span>
+</div>
+<div class="flex flex-col md:flex-row md:items-center gap-1 md:gap-8">
+<h3 class="font-title-md text-title-md text-primary-container min-w-[180px]">IT Infrastructure</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">Build a reliable foundation for your business technology.</p>
+</div>
+</div>
+<span class="inline-flex items-center gap-1.5 font-label-lg text-label-lg text-secondary group-hover:translate-x-1 transition-transform shrink-0 pl-15 md:pl-0">
+<span>Explore IT Infrastructure</span>
+<span class="material-symbols-outlined text-[18px]">north_east</span>
+</span>
+</a>
+</div>
+</div>
+</section>
+<!-- SECTION 06 — GENERAL ENQUIRIES FAQ -->
+<section class="bg-surface-container-low py-16 md:py-24 border-t border-outline-variant/50">
+<div class="max-w-7xl mx-auto px-5 md:px-20">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+<!-- Left Column: Heading -->
+<div class="lg:col-span-5">
+<p class="font-label-sm text-label-sm text-secondary uppercase tracking-wider mb-3">YOUR QUESTIONS, ANSWERED</p>
+<h2 class="font-headline-lg-mobile text-headline-lg-mobile md:font-headline-lg md:text-headline-lg text-primary-container">
+              A few things you might want to know before getting in touch.
+            </h2>
+</div>
+<!-- Right Column: 6-Question Accordion -->
+<div class="lg:col-span-7 divide-y divide-outline-variant border-t border-b border-outline-variant">
+<!-- Q1 -->
+<div class="faq-item py-5">
+<button aria-expanded="false" class="faq-trigger w-full flex items-center justify-between gap-4 text-left group" type="button">
+<span class="font-title-md text-title-md text-primary-container group-hover:text-secondary transition-colors">How do I request a quotation?</span>
+<span class="faq-icon material-symbols-outlined text-on-surface-variant shrink-0">add</span>
+</button>
+<div class="faq-content hidden pt-3 pr-8 font-body-md text-body-md text-on-surface-variant">
+                Simply complete the project enquiry form above or contact our team directly by email or phone. Once we understand your requirements and site or infrastructure context, we will prepare a clear, itemised quotation.
+              </div>
+</div>
+<!-- Q2 -->
+<div class="faq-item py-5">
+<button aria-expanded="false" class="faq-trigger w-full flex items-center justify-between gap-4 text-left group" type="button">
+<span class="font-title-md text-title-md text-primary-container group-hover:text-secondary transition-colors">Can I discuss more than one technology service?</span>
+<span class="faq-icon material-symbols-outlined text-on-surface-variant shrink-0">add</span>
+</button>
+<div class="faq-content hidden pt-3 pr-8 font-body-md text-body-md text-on-surface-variant">
+                Yes. Many of our clients combine Access Control, Cloud Solutions, and IT Infrastructure into a single cohesive project. Select "Multiple Services" in the form above and outline your goals.
+              </div>
+</div>
+<!-- Q3 -->
+<div class="faq-item py-5">
+<button aria-expanded="false" class="faq-trigger w-full flex items-center justify-between gap-4 text-left group" type="button">
+<span class="font-title-md text-title-md text-primary-container group-hover:text-secondary transition-colors">What if I'm not sure which solution my business needs?</span>
+<span class="faq-icon material-symbols-outlined text-on-surface-variant shrink-0">add</span>
+</button>
+<div class="faq-content hidden pt-3 pr-8 font-body-md text-body-md text-on-surface-variant">
+                That's completely fine. Choose "I'm not sure yet" and describe what you're trying to achieve or the challenges you're facing. We'll help you identify the most practical and cost-effective approach.
+              </div>
+</div>
+<!-- Q4 -->
+<div class="faq-item py-5">
+<button aria-expanded="false" class="faq-trigger w-full flex items-center justify-between gap-4 text-left group" type="button">
+<span class="font-title-md text-title-md text-primary-container group-hover:text-secondary transition-colors">Can you work with my existing technology infrastructure?</span>
+<span class="faq-icon material-symbols-outlined text-on-surface-variant shrink-0">add</span>
+</button>
+<div class="faq-content hidden pt-3 pr-8 font-body-md text-body-md text-on-surface-variant">
+                Yes. We regularly assess, integrate with, and upgrade existing systems so you can modernise without unnecessary disruption or replacing hardware that still performs well.
+              </div>
+</div>
+<!-- Q5 -->
+<div class="faq-item py-5">
+<button aria-expanded="false" class="faq-trigger w-full flex items-center justify-between gap-4 text-left group" type="button">
+<span class="font-title-md text-title-md text-primary-container group-hover:text-secondary transition-colors">What information should I provide about my project?</span>
+<span class="faq-icon material-symbols-outlined text-on-surface-variant shrink-0">add</span>
+</button>
+<div class="faq-content hidden pt-3 pr-8 font-body-md text-body-md text-on-surface-variant">
+                A brief overview of your premises, team size, current systems, and what you'd like to improve is plenty to get started. We'll cover any finer technical details together during our initial conversation.
+              </div>
+</div>
+<!-- Q6 -->
+<div class="faq-item py-5">
+<button aria-expanded="false" class="faq-trigger w-full flex items-center justify-between gap-4 text-left group" type="button">
+<span class="font-title-md text-title-md text-primary-container group-hover:text-secondary transition-colors">Do you offer ongoing technical support?</span>
+<span class="faq-icon material-symbols-outlined text-on-surface-variant shrink-0">add</span>
+</button>
+<div class="faq-content hidden pt-3 pr-8 font-body-md text-body-md text-on-surface-variant">
+                Yes. We provide ongoing maintenance, monitoring, and technical support agreements tailored to your deployed systems, ensuring long-term reliability and peace of mind.
+              </div>
+</div>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- SHARED FOOTER -->
+<footer class="bg-primary-container dark:bg-tertiary w-full border-t border-outline-variant/20 dark:border-outline-variant/20">
+<div class="max-w-7xl mx-auto px-5 md:px-20 py-16 w-full">
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 pb-12 border-b border-outline-variant/20">
+<!-- Column 1: Brand -->
+<div class="space-y-4">
+<a class="flex items-center gap-3" href="#">
+<img alt="Entity Technologies Ltd." class="h-8 w-auto object-contain brightness-0 invert" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBq3CPxb2D7Z3ylVEst2-ZYnZpnYDDa-ROl2Y7oUalOVNmHyzofJ74RhYutSTsrTZOtqlSSznThaAAoa50Tk_7nOawTgjVwXQZkhI_-g-1oDnG-fKirNz_WUzTVmjBStlIislD8XTHaXEq597ibqYRpH2UCdPcJlQ0AlvAL1WODrDp4b4oQ9RSspeQOZg2CMRiMon1rXciUNMzwhNrL-yfvTCaPm-oXn8MvJwIb9IEZxDiIFqqhM7hQ3g"/>
+<span class="font-title-md text-title-md text-on-primary dark:text-on-primary">Entity Technologies Ltd.</span>
+</a>
+<p class="font-body-sm text-body-sm text-on-primary-container dark:text-on-tertiary-container max-w-xs">
+            Precision engineering in Access Control, Cloud Solutions, and IT Infrastructure for modern UK organisations.
+          </p>
+</div>
+<!-- Column 2: Services -->
+<div>
+<h4 class="font-label-lg text-label-lg text-on-primary dark:text-on-primary mb-4">Services</h4>
+<ul class="space-y-3">
+<li><a class="text-on-primary-container dark:text-on-tertiary-container font-body-sm text-body-sm hover:text-on-primary dark:hover:text-on-primary transition-colors duration-150" href="#">Access Control</a></li>
+<li><a class="text-on-primary-container dark:text-on-tertiary-container font-body-sm text-body-sm hover:text-on-primary dark:hover:text-on-primary transition-colors duration-150" href="#">Cloud Solutions</a></li>
+<li><a class="text-on-primary-container dark:text-on-tertiary-container font-body-sm text-body-sm hover:text-on-primary dark:hover:text-on-primary transition-colors duration-150" href="#">IT Infrastructure</a></li>
+</ul>
+</div>
+<!-- Column 3: Company -->
+<div>
+<h4 class="font-label-lg text-label-lg text-on-primary dark:text-on-primary mb-4">Company</h4>
+<ul class="space-y-3">
+<li><a class="text-on-primary-container dark:text-on-tertiary-container font-body-sm text-body-sm hover:text-on-primary dark:hover:text-on-primary transition-colors duration-150" href="#">About Us</a></li>
+<li><a class="text-on-primary-container dark:text-on-tertiary-container font-body-sm text-body-sm hover:text-on-primary dark:hover:text-on-primary transition-colors duration-150" href="#">Careers</a></li>
+<li><a class="text-on-primary dark:text-on-primary font-label-lg text-label-lg hover:text-on-primary dark:hover:text-on-primary transition-colors duration-150" href="#">Contact</a></li>
+</ul>
+</div>
+<!-- Column 4: Legal -->
+<div>
+<h4 class="font-label-lg text-label-lg text-on-primary dark:text-on-primary mb-4">Legal</h4>
+<ul class="space-y-3">
+<li><a class="text-on-primary-container dark:text-on-tertiary-container font-body-sm text-body-sm hover:text-on-primary dark:hover:text-on-primary transition-colors duration-150" href="#">Privacy Policy</a></li>
+<li><a class="text-on-primary-container dark:text-on-tertiary-container font-body-sm text-body-sm hover:text-on-primary dark:hover:text-on-primary transition-colors duration-150" href="#">Terms of Service</a></li>
+<li><a class="text-on-primary-container dark:text-on-tertiary-container font-body-sm text-body-sm hover:text-on-primary dark:hover:text-on-primary transition-colors duration-150" href="#">Cookie Policy</a></li>
+</ul>
+</div>
+</div>
+<div class="pt-8 flex flex-col sm:flex-row justify-between items-center gap-4">
+<p class="font-body-sm text-body-sm text-on-primary-container dark:text-on-tertiary-container">
+          © 2025 Entity Technologies Ltd. All rights reserved.
+        </p>
+<p class="font-label-sm text-label-sm text-on-primary-container dark:text-on-tertiary-container">
+          United Kingdom
+        </p>
+</div>
+</div>
+</footer>
+<script>
+    // Mobile menu toggle
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    if (mobileMenuBtn && mobileMenu) {
+      mobileMenuBtn.addEventListener('click', () => {
+        mobileMenu.classList.toggle('hidden');
+      });
+    }
+
+    // Service selection cards
+    const serviceCards = document.querySelectorAll('.service-card');
+    serviceCards.forEach(card => {
+      card.addEventListener('click', () => {
+        serviceCards.forEach(c => {
+          c.classList.remove('border-secondary', 'bg-secondary-fixed/40');
+          c.classList.add('border-outline-variant', 'bg-surface-container-lowest');
+          const icon = c.querySelector('.material-symbols-outlined:first-child');
+          if (icon) {
+            icon.classList.remove('text-secondary');
+            icon.classList.add('text-on-surface-variant');
+          }
+          const check = c.querySelector('.service-check');
+          if (check) check.classList.add('hidden');
+        });
+
+        card.classList.remove('border-outline-variant', 'bg-surface-container-lowest');
+        card.classList.add('border-secondary', 'bg-secondary-fixed/40');
+        const activeIcon = card.querySelector('.material-symbols-outlined:first-child');
+        if (activeIcon) {
+          activeIcon.classList.remove('text-on-surface-variant');
+          activeIcon.classList.add('text-secondary');
+        }
+        const activeCheck = card.querySelector('.service-check');
+        if (activeCheck) activeCheck.classList.remove('hidden');
+      });
+    });
+
+    // Enquiry type chips
+    const enquiryChips = document.querySelectorAll('.enquiry-chip');
+    enquiryChips.forEach(chip => {
+      chip.addEventListener('click', () => {
+        enquiryChips.forEach(c => {
+          c.classList.remove('border-secondary', 'bg-secondary-fixed/40', 'text-secondary');
+          c.classList.add('border-outline-variant', 'bg-surface-container-lowest', 'text-on-surface-variant');
+        });
+        chip.classList.remove('border-outline-variant', 'bg-surface-container-lowest', 'text-on-surface-variant');
+        chip.classList.add('border-secondary', 'bg-secondary-fixed/40', 'text-secondary');
+      });
+    });
+
+    // Form submission feedback
+    const enquiryForm = document.getElementById('enquiry-form');
+    const formFeedback = document.getElementById('form-feedback');
+    if (enquiryForm && formFeedback) {
+      enquiryForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (enquiryForm.checkValidity()) {
+          formFeedback.classList.remove('hidden');
+          enquiryForm.reset();
+        } else {
+          enquiryForm.reportValidity();
+        }
+      });
+    }
+
+    // FAQ Accordion
+    const faqTriggers = document.querySelectorAll('.faq-trigger');
+    faqTriggers.forEach(trigger => {
+      trigger.addEventListener('click', () => {
+        const item = trigger.closest('.faq-item');
+        const content = item.querySelector('.faq-content');
+        const icon = trigger.querySelector('.faq-icon');
+        const isExpanded = trigger.getAttribute('aria-expanded') === 'true';
+
+        // Close others
+        faqTriggers.forEach(other => {
+          if (other !== trigger) {
+            other.setAttribute('aria-expanded', 'false');
+            other.closest('.faq-item').querySelector('.faq-content').classList.add('hidden');
+            other.querySelector('.faq-icon').textContent = 'add';
+          }
+        });
+
+        trigger.setAttribute('aria-expanded', String(!isExpanded));
+        content.classList.toggle('hidden');
+        icon.textContent = isExpanded ? 'add' : 'remove';
+      });
+    });
+  </script>
+</body></html>

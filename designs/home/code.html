@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+
+<html class="scroll-smooth" lang="en-GB"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Entity Technologies Ltd. | Access Control, Cloud Solutions &amp; IT Infrastructure</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Manrope:wght@600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "inverse-on-surface": "#eff1f3",
+            "surface-dim": "#d8dadc",
+            "on-primary-fixed": "#0c1d27",
+            "surface-variant": "#e0e3e5",
+            "inverse-surface": "#2d3133",
+            "on-tertiary": "#ffffff",
+            "surface": "#f8f9fb",
+            "on-secondary-container": "#004172",
+            "surface-container-highest": "#e0e3e5",
+            "outline-variant": "#DFE5EB",
+            "primary-container": "#192A34",
+            "on-secondary-fixed-variant": "#005591",
+            "on-tertiary-container": "#869097",
+            "tertiary-container": "#20292e",
+            "on-secondary": "#ffffff",
+            "inverse-primary": "#b7c9d6",
+            "surface-container-high": "#e6e8ea",
+            "error-container": "#ffdad6",
+            "primary-fixed": "#d3e5f3",
+            "tertiary-fixed": "#dae4eb",
+            "background": "#f8f9fb",
+            "on-background": "#191c1e",
+            "on-tertiary-fixed": "#131d22",
+            "primary-fixed-dim": "#b7c9d6",
+            "secondary-container": "#65afff",
+            "secondary": "#006DB8",
+            "surface-container": "#eceef0",
+            "secondary-fixed": "#EAF4FB",
+            "surface-tint": "#50616c",
+            "on-primary": "#ffffff",
+            "tertiary-fixed-dim": "#bec8cf",
+            "on-primary-container": "#80919e",
+            "tertiary": "#0b1519",
+            "secondary-fixed-dim": "#9fcaff",
+            "on-primary-fixed-variant": "#384954",
+            "surface-bright": "#f8f9fb",
+            "outline": "#73787b",
+            "error": "#ba1a1a",
+            "surface-container-lowest": "#ffffff",
+            "on-surface-variant": "#43474b",
+            "on-error-container": "#93000a",
+            "surface-container-low": "#F5F7F9",
+            "on-surface": "#191c1e",
+            "primary": "#04151f",
+            "on-error": "#ffffff",
+            "on-tertiary-fixed-variant": "#3e484e",
+            "on-secondary-fixed": "#001d36"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.375rem",
+            "xl": "0.5rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-section": "6rem",
+            "gutter": "1.5rem",
+            "space-lg": "1.5rem",
+            "margin-mobile": "1.25rem",
+            "space-xl": "2.5rem",
+            "space-xs": "0.25rem",
+            "space-md": "1rem",
+            "space-sm": "0.5rem",
+            "margin": "5rem",
+            "space-section-lg": "7.5rem"
+          },
+          "fontFamily": {
+            "label-lg": ["Inter"],
+            "headline-lg": ["Manrope"],
+            "label-sm": ["Inter"],
+            "title-md": ["Manrope"],
+            "display-xl": ["Manrope"],
+            "body-lg": ["Inter"],
+            "body-sm": ["Inter"],
+            "display-xl-mobile": ["Manrope"],
+            "headline-md": ["Manrope"],
+            "body-md": ["Inter"],
+            "headline-lg-mobile": ["Manrope"],
+            "headline-sm": ["Manrope"]
+          },
+          "fontSize": {
+            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600" }],
+            "headline-lg": ["44px", { "lineHeight": "50px", "letterSpacing": "-0.025em", "fontWeight": "700" }],
+            "label-sm": ["12px", { "lineHeight": "16px", "letterSpacing": "0.06em", "fontWeight": "600" }],
+            "title-md": ["18px", { "lineHeight": "26px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "display-xl": ["64px", { "lineHeight": "70px", "letterSpacing": "-0.03em", "fontWeight": "700" }],
+            "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
+            "body-sm": ["14px", { "lineHeight": "22px", "fontWeight": "400" }],
+            "display-xl-mobile": ["40px", { "lineHeight": "44px", "letterSpacing": "-0.025em", "fontWeight": "800" }],
+            "headline-md": ["32px", { "lineHeight": "38px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "body-md": ["16px", { "lineHeight": "26px", "fontWeight": "400" }],
+            "headline-lg-mobile": ["30px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "headline-sm": ["24px", { "lineHeight": "30px", "letterSpacing": "-0.015em", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+      vertical-align: middle;
+    }
+    .engineering-grid {
+      background-image:
+        linear-gradient(to right, rgba(25, 42, 52, 0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(25, 42, 52, 0.035) 1px, transparent 1px);
+      background-size: 48px 48px;
+    }
+    .dark-engineering-grid {
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+      background-size: 64px 64px;
+    }
+    @keyframes marqueeScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      animation: marqueeScroll 38s linear infinite;
+    }
+    .marquee-track:hover {
+      animation-play-state: paused;
+    }
+    .marquee-fade {
+      mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+      -webkit-mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+    }
+  </style>
+</head>
+<body class="bg-surface-container-lowest text-on-surface antialiased selection:bg-secondary-fixed selection:text-on-secondary-fixed">
+<!-- 1. STICKY HEADER -->
+<header class="sticky top-0 z-50 w-full bg-surface-container-lowest/95 backdrop-blur-sm border-b border-outline-variant">
+<div class="max-w-7xl mx-auto px-5 md:px-20 h-20 flex justify-between items-center w-full">
+<a class="flex items-center shrink-0 focus:outline-none" href="#home">
+<img alt="Entity Technologies Ltd." class="h-8 md:h-9 w-auto object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCzr3zj5510poOmGt9ygK-lwjdBCPW7FjnE5hFgCU_c4jttTXgaiSMBn7hCuAQ0wRVKobsC2h4neYSl38_61zMSMYAyiH7zOX5RjyJrCptQC8CsaN5V70VaQA7RXlXVvDCOvccd0lgEFT2_UfBI-c6PQ155c01pbOjxiJ43T0l64ijlA26JI8XhcdRYzXpVSfKeFzVWRV52KthnvE-pd-gtDIRxMNuTue5uLshkZ1qiShPa8NNUyvUgkg"/>
+</a>
+<nav aria-label="Primary Navigation" class="hidden md:flex items-center gap-9">
+<a class="relative text-primary-container font-label-lg text-label-lg py-1 after:content-[''] after:absolute after:left-0 after:bottom-0 after:w-full after:h-[2px] after:bg-secondary" href="#home">Home</a>
+<a class="text-on-surface-variant font-label-lg text-label-lg hover:text-primary-container transition-colors duration-150 py-1" href="#access-control">Access Control</a>
+<a class="text-on-surface-variant font-label-lg text-label-lg hover:text-primary-container transition-colors duration-150 py-1" href="#cloud-solutions">Cloud Solutions</a>
+<a class="text-on-surface-variant font-label-lg text-label-lg hover:text-primary-container transition-colors duration-150 py-1" href="#it-infrastructure">IT Infrastructure</a>
+</nav>
+<div class="flex items-center gap-3">
+<a class="inline-flex items-center gap-2 bg-secondary hover:bg-on-secondary-fixed-variant text-on-secondary font-label-lg text-label-lg px-5 py-2.5 rounded-sm transition-all duration-150 active:scale-[0.98]" href="#contact">
+<span>Get in touch</span>
+<span class="material-symbols-outlined text-[18px]">north_east</span>
+</a>
+<button aria-label="Toggle navigation menu" class="md:hidden inline-flex items-center justify-center p-2 rounded-sm text-primary-container hover:bg-surface-container-low transition-colors" id="mobile-menu-btn" type="button">
+<span class="material-symbols-outlined">menu</span>
+</button>
+</div>
+</div>
+<!-- Mobile Navigation Drawer -->
+<div class="hidden md:hidden border-t border-outline-variant bg-surface-container-lowest px-5 py-4 space-y-3" id="mobile-menu">
+<a class="block py-2 text-secondary font-label-lg text-label-lg border-l-2 border-secondary pl-3" href="#home">Home</a>
+<a class="block py-2 text-on-surface-variant font-label-lg text-label-lg pl-3" href="#access-control">Access Control</a>
+<a class="block py-2 text-on-surface-variant font-label-lg text-label-lg pl-3" href="#cloud-solutions">Cloud Solutions</a>
+<a class="block py-2 text-on-surface-variant font-label-lg text-label-lg pl-3" href="#it-infrastructure">IT Infrastructure</a>
+</div>
+</header>
+<main>
+<!-- 2. HERO (Typography-driven, NO photos/illustrations/3D renders) -->
+<section class="relative overflow-hidden bg-surface-container-lowest engineering-grid pt-20 pb-24 md:pt-28 md:pb-32" id="home">
+<!-- Subtle outer-edge ambient lighting -->
+<div class="pointer-events-none absolute -top-32 -right-24 w-[520px] h-[520px] rounded-full bg-secondary-fixed/70 blur-3xl opacity-70"></div>
+<div class="pointer-events-none absolute -bottom-24 -left-24 w-[420px] h-[420px] rounded-full bg-secondary-fixed/40 blur-3xl opacity-60"></div>
+<!-- Engineering-inspired background geometry concentrated towards outer edges -->
+<div aria-hidden="true" class="pointer-events-none absolute inset-0 max-w-7xl mx-auto px-5 md:px-20">
+<!-- Right-edge diagonal Entity-inspired bars & circuit nodes -->
+<div class="hidden lg:block absolute right-6 top-12 w-72 h-72 opacity-25">
+<div class="absolute right-0 top-0 w-44 h-2.5 bg-primary-container -rotate-45 origin-right"></div>
+<div class="absolute right-4 top-12 w-52 h-2.5 bg-secondary -rotate-45 origin-right"></div>
+<div class="absolute right-8 top-24 w-40 h-2.5 bg-primary-container -rotate-45 origin-right"></div>
+<div class="absolute right-36 top-6 w-2 h-2 rounded-full bg-secondary ring-4 ring-secondary-fixed"></div>
+<div class="absolute right-48 top-20 w-1.5 h-1.5 rounded-full bg-primary-container"></div>
+<div class="absolute right-16 top-40 w-2 h-2 rounded-full bg-secondary"></div>
+<!-- Fine circuit connection path -->
+<div class="absolute right-36 top-7 w-24 h-px bg-secondary/40"></div>
+<div class="absolute right-60 top-7 w-px h-14 bg-secondary/40"></div>
+</div>
+<!-- Left-edge subtle node & vertical trace -->
+<div class="hidden xl:block absolute left-4 top-24 opacity-30">
+<div class="w-2 h-2 rounded-full bg-secondary"></div>
+<div class="ml-[3px] w-px h-28 bg-gradient-to-b from-secondary to-transparent"></div>
+</div>
+</div>
+<div class="relative max-w-7xl mx-auto px-5 md:px-20">
+<div class="inline-flex items-center gap-2.5 mb-8">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+<p class="font-label-sm text-label-sm uppercase tracking-widest text-secondary">ENGINEERED FOR MODERN ORGANISATIONS</p>
+</div>
+<h1 class="font-display-xl-mobile text-display-xl-mobile md:font-display-xl md:text-[96px] md:leading-[102px] lg:text-[106px] lg:leading-[112px] font-extrabold tracking-[-0.035em] text-primary-container mb-12">
+<span class="block">Secure your business.</span>
+<span class="block text-secondary">Connect your people.</span>
+<span class="block">Build for tomorrow.</span>
+</h1>
+<!-- Thin horizontal divider -->
+<div class="w-full h-px bg-outline-variant mb-10"></div>
+<!-- Balanced row: Description left, CTAs right -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+<div class="lg:col-span-7">
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-2xl">
+              From intelligent access control to cloud solutions and reliable IT infrastructure, we deliver technology designed around your business.
+            </p>
+</div>
+<div class="lg:col-span-5 flex flex-wrap items-center lg:justify-end gap-4">
+<a class="inline-flex items-center gap-2 bg-secondary hover:bg-on-secondary-fixed-variant text-on-secondary font-label-lg text-label-lg px-6 py-3.5 rounded-sm transition-all duration-150 active:scale-[0.98]" href="#contact">
+<span>Discuss your project</span>
+<span class="material-symbols-outlined text-[18px]">north_east</span>
+</a>
+<a class="inline-flex items-center gap-2 bg-surface-container-lowest hover:bg-surface-container-low text-primary-container border border-outline-variant font-label-lg text-label-lg px-6 py-3.5 rounded-sm transition-colors duration-150" href="#services">
+<span>Explore our services</span>
+<span class="material-symbols-outlined text-[18px]">south</span>
+</a>
+</div>
+</div>
+</div>
+</section>
+<!-- 3. TECHNOLOGY CAPABILITY STRIP -->
+<section aria-label="Technology Capabilities" class="w-full bg-primary-container text-on-primary border-y border-tertiary-container overflow-hidden py-5">
+<div class="marquee-fade">
+<div class="marquee-track items-center">
+<!-- Set 1 -->
+<div class="flex items-center">
+<div class="flex items-center gap-2.5 px-7 border-r border-on-primary-container/25">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary-container"></span>
+<span class="material-symbols-outlined text-secondary-container text-[20px]">badge</span>
+<span class="font-label-lg text-label-lg whitespace-nowrap">Access Control</span>
+</div>
+<div class="flex items-center gap-2.5 px-7 border-r border-on-primary-container/25">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary-container"></span>
+<span class="material-symbols-outlined text-secondary-container text-[20px]">cloud_done</span>
+<span class="font-label-lg text-label-lg whitespace-nowrap">Cloud Solutions</span>
+</div>
+<div class="flex items-center gap-2.5 px-7 border-r border-on-primary-container/25">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary-container"></span>
+<span class="material-symbols-outlined text-secondary-container text-[20px]">grid_view</span>
+<span class="font-label-lg text-label-lg whitespace-nowrap">Microsoft 365</span>
+</div>
+<div class="flex items-center gap-2.5 px-7 border-r border-on-primary-container/25">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary-container"></span>
+<span class="material-symbols-outlined text-secondary-container text-[20px]">lan</span>
+<span class="font-label-lg text-label-lg whitespace-nowrap">Networking</span>
+</div>
+<div class="flex items-center gap-2.5 px-7 border-r border-on-primary-container/25">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary-container"></span>
+<span class="material-symbols-outlined text-secondary-container text-[20px]">cable</span>
+<span class="font-label-lg text-label-lg whitespace-nowrap">Structured Cabling</span>
+</div>
+<div class="flex items-center gap-2.5 px-7 border-r border-on-primary-container/25">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary-container"></span>
+<span class="material-symbols-outlined text-secondary-container text-[20px]">wifi</span>
+<span class="font-label-lg text-label-lg whitespace-nowrap">Business Wi-Fi</span>
+</div>
+<div class="flex items-center gap-2.5 px-7 border-r border-on-primary-container/25">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary-container"></span>
+<span class="material-symbols-outlined text-secondary-container text-[20px]">videocam</span>
+<span class="font-label-lg text-label-lg whitespace-nowrap">CCTV</span>
+</div>
+<div class="flex items-center gap-2.5 px-7 border-r border-on-primary-container/25">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary-container"></span>
+<span class="material-symbols-outlined text-secondary-container text-[20px]">verified_user</span>
+<span class="font-label-lg text-label-lg whitespace-nowrap">Identity Management</span>
+</div>
+</div>
+<!-- Set 2 -->
+<div aria-hidden="true" class="flex items-center">
+<div class="flex items-center gap-2.5 px-7 border-r border-on-primary-container/25">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary-container"></span>
+<span class="material-symbols-outlined text-secondary-container text-[20px]">badge</span>
+<span class="font-label-lg text-label-lg whitespace-nowrap">Access Control</span>
+</div>
+<div class="flex items-center gap-2.5 px-7 border-r border-on-primary-container/25">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary-container"></span>
+<span class="material-symbols-outlined text-secondary-container text-[20px]">cloud_done</span>
+<span class="font-label-lg text-label-lg whitespace-nowrap">Cloud Solutions</span>
+</div>
+<div class="flex items-center gap-2.5 px-7 border-r border-on-primary-container/25">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary-container"></span>
+<span class="material-symbols-outlined text-secondary-container text-[20px]">grid_view</span>
+<span class="font-label-lg text-label-lg whitespace-nowrap">Microsoft 365</span>
+</div>
+<div class="flex items-center gap-2.5 px-7 border-r border-on-primary-container/25">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary-container"></span>
+<span class="material-symbols-outlined text-secondary-container text-[20px]">lan</span>
+<span class="font-label-lg text-label-lg whitespace-nowrap">Networking</span>
+</div>
+<div class="flex items-center gap-2.5 px-7 border-r border-on-primary-container/25">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary-container"></span>
+<span class="material-symbols-outlined text-secondary-container text-[20px]">cable</span>
+<span class="font-label-lg text-label-lg whitespace-nowrap">Structured Cabling</span>
+</div>
+<div class="flex items-center gap-2.5 px-7 border-r border-on-primary-container/25">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary-container"></span>
+<span class="material-symbols-outlined text-secondary-container text-[20px]">wifi</span>
+<span class="font-label-lg text-label-lg whitespace-nowrap">Business Wi-Fi</span>
+</div>
+<div class="flex items-center gap-2.5 px-7 border-r border-on-primary-container/25">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary-container"></span>
+<span class="material-symbols-outlined text-secondary-container text-[20px]">videocam</span>
+<span class="font-label-lg text-label-lg whitespace-nowrap">CCTV</span>
+</div>
+<div class="flex items-center gap-2.5 px-7 border-r border-on-primary-container/25">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary-container"></span>
+<span class="material-symbols-outlined text-secondary-container text-[20px]">verified_user</span>
+<span class="font-label-lg text-label-lg whitespace-nowrap">Identity Management</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- 4. ABOUT ENTITY TECHNOLOGIES -->
+<section class="py-24 md:py-32 bg-surface-container-lowest" id="about">
+<div class="max-w-7xl mx-auto px-5 md:px-20">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+<!-- Left: Photograph with thin blue accent line & technical caption -->
+<div class="lg:col-span-6">
+<div class="relative pl-4 border-l-2 border-secondary">
+<div class="overflow-hidden rounded-sm border border-outline-variant bg-surface-container-low">
+<img class="w-full h-[420px] md:h-[480px] object-cover" data-alt="A British technology engineer in smart corporate attire carefully inspecting a clean, neatly organised enterprise network rack and structured cabling installation inside a modern, bright commercial server room." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB5uBUKrL4Qkxt91YHNQbWBaQxxLUfZ7KnDQ_Ul4GdvUviEywF0l5iCRjXuH2McqogJtw2SIrXdsTUq77TdQJLGu6z-XnsgOwq0fd7oiZ5qBoYcVDRQtZaMfwm_sYTG2mnfVpf6KF4m7KFlUAXEYLseDNcvs-b3pRUyBd3XgR9AhyfujgYK7kERE_ocHsP7s1-47sL2YN_lUFI6lIu6C0CUwuW0nkhkT29MJPLPMKnw"/>
+</div>
+<div class="mt-3 flex items-center justify-between text-on-surface-variant">
+<span class="font-label-sm text-label-sm uppercase tracking-wider">INFRASTRUCTURE ENGINEERING // UK COMMERCIAL</span>
+<span class="font-body-sm text-body-sm">ISO-aligned standards</span>
+</div>
+</div>
+</div>
+<!-- Right: Editorial Copy & 3 Compact Attributes -->
+<div class="lg:col-span-6">
+<p class="font-label-sm text-label-sm uppercase tracking-widest text-secondary mb-3">ABOUT ENTITY TECHNOLOGIES</p>
+<h2 class="font-headline-lg-mobile text-headline-lg-mobile md:font-headline-lg md:text-headline-lg text-primary-container mb-6">
+              Meet the technology partner your business can rely on.
+            </h2>
+<p class="font-body-md text-body-md text-on-surface-variant mb-8">
+              At Entity Technologies Ltd., we deliver reliable technology solutions designed to help businesses operate securely, efficiently and confidently. From securing your premises to modernising your digital workplace, we bring together the expertise and technical support your organisation needs.
+            </p>
+<!-- 3 compact supporting attributes -->
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-6 py-6 border-y border-outline-variant mb-8">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-secondary text-[22px]">engineering</span>
+<span class="font-label-lg text-label-lg text-primary-container">Professional expertise</span>
+</div>
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-secondary text-[22px]">tune</span>
+<span class="font-label-lg text-label-lg text-primary-container">Tailored solutions</span>
+</div>
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-secondary text-[22px]">task_alt</span>
+<span class="font-label-lg text-label-lg text-primary-container">End-to-end delivery</span>
+</div>
+</div>
+<a class="group inline-flex items-center gap-2 font-label-lg text-label-lg text-secondary hover:text-on-secondary-fixed-variant transition-colors duration-150" href="#approach">
+<span>Discover our approach</span>
+<span class="material-symbols-outlined text-[18px] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">north_east</span>
+</a>
+</div>
+</div>
+</div>
+</section>
+<!-- 5. OUR SERVICES -->
+<section class="py-24 md:py-32 bg-surface-container-lowest border-t border-outline-variant" id="services">
+<div class="max-w-7xl mx-auto px-5 md:px-20">
+<div class="max-w-3xl mb-16">
+<p class="font-label-sm text-label-sm uppercase tracking-widest text-secondary mb-3">WHAT WE DO</p>
+<h2 class="font-headline-lg-mobile text-headline-lg-mobile md:font-headline-lg md:text-headline-lg text-primary-container mb-4">
+            Give your business the technology it needs to thrive.
+          </h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant">
+            Three specialist technology disciplines. One reliable partner.
+          </p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+<!-- Service 01: Access Control -->
+<article class="group flex flex-col bg-surface-container-lowest border border-outline-variant rounded-sm overflow-hidden hover:border-secondary/50 transition-colors duration-200" id="access-control">
+<div class="h-60 overflow-hidden bg-surface-container-low">
+<img class="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300" data-alt="A sleek modern commercial office entrance featuring a minimalist architectural glass door and a brushed aluminium electronic access control reader." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC7ywOGesLwh2w2k5NY0ApclmJ-oyT6B-0rcjqkFHyN8Am0tiT38EZI23-1WZcXmmuft85U1qtVkbGZG5pV74Gpx7--YVDvKxZeh3r_YJ10LYk_sh05zvkEYGfOHlTZu7fgpx7dV6InzWiPjI3KOE0KspaCPpUy_iB_Sq1qzAAVkarV_T8Psx8n0oCwS7FtXCc223v9EanrzGvDXP4tU_swlt1e-7igFPNng0urefpZ"/>
+</div>
+<div class="p-8 flex flex-col flex-1">
+<div class="flex items-center justify-between mb-4">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-secondary bg-secondary-fixed px-2.5 py-1 rounded-sm">01 — Access Control</span>
+<span class="material-symbols-outlined text-primary-container text-[22px]">lock_person</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-primary-container mb-3">Take control of your premises.</h3>
+<p class="font-body-md text-body-md text-on-surface-variant mb-6 flex-1">
+                Secure your building with intelligent door entry systems, electronic locks, access cards and fobs.
+              </p>
+<a class="inline-flex items-center gap-1.5 font-label-lg text-label-lg text-secondary hover:text-on-secondary-fixed-variant transition-colors" href="#contact">
+<span>Explore Access Control</span>
+<span class="material-symbols-outlined text-[18px] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">north_east</span>
+</a>
+</div>
+</article>
+<!-- Service 02: Cloud Solutions -->
+<article class="group flex flex-col bg-surface-container-lowest border border-outline-variant rounded-sm overflow-hidden hover:border-secondary/50 transition-colors duration-200" id="cloud-solutions">
+<div class="h-60 overflow-hidden bg-surface-container-low">
+<img class="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300" data-alt="A bright, minimalist modern office workspace with professionals collaborating around a clean timber and white desk using sleek laptops connected to cloud productivity tools." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAVuC5JXD34bxK3RG9qVwM5YkvyWqyLUgiByCApGIW2tZrNkrBPsPAlTWOU8J6vRYaeFMfjTZ4zwRSRj3mRDLUow0xVV9v03VCmvWdh9nv-2oMKz-7ccESFdmXUnwbwXCAmEV0kH9PZcVhHHAzbo9lfJ-IC5N61t9Kg7y-vmBqikT3avMMEv32Uff2wDIF4hTxJwvSG2DXddpzXPJ-bzgRbYXThZgw16sJSFHov-GDe"/>
+</div>
+<div class="p-8 flex flex-col flex-1">
+<div class="flex items-center justify-between mb-4">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-secondary bg-secondary-fixed px-2.5 py-1 rounded-sm">02 — Cloud Solutions</span>
+<span class="material-symbols-outlined text-primary-container text-[22px]">cloud_sync</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-primary-container mb-3">Give your team a smarter way to work.</h3>
+<p class="font-body-md text-body-md text-on-surface-variant mb-6 flex-1">
+                Modernise your workplace with Microsoft 365, cloud migrations, business email, SharePoint and identity management.
+              </p>
+<a class="inline-flex items-center gap-1.5 font-label-lg text-label-lg text-secondary hover:text-on-secondary-fixed-variant transition-colors" href="#contact">
+<span>Explore Cloud Solutions</span>
+<span class="material-symbols-outlined text-[18px] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">north_east</span>
+</a>
+</div>
+</article>
+<!-- Service 03: IT Infrastructure -->
+<article class="group flex flex-col bg-surface-container-lowest border border-outline-variant rounded-sm overflow-hidden hover:border-secondary/50 transition-colors duration-200" id="it-infrastructure">
+<div class="h-60 overflow-hidden bg-surface-container-low">
+<img class="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300" data-alt="A close-up architectural photograph of professionally installed enterprise network infrastructure, featuring neatly bundled structured Ethernet cabling, patch panels, and dark graphite network switches." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBmqiVy6-eChGPdOzQ_W1xpF3uk7F3WIqI3-xElnEDLOuMZoHX2kM-lChJvaAiqHcfxAFuKArlBmhuNMdqSIsYt1EoPEEOQtcWeBw2_rjr3LeBFCnt33cnBinyQ0Wni1uAXfnnmVt4E3xyDLZ1uIWeJ-6jJZEjz9_zRNQSmJBMsQJBcRn6PB4HW7FNzSFqMP7TfOe8RQoUR5Vp-S767OPmFqiXL_VVGtiTBQf8Xmd81"/>
+</div>
+<div class="p-8 flex flex-col flex-1">
+<div class="flex items-center justify-between mb-4">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-secondary bg-secondary-fixed px-2.5 py-1 rounded-sm">03 — IT Infrastructure</span>
+<span class="material-symbols-outlined text-primary-container text-[22px]">router</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-primary-container mb-3">Build a reliable foundation for your business.</h3>
+<p class="font-body-md text-body-md text-on-surface-variant mb-6 flex-1">
+                Keep your organisation connected with professional networking, Wi-Fi, structured cabling and CCTV installations.
+              </p>
+<a class="inline-flex items-center gap-1.5 font-label-lg text-label-lg text-secondary hover:text-on-secondary-fixed-variant transition-colors" href="#contact">
+<span>Explore IT Infrastructure</span>
+<span class="material-symbols-outlined text-[18px] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">north_east</span>
+</a>
+</div>
+</article>
+</div>
+</div>
+</section>
+<!-- 6. SOLUTIONS AND OFFERS (Asymmetric 2-Column Redesign) -->
+<section class="py-24 md:py-32 bg-surface-container-lowest border-t border-outline-variant" id="solutions">
+<div class="max-w-7xl mx-auto px-5 md:px-20">
+<div class="max-w-3xl mb-16">
+<p class="font-label-sm text-label-sm uppercase tracking-widest text-secondary mb-3">SOLUTIONS FOR YOUR BUSINESS</p>
+<h2 class="font-headline-lg-mobile text-headline-lg-mobile md:font-headline-lg md:text-headline-lg text-primary-container mb-4">
+            Find the right solution for your business.
+          </h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant">
+            Practical technology solutions designed around your organisation's needs.
+          </p>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+<!-- Left Column: Featured Offer "Secure Workplace" on Graphite #192A34 -->
+<div class="lg:col-span-6 bg-primary-container text-on-primary rounded-sm p-8 md:p-10 flex flex-col justify-between border border-primary-container">
+<div>
+<div class="flex items-center justify-between mb-6">
+<span class="font-label-sm text-label-sm uppercase tracking-widest text-secondary-container">01 // SECURE WORKPLACE</span>
+<span class="material-symbols-outlined text-secondary-container text-[22px]">lock_person</span>
+</div>
+<h3 class="font-headline-md text-headline-md text-on-primary mb-4">Protect your premises with intelligent access.</h3>
+<p class="font-body-md text-body-md text-on-primary-container mb-8">
+                Door entry systems, electronic locking, access cards and fobs, professionally installed and configured around your building.
+              </p>
+<div class="overflow-hidden rounded-sm border border-on-primary-container/20 mb-8">
+<img class="w-full h-64 md:h-72 object-cover" data-alt="A clean, architectural detail shot of a modern commercial smart card reader and electronic door lock mechanism installed on a minimalist dark graphite doorframe." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBsyKOxOfgxBXJJryczhYvBTw4Ll947nRWkWcMDP4wxzLfrg_65es5qDzeAh4NA8W1rtlhDJTH4iCW8r-b6-hBl0tAstk8jCGyVXvpkHwLFZVM1Rvgj5p-rZkGaDUO0l7gPqkCr2gghl5D6kMHOb0Gvs5zUIBJCJIus725Lu6tvEi59awWnxXNcV4g5RL19JizKyC8pNIzvAvqnnttML7pliYDHzziwguVSqnsHNPgm"/>
+</div>
+</div>
+<div>
+<a class="inline-flex items-center gap-2 bg-secondary hover:bg-on-secondary-fixed-variant text-on-secondary font-label-lg text-label-lg px-6 py-3.5 rounded-sm transition-all duration-150" href="#contact">
+<span>Request a quotation</span>
+<span class="material-symbols-outlined text-[18px]">north_east</span>
+</a>
+</div>
+</div>
+<!-- Right Column: Two Stacked Offers -->
+<div class="lg:col-span-6 flex flex-col gap-6">
+<!-- Top: Cloud-Ready Business on #EAF4FB -->
+<div class="bg-secondary-fixed border border-outline-variant rounded-sm p-8 flex flex-col sm:flex-row gap-6 items-center flex-1">
+<div class="sm:w-2/5 w-full overflow-hidden rounded-sm border border-outline-variant shrink-0">
+<img class="w-full h-44 object-cover" data-alt="A minimalist executive desk setup in a bright British office, showing a sleek silver laptop displaying a clean enterprise cloud dashboard." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBBsUYNkLOnRmz6mgOBHmg-IGwTjVA_AyrM7csVrFCSvM0-ES-TqXl9DbmKEYYyf_SINfmwOG552R0eeEJ9oWXLY8sqhIInzflhBJw2CQxFcfLpkBCW42wev80kP5vQ9nQI2KVtr0kuZMfu6gAZLRfLBkysNR5Gjbd-KMmRlcyIZgzG8osesUwDfvoh4Nb2VzdC-X__hkhCQGIs-jZTP4UEpOEtvwlQRbhYUQJcKR-b"/>
+</div>
+<div class="flex flex-col justify-between flex-1">
+<div>
+<span class="font-label-sm text-label-sm uppercase tracking-widest text-secondary block mb-2">02 // CLOUD-READY BUSINESS</span>
+<h3 class="font-headline-sm text-headline-sm text-primary-container mb-2">Bring your people and technology together.</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-5">
+                    Microsoft 365, business email, cloud migration, SharePoint and identity management.
+                  </p>
+</div>
+<a class="group inline-flex items-center gap-1.5 font-label-lg text-label-lg text-secondary hover:text-on-secondary-fixed-variant transition-colors" href="#contact">
+<span>Request a quotation</span>
+<span class="material-symbols-outlined text-[18px] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">north_east</span>
+</a>
+</div>
+</div>
+<!-- Bottom: Connected Office on #F5F7F9 -->
+<div class="bg-surface-container-low border border-outline-variant rounded-sm p-8 flex flex-col sm:flex-row gap-6 items-center flex-1">
+<div class="sm:w-2/5 w-full overflow-hidden rounded-sm border border-outline-variant shrink-0">
+<img class="w-full h-44 object-cover" data-alt="A clean, modern commercial office ceiling and wall installation featuring a discreet white enterprise Wi-Fi access point and a compact architectural CCTV dome camera." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA0X7IQBxBmNEXNraNTgL4JDRvqU3FCVQ6G2PMiDIlBVD1Lbjbo2YTVLCf3Q3hhMtHytLlW3Jj-JHOAR2NEmqo4O_BBmRMA4DrhEqPlitWgcBc0dZycxcQC0wY0_ksj0uqIX6O1RBmpJOzvOcSOR1uL_WphE-gBTcszMTUcaMpofZigP_e4MYeb3Fi8nQXqa3QT_GxWUnRxj4XcelKAFHwnCgDwBu2T0ZA6FmDJqoaw"/>
+</div>
+<div class="flex flex-col justify-between flex-1">
+<div>
+<span class="font-label-sm text-label-sm uppercase tracking-widest text-secondary block mb-2">03 // CONNECTED OFFICE</span>
+<h3 class="font-headline-sm text-headline-sm text-primary-container mb-2">Create a workplace that stays connected.</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-5">
+                    Network infrastructure, business Wi-Fi, structured cabling and CCTV solutions.
+                  </p>
+</div>
+<a class="group inline-flex items-center gap-1.5 font-label-lg text-label-lg text-secondary hover:text-on-secondary-fixed-variant transition-colors" href="#contact">
+<span>Request a quotation</span>
+<span class="material-symbols-outlined text-[18px] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">north_east</span>
+</a>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- 7. WHY CHOOSE ENTITY TECHNOLOGIES -->
+<section class="relative py-24 md:py-32 bg-primary-container text-on-primary dark-engineering-grid overflow-hidden">
+<div class="max-w-7xl mx-auto px-5 md:px-20 relative">
+<div class="max-w-3xl mb-16">
+<p class="font-label-sm text-label-sm uppercase tracking-widest text-secondary-container mb-3">THE ENTITY DIFFERENCE</p>
+<h2 class="font-headline-lg-mobile text-headline-lg-mobile md:font-headline-lg md:text-headline-lg text-on-primary mb-4">
+            Invest in technology with confidence.
+          </h2>
+<p class="font-body-lg text-body-lg text-on-primary-container">
+            Professional installations. Carefully selected technology. Solutions built around your organisation.
+          </p>
+</div>
+<!-- Factual Structural Counters -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-8 py-10 border-y border-on-primary-container/25 mb-16">
+<div class="md:pr-8 md:border-r md:border-on-primary-container/25">
+<div class="font-display-xl text-display-xl text-secondary-container mb-2">03</div>
+<p class="font-body-md text-body-md text-on-primary">Core technology disciplines</p>
+</div>
+<div class="md:px-4 md:border-r md:border-on-primary-container/25">
+<div class="font-display-xl text-display-xl text-secondary-container mb-2">05</div>
+<p class="font-body-md text-body-md text-on-primary">Service commitments</p>
+</div>
+<div class="md:pl-4">
+<div class="font-display-xl text-display-xl text-secondary-container mb-2">04</div>
+<p class="font-body-md text-body-md text-on-primary">Delivery stages</p>
+</div>
+</div>
+<!-- 5 Commitments Open Editorial Grid -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8">
+<div class="pt-4 border-t border-secondary-container/40">
+<span class="material-symbols-outlined text-secondary-container text-[24px] mb-3 block">build_circle</span>
+<h3 class="font-title-md text-title-md text-on-primary">Professional installations</h3>
+</div>
+<div class="pt-4 border-t border-secondary-container/40">
+<span class="material-symbols-outlined text-secondary-container text-[24px] mb-3 block">verified</span>
+<h3 class="font-title-md text-title-md text-on-primary">Reliable solutions</h3>
+</div>
+<div class="pt-4 border-t border-secondary-container/40">
+<span class="material-symbols-outlined text-secondary-container text-[24px] mb-3 block">architecture</span>
+<h3 class="font-title-md text-title-md text-on-primary">Tailored approach</h3>
+</div>
+<div class="pt-4 border-t border-secondary-container/40">
+<span class="material-symbols-outlined text-secondary-container text-[24px] mb-3 block">sync_alt</span>
+<h3 class="font-title-md text-title-md text-on-primary">End-to-end service</h3>
+</div>
+<div class="pt-4 border-t border-secondary-container/40">
+<span class="material-symbols-outlined text-secondary-container text-[24px] mb-3 block">support_agent</span>
+<h3 class="font-title-md text-title-md text-on-primary">Ongoing support</h3>
+</div>
+</div>
+</div>
+</section>
+<!-- 8. OUR APPROACH (Installation Process) -->
+<section class="py-24 md:py-32 bg-surface-container-lowest" id="approach">
+<div class="max-w-7xl mx-auto px-5 md:px-20">
+<div class="max-w-3xl mb-16">
+<p class="font-label-sm text-label-sm uppercase tracking-widest text-secondary mb-3">HOW WE WORK</p>
+<h2 class="font-headline-lg-mobile text-headline-lg-mobile md:font-headline-lg md:text-headline-lg text-primary-container mb-4">
+            Turn your requirements into reliable solutions.
+          </h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant">
+            A straightforward approach from the first conversation to ongoing support.
+          </p>
+</div>
+<!-- 4-stage horizontal engineering workflow linked by continuous technical connection line -->
+<div class="relative">
+<div aria-hidden="true" class="hidden lg:block absolute top-6 left-0 right-0 h-px bg-outline-variant"></div>
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
+<div class="relative pt-2">
+<div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-surface-container-lowest border-2 border-secondary text-secondary font-label-lg text-label-lg mb-6 relative z-10">01</div>
+<div class="flex items-center gap-2 mb-2">
+<span class="material-symbols-outlined text-secondary text-[20px]">forum</span>
+<h3 class="font-headline-sm text-headline-sm text-primary-container">Consult</h3>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant">Understand your business, premises and technology requirements.</p>
+</div>
+<div class="relative pt-2">
+<div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-surface-container-lowest border-2 border-secondary text-secondary font-label-lg text-label-lg mb-6 relative z-10">02</div>
+<div class="flex items-center gap-2 mb-2">
+<span class="material-symbols-outlined text-secondary text-[20px]">design_services</span>
+<h3 class="font-headline-sm text-headline-sm text-primary-container">Design</h3>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant">Develop a solution tailored to your organisation.</p>
+</div>
+<div class="relative pt-2">
+<div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-surface-container-lowest border-2 border-secondary text-secondary font-label-lg text-label-lg mb-6 relative z-10">03</div>
+<div class="flex items-center gap-2 mb-2">
+<span class="material-symbols-outlined text-secondary text-[20px]">settings_input_component</span>
+<h3 class="font-headline-sm text-headline-sm text-primary-container">Install</h3>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant">Professionally install, configure and test your systems.</p>
+</div>
+<div class="relative pt-2">
+<div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-surface-container-lowest border-2 border-secondary text-secondary font-label-lg text-label-lg mb-6 relative z-10">04</div>
+<div class="flex items-center gap-2 mb-2">
+<span class="material-symbols-outlined text-secondary text-[20px]">verified_user</span>
+<h3 class="font-headline-sm text-headline-sm text-primary-container">Support</h3>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant">Help keep your technology operating effectively.</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- 9. INDUSTRIES AND ENVIRONMENTS -->
+<section class="py-24 md:py-32 bg-surface-container-low border-t border-outline-variant">
+<div class="max-w-7xl mx-auto px-5 md:px-20">
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14">
+<div class="max-w-2xl">
+<p class="font-label-sm text-label-sm uppercase tracking-widest text-secondary mb-3">BUILT AROUND YOUR ENVIRONMENT</p>
+<h2 class="font-headline-lg-mobile text-headline-lg-mobile md:font-headline-lg md:text-headline-lg text-primary-container">
+              Make technology work for your workplace.
+            </h2>
+</div>
+<a class="group inline-flex items-center gap-2 font-label-lg text-label-lg text-secondary hover:text-on-secondary-fixed-variant transition-colors" href="#contact">
+<span>Discuss your business requirements</span>
+<span class="material-symbols-outlined text-[18px] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">north_east</span>
+</a>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+<div class="group relative h-80 md:h-96 rounded-sm overflow-hidden border border-outline-variant">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" data-alt="A bright, contemporary British commercial office interior with clean architectural lines, glass meeting rooms, and natural daylight." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCWjll0q0ypihOuRAm17MgzLQY3BAOjYV4FTVJNt1slwBmRKmmy-FNa5sVKneplsLH6MZ1omKFebSV1aHh2_iVDNvRDeFLMtPCHd9NlVIIFxEoM1Mqb69aFxQ-oG76usY25rT7Zl-kLJ2rq9APJ3gOAVfotCZNFP8fUJ-LraCo4itNGcUEQl9W4nAJ1pIi3tByCbDERwNFOMrRnMSAvAoHYW7EQYd84zvRhmD79q1W2"/>
+<div class="absolute inset-0 bg-gradient-to-t from-primary-container/90 via-primary-container/20 to-transparent"></div>
+<div class="absolute bottom-6 left-6 right-6">
+<span class="font-title-md text-title-md text-on-primary">Commercial offices</span>
+</div>
+</div>
+<div class="group relative h-80 md:h-96 rounded-sm overflow-hidden border border-outline-variant">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" data-alt="A clean, modern UK industrial logistics and warehousing facility with high ceilings, structured steelwork, and crisp LED lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB19dgnR15SRl-lS7Qm9Wna5k43VV6V4OP-YzqVhlNzjo5_9w2OHWrSMBVL95WGXy3rc0w-PJoSPdjlpua7TSKLy9Xc5jIMxB6QjdaNu-zQ1Z8E10ZrLniDKwDBRTlaFUXnCe572pGmkSzcpiBdN8xLgkb1XFXYL-HllYxwowlHcjoz1MjT5_6R8l7NzQyGf1tJEE5dPJki7mqR8ngBJYUDuevCwitYh2JssVHt70DD"/>
+<div class="absolute inset-0 bg-gradient-to-t from-primary-container/90 via-primary-container/20 to-transparent"></div>
+<div class="absolute bottom-6 left-6 right-6">
+<span class="font-title-md text-title-md text-on-primary">Industrial premises</span>
+</div>
+</div>
+<div class="group relative h-80 md:h-96 rounded-sm overflow-hidden border border-outline-variant">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" data-alt="A minimalist modern retail environment featuring clean architectural concrete, glass display shelving, and subtle overhead track lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA6B2L-7YRKYwAGGFDmLtJ702FCs6n5KAhaHsczatezLyneGbdjhOO2crc5IiqhLy0Aqp_AYPU9_axM1iZJYUgePQQjuh0OAR6oEb0clzG9rAJmtfMvtQn6AnxBP1I4gFG10h7z9HDFRY607pCgFqPnev9uFa1GoQDalkourAPLYz3db1hzi0kJi3xMJuqPDpWkPJC9yr-Usk_ClT506vmOKu9A2lohWj93XFQHGjh7"/>
+<div class="absolute inset-0 bg-gradient-to-t from-primary-container/90 via-primary-container/20 to-transparent"></div>
+<div class="absolute bottom-6 left-6 right-6">
+<span class="font-title-md text-title-md text-on-primary">Retail environments</span>
+</div>
+</div>
+<div class="group relative h-80 md:h-96 rounded-sm overflow-hidden border border-outline-variant">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" data-alt="A sleek, modern managed commercial property lobby with limestone walls, architectural glass doors, and understated reception lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBNpyOik-tcdgjfYbCzzYTi9y-HnJP56ITt6bBCXk10TsrpMiwvUbbVYQjS64U3vB1MPizp_DPT1pyci2kUhLNtXcdfq6xSV-iJMa5Y6Ccc6e7t0kNSC_4FYSJsTmBlv-FKZ-13DxmTje9nCuDaImf4wvakqm4En7H5VIT4LmokHhSBfuyHdZxIfcd7kOAhIDlti6v7myudlVMN6rj4oNzAc7EevvuGahp1sx1HwxKX"/>
+<div class="absolute inset-0 bg-gradient-to-t from-primary-container/90 via-primary-container/20 to-transparent"></div>
+<div class="absolute bottom-6 left-6 right-6">
+<span class="font-title-md text-title-md text-on-primary">Managed properties</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- 10. FINAL CONTACT CTA (Spacious full-width editorial closing section on #EAF4FB, no card container, no photography) -->
+<section class="relative overflow-hidden py-24 md:py-32 bg-secondary-fixed border-t border-outline-variant" id="contact">
+<!-- Large-scale abstract geometry derived from the Entity logo & fine technical connection paths -->
+<div aria-hidden="true" class="pointer-events-none absolute right-0 top-0 bottom-0 w-1/2 opacity-25">
+<div class="absolute right-8 top-12 w-72 h-3 bg-primary-container -rotate-45"></div>
+<div class="absolute right-16 top-32 w-80 h-3 bg-secondary -rotate-45"></div>
+<div class="absolute right-24 top-52 w-64 h-3 bg-primary-container -rotate-45"></div>
+<div class="absolute right-48 top-16 w-2.5 h-2.5 rounded-full bg-secondary"></div>
+<div class="absolute right-64 top-40 w-2 h-2 rounded-full bg-primary-container"></div>
+</div>
+<div class="relative max-w-7xl mx-auto px-5 md:px-20">
+<div class="max-w-3xl">
+<h2 class="font-headline-lg-mobile text-headline-lg-mobile md:font-headline-lg md:text-headline-lg text-primary-container mb-5">
+            Let's build something better, together.
+          </h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant mb-10">
+            Whether you're upgrading your existing infrastructure, securing your premises or moving your business to the cloud, Entity Technologies can help.
+          </p>
+<div class="flex flex-wrap items-center gap-4">
+<a class="inline-flex items-center gap-2 bg-secondary hover:bg-on-secondary-fixed-variant text-on-secondary font-label-lg text-label-lg px-6 py-3.5 rounded-sm transition-all duration-150 active:scale-[0.98]" href="mailto:enquiries@entitytechnologies.co.uk">
+<span>Get a quotation</span>
+<span class="material-symbols-outlined text-[18px]">north_east</span>
+</a>
+<a class="inline-flex items-center gap-2 bg-surface-container-lowest hover:bg-surface-container-low text-primary-container border border-outline-variant font-label-lg text-label-lg px-6 py-3.5 rounded-sm transition-colors duration-150" href="tel:+440000000000">
+<span>Talk to our team</span>
+</a>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- 11. FOOTER -->
+<footer class="w-full bg-primary-container text-on-primary border-t border-outline-variant/20">
+<div class="max-w-7xl mx-auto px-5 md:px-20 py-16 w-full">
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 pb-12 border-b border-on-primary-container/20">
+<!-- Col 1 -->
+<div class="lg:col-span-4">
+<img alt="Entity Technologies Ltd." class="h-9 w-auto object-contain brightness-0 invert mb-5" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCzr3zj5510poOmGt9ygK-lwjdBCPW7FjnE5hFgCU_c4jttTXgaiSMBn7hCuAQ0wRVKobsC2h4neYSl38_61zMSMYAyiH7zOX5RjyJrCptQC8CsaN5V70VaQA7RXlXVvDCOvccd0lgEFT2_UfBI-c6PQ155c01pbOjxiJ43T0l64ijlA26JI8XhcdRYzXpVSfKeFzVWRV52KthnvE-pd-gtDIRxMNuTue5uLshkZ1qiShPa8NNUyvUgkg"/>
+<p class="font-body-sm text-body-sm text-on-primary-container max-w-sm">
+            Reliable technology solutions for secure, connected and modern organisations.
+          </p>
+</div>
+<!-- Col 2: Services -->
+<div class="lg:col-span-2">
+<h3 class="font-label-lg text-label-lg text-on-primary mb-4">Services</h3>
+<ul class="space-y-3">
+<li><a class="font-body-sm text-body-sm text-on-primary-container hover:text-on-primary transition-colors" href="#access-control">Access Control</a></li>
+<li><a class="font-body-sm text-body-sm text-on-primary-container hover:text-on-primary transition-colors" href="#cloud-solutions">Cloud Solutions</a></li>
+<li><a class="font-body-sm text-body-sm text-on-primary-container hover:text-on-primary transition-colors" href="#it-infrastructure">IT Infrastructure</a></li>
+</ul>
+</div>
+<!-- Col 3: Company -->
+<div class="lg:col-span-3">
+<h3 class="font-label-lg text-label-lg text-on-primary mb-4">Company</h3>
+<ul class="space-y-3">
+<li><a class="font-body-sm text-body-sm text-on-primary-container hover:text-on-primary transition-colors" href="#about">About us</a></li>
+<li><a class="font-body-sm text-body-sm text-on-primary-container hover:text-on-primary transition-colors" href="#approach">Our approach</a></li>
+<li><a class="font-body-sm text-body-sm text-on-primary-container hover:text-on-primary transition-colors" href="#solutions">Solutions and offers</a></li>
+<li><a class="font-body-sm text-body-sm text-on-primary-container hover:text-on-primary transition-colors" href="#contact">Contact</a></li>
+</ul>
+</div>
+<!-- Col 4: Get in touch -->
+<div class="lg:col-span-3">
+<h3 class="font-label-lg text-label-lg text-on-primary mb-4">Get in touch</h3>
+<ul class="space-y-3">
+<li class="flex items-center gap-2.5 font-body-sm text-body-sm text-on-primary-container">
+<span class="material-symbols-outlined text-secondary-container text-[18px]">mail</span>
+<span>enquiries@entitytechnologies.co.uk</span>
+</li>
+<li class="flex items-center gap-2.5 font-body-sm text-body-sm text-on-primary-container">
+<span class="material-symbols-outlined text-secondary-container text-[18px]">call</span>
+<span>+44 (0) 20 0000 0000</span>
+</li>
+<li class="flex items-center gap-2.5 font-body-sm text-body-sm text-on-primary-container">
+<span class="material-symbols-outlined text-secondary-container text-[18px]">location_on</span>
+<span>United Kingdom</span>
+</li>
+</ul>
+</div>
+</div>
+<!-- Bottom Bar -->
+<div class="pt-8 flex flex-col sm:flex-row justify-between items-center gap-4">
+<p class="font-body-sm text-body-sm text-on-primary-container">© 2025 Entity Technologies Ltd. All rights reserved.</p>
+<div class="flex items-center gap-6">
+<a class="font-body-sm text-body-sm text-on-primary-container hover:text-on-primary transition-colors" href="#">Privacy Policy</a>
+<a class="font-body-sm text-body-sm text-on-primary-container hover:text-on-primary transition-colors" href="#">Terms and Conditions</a>
+</div>
+</div>
+</div>
+</footer>
+<script>
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    if (mobileMenuBtn && mobileMenu) {
+      mobileMenuBtn.addEventListener('click', () => {
+        mobileMenu.classList.toggle('hidden');
+      });
+    }
+  </script>
+</body></html>

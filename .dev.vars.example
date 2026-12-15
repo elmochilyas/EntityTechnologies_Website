@@ -1,0 +1,10 @@
+ENVIRONMENT=local
+SITE_ORIGIN=http://localhost:8787
+ACCESS_ISSUER=https://your-team.cloudflareaccess.com
+ACCESS_AUD=replace-with-access-application-audience
+ADMIN_EMAILS=approved-admin@example.invalid
+TURNSTILE_SITE_KEY=1x00000000000000000000AA
+TURNSTILE_SECRET_KEY=local-test-secret
+RESEND_API_KEY=re_local_placeholder
+MAIL_FROM=Website <notifications@example.invalid>
+ENQUIRY_RECIPIENT=owner@example.invalid

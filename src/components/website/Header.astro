@@ -1,0 +1,63 @@
+---
+import Icon from '../shared/Icon.astro';
+import Button from '../shared/Button.astro';
+import { navigation } from '../../content/navigation';
+
+interface Props { currentPath?: string; }
+const { currentPath = '/' } = Astro.props;
+---
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="/" aria-label="Entity Technologies Ltd. home">
+      <img src="/brand/entity-logo-original.webp" alt="Entity Technologies Ltd." width="160" height="80" />
+    </a>
+    <nav class="desktop-nav" aria-label="Primary navigation">
+      {navigation.map((item) => <a class:list={{ active: currentPath === item.href }} href={item.href} aria-current={currentPath === item.href ? 'page' : undefined}>{item.label}</a>)}
+    </nav>
+    <div class="header-actions">
+      <Button href="/contact" icon={true}>Get in touch</Button>
+      <button class="menu-button" type="button" aria-expanded="false" aria-controls="mobile-navigation" aria-label="Open navigation menu" data-menu-button>
+        <span data-menu-icon><Icon name="menu" /></span>
+      </button>
+    </div>
+  </div>
+  <nav class="mobile-nav" id="mobile-navigation" aria-label="Mobile navigation" data-mobile-navigation hidden>
+    {navigation.map((item) => <a class:list={{ active: currentPath === item.href }} href={item.href} aria-current={currentPath === item.href ? 'page' : undefined}>{item.label}</a>)}
+    <a class="mobile-contact" href="/contact">Get in touch <Icon name="arrow-up-right" size={16} /></a>
+  </nav>
+</header>
+
+<script>
+  const button = document.querySelector<HTMLElement>('[data-menu-button]');
+  const navigation = document.querySelector<HTMLElement>('[data-mobile-navigation]');
+  if (button && navigation) {
+    const close = () => { button.setAttribute('aria-expanded', 'false'); button.setAttribute('aria-label', 'Open navigation menu'); navigation.hidden = true; };
+    button.addEventListener('click', () => {
+      const isOpen = button.getAttribute('aria-expanded') === 'true';
+      button.setAttribute('aria-expanded', String(!isOpen));
+      button.setAttribute('aria-label', isOpen ? 'Open navigation menu' : 'Close navigation menu');
+      navigation.hidden = isOpen;
+    });
+    navigation.addEventListener('click', (event) => { if ((event.target as HTMLElement).closest('a')) close(); });
+    document.addEventListener('keydown', (event) => { if (event.key === 'Escape') close(); });
+  }
+</script>
+
+<style>
+  .site-header { background: rgb(255 255 255 / 94%); border-bottom: 1px solid var(--color-border); position: sticky; top: 0; z-index: 20; backdrop-filter: blur(14px); }
+  .header-inner { align-items: center; display: flex; gap: 2rem; min-height: 74px; }
+  .brand { display: block; flex: 0 0 auto; height: 48px; width: 136px; }
+  .brand img { display: block; height: 100%; object-fit: contain; width: 100%; }
+  .desktop-nav { align-items: center; display: flex; flex: 1; gap: clamp(1rem, 2.7vw, 2.25rem); justify-content: center; }
+  .desktop-nav a, .mobile-nav a { color: var(--color-supporting); font-size: .82rem; font-weight: 600; text-decoration: none; }
+  .desktop-nav a { padding: .5rem 0; position: relative; }
+  .desktop-nav a:hover, .desktop-nav a.active, .mobile-nav a.active { color: var(--color-blue); }
+  .desktop-nav a.active::after { background: var(--color-blue); bottom: 0; content: ''; height: 2px; left: 0; position: absolute; width: 100%; }
+  .header-actions { align-items: center; display: flex; gap: .6rem; }
+  .header-actions .button { font-size: .82rem; min-height: 40px; padding: .55rem .9rem; }
+  .menu-button { align-items: center; background: transparent; border: 1px solid var(--color-border); border-radius: var(--radius-button); color: var(--color-graphite); display: none; height: 40px; justify-content: center; width: 40px; }
+  .mobile-nav { border-top: 1px solid var(--color-border); padding: .5rem var(--mobile-gutter) 1rem; }
+  .mobile-nav a { display: block; padding: .8rem 0; }
+  .mobile-nav .mobile-contact { align-items: center; color: var(--color-blue); display: flex; gap: .45rem; }
+  @media (max-width: 800px) { .desktop-nav, .header-actions > .button { display: none; } .menu-button { display: inline-flex; } .header-inner { justify-content: space-between; } }
+</style>

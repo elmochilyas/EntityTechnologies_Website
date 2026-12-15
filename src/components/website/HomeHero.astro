@@ -1,0 +1,47 @@
+---
+import Button from '../shared/Button.astro';
+import type { HeroContent } from '../../content/schemas/contracts';
+
+interface Props { content: HeroContent; }
+const { content } = Astro.props;
+---
+<section class="hero engineering-grid" id="home" aria-labelledby="home-title">
+  <div class="hero-geometry hero-geometry--right" aria-hidden="true"><span></span><span></span><span></span><i></i><i></i><b></b></div>
+  <div class="hero-geometry hero-geometry--left" aria-hidden="true"><i></i><span></span></div>
+  <div class="container hero-inner">
+    <p class="eyebrow hero-eyebrow"><span></span>{content.eyebrow}</p>
+    <h1 class="font-heading" id="home-title">{content.lines.map((line, index) => <span class:list={{ blue: index === 1 }}>{line}</span>)}</h1>
+    <div class="hero-rule"></div>
+    <div class="hero-footer">
+      <p>{content.description}</p>
+      <div class="hero-actions"><Button href="/contact">{content.primaryCtaLabel}</Button><Button href="/#services" variant="secondary">{content.secondaryCtaLabel}</Button></div>
+    </div>
+  </div>
+</section>
+<style>
+  .hero { min-height: min(720px, calc(100vh - 74px)); overflow: hidden; padding: clamp(5rem, 10vw, 8rem) 0 clamp(5rem, 9vw, 8rem); position: relative; }
+  .hero-inner { position: relative; z-index: 1; }
+  .hero-eyebrow { align-items: center; display: flex; gap: .65rem; margin: 0 0 2.2rem; }
+  .hero-eyebrow span { background: var(--color-blue); border-radius: 999px; display: inline-block; height: 8px; width: 8px; }
+  h1 { font-size: clamp(3rem, 8.2vw, 7rem); font-weight: 800; letter-spacing: -.065em; line-height: .94; margin: 0; max-width: 1150px; }
+  h1 span { display: block; }
+  h1 .blue { color: var(--color-blue); }
+  .hero-rule { background: var(--color-border); height: 1px; margin: clamp(2.5rem, 5vw, 4.5rem) 0 2rem; }
+  .hero-footer { align-items: center; display: grid; gap: 2rem; grid-template-columns: 1fr auto; }
+  .hero-footer p { color: var(--color-supporting); font-size: clamp(1rem, 1.5vw, 1.15rem); line-height: 1.65; margin: 0; max-width: 42rem; }
+  .hero-actions { align-items: center; display: flex; flex-wrap: wrap; gap: .7rem; justify-content: flex-end; }
+  .hero-geometry { opacity: .5; pointer-events: none; position: absolute; }
+  .hero-geometry--right { height: 270px; right: max(3vw, calc((100vw - var(--content-width)) / 2)); top: 3.5rem; width: 310px; }
+  .hero-geometry--right span { background: var(--color-graphite); height: 9px; position: absolute; right: 0; transform: rotate(-45deg); transform-origin: right center; width: 190px; }
+  .hero-geometry--right span:nth-child(2) { background: var(--color-blue); right: 2.3rem; top: 4.3rem; width: 210px; }
+  .hero-geometry--right span:nth-child(3) { right: 4.5rem; top: 8.8rem; width: 165px; }
+  .hero-geometry--right i, .hero-geometry--right b, .hero-geometry--left i { background: var(--color-blue); border-radius: 50%; height: 7px; position: absolute; width: 7px; }
+  .hero-geometry--right i:nth-of-type(1) { right: 12.3rem; top: 1.2rem; }
+  .hero-geometry--right i:nth-of-type(2) { background: var(--color-graphite); right: 15rem; top: 5rem; }
+  .hero-geometry--right b { bottom: 4.2rem; right: 4rem; }
+  .hero-geometry--left { left: max(1rem, calc((100vw - var(--content-width)) / 2)); top: 11rem; }
+  .hero-geometry--left i { height: 7px; width: 7px; }
+  .hero-geometry--left span { background: linear-gradient(var(--color-blue), transparent); display: block; height: 100px; margin-left: 3px; width: 1px; }
+  @media (max-width: 800px) { .hero { min-height: auto; } .hero-geometry--right { opacity: .22; right: -6rem; top: 1rem; transform: scale(.75); } .hero-geometry--left { display: none; } .hero-footer { grid-template-columns: 1fr; } .hero-actions { justify-content: flex-start; } }
+  @media (max-width: 520px) { h1 { font-size: clamp(2.8rem, 13vw, 4.5rem); } .hero { padding-top: 4rem; } .hero-actions .button { width: 100%; } }
+</style>

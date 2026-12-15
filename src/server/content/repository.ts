@@ -1,0 +1,187 @@
+import { getSectionDefinition, pageSlugSchema, validateSectionData, type PageSlug } from '../../content/schemas/contracts';
+import { parseJson, toJson } from '../db/json';
+import type { PageView, StoredPage, StoredSection } from '../db/types';
+
+export class ContentError extends Error {
+  constructor(
+    public readonly code: 'NOT_FOUND' | 'CONFLICT' | 'VALIDATION' | 'INFRASTRUCTURE',
+    message: string,
+  ) {
+    super(message);
+    this.name = 'ContentError';
+  }
+}
+
+const auditId = () => crypto.randomUUID();
+const now = () => new Date().toISOString();
+
+function resultChanges(result: D1Result | undefined) {
+  return Number(result?.meta?.changes ?? 0);
+}
+
+function rowToPage(row: Record<string, unknown>): StoredPage {
+  const slug = pageSlugSchema.parse(row.slug);
+  return {
+    slug,
+    draftSeo: parseJson(row.draft_seo as string),
+    publishedSeo: parseJson(row.published_seo as string),
+    revision: Number(row.revision),
+    publishedRevision: Number(row.published_revision),
+    updatedAt: (row.updated_at as string | null) ?? null,
+    publishedAt: (row.published_at as string | null) ?? null,
+    updatedBy: (row.updated_by as string | null) ?? null,
+  };
+}
+
+function rowToSection(row: Record<string, unknown>): StoredSection {
+  return {
+    pageSlug: pageSlugSchema.parse(row.page_slug),
+    sectionKey: row.section_key as StoredSection['sectionKey'],
+    draftData: parseJson(row.draft_data as string),
+    publishedData: parseJson(row.published_data as string),
+    schemaVersion: Number(row.schema_version),
+  };
+}
+
+export async function getPageView(db: D1Database, slug: PageSlug): Promise<PageView> {
+  const pageResult = await db.prepare('SELECT * FROM pages WHERE slug = ?1').bind(slug).first<Record<string, unknown>>();
+  if (!pageResult) throw new ContentError('NOT_FOUND', 'Page not found');
+  const sectionResult = await db
+    .prepare('SELECT page_slug, section_key, draft_data, published_data, schema_version FROM page_sections WHERE page_slug = ?1 ORDER BY rowid')
+    .bind(slug)
+    .all<Record<string, unknown>>();
+  return { page: rowToPage(pageResult), sections: sectionResult.results.map(rowToSection) };
+}
+
+export async function getPublishedHero(db: D1Database) {
+  const page = await getPageView(db, 'home');
+  const section = page.sections.find((item) => item.sectionKey === 'hero');
+  if (!section) throw new ContentError('INFRASTRUCTURE', 'Published homepage hero is unavailable');
+  const parsed = validateSectionData('home', 'hero', section.publishedData);
+  if (!parsed.success) throw new ContentError('INFRASTRUCTURE', 'Published homepage hero is invalid');
+  return { page, hero: parsed.data };
+}
+
+export async function getDraftHero(db: D1Database) {
+  const page = await getPageView(db, 'home');
+  const section = page.sections.find((item) => item.sectionKey === 'hero');
+  if (!section) throw new ContentError('INFRASTRUCTURE', 'Draft homepage hero is unavailable');
+  const parsed = validateSectionData('home', 'hero', section.draftData);
+  if (!parsed.success) throw new ContentError('INFRASTRUCTURE', 'Draft homepage hero is invalid');
+  return { page, hero: parsed.data };
+}
+
+function assertPageAndSection(slug: PageSlug, sectionKey: string, expectedRevision: number, data: unknown) {
+  if (!Number.isInteger(expectedRevision) || expectedRevision < 0) {
+    throw new ContentError('VALIDATION', 'A nonnegative expected revision is required');
+  }
+  const definition = getSectionDefinition(slug, sectionKey);
+  if (!definition) throw new ContentError('NOT_FOUND', 'Unknown section');
+  const validation = validateSectionData(slug, sectionKey, data);
+  if (!validation.success) throw new ContentError('VALIDATION', typeof validation.error === 'string' ? validation.error : validation.error.issues[0]?.message ?? 'Invalid section content');
+  return validation.data;
+}
+
+export async function saveSectionDraft(
+  db: D1Database,
+  options: { slug: PageSlug; sectionKey: string; data: unknown; expectedRevision: number; actor: string },
+) {
+  const data = assertPageAndSection(options.slug, options.sectionKey, options.expectedRevision, options.data);
+  const mutationId = crypto.randomUUID();
+  const changedAt = now();
+  const nextRevision = options.expectedRevision + 1;
+  const statements = [
+    db
+      .prepare(
+        'UPDATE pages SET revision = revision + 1, updated_at = ?1, updated_by = ?2, last_mutation_id = ?3 WHERE slug = ?4 AND revision = ?5',
+      )
+      .bind(changedAt, options.actor, mutationId, options.slug, options.expectedRevision),
+    db
+      .prepare(
+        'UPDATE page_sections SET draft_data = ?1 WHERE page_slug = ?2 AND section_key = ?3 AND EXISTS (SELECT 1 FROM pages WHERE slug = ?2 AND revision = ?4 AND last_mutation_id = ?5)',
+      )
+      .bind(toJson(data), options.slug, options.sectionKey, nextRevision, mutationId),
+    db
+      .prepare(
+        'INSERT INTO audit_logs (id, actor, action, entity_type, entity_id, revision, created_at) SELECT ?1, ?2, ?3, ?4, ?5, revision, ?7 FROM pages WHERE slug = ?6 AND revision = ?8 AND last_mutation_id = ?9',
+      )
+      .bind(auditId(), options.actor, 'page.draft.save', 'page_section', `${options.slug}:${options.sectionKey}`, options.slug, changedAt, nextRevision, mutationId),
+  ];
+  const results = await db.batch(statements);
+  if (resultChanges(results[0]) !== 1) throw new ContentError('CONFLICT', 'The page changed; reload before saving again');
+  if (resultChanges(results[1]) !== 1) throw new ContentError('INFRASTRUCTURE', 'The page section could not be updated');
+  return { revision: nextRevision };
+}
+
+export async function publishPage(
+  db: D1Database,
+  options: { slug: PageSlug; expectedRevision: number; actor: string },
+) {
+  const page = await getPageView(db, options.slug);
+  if (page.page.revision !== options.expectedRevision) throw new ContentError('CONFLICT', 'The page changed; reload before publishing');
+
+  const implemented = page.sections.filter((section) => getSectionDefinition(options.slug, section.sectionKey)?.implemented);
+  for (const section of implemented) {
+    const validation = validateSectionData(options.slug, section.sectionKey, section.draftData);
+    if (!validation.success) throw new ContentError('VALIDATION', typeof validation.error === 'string' ? validation.error : validation.error.issues[0]?.message ?? 'The draft contains invalid content');
+  }
+
+  const mutationId = crypto.randomUUID();
+  const changedAt = now();
+  const statements = [
+    db
+      .prepare(
+        'UPDATE pages SET published_seo = draft_seo, published_revision = revision, published_at = ?1, updated_at = ?1, updated_by = ?2, last_mutation_id = ?3 WHERE slug = ?4 AND revision = ?5',
+      )
+      .bind(changedAt, options.actor, mutationId, options.slug, options.expectedRevision),
+    ...implemented.map((section) =>
+      db
+        .prepare(
+          'UPDATE page_sections SET published_data = draft_data WHERE page_slug = ?1 AND section_key = ?2 AND EXISTS (SELECT 1 FROM pages WHERE slug = ?1 AND revision = ?3 AND last_mutation_id = ?4)',
+        )
+        .bind(options.slug, section.sectionKey, options.expectedRevision, mutationId),
+    ),
+    db
+      .prepare(
+        'INSERT INTO audit_logs (id, actor, action, entity_type, entity_id, revision, created_at) SELECT ?1, ?2, ?3, ?4, ?5, revision, ?6 FROM pages WHERE slug = ?5 AND revision = ?7 AND last_mutation_id = ?8',
+      )
+      .bind(auditId(), options.actor, 'page.publish', 'page', options.slug, changedAt, options.expectedRevision, mutationId),
+  ];
+  const results = await db.batch(statements);
+  if (resultChanges(results[0]) !== 1) throw new ContentError('CONFLICT', 'The page changed; reload before publishing');
+  if (implemented.some((_, index) => resultChanges(results[index + 1]) !== 1)) {
+    throw new ContentError('INFRASTRUCTURE', 'The page could not be published safely');
+  }
+  return { publishedRevision: options.expectedRevision };
+}
+
+export async function discardDraft(
+  db: D1Database,
+  options: { slug: PageSlug; expectedRevision: number; actor: string },
+) {
+  const page = await getPageView(db, options.slug);
+  if (page.page.revision !== options.expectedRevision) throw new ContentError('CONFLICT', 'The page changed; reload before discarding');
+  const mutationId = crypto.randomUUID();
+  const changedAt = now();
+  const nextRevision = options.expectedRevision + 1;
+  const statements = [
+    db
+      .prepare(
+        'UPDATE pages SET draft_seo = published_seo, revision = revision + 1, updated_at = ?1, updated_by = ?2, last_mutation_id = ?3 WHERE slug = ?4 AND revision = ?5',
+      )
+      .bind(changedAt, options.actor, mutationId, options.slug, options.expectedRevision),
+    db
+      .prepare(
+        'UPDATE page_sections SET draft_data = published_data WHERE page_slug = ?1 AND EXISTS (SELECT 1 FROM pages WHERE slug = ?1 AND revision = ?2 AND last_mutation_id = ?3)',
+      )
+      .bind(options.slug, nextRevision, mutationId),
+    db
+      .prepare(
+        'INSERT INTO audit_logs (id, actor, action, entity_type, entity_id, revision, created_at) SELECT ?1, ?2, ?3, ?4, ?5, revision, ?6 FROM pages WHERE slug = ?5 AND revision = ?7 AND last_mutation_id = ?8',
+      )
+      .bind(auditId(), options.actor, 'page.draft.discard', 'page', options.slug, changedAt, nextRevision, mutationId),
+  ];
+  const results = await db.batch(statements);
+  if (resultChanges(results[0]) !== 1) throw new ContentError('CONFLICT', 'The page changed; reload before discarding');
+  return { revision: nextRevision };
+}

@@ -1,0 +1,16 @@
+---
+import { env } from 'cloudflare:workers';
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { requireAdmin } from '../../server/auth/require-admin';
+import type { AppEnv } from '../../server/db/types';
+
+export const prerender = false;
+await requireAdmin(Astro.request, env as unknown as AppEnv);
+---
+<AdminLayout title="Overview"><section class="admin-card"><p class="eyebrow">Protected workspace</p><h2 class="font-heading">Content operations are ready.</h2><p>Use Pages to edit the homepage hero, save a draft, preview it privately and publish it without a Worker rebuild.</p><a class="admin-link" href="/admin/pages/home">Open homepage editor →</a></section></AdminLayout>
+<style>
+  .admin-card { background: var(--color-white); border: 1px solid var(--color-border); border-radius: var(--radius-card); max-width: 760px; padding: clamp(1.5rem, 4vw, 3rem); box-shadow: var(--shadow-soft); }
+  .admin-card h2 { font-size: clamp(2rem, 5vw, 3.5rem); letter-spacing: -.05em; line-height: 1; margin: .7rem 0 1rem; }
+  .admin-card p:not(.eyebrow) { color: var(--color-supporting); line-height: 1.7; max-width: 38rem; }
+  .admin-link { color: var(--color-blue); font-weight: 700; }
+</style>

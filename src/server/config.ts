@@ -1,0 +1,40 @@
+import { z } from 'zod';
+import type { AppEnv } from './db/types';
+
+const configSchema = z.object({
+  ENVIRONMENT: z.enum(['local', 'test', 'staging', 'production']),
+  SITE_ORIGIN: z.string().url(),
+  ACCESS_ISSUER: z.string().url().optional(),
+  ACCESS_AUD: z.string().min(1).optional(),
+  ADMIN_EMAILS: z.string().optional(),
+  TURNSTILE_SITE_KEY: z.string().optional(),
+  TURNSTILE_SECRET_KEY: z.string().optional(),
+  RESEND_API_KEY: z.string().optional(),
+  MAIL_FROM: z.string().optional(),
+  ENQUIRY_RECIPIENT: z.string().optional(),
+});
+
+export function readConfig(env: AppEnv) {
+  const parsed = configSchema.safeParse({
+    ENVIRONMENT: env.ENVIRONMENT ?? 'local',
+    SITE_ORIGIN: env.SITE_ORIGIN,
+    ACCESS_ISSUER: env.ACCESS_ISSUER,
+    ACCESS_AUD: env.ACCESS_AUD,
+    ADMIN_EMAILS: env.ADMIN_EMAILS,
+    TURNSTILE_SITE_KEY: env.TURNSTILE_SITE_KEY,
+    TURNSTILE_SECRET_KEY: env.TURNSTILE_SECRET_KEY,
+    RESEND_API_KEY: env.RESEND_API_KEY,
+    MAIL_FROM: env.MAIL_FROM,
+    ENQUIRY_RECIPIENT: env.ENQUIRY_RECIPIENT,
+  });
+  if (!parsed.success) throw new Error('Invalid application configuration');
+  if (parsed.data.ENVIRONMENT === 'production') {
+    const required = ['ACCESS_ISSUER', 'ACCESS_AUD', 'MAIL_FROM', 'ENQUIRY_RECIPIENT'] as const;
+    if (required.some((key) => !parsed.data[key])) throw new Error('Production configuration is incomplete');
+  }
+  return parsed.data;
+}
+
+export function trustedOrigin(env: AppEnv) {
+  return readConfig(env).SITE_ORIGIN;
+}

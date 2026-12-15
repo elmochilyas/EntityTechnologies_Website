@@ -1,0 +1,40 @@
+---
+import { env } from 'cloudflare:workers';
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import { requireAdmin } from '../../../server/auth/require-admin';
+import { getDraftHero } from '../../../server/content/repository';
+import type { AppEnv } from '../../../server/db/types';
+
+export const prerender = false;
+const identity = await requireAdmin(Astro.request, env as unknown as AppEnv);
+const { page, hero } = await getDraftHero((env as unknown as AppEnv).DB);
+---
+<AdminLayout title="Edit homepage" revision={page.page.revision}><section class="editor-card"><div class="editor-intro"><div><p class="eyebrow">Homepage · Hero</p><h2 class="font-heading">Shape the first impression.</h2><p>Edit structured content only. The public page remains unchanged until a draft is published.</p></div><span class="status-chip">{page.page.publishedRevision === page.page.revision ? 'Published' : 'Draft changes'}</span></div><form id="hero-editor" data-revision={page.page.revision} data-actor={identity.email}><fieldset><legend>Hero content</legend><label>Eyebrow<input name="eyebrow" value={hero.eyebrow} maxlength="60" required /></label><label>Headline line 1<input name="line1" value={hero.lines[0]} maxlength="50" required /></label><label>Headline line 2<input name="line2" value={hero.lines[1]} maxlength="50" required /></label><label>Headline line 3<input name="line3" value={hero.lines[2]} maxlength="50" required /></label><label>Description<textarea name="description" maxlength="600" rows="4" required>{hero.description}</textarea></label><div class="two-col"><label>Primary CTA label<input name="primaryCtaLabel" value={hero.primaryCtaLabel} maxlength="40" required /></label><label>Secondary CTA label<input name="secondaryCtaLabel" value={hero.secondaryCtaLabel} maxlength="40" required /></label></div></fieldset><div class="editor-actions"><span id="editor-feedback" role="status" aria-live="polite"></span><button class="button button--secondary" type="button" data-action="discard">Discard changes</button><a class="button button--secondary" href="/admin/preview/home">Preview saved draft</a><button class="button button--primary" type="submit">Save draft</button><button class="button button--dark" type="button" data-action="publish">Publish</button></div></form></section></AdminLayout>
+<script>
+  const form = document.querySelector<HTMLFormElement>('#hero-editor');
+  const feedback = document.querySelector<HTMLElement>('#editor-feedback');
+  if (form && feedback) {
+    const readData = () => { const data = new FormData(form); return { eyebrow: String(data.get('eyebrow') ?? ''), lines: [String(data.get('line1') ?? ''), String(data.get('line2') ?? ''), String(data.get('line3') ?? '')], description: String(data.get('description') ?? ''), primaryCtaLabel: String(data.get('primaryCtaLabel') ?? ''), secondaryCtaLabel: String(data.get('secondaryCtaLabel') ?? '') }; };
+    const call = async (path: string, method: string, body: unknown) => { feedback.textContent = 'Saving…'; const response = await fetch(path, { method, headers: { 'Content-Type': 'application/json', Origin: window.location.origin }, body: JSON.stringify(body) }); const result = await response.json() as { ok: boolean; data?: { revision?: number; publishedRevision?: number }; error?: { message?: string } }; if (!response.ok || !result.ok) throw new Error(result.error?.message ?? 'The operation failed'); if (result.data?.revision !== undefined) form.dataset.revision = String(result.data.revision); feedback.textContent = 'Saved successfully.'; return result; };
+    form.addEventListener('submit', async (event) => { event.preventDefault(); try { await call('/api/admin/pages/home/sections/hero', 'PATCH', { expectedRevision: Number(form.dataset.revision), data: readData() }); } catch (error) { feedback.textContent = error instanceof Error ? error.message : 'The operation failed'; } });
+    document.querySelector('[data-action="publish"]')?.addEventListener('click', async () => { if (!window.confirm('Publish the saved draft to the public homepage?')) return; try { await call('/api/admin/pages/home/publish', 'POST', { expectedRevision: Number(form.dataset.revision) }); feedback.textContent = 'Published successfully.'; } catch (error) { feedback.textContent = error instanceof Error ? error.message : 'The operation failed'; } });
+    document.querySelector('[data-action="discard"]')?.addEventListener('click', async () => { if (!window.confirm('Discard the saved draft and restore published content?')) return; try { await call('/api/admin/pages/home/discard', 'POST', { expectedRevision: Number(form.dataset.revision) }); window.location.reload(); } catch (error) { feedback.textContent = error instanceof Error ? error.message : 'The operation failed'; } });
+  }
+</script>
+<style>
+  .editor-card { background: var(--color-white); border: 1px solid var(--color-border); border-radius: var(--radius-card); max-width: 980px; padding: clamp(1.25rem, 4vw, 2.5rem); }
+  .editor-intro { align-items: flex-start; border-bottom: 1px solid var(--color-border); display: flex; gap: 1.5rem; justify-content: space-between; padding-bottom: 1.5rem; }
+  .editor-intro h2 { font-size: clamp(2rem, 4vw, 3.2rem); letter-spacing: -.05em; margin: .6rem 0 .7rem; }
+  .editor-intro p:last-child { color: var(--color-supporting); line-height: 1.6; margin: 0; max-width: 40rem; }
+  .status-chip { background: var(--color-light-blue); border-radius: 999px; color: var(--color-blue); font-size: .75rem; font-weight: 700; padding: .45rem .75rem; white-space: nowrap; }
+  fieldset { border: 0; margin: 0; padding: 2rem 0; }
+  legend { font-family: Manrope, sans-serif; font-size: 1.15rem; font-weight: 700; margin-bottom: 1.2rem; }
+  fieldset > label, .two-col label { color: var(--color-graphite); display: grid; font-size: .82rem; font-weight: 700; gap: .45rem; margin-bottom: 1.2rem; }
+  input, textarea { background: var(--color-white); border: 1px solid var(--color-border); border-radius: var(--radius-button); color: var(--color-graphite); min-height: 44px; padding: .7rem .8rem; width: 100%; }
+  textarea { resize: vertical; }
+  .two-col { display: grid; gap: 1rem; grid-template-columns: 1fr 1fr; }
+  .editor-actions { align-items: center; border-top: 1px solid var(--color-border); display: flex; flex-wrap: wrap; gap: .65rem; padding-top: 1.25rem; }
+  .editor-actions #editor-feedback { color: var(--color-supporting); flex: 1 1 100%; font-size: .85rem; min-height: 1.4em; }
+  .editor-actions .button { font-size: .82rem; }
+  @media (max-width: 650px) { .editor-intro { display: grid; } .two-col { grid-template-columns: 1fr; } .editor-actions .button { flex: 1 1 100%; } }
+</style>

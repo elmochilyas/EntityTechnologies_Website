@@ -1,0 +1,35 @@
+---
+import Header from '../components/website/Header.astro';
+import Footer from '../components/website/Footer.astro';
+import '../styles/global.css';
+
+interface Props { title: string; description?: string; currentPath?: string; draftPreview?: boolean; }
+const { title, description, currentPath = '/', draftPreview = false } = Astro.props;
+if (draftPreview) Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+Astro.response.headers.set('Cache-Control', draftPreview ? 'private, no-store' : 'no-store');
+---
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="description" content={description} />
+    {draftPreview && <meta name="robots" content="noindex, nofollow" />}
+    <link rel="canonical" href={new URL(currentPath, Astro.site ?? 'http://localhost:8787')} />
+    <title>{title}</title>
+  </head>
+  <body>
+    {draftPreview && <div class="draft-banner" role="status"><span>Draft preview</span><a href="/admin/pages/home">Return to editor</a></div>}
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <Header currentPath={currentPath} />
+    <main id="main-content"><slot /></main>
+    <Footer />
+  </body>
+</html>
+<style>
+  .skip-link { background: var(--color-graphite); color: var(--color-white); left: 1rem; padding: .7rem 1rem; position: fixed; top: -5rem; z-index: 50; }
+  .skip-link:focus { top: 1rem; }
+  .draft-banner { align-items: center; background: var(--color-graphite); color: var(--color-white); display: flex; font-size: .8rem; gap: 1rem; justify-content: center; padding: .65rem 1rem; }
+  .draft-banner span { color: #aad7f2; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+  .draft-banner a { color: var(--color-white); }
+</style>

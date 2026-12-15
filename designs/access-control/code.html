@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+
+<html class="scroll-smooth" lang="en-GB"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Access Control | Entity Technologies Ltd.</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Manrope:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-tertiary": "#ffffff",
+            "on-tertiary-container": "#869097",
+            "tertiary-container": "#20292e",
+            "on-background": "#191c1e",
+            "error": "#ba1a1a",
+            "tertiary-fixed-dim": "#bec8cf",
+            "on-tertiary-fixed": "#131d22",
+            "surface": "#f8f9fb",
+            "outline-variant": "#c3c7cb",
+            "surface-container-high": "#e6e8ea",
+            "on-secondary-fixed": "#001d36",
+            "on-surface": "#191c1e",
+            "tertiary-fixed": "#dae4eb",
+            "surface-container": "#eceef0",
+            "primary-container": "#192a34",
+            "background": "#f8f9fb",
+            "on-tertiary-fixed-variant": "#3e484e",
+            "on-primary-fixed-variant": "#384954",
+            "primary-fixed-dim": "#b7c9d6",
+            "surface-bright": "#f8f9fb",
+            "on-primary-container": "#80919e",
+            "surface-dim": "#d8dadc",
+            "primary-fixed": "#d3e5f3",
+            "secondary-fixed-dim": "#9fcaff",
+            "surface-container-lowest": "#ffffff",
+            "on-secondary-fixed-variant": "#00497e",
+            "tertiary": "#0b1519",
+            "secondary-container": "#65afff",
+            "inverse-on-surface": "#eff1f3",
+            "secondary": "#0061a5",
+            "on-secondary": "#ffffff",
+            "surface-container-low": "#f2f4f6",
+            "on-secondary-container": "#004172",
+            "on-error-container": "#93000a",
+            "secondary-fixed": "#d2e4ff",
+            "on-primary-fixed": "#0c1d27",
+            "on-primary": "#ffffff",
+            "surface-container-highest": "#e0e3e5",
+            "surface-variant": "#e0e3e5",
+            "outline": "#73787b",
+            "inverse-primary": "#b7c9d6",
+            "primary": "#04151f",
+            "on-error": "#ffffff",
+            "error-container": "#ffdad6",
+            "on-surface-variant": "#43474b",
+            "inverse-surface": "#2d3133",
+            "surface-tint": "#50616c"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-lg": "1.5rem",
+            "margin-mobile": "1.25rem",
+            "space-xl": "2.5rem",
+            "space-md": "1rem",
+            "space-sm": "0.5rem",
+            "space-section-lg": "7.5rem",
+            "margin": "5rem",
+            "gutter": "1.5rem",
+            "space-xs": "0.25rem",
+            "space-section": "6rem"
+          },
+          "fontFamily": {
+            "body-sm": ["Inter"],
+            "headline-sm": ["Manrope"],
+            "body-lg": ["Inter"],
+            "headline-lg": ["Manrope"],
+            "display-xl": ["Manrope"],
+            "headline-md": ["Manrope"],
+            "headline-lg-mobile": ["Manrope"],
+            "label-lg": ["Inter"],
+            "title-md": ["Manrope"],
+            "body-md": ["Inter"],
+            "display-xl-mobile": ["Manrope"],
+            "label-sm": ["Inter"]
+          },
+          "fontSize": {
+            "body-sm": ["14px", { "lineHeight": "22px", "fontWeight": "400" }],
+            "headline-sm": ["24px", { "lineHeight": "30px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
+            "headline-lg": ["44px", { "lineHeight": "50px", "letterSpacing": "-0.025em", "fontWeight": "700" }],
+            "display-xl": ["64px", { "lineHeight": "70px", "letterSpacing": "-0.03em", "fontWeight": "700" }],
+            "headline-md": ["32px", { "lineHeight": "38px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "headline-lg-mobile": ["30px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600" }],
+            "title-md": ["18px", { "lineHeight": "26px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "body-md": ["16px", { "lineHeight": "26px", "fontWeight": "400" }],
+            "display-xl-mobile": ["36px", { "lineHeight": "42px", "letterSpacing": "-0.025em", "fontWeight": "700" }],
+            "label-sm": ["12px", { "lineHeight": "16px", "letterSpacing": "0.04em", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface antialiased selection:bg-secondary-fixed selection:text-on-secondary-fixed">
+<!-- 1. HEADER: Sticky TopNavBar -->
+<header class="sticky top-0 z-50 w-full bg-surface-container-lowest/95 dark:bg-primary/95 backdrop-blur-sm border-b border-outline-variant dark:border-primary-container">
+<div class="max-w-7xl mx-auto px-5 md:px-20 h-20 flex justify-between items-center w-full">
+<a aria-label="Entity Technologies Ltd. Home" class="flex items-center gap-3 shrink-0" href="#">
+<img alt="Entity Technologies Ltd." class="h-9 w-auto object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDECZ7UAj1qKk2ryCg_6nqHwGn8LORTPfTBoM9dqpzTRmHJK0s6v1N_lGqJ8Q8X3uYb-4UaBdB2sKwrBR2VUDWNfFWQZAreVBUWu9xRofPZJATDJLcTUh8ZW2dj-mP6bbvO35o6bwQvXqkuIK4lMH9kyGBWq6omE2dnZYXxROXpdzEfbzn2vcFPJPFtK4KG-1iuZzLWa9EBR5ODEOpEJaJ_7wmxQ_lg-wZq6e1qLKaXQIeI12WwDGwEiw"/>
+</a>
+<nav aria-label="Primary Navigation" class="hidden md:flex items-center gap-8">
+<a class="text-on-surface-variant dark:text-on-primary-container font-label-lg text-label-lg hover:text-on-surface dark:hover:text-on-primary transition-colors duration-150" href="#">Home</a>
+<a aria-current="page" class="text-secondary dark:text-secondary-fixed font-label-lg text-label-lg border-b-2 border-secondary dark:border-secondary-fixed pb-1" href="#">Access Control</a>
+<a class="text-on-surface-variant dark:text-on-primary-container font-label-lg text-label-lg hover:text-on-surface dark:hover:text-on-primary transition-colors duration-150" href="#">Cloud Solutions</a>
+<a class="text-on-surface-variant dark:text-on-primary-container font-label-lg text-label-lg hover:text-on-surface dark:hover:text-on-primary transition-colors duration-150" href="#">IT Infrastructure</a>
+</nav>
+<div class="flex items-center gap-4">
+<a class="inline-flex items-center gap-2 bg-secondary text-on-secondary font-label-lg text-label-lg px-5 py-2.5 rounded-lg hover:bg-on-secondary-fixed-variant active:scale-[0.98] transition-all duration-150" href="#contact-cta">
+<span>Get in touch</span>
+<span class="material-symbols-outlined text-[18px]">north_east</span>
+</a>
+</div>
+</div>
+</header>
+<main>
+<!-- 2. SECTION 01 — ACCESS CONTROL HERO (~640px tall) -->
+<section class="bg-surface-container-lowest border-b border-outline-variant">
+<div class="max-w-7xl mx-auto px-5 md:px-20 py-14 md:py-20 min-h-[640px] flex items-center">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center w-full">
+<!-- Left Column -->
+<div class="lg:col-span-6 space-y-6">
+<nav aria-label="Breadcrumb" class="flex items-center gap-2 font-body-sm text-body-sm text-on-surface-variant">
+<a class="hover:text-secondary transition-colors" href="#">Home</a>
+<span>/</span>
+<span class="text-on-surface font-medium">Access Control</span>
+</nav>
+<div class="inline-block bg-secondary-fixed/50 text-secondary font-label-sm text-label-sm px-3 py-1 rounded-lg">
+              INTELLIGENT ACCESS CONTROL
+            </div>
+<h1 class="font-headline-lg-mobile text-headline-lg-mobile md:font-headline-lg md:text-headline-lg text-primary-container">
+              Take control of <span class="text-secondary">who enters your business.</span>
+</h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-xl">
+              Protect your premises with intelligent access control solutions designed around your building, your people and your security requirements.
+            </p>
+<div class="flex flex-wrap items-center gap-4 pt-2">
+<a class="inline-flex items-center gap-2 bg-secondary text-on-secondary font-label-lg text-label-lg px-6 py-3 rounded-lg hover:bg-on-secondary-fixed-variant active:scale-[0.98] transition-all duration-150" href="#contact-cta">
+<span>Request a quotation</span>
+<span class="material-symbols-outlined text-[18px]">north_east</span>
+</a>
+<a class="inline-flex items-center gap-2 bg-surface-container-lowest text-primary-container border border-outline-variant font-label-lg text-label-lg px-6 py-3 rounded-lg hover:bg-surface-container-low transition-colors duration-150" href="#solutions">
+<span>Explore our solutions</span>
+<span class="material-symbols-outlined text-[18px]">south</span>
+</a>
+</div>
+</div>
+<!-- Right Column -->
+<div class="lg:col-span-6 relative">
+<div class="relative rounded-xl overflow-hidden border border-outline-variant bg-surface-container-low aspect-[4/3] lg:aspect-[5/4]">
+<img class="w-full h-full object-cover" data-alt="High-fidelity architectural photograph of a modern British commercial office building entrance featuring contemporary frameless glass doors, dark graphite and brushed aluminium frames, and a sleek wall-mounted electronic RFID access control reader beside the door. Natural overcast daylight illuminates the clean minimalist lobby, rendered in a refined corporate palette of deep graphite, crisp white, and subtle steel tones." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAMeMCW43sTz_qE1fl6hFqRUxrzCZYfaATgDYEuBl_7wemUoPVTlm1aN3jy1texPo32Ssm9CPz2D3j97ivb48HeRXmYmwo_AOho09uaN9Fb0PP2cnoYlB2lNblbDR_C-KDSaDLj7UaRie6GVA9QHO1V_5_CIxyliMaT7s2mZ7RxUnEYRH9yAtBNCAvfol7tERJg_fSbjJ8sf2OGEQ91jpTtEKdmvJWnfVm8v8QBNm02"/>
+<!-- Restrained Technical Annotation -->
+<div class="hidden sm:flex items-center absolute bottom-10 left-6 md:left-10 pointer-events-none">
+<div class="w-3 h-3 rounded-full bg-secondary ring-4 ring-secondary-fixed/80"></div>
+<div class="w-12 h-px bg-secondary"></div>
+<div class="bg-surface-container-lowest/95 backdrop-blur-sm border border-outline-variant px-3 py-1.5 rounded-lg shadow-sm">
+<span class="font-label-sm text-label-sm text-primary-container tracking-wider">CONTROLLED ACCESS POINT</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- 3. SECTION 02 — SECURITY BENEFITS STRIP -->
+<section class="bg-surface-container-low border-b border-outline-variant">
+<div class="max-w-7xl mx-auto px-5 md:px-20">
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-outline-variant">
+<div class="py-7 sm:px-6 first:pl-0 flex items-center gap-4">
+<span class="material-symbols-outlined text-secondary text-[26px] shrink-0">verified_user</span>
+<span class="font-title-md text-title-md text-primary-container">Protect your premises</span>
+</div>
+<div class="py-7 sm:px-6 flex items-center gap-4">
+<span class="material-symbols-outlined text-secondary text-[26px] shrink-0">badge</span>
+<span class="font-title-md text-title-md text-primary-container">Manage authorised access</span>
+</div>
+<div class="py-7 sm:px-6 flex items-center gap-4">
+<span class="material-symbols-outlined text-secondary text-[26px] shrink-0">meeting_room</span>
+<span class="font-title-md text-title-md text-primary-container">Control multiple entrances</span>
+</div>
+<div class="py-7 sm:px-6 last:pr-0 flex items-center gap-4">
+<span class="material-symbols-outlined text-secondary text-[26px] shrink-0">credit_card</span>
+<span class="font-title-md text-title-md text-primary-container">Simplify access management</span>
+</div>
+</div>
+</div>
+</section>
+<!-- 4. SECTION 03 — ACCESS CONTROL INTRODUCTION -->
+<section class="bg-surface-container-lowest py-20 md:py-28">
+<div class="max-w-7xl mx-auto px-5 md:px-20">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+<div class="lg:col-span-6">
+<div class="rounded-xl overflow-hidden border border-outline-variant aspect-[4/3]">
+<img class="w-full h-full object-cover" data-alt="Authentic editorial photograph of a business professional in smart corporate attire tapping a sleek white RFID access card against a wall-mounted electronic reader at a modern commercial office entrance. Clean architectural lines, glass partitions, and soft natural interior lighting create a calm, trustworthy corporate atmosphere in graphite, white, and subtle blue tones." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB6zahrITGyNrK3qe1dVrBO06jaIpI5OWLWYE09lRCupy3o8ImsEpTIHd3euI9lOc76HTwjeKYU7JG8R0nF5bBORDPYvPX0suRYd-Lm4pMrq6XdHcTZL2ReCj45JJTmB5_95nF1D3x-UIpBtp0M4SJWkSpcR8wwq5DlwWy3na9Dk7I3pS3dZy6ZtzjAwOkTcMLky7_SfezVXsmE6qqikafFGggvON8x-z3XKrvYS-GU"/>
+</div>
+</div>
+<div class="lg:col-span-6 space-y-6">
+<p class="font-label-sm text-label-sm text-secondary uppercase tracking-wider">SECURITY BUILT AROUND YOU</p>
+<h2 class="font-headline-md text-headline-md text-primary-container">
+              Create a safer environment for your people and your business.
+            </h2>
+<p class="font-body-md text-body-md text-on-surface-variant">
+              Every organisation has different security requirements. Entity Technologies designs and installs access control solutions tailored to your premises, helping you manage access to the areas that matter most.
+            </p>
+<ul class="space-y-3.5 pt-2">
+<li class="flex items-start gap-3">
+<span class="material-symbols-outlined text-secondary text-[22px] shrink-0">check_circle</span>
+<span class="font-body-md text-body-md text-primary-container">Manage access to authorised areas.</span>
+</li>
+<li class="flex items-start gap-3">
+<span class="material-symbols-outlined text-secondary text-[22px] shrink-0">check_circle</span>
+<span class="font-body-md text-body-md text-primary-container">Control entry across your premises.</span>
+</li>
+<li class="flex items-start gap-3">
+<span class="material-symbols-outlined text-secondary text-[22px] shrink-0">check_circle</span>
+<span class="font-body-md text-body-md text-primary-container">Select technology suited to your building.</span>
+</li>
+</ul>
+<div class="pt-4">
+<a class="inline-flex items-center gap-2 font-label-lg text-label-lg text-secondary hover:text-on-secondary-fixed-variant transition-colors" href="#contact-cta">
+<span>Discuss your security requirements</span>
+<span class="material-symbols-outlined text-[18px]">north_east</span>
+</a>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- 5. SECTION 04 — OUR ACCESS CONTROL SOLUTIONS -->
+<section class="bg-surface-container-low py-20 md:py-28 border-t border-outline-variant" id="solutions">
+<div class="max-w-7xl mx-auto px-5 md:px-20">
+<div class="max-w-2xl space-y-4 mb-14">
+<p class="font-label-sm text-label-sm text-secondary uppercase tracking-wider">OUR ACCESS CONTROL CAPABILITIES</p>
+<h2 class="font-headline-md text-headline-md text-primary-container">
+            Choose the right technology to protect your premises.
+          </h2>
+<p class="font-body-md text-body-md text-on-surface-variant">
+            From individual entrances to coordinated access control systems, discover solutions tailored to your organisation.
+          </p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+<!-- 01 -->
+<article class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden hover:shadow-[0_8px_24px_rgba(25,42,52,0.06)] transition-shadow duration-200 flex flex-col">
+<div class="aspect-[16/10] bg-surface-container overflow-hidden border-b border-outline-variant">
+<img class="w-full h-full object-cover" data-alt="Clean architectural close-up photograph of a modern commercial video intercom and electronic door entry panel mounted on a brushed aluminium frame beside a glass office entrance. Minimalist corporate aesthetic, crisp natural daylight, and a restrained palette of graphite grey, white, and subtle steel." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAck_CGvOY7J_7NtI8GmCURI8D7iSkP0Jr7mUilbmR2YAW93GocnfpPZQ1Ji6kMj_BjqotvqXuSg31_Hm4H-eGlqfPzGdwYwXIHp3uzpLlP0MllWTneslGErec3S6CYxw3fyV05-M9QCWFmqmEwZ_NkfVufePtX7VjpCfr1b7NJXhJigsd5Ny3Pbo9Qm_EodJcah6jjLxpE2ZD4YsEo3hRy2ZOuVb8H3upb54llZhQp"/>
+</div>
+<div class="p-6 md:p-8 flex-1 flex flex-col justify-between space-y-4">
+<div class="space-y-3">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-secondary bg-secondary-fixed/50 px-2.5 py-1 rounded-lg">Door entry systems</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">01</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-primary-container">Know who enters your building.</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">
+                  Manage access at your entrances with professionally installed door entry solutions.
+                </p>
+</div>
+<div class="pt-2">
+<a class="inline-flex items-center gap-1.5 font-label-lg text-label-lg text-secondary hover:text-on-secondary-fixed-variant transition-colors" href="#contact-cta">
+<span>Enquire about door entry</span>
+<span class="material-symbols-outlined text-[18px]">north_east</span>
+</a>
+</div>
+</div>
+</article>
+<!-- 02 -->
+<article class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden hover:shadow-[0_8px_24px_rgba(25,42,52,0.06)] transition-shadow duration-200 flex flex-col">
+<div class="aspect-[16/10] bg-surface-container overflow-hidden border-b border-outline-variant">
+<img class="w-full h-full object-cover" data-alt="Precision architectural detail photograph of an electromagnetic door lock installed at the top of a modern commercial glass and graphite-framed office door. Clean engineering finish, soft natural interior lighting, and a refined corporate palette of deep charcoal, silver metal, and crisp white." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDGfwyH0QTkl5UiqCE8e1liZ3np7IkCXQLNIiiFnjja9-hyHQtZcuCX0JNWgsiQ8E4b-soPTh_udc22PK_dxGp7LCuPM13kxLSZJFHWfmHlozGiEVL2-HQLcMD5qZAo4iFxkbASdhl0DU7ztSwpwl_HjN2TS3BgyaALI2f-62dTbPWdnPSoTxIlCdzEX3gmiySuSEiqfCZIKN4943azr0G9YRv18gMHvZfCKVgloxsL"/>
+</div>
+<div class="p-6 md:p-8 flex-1 flex flex-col justify-between space-y-4">
+<div class="space-y-3">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-secondary bg-secondary-fixed/50 px-2.5 py-1 rounded-lg">Magnetic locks</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">02</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-primary-container">Secure your doors with intelligent locking.</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">
+                  Electronic locking solutions selected to suit your doors and access requirements.
+                </p>
+</div>
+<div class="pt-2">
+<a class="inline-flex items-center gap-1.5 font-label-lg text-label-lg text-secondary hover:text-on-secondary-fixed-variant transition-colors" href="#contact-cta">
+<span>Enquire about magnetic locks</span>
+<span class="material-symbols-outlined text-[18px]">north_east</span>
+</a>
+</div>
+</div>
+</article>
+<!-- 03 -->
+<article class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden hover:shadow-[0_8px_24px_rgba(25,42,52,0.06)] transition-shadow duration-200 flex flex-col">
+<div class="aspect-[16/10] bg-surface-container overflow-hidden border-b border-outline-variant">
+<img class="w-full h-full object-cover" data-alt="Minimalist studio product photograph of crisp white RFID access cards and matte black electronic key fobs arranged neatly on a light neutral architectural stone surface. Soft diffused studio lighting, sharp focus, and a restrained corporate aesthetic in white, graphite, and subtle blue." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBlRK4AXCd7A9nyL7_jv3-05AoVnnTxcA6dQRIAlHhTMCO6WLloGtaOSB_DqOyaFzhX1B4Zfu18OEWEFhQvpIPaTI11LRebyol9FlfFv0JzzHZpEh9fV9Zm7XSHtpq8QP8yVh6RXfkvRJy-9UyruSFc-CBHuxYn8xqErJvKcmaj1GEc3FSbuJjucw7e_sL_nHqCYYLx8za3YJi84wHgYu8XL5Y1HNUiG_RxZuH7S71S"/>
+</div>
+<div class="p-6 md:p-8 flex-1 flex flex-col justify-between space-y-4">
+<div class="space-y-3">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-secondary bg-secondary-fixed/50 px-2.5 py-1 rounded-lg">Access cards and fobs</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">03</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-primary-container">Give authorised users convenient access.</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">
+                  Manage entry using practical electronic access cards and key fobs.
+                </p>
+</div>
+<div class="pt-2">
+<a class="inline-flex items-center gap-1.5 font-label-lg text-label-lg text-secondary hover:text-on-secondary-fixed-variant transition-colors" href="#contact-cta">
+<span>Enquire about credentials</span>
+<span class="material-symbols-outlined text-[18px]">north_east</span>
+</a>
+</div>
+</div>
+</article>
+<!-- 04 -->
+<article class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden hover:shadow-[0_8px_24px_rgba(25,42,52,0.06)] transition-shadow duration-200 flex flex-col">
+<div class="aspect-[16/10] bg-surface-container overflow-hidden border-b border-outline-variant">
+<img class="w-full h-full object-cover" data-alt="Clean architectural photograph of a modern electronic access control keypad, proximity reader, and wall-mounted network controller unit inside a secure commercial server or comms room. Crisp lighting, neat cabling, and a corporate colour palette of graphite, white, and Entity Blue." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBdo67RsRU96WuE9U8-zJGESXu-0zmPk3KcNxhkbntF8wpvGp36gvLdgjhFQvqmT5oL65s6OzeYZiSMT3_nI4rJI9lJl3yRg6W4XAmWJBe9hsyHHaA1NbufkoPC4hNo36vQblwWNMg4v69HlsZVNq1xJpDXrhm-cqBE8_Q8gpFMzR54fkAsG_ci3Dcp6Pl2BJlrhxpc18E46LcUkz3ljuq08GSC-rzjP4eKqSv8ihi5"/>
+</div>
+<div class="p-6 md:p-8 flex-1 flex flex-col justify-between space-y-4">
+<div class="space-y-3">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-secondary bg-secondary-fixed/50 px-2.5 py-1 rounded-lg">Access readers and controllers</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">04</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-primary-container">Put access permissions under your control.</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">
+                  Manage authorised entry through suitable electronic readers and control systems.
+                </p>
+</div>
+<div class="pt-2">
+<a class="inline-flex items-center gap-1.5 font-label-lg text-label-lg text-secondary hover:text-on-secondary-fixed-variant transition-colors" href="#contact-cta">
+<span>Enquire about readers &amp; controllers</span>
+<span class="material-symbols-outlined text-[18px]">north_east</span>
+</a>
+</div>
+</div>
+</article>
+</div>
+</div>
+</section>
+<!-- 6. SECTION 05 — HOW ACCESS CONTROL WORKS -->
+<section class="bg-surface-container-lowest py-20 md:py-28 border-t border-outline-variant">
+<div class="max-w-7xl mx-auto px-5 md:px-20">
+<div class="max-w-2xl space-y-4 mb-14">
+<p class="font-label-sm text-label-sm text-secondary uppercase tracking-wider">CONNECTED SECURITY TECHNOLOGY</p>
+<h2 class="font-headline-md text-headline-md text-primary-container">
+            Make every access point work together.
+          </h2>
+<p class="font-body-md text-body-md text-on-surface-variant">
+            An access control system connects credentials, readers, controllers and locking equipment to manage authorised entry.
+          </p>
+</div>
+<!-- Architectural Schematic Diagram -->
+<div class="bg-secondary-fixed/20 border border-outline-variant rounded-xl p-6 md:p-12 mb-12">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+<div class="lg:col-span-7 flex flex-col items-center justify-center">
+<!-- Clean semi-flat architectural technical diagram -->
+<div class="w-full max-w-xl bg-surface-container-lowest border border-outline-variant rounded-xl p-6 md:p-8">
+<div class="flex items-center justify-between border-b border-outline-variant pb-4 mb-6">
+<span class="font-label-sm text-label-sm text-primary-container uppercase tracking-wider">SYSTEM ARCHITECTURE SCHEMATIC</span>
+<span class="font-label-sm text-label-sm text-secondary">ENTITY ACCESS</span>
+</div>
+<div class="grid grid-cols-3 gap-4 items-center text-center">
+<!-- Node 01: Credential & Reader -->
+<div class="flex flex-col items-center space-y-3">
+<div class="w-14 h-14 rounded-xl bg-secondary-fixed/50 border border-secondary/30 flex items-center justify-center relative">
+<span class="material-symbols-outlined text-secondary text-[28px]">contactless</span>
+<span class="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-secondary text-on-secondary font-label-sm text-label-sm flex items-center justify-center">01</span>
+</div>
+<span class="font-label-sm text-label-sm text-primary-container">Card / Fob &amp; Reader</span>
+</div>
+<!-- Connection Path -->
+<div class="flex flex-col items-center space-y-3">
+<div class="w-16 h-16 rounded-xl bg-primary-container text-on-primary flex items-center justify-center relative">
+<span class="material-symbols-outlined text-secondary-container text-[30px]">router</span>
+<span class="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-secondary text-on-secondary font-label-sm text-label-sm flex items-center justify-center">02</span>
+</div>
+<span class="font-label-sm text-label-sm text-primary-container">Access Controller</span>
+</div>
+<!-- Node 03: Magnetic Lock & Door -->
+<div class="flex flex-col items-center space-y-3">
+<div class="w-14 h-14 rounded-xl bg-secondary-fixed/50 border border-secondary/30 flex items-center justify-center relative">
+<span class="material-symbols-outlined text-secondary text-[28px]">lock_open</span>
+<span class="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-secondary text-on-secondary font-label-sm text-label-sm flex items-center justify-center">03</span>
+</div>
+<span class="font-label-sm text-label-sm text-primary-container">Magnetic Lock &amp; Door</span>
+</div>
+</div>
+<!-- Fine Blue Connection Bar -->
+<div class="mt-6 pt-5 border-t border-outline-variant flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-secondary"></span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Central Management &amp; Permissions</span>
+</div>
+<span class="font-label-sm text-label-sm text-secondary bg-secondary-fixed/50 px-2.5 py-1 rounded-lg">04</span>
+</div>
+</div>
+</div>
+<!-- 4 Concise Explanations -->
+<div class="lg:col-span-5 space-y-6">
+<div class="flex items-start gap-4 pb-5 border-b border-outline-variant">
+<span class="font-label-lg text-label-lg text-secondary shrink-0">01</span>
+<div>
+<h3 class="font-title-md text-title-md text-primary-container">Present your credential</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">An authorised user presents their access card or fob.</p>
+</div>
+</div>
+<div class="flex items-start gap-4 pb-5 border-b border-outline-variant">
+<span class="font-label-lg text-label-lg text-secondary shrink-0">02</span>
+<div>
+<h3 class="font-title-md text-title-md text-primary-container">Verify permissions</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">The access control system checks the relevant access permissions.</p>
+</div>
+</div>
+<div class="flex items-start gap-4 pb-5 border-b border-outline-variant">
+<span class="font-label-lg text-label-lg text-secondary shrink-0">03</span>
+<div>
+<h3 class="font-title-md text-title-md text-primary-container">Control the entrance</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">The locking system responds according to its configuration.</p>
+</div>
+</div>
+<div class="flex items-start gap-4">
+<span class="font-label-lg text-label-lg text-secondary shrink-0">04</span>
+<div>
+<h3 class="font-title-md text-title-md text-primary-container">Manage access</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Authorised administrators manage access permissions through the configured system.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- 7. SECTION 06 — ACCESS CONTROL FOR DIFFERENT ENVIRONMENTS -->
+<section class="bg-surface-container-low py-20 md:py-28 border-t border-outline-variant">
+<div class="max-w-7xl mx-auto px-5 md:px-20">
+<div class="max-w-2xl space-y-4 mb-14">
+<p class="font-label-sm text-label-sm text-secondary uppercase tracking-wider">DESIGNED FOR YOUR PREMISES</p>
+<h2 class="font-headline-md text-headline-md text-primary-container">
+            Protect the spaces that matter to your business.
+          </h2>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+<!-- Large Primary Photograph -->
+<div class="lg:col-span-7 relative rounded-xl overflow-hidden border border-outline-variant min-h-[360px] lg:min-h-[480px] group">
+<img class="w-full h-full object-cover" data-alt="Wide architectural photograph of a modern British corporate headquarters main entrance lobby with tall glass doors, graphite metal framing, and controlled reception access gates. Soft natural daylight, clean minimalist interior, and consistent corporate colour grading in graphite, white, and subtle steel." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAlI1Cbz39LJK0fF7Xo6livJ5m0A9TWEToeOhHJBu7Ktj3saa7zn1aBBE0w-OueT1ONRgTz7IZLsbWCHAAz_fVPCSXBaiTq5kYwEryIwxveI9R3VdLMW0o7lvVJzWvHzT5-RnU1mKz4XCirO-sD-tJdeyvGsCfuEfn7U7bLmfD4eplZXfGzhmKs_86QvlDOvUsSoiF32ab4ZI-pDC8X_7fVvSzNYkDyv6ZqD3A9ogPl"/>
+<div class="absolute inset-0 bg-gradient-to-t from-primary/80 via-primary/20 to-transparent"></div>
+<div class="absolute bottom-0 left-0 p-6 md:p-8 text-on-primary">
+<h3 class="font-headline-sm text-headline-sm">Main entrances</h3>
+<p class="font-body-md text-body-md text-primary-fixed mt-1">Help manage access to your building.</p>
+</div>
+</div>
+<!-- Supporting Environments -->
+<div class="lg:col-span-5 grid grid-cols-1 gap-6">
+<div class="relative rounded-xl overflow-hidden border border-outline-variant min-h-[220px]">
+<img class="w-full h-full object-cover" data-alt="Architectural interior photograph of modern glass-partitioned internal office suites with sleek dark frames and electronic access control readers beside each workspace door. Bright, calm corporate lighting in white, neutral grey, and graphite." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDQAWCuT9yE7we4zqQDPH0pJK72FfEmBrzkqEf8GqS2k6xguoPEc8u-MJ-5gYIWhEXuE807LsXb-EC-Kg9uwRpJ7EUkp0sP19MfGgQO5o3CCFUgbaG9QAaR2eJbdgJ9Fen9yHmvHDXexhzCSEYmRSmYrJ-LzYyKLrRu7mZZMWyfoDz-ryIhNPH7DkcJKTVU74ZTIbkvdrq7op1zn_Kgg7s7aeq5yup9ebqCYcW1Q_VA"/>
+<div class="absolute inset-0 bg-gradient-to-t from-primary/80 via-primary/20 to-transparent"></div>
+<div class="absolute bottom-0 left-0 p-6 text-on-primary">
+<h3 class="font-title-md text-title-md">Internal offices</h3>
+<p class="font-body-sm text-body-sm text-primary-fixed mt-1">Control access to designated workspaces.</p>
+</div>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+<div class="relative rounded-xl overflow-hidden border border-outline-variant min-h-[220px]">
+<img class="w-full h-full object-cover" data-alt="Clean architectural photograph of a secure restricted-access server room or archive door with a wall-mounted electronic keypad and card reader. Minimalist corporate lighting, graphite and brushed steel tones." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCEtPXZWk7sHM0f2vbJdKO2ucAKh3D2OXbpTB01TCvmZvuFIZ-6qF2OcnCC6ECTl_qWrTKfK6zLbd7yOaK5H1Q5DD-cwDHlYLFFRoRfTd3sNol2bxqb3ea-EXcBPcYkd5MT_2bjjjb5ac77tcbE0dvXnWVmCQ3R-nlUwUjtX3ghSu2Q_dHXY-R5IctgimMiAsf6lBb4HwCJTAFrHcsTRtuMOmfW6TOMHtvK1SWQe4-c"/>
+<div class="absolute inset-0 bg-gradient-to-t from-primary/85 via-primary/25 to-transparent"></div>
+<div class="absolute bottom-0 left-0 p-5 text-on-primary">
+<h3 class="font-title-md text-title-md">Restricted areas</h3>
+<p class="font-body-sm text-body-sm text-primary-fixed mt-1">Manage access to sensitive or authorised areas.</p>
+</div>
+</div>
+<div class="relative rounded-xl overflow-hidden border border-outline-variant min-h-[220px]">
+<img class="w-full h-full object-cover" data-alt="Modern multi-occupancy commercial office building atrium and shared lift lobby with electronic access control points. Natural daylight, architectural concrete and glass, consistent corporate colour grading." src="https://lh3.googleusercontent.com/aida-public/AB6AXuApRSa2lXq6bV1UcAqn3WAv5lTPkrlJny0YY66ppkRIQ_tPvw8cKAFhlsZIsCokbaiUypvBubQP0BvfMht4PtlKqgxC0wQWlUMoh2nqBXqJZIu2raVcq_vvwCB4-BzcKRijsnSE87GnxGvgOI0-_IxZSCHCuq6qjh20sdLnDLeNHYezqN8ZvfkpHT7HrVh7uAOYBXWLgHkEmCcnx8V8ZotHHjBOykBs-juK0XTpCZIt"/>
+<div class="absolute inset-0 bg-gradient-to-t from-primary/85 via-primary/25 to-transparent"></div>
+<div class="absolute bottom-0 left-0 p-5 text-on-primary">
+<h3 class="font-title-md text-title-md">Multi-occupancy premises</h3>
+<p class="font-body-sm text-body-sm text-primary-fixed mt-1">Manage access requirements across shared commercial spaces.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- 8. SECTION 07 — SECURE WORKPLACE OFFER (DARK GRAPHITE #192A34) -->
+<section class="bg-primary-container text-on-primary py-20 md:py-28">
+<div class="max-w-7xl mx-auto px-5 md:px-20">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+<div class="lg:col-span-6 space-y-6">
+<div class="flex items-center gap-3">
+<span class="font-label-sm text-label-sm text-secondary-container uppercase tracking-wider">TAILORED SECURITY SOLUTION</span>
+<span class="text-on-primary-container">•</span>
+<span class="font-label-sm text-label-sm bg-tertiary-container text-secondary-fixed px-2.5 py-1 rounded-lg">SECURE WORKPLACE</span>
+</div>
+<h2 class="font-headline-md text-headline-md text-on-primary">
+              Bring your building's access control together.
+            </h2>
+<p class="font-body-md text-body-md text-primary-fixed-dim">
+              A coordinated access control solution designed around your premises and operational requirements.
+            </p>
+<ul class="space-y-3 pt-2">
+<li class="flex items-center gap-3">
+<span class="material-symbols-outlined text-secondary-container text-[20px]">check_circle</span>
+<span class="font-body-md text-body-md text-on-primary">Door entry systems</span>
+</li>
+<li class="flex items-center gap-3">
+<span class="material-symbols-outlined text-secondary-container text-[20px]">check_circle</span>
+<span class="font-body-md text-body-md text-on-primary">Electronic locking solutions</span>
+</li>
+<li class="flex items-center gap-3">
+<span class="material-symbols-outlined text-secondary-container text-[20px]">check_circle</span>
+<span class="font-body-md text-body-md text-on-primary">Access cards and fobs</span>
+</li>
+<li class="flex items-center gap-3">
+<span class="material-symbols-outlined text-secondary-container text-[20px]">check_circle</span>
+<span class="font-body-md text-body-md text-on-primary">System installation and configuration</span>
+</li>
+<li class="flex items-center gap-3">
+<span class="material-symbols-outlined text-secondary-container text-[20px]">check_circle</span>
+<span class="font-body-md text-body-md text-on-primary">Ongoing technical support</span>
+</li>
+</ul>
+<div class="flex flex-wrap items-center gap-5 pt-4">
+<a class="inline-flex items-center gap-2 bg-secondary text-on-secondary font-label-lg text-label-lg px-6 py-3 rounded-lg hover:bg-on-secondary-fixed-variant active:scale-[0.98] transition-all duration-150" href="#contact-cta">
+<span>Request a tailored quotation</span>
+<span class="material-symbols-outlined text-[18px]">north_east</span>
+</a>
+<a class="font-label-lg text-label-lg text-secondary-fixed hover:text-on-primary transition-colors" href="#contact-cta">
+                Discuss your requirements
+              </a>
+</div>
+</div>
+<div class="lg:col-span-6">
+<div class="rounded-xl overflow-hidden border border-tertiary-container bg-tertiary aspect-[4/3] relative">
+<img class="w-full h-full object-cover" data-alt="Refined studio product composition on a dark matte graphite surface featuring a sleek electronic access reader, crisp white RFID access cards, black key fobs, an electromagnetic door lock, and an access control unit. Dramatic yet restrained studio lighting with subtle Entity Blue architectural highlights." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAxqZxYz1WMhH_USVY2mZYyojdtRBXec9EyHCEBb0Id2TD90bvv5_0GHzKdnKvY2K_2Uinkfij16lSNT5wSWew5fLCjDzQyoTDDglfkdeUJ52f4yiiYNj8oGLM6Bt7LZqVZ3ilkWU_uMMB2GAOiJwzmcjxXZQATPG2O-J--SEaClCylg-bx7weULB6_7TyTj-hcVd3KD4uvOTw7SzOtk-jsLaFVbAeDe0in7FuDnDLs"/>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- 9. SECTION 08 — PROFESSIONAL INSTALLATION PROCESS -->
+<section class="bg-surface-container-lowest py-20 md:py-28 border-b border-outline-variant">
+<div class="max-w-7xl mx-auto px-5 md:px-20">
+<div class="max-w-2xl space-y-4 mb-16">
+<p class="font-label-sm text-label-sm text-secondary uppercase tracking-wider">FROM PLANNING TO INSTALLATION</p>
+<h2 class="font-headline-md text-headline-md text-primary-container">
+            Secure your premises with a clear, professional approach.
+          </h2>
+<p class="font-body-md text-body-md text-on-surface-variant">
+            We help you move from your initial security requirements to a professionally installed access control system.
+          </p>
+</div>
+<div class="relative">
+<!-- Continuous horizontal connection path on desktop -->
+<div class="hidden lg:block absolute top-8 left-0 right-0 h-px bg-outline-variant"></div>
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
+<div class="relative space-y-4">
+<div class="w-16 h-16 rounded-xl bg-surface-container-lowest border border-outline-variant flex items-center justify-center relative z-10">
+<span class="material-symbols-outlined text-secondary text-[28px]">architecture</span>
+</div>
+<div class="font-label-sm text-label-sm text-secondary">01 — Assess</div>
+<p class="font-body-md text-body-md text-on-surface-variant">
+                Understand your building, entrances and security requirements.
+              </p>
+</div>
+<div class="relative space-y-4">
+<div class="w-16 h-16 rounded-xl bg-surface-container-lowest border border-outline-variant flex items-center justify-center relative z-10">
+<span class="material-symbols-outlined text-secondary text-[28px]">design_services</span>
+</div>
+<div class="font-label-sm text-label-sm text-secondary">02 — Design</div>
+<p class="font-body-md text-body-md text-on-surface-variant">
+                Select appropriate equipment and plan the access control solution.
+              </p>
+</div>
+<div class="relative space-y-4">
+<div class="w-16 h-16 rounded-xl bg-surface-container-lowest border border-outline-variant flex items-center justify-center relative z-10">
+<span class="material-symbols-outlined text-secondary text-[28px]">engineering</span>
+</div>
+<div class="font-label-sm text-label-sm text-secondary">03 — Install</div>
+<p class="font-body-md text-body-md text-on-surface-variant">
+                Professionally install and configure the selected systems.
+              </p>
+</div>
+<div class="relative space-y-4">
+<div class="w-16 h-16 rounded-xl bg-surface-container-lowest border border-outline-variant flex items-center justify-center relative z-10">
+<span class="material-symbols-outlined text-secondary text-[28px]">support_agent</span>
+</div>
+<div class="font-label-sm text-label-sm text-secondary">04 — Support</div>
+<p class="font-body-md text-body-md text-on-surface-variant">
+                Provide system handover and ongoing technical assistance.
+              </p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- 10. SECTION 09 — WHY CHOOSE ENTITY FOR ACCESS CONTROL? -->
+<section class="bg-surface-container-low py-20 md:py-28 border-b border-outline-variant">
+<div class="max-w-7xl mx-auto px-5 md:px-20">
+<div class="max-w-2xl space-y-4 mb-14">
+<p class="font-label-sm text-label-sm text-secondary uppercase tracking-wider">THE ENTITY DIFFERENCE</p>
+<h2 class="font-headline-md text-headline-md text-primary-container">
+            Secure your business with a partner you can rely on.
+          </h2>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+<div class="lg:col-span-5">
+<div class="rounded-xl overflow-hidden border border-outline-variant aspect-[4/5]">
+<img class="w-full h-full object-cover" data-alt="Authentic photograph of a British systems engineer in smart corporate workwear inspecting and configuring a wall-mounted electronic access control reader inside a modern commercial building. Natural daylight, sharp focus, and a restrained corporate palette of graphite, white, and steel." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDYIuk92s44G7hTtfpYkg3DZv1Icr6FCNLQbkkqI09svHTqJR_sBOPkkZF703qNxjhGo09DnRKiE-LiJ2OjCGvONzpiWEVy74OpP9ACIMTU_7X4YMaxLMK6BEK2wYReyuVtEZvfFxxEVN9FKomRBWKnDpHh0LSjU8ijagD3HUzWxWhzdBil-6hfYW_A81Qa6ax0VxfH5TSo7O2AAIgBh1Sqi0FAhUHB91JtaGUsGX1I"/>
+</div>
+</div>
+<div class="lg:col-span-7">
+<div class="grid grid-cols-1 sm:grid-cols-2 border-t border-l border-outline-variant bg-surface-container-lowest rounded-xl overflow-hidden">
+<div class="p-8 border-r border-b border-outline-variant space-y-3">
+<span class="material-symbols-outlined text-secondary text-[26px]">handyman</span>
+<h3 class="font-title-md text-title-md text-primary-container">Professional installations</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+                  Carefully planned and professionally delivered access control installations.
+                </p>
+</div>
+<div class="p-8 border-r border-b border-outline-variant space-y-3">
+<span class="material-symbols-outlined text-secondary text-[26px]">tune</span>
+<h3 class="font-title-md text-title-md text-primary-container">Tailored security solutions</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+                  Technology selected around your premises and access requirements.
+                </p>
+</div>
+<div class="p-8 border-r border-b border-outline-variant space-y-3">
+<span class="material-symbols-outlined text-secondary text-[26px]">hub</span>
+<h3 class="font-title-md text-title-md text-primary-container">End-to-end delivery</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+                  Support from the initial consultation through installation and configuration.
+                </p>
+</div>
+<div class="p-8 border-r border-b border-outline-variant space-y-3">
+<span class="material-symbols-outlined text-secondary text-[26px]">headset_mic</span>
+<h3 class="font-title-md text-title-md text-primary-container">Ongoing technical support</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+                  Assistance to help keep your access control systems operating effectively.
+                </p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- 11. SECTION 10 — FREQUENTLY ASKED QUESTIONS -->
+<section class="bg-surface-container-lowest py-20 md:py-28 border-b border-outline-variant">
+<div class="max-w-7xl mx-auto px-5 md:px-20">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-12">
+<div class="lg:col-span-5 space-y-5">
+<p class="font-label-sm text-label-sm text-secondary uppercase tracking-wider">YOUR QUESTIONS, ANSWERED</p>
+<h2 class="font-headline-md text-headline-md text-primary-container">
+              Everything you need to plan your access control project.
+            </h2>
+<div class="pt-2">
+<a class="inline-flex items-center gap-1.5 font-label-lg text-label-lg text-secondary hover:text-on-secondary-fixed-variant transition-colors" href="#contact-cta">
+<span>Have another question? Talk to our team</span>
+<span class="material-symbols-outlined text-[18px]">north_east</span>
+</a>
+</div>
+</div>
+<div class="lg:col-span-7 divide-y divide-outline-variant border-t border-b border-outline-variant">
+<!-- FAQ 1 -->
+<div class="faq-item">
+<button aria-expanded="false" class="w-full py-5 flex items-center justify-between text-left gap-4" type="button">
+<span class="font-title-md text-title-md text-primary-container">What type of access control system is suitable for my business?</span>
+<span class="material-symbols-outlined text-secondary shrink-0 faq-icon">add</span>
+</button>
+<div class="faq-content hidden pb-5">
+<p class="font-body-md text-body-md text-on-surface-variant">
+                  The most suitable system depends on your premises, number of entrances, and operational requirements. Following an initial assessment, we recommend hardware and software configured to match your building.
+                </p>
+</div>
+</div>
+<!-- FAQ 2 -->
+<div class="faq-item">
+<button aria-expanded="false" class="w-full py-5 flex items-center justify-between text-left gap-4" type="button">
+<span class="font-title-md text-title-md text-primary-container">Can access control be installed on existing doors?</span>
+<span class="material-symbols-outlined text-secondary shrink-0 faq-icon">add</span>
+</button>
+<div class="faq-content hidden pb-5">
+<p class="font-body-md text-body-md text-on-surface-variant">
+                  In many cases, yes. Compatibility depends on the door construction, frame material, and fire safety requirements, which our engineers evaluate during the site survey.
+                </p>
+</div>
+</div>
+<!-- FAQ 3 -->
+<div class="faq-item">
+<button aria-expanded="false" class="w-full py-5 flex items-center justify-between text-left gap-4" type="button">
+<span class="font-title-md text-title-md text-primary-container">Can I manage access across multiple entrances?</span>
+<span class="material-symbols-outlined text-secondary shrink-0 faq-icon">add</span>
+</button>
+<div class="faq-content hidden pb-5">
+<p class="font-body-md text-body-md text-on-surface-variant">
+                  Yes. Networked access control systems allow authorised administrators to manage permissions across multiple doors, floors, or commercial buildings from a central interface, depending on the selected platform.
+                </p>
+</div>
+</div>
+<!-- FAQ 4 -->
+<div class="faq-item">
+<button aria-expanded="false" class="w-full py-5 flex items-center justify-between text-left gap-4" type="button">
+<span class="font-title-md text-title-md text-primary-container">Can I add or remove access cards and fobs?</span>
+<span class="material-symbols-outlined text-secondary shrink-0 faq-icon">add</span>
+</button>
+<div class="faq-content hidden pb-5">
+<p class="font-body-md text-body-md text-on-surface-variant">
+                  Yes. Authorised administrators can issue new credentials or revoke lost cards and fobs within the management system, helping maintain security without changing physical locks.
+                </p>
+</div>
+</div>
+<!-- FAQ 5 -->
+<div class="faq-item">
+<button aria-expanded="false" class="w-full py-5 flex items-center justify-between text-left gap-4" type="button">
+<span class="font-title-md text-title-md text-primary-container">Can access control be integrated with existing systems?</span>
+<span class="material-symbols-outlined text-secondary shrink-0 faq-icon">add</span>
+</button>
+<div class="faq-content hidden pb-5">
+<p class="font-body-md text-body-md text-on-surface-variant">
+                  Integration possibilities depend on your existing infrastructure and the selected access control platform. We review compatibility during the design stage to ensure a cohesive setup.
+                </p>
+</div>
+</div>
+<!-- FAQ 6 -->
+<div class="faq-item">
+<button aria-expanded="false" class="w-full py-5 flex items-center justify-between text-left gap-4" type="button">
+<span class="font-title-md text-title-md text-primary-container">Do you provide ongoing technical support?</span>
+<span class="material-symbols-outlined text-secondary shrink-0 faq-icon">add</span>
+</button>
+<div class="faq-content hidden pb-5">
+<p class="font-body-md text-body-md text-on-surface-variant">
+                  Yes. Following installation and handover, Entity Technologies provides ongoing technical support to help keep your access control systems operating reliably.
+                </p>
+</div>
+</div>
+<!-- FAQ 7 -->
+<div class="faq-item">
+<button aria-expanded="false" class="w-full py-5 flex items-center justify-between text-left gap-4" type="button">
+<span class="font-title-md text-title-md text-primary-container">How can I request an access control quotation?</span>
+<span class="material-symbols-outlined text-secondary shrink-0 faq-icon">add</span>
+</button>
+<div class="faq-content hidden pb-5">
+<p class="font-body-md text-body-md text-on-surface-variant">
+                  You can request a quotation by contacting our team using the links on this page. We will arrange an initial consultation to understand your premises and prepare a tailored proposal.
+                </p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- 12. SECTION 11 — FINAL CONTACT CTA -->
+<section class="bg-secondary-fixed/30 py-20 md:py-24 relative overflow-hidden" id="contact-cta">
+<div class="max-w-7xl mx-auto px-5 md:px-20 relative z-10">
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-8 md:p-14 text-center max-w-4xl mx-auto space-y-6">
+<h2 class="font-headline-md text-headline-md text-primary-container">
+            Ready to take control of your building's security?
+          </h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-2xl mx-auto">
+            Tell us about your premises and access requirements. We'll help you explore the right solution for your organisation.
+          </p>
+<div class="flex flex-wrap items-center justify-center gap-4 pt-2">
+<a class="inline-flex items-center gap-2 bg-secondary text-on-secondary font-label-lg text-label-lg px-6 py-3 rounded-lg hover:bg-on-secondary-fixed-variant active:scale-[0.98] transition-all duration-150" href="#">
+<span>Request an access control quotation</span>
+<span class="material-symbols-outlined text-[18px]">north_east</span>
+</a>
+<a class="inline-flex items-center gap-2 bg-surface-container-lowest text-primary-container border border-outline-variant font-label-lg text-label-lg px-6 py-3 rounded-lg hover:bg-surface-container-low transition-colors duration-150" href="#">
+<span>Speak to our team</span>
+</a>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- 13. FOOTER -->
+<footer class="w-full bg-primary-container dark:bg-tertiary border-t border-outline-variant/20 dark:border-outline-variant/20">
+<div class="max-w-7xl mx-auto px-5 md:px-20 py-16 w-full">
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 pb-12 border-b border-outline-variant/20">
+<!-- Column 1: Brand -->
+<div class="space-y-4">
+<img alt="Entity Technologies Ltd." class="h-9 w-auto object-contain brightness-0 invert" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDECZ7UAj1qKk2ryCg_6nqHwGn8LORTPfTBoM9dqpzTRmHJK0s6v1N_lGqJ8Q8X3uYb-4UaBdB2sKwrBR2VUDWNfFWQZAreVBUWu9xRofPZJATDJLcTUh8ZW2dj-mP6bbvO35o6bwQvXqkuIK4lMH9kyGBWq6omE2dnZYXxROXpdzEfbzn2vcFPJPFtK4KG-1iuZzLWa9EBR5ODEOpEJaJ_7wmxQ_lg-wZq6e1qLKaXQIeI12WwDGwEiw"/>
+<p class="font-body-sm text-body-sm text-on-primary-container dark:text-on-tertiary-container max-w-xs">
+            Precision engineering in Access Control, Cloud Solutions, and IT Infrastructure for enterprise organisations.
+          </p>
+</div>
+<!-- Column 2: Services -->
+<div class="space-y-4">
+<h3 class="font-title-md text-title-md text-on-primary">Services</h3>
+<ul class="space-y-2.5">
+<li><a class="font-label-lg text-label-lg text-on-primary hover:text-secondary-fixed transition-colors duration-150" href="#">Access Control</a></li>
+<li><a class="font-body-sm text-body-sm text-on-primary-container dark:text-on-tertiary-container hover:text-on-primary transition-colors duration-150" href="#">Cloud Solutions</a></li>
+<li><a class="font-body-sm text-body-sm text-on-primary-container dark:text-on-tertiary-container hover:text-on-primary transition-colors duration-150" href="#">IT Infrastructure</a></li>
+</ul>
+</div>
+<!-- Column 3: Company -->
+<div class="space-y-4">
+<h3 class="font-title-md text-title-md text-on-primary">Company</h3>
+<ul class="space-y-2.5">
+<li><a class="font-body-sm text-body-sm text-on-primary-container dark:text-on-tertiary-container hover:text-on-primary transition-colors duration-150" href="#">About Us</a></li>
+<li><a class="font-body-sm text-body-sm text-on-primary-container dark:text-on-tertiary-container hover:text-on-primary transition-colors duration-150" href="#">Careers</a></li>
+<li><a class="font-body-sm text-body-sm text-on-primary-container dark:text-on-tertiary-container hover:text-on-primary transition-colors duration-150" href="#">Contact</a></li>
+</ul>
+</div>
+<!-- Column 4: Get in touch -->
+<div class="space-y-4">
+<h3 class="font-title-md text-title-md text-on-primary">Get in touch</h3>
+<p class="font-body-sm text-body-sm text-on-primary-container dark:text-on-tertiary-container">
+            Speak with our engineering team to discuss your premises and security requirements.
+          </p>
+<a class="inline-flex items-center gap-1.5 font-label-lg text-label-lg text-secondary-fixed hover:text-on-primary transition-colors duration-150" href="#contact-cta">
+<span>Request a quotation</span>
+<span class="material-symbols-outlined text-[18px]">north_east</span>
+</a>
+</div>
+</div>
+<div class="pt-8 flex flex-col sm:flex-row justify-between items-center gap-4">
+<p class="font-body-sm text-body-sm text-on-primary-container dark:text-on-tertiary-container">
+          © 2025 Entity Technologies Ltd. All rights reserved.
+        </p>
+<div class="flex flex-wrap items-center gap-6">
+<a class="font-body-sm text-body-sm text-on-primary-container dark:text-on-tertiary-container hover:text-on-primary transition-colors duration-150" href="#">Privacy Policy</a>
+<a class="font-body-sm text-body-sm text-on-primary-container dark:text-on-tertiary-container hover:text-on-primary transition-colors duration-150" href="#">Terms of Service</a>
+<a class="font-body-sm text-body-sm text-on-primary-container dark:text-on-tertiary-container hover:text-on-primary transition-colors duration-150" href="#">Cookie Policy</a>
+</div>
+</div>
+</div>
+</footer>
+<script>
+    document.querySelectorAll('.faq-item button').forEach((button) => {
+      button.addEventListener('click', () => {
+        const item = button.closest('.faq-item');
+        const content = item.querySelector('.faq-content');
+        const icon = item.querySelector('.faq-icon');
+        const isExpanded = button.getAttribute('aria-expanded') === 'true';
+
+        button.setAttribute('aria-expanded', String(!isExpanded));
+        content.classList.toggle('hidden');
+        icon.textContent = isExpanded ? 'add' : 'remove';
+      });
+    });
+  </script>
+</body></html>

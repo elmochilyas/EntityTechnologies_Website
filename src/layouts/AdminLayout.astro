@@ -1,0 +1,34 @@
+---
+import '../styles/global.css';
+import Icon from '../components/shared/Icon.astro';
+
+interface Props { title: string; revision?: number; }
+const { title, revision } = Astro.props;
+---
+<!doctype html>
+<html lang="en-GB">
+  <head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width" /><meta name="robots" content="noindex, nofollow" /><title>{title} · Entity Technologies</title></head>
+  <body class="admin-body">
+    <div class="admin-shell">
+      <aside class="admin-sidebar"><a class="admin-brand" href="/admin"><span class="brand-mark">E</span><span>Entity<br />Technologies</span></a><nav aria-label="Admin navigation"><a href="/admin">Overview</a><a class="active" href="/admin/pages">Pages</a><a href="/admin/offers">Offers</a><a href="/admin/media">Media</a><a href="/admin/enquiries">Enquiries</a><a href="/admin/settings">Settings</a></nav><a class="back-site" href="/">View public site <Icon name="arrow-up-right" size={15} /></a></aside>
+      <main class="admin-main"><header class="admin-topbar"><div><p class="eyebrow">Content administration</p><h1>{title}</h1></div><div class="admin-status">{revision !== undefined && <span>Revision {revision}</span>}<a href="/admin/preview/home">Preview</a></div></header><slot /></main>
+    </div>
+  </body>
+</html>
+<style>
+  .admin-body { background: var(--color-neutral); }
+  .admin-shell { display: grid; grid-template-columns: 250px 1fr; min-height: 100vh; }
+  .admin-sidebar { background: var(--color-graphite); color: var(--color-white); display: flex; flex-direction: column; padding: 2rem 1.2rem; }
+  .admin-brand { align-items: center; display: flex; font-family: Manrope, sans-serif; font-size: .95rem; font-weight: 700; gap: .7rem; line-height: 1.1; text-decoration: none; }
+  .brand-mark { align-items: center; background: var(--color-white); color: var(--color-graphite); display: inline-flex; height: 32px; justify-content: center; width: 32px; }
+  .admin-sidebar nav { display: grid; gap: .3rem; margin-top: 3.5rem; }
+  .admin-sidebar nav a, .back-site { border-radius: var(--radius-button); color: rgb(255 255 255 / 68%); font-size: .86rem; padding: .8rem .9rem; text-decoration: none; }
+  .admin-sidebar nav a:hover, .admin-sidebar nav a.active { background: rgb(255 255 255 / 9%); color: var(--color-white); }
+  .back-site { align-items: center; display: flex; gap: .4rem; margin-top: auto; }
+  .admin-main { min-width: 0; padding: clamp(1.5rem, 4vw, 4rem); }
+  .admin-topbar { align-items: flex-end; display: flex; gap: 2rem; justify-content: space-between; margin-bottom: 2rem; }
+  .admin-topbar h1 { font-size: clamp(1.8rem, 3vw, 2.8rem); letter-spacing: -.05em; margin: .35rem 0 0; }
+  .admin-status { align-items: center; color: var(--color-supporting); display: flex; font-size: .82rem; gap: 1rem; }
+  .admin-status a { color: var(--color-blue); font-weight: 700; }
+  @media (max-width: 760px) { .admin-shell { grid-template-columns: 1fr; } .admin-sidebar { padding: 1rem var(--mobile-gutter); } .admin-sidebar nav { display: flex; flex-wrap: wrap; gap: .2rem; margin-top: 1rem; } .admin-sidebar nav a { padding: .55rem .65rem; } .back-site { margin-top: .5rem; } .admin-topbar { align-items: flex-start; flex-direction: column; gap: .8rem; } }
+</style>

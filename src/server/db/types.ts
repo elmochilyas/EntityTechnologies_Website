@@ -1,0 +1,45 @@
+import type { PageSlug, SeoMetadata, SectionKey } from '../../content/schemas/contracts';
+
+export interface AppEnv {
+  DB: D1Database;
+  MEDIA: R2Bucket;
+  ASSETS?: Fetcher;
+  ENVIRONMENT?: string;
+  SITE_ORIGIN?: string;
+  ACCESS_ISSUER?: string;
+  ACCESS_AUD?: string;
+  ADMIN_EMAILS?: string;
+  TURNSTILE_SITE_KEY?: string;
+  TURNSTILE_SECRET_KEY?: string;
+  RESEND_API_KEY?: string;
+  MAIL_FROM?: string;
+  ENQUIRY_RECIPIENT?: string;
+}
+
+export interface StoredPage {
+  slug: PageSlug;
+  draftSeo: SeoMetadata;
+  publishedSeo: SeoMetadata;
+  revision: number;
+  publishedRevision: number;
+  updatedAt: string | null;
+  publishedAt: string | null;
+  updatedBy: string | null;
+}
+
+export interface StoredSection {
+  pageSlug: PageSlug;
+  sectionKey: SectionKey;
+  draftData: unknown;
+  publishedData: unknown;
+  schemaVersion: number;
+}
+
+export interface PageView {
+  page: StoredPage;
+  sections: StoredSection[];
+}
+
+export type MutationResult =
+  | { ok: true; revision: number }
+  | { ok: false; code: 'CONFLICT' | 'NOT_FOUND' | 'VALIDATION'; message: string };

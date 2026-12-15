@@ -1,0 +1,13 @@
+---
+import { env } from 'cloudflare:workers';
+import HomeHero from '../../../components/website/HomeHero.astro';
+import PublicLayout from '../../../layouts/PublicLayout.astro';
+import { requireAdmin } from '../../../server/auth/require-admin';
+import { getDraftHero } from '../../../server/content/repository';
+import type { AppEnv } from '../../../server/db/types';
+
+export const prerender = false;
+await requireAdmin(Astro.request, env as unknown as AppEnv);
+const { hero } = await getDraftHero((env as unknown as AppEnv).DB);
+---
+<PublicLayout title="Draft preview · Entity Technologies Ltd." description={hero.description} currentPath="/admin/preview/home" draftPreview><HomeHero content={hero} /></PublicLayout>

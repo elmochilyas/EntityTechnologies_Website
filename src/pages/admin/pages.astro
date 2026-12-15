@@ -1,0 +1,28 @@
+---
+import { env } from 'cloudflare:workers';
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { requireAdmin } from '../../server/auth/require-admin';
+import type { AppEnv } from '../../server/db/types';
+
+export const prerender = false;
+await requireAdmin(Astro.request, env as unknown as AppEnv);
+const pages = [
+  ['home', 'Homepage'],
+  ['access-control', 'Access Control'],
+  ['cloud-solutions', 'Cloud Solutions'],
+  ['it-infrastructure', 'IT Infrastructure'],
+  ['contact', 'Contact'],
+] as const;
+---
+<AdminLayout title="Pages"><section class="page-list"><div class="list-intro"><p class="eyebrow">Fixed-layout content</p><p>Only structured fields are editable. Layout, routes and CTA destinations remain code-owned.</p></div>{pages.map(([slug, label]) => <article><div><h2 class="font-heading">{label}</h2><p>{slug === 'home' ? 'Hero editor available' : 'Section schema registered · implementation follows'}</p></div><div class="row-actions"><a href={`/admin/pages/${slug}`}>Edit</a>{slug === 'home' && <a href="/admin/preview/home">Preview</a>}</div></article>)}</section></AdminLayout>
+<style>
+  .page-list { background: var(--color-white); border: 1px solid var(--color-border); border-radius: var(--radius-card); max-width: 900px; overflow: hidden; }
+  .list-intro { border-bottom: 1px solid var(--color-border); padding: 1.5rem; }
+  .list-intro p:last-child { color: var(--color-supporting); margin: .5rem 0 0; }
+  .page-list article { align-items: center; border-bottom: 1px solid var(--color-border); display: flex; gap: 1rem; justify-content: space-between; padding: 1.3rem 1.5rem; }
+  .page-list article:last-child { border-bottom: 0; }
+  .page-list h2 { font-size: 1.1rem; margin: 0 0 .3rem; }
+  .page-list article p { color: var(--color-supporting); font-size: .82rem; margin: 0; }
+  .row-actions { display: flex; gap: 1rem; }
+  .row-actions a { color: var(--color-blue); font-size: .85rem; font-weight: 700; }
+</style>
