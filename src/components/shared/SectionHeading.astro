@@ -1,8 +1,8 @@
 ---
-interface Props { id?: string; eyebrow?: string; heading: string; intro?: string; align?: 'left' | 'center'; }
-const { id, eyebrow, heading, intro, align = 'left' } = Astro.props;
+interface Props { id?: string; eyebrow?: string; heading: string; intro?: string; align?: 'left' | 'center'; dark?: boolean; }
+const { id, eyebrow, heading, intro, align = 'left', dark = false } = Astro.props;
 ---
-<div class={`section-heading section-heading--${align}`}>
+<div class:list={{ 'section-heading': true, [`section-heading--${align}`]: true, 'section-heading--dark': dark }}>
   {eyebrow && <p class="eyebrow">{eyebrow}</p>}
   <h2 class="font-heading" id={id}>{heading}</h2>
   {intro && <p>{intro}</p>}
@@ -10,6 +10,8 @@ const { id, eyebrow, heading, intro, align = 'left' } = Astro.props;
 <style>
   .section-heading { max-width: 42rem; }
   .section-heading--center { margin-inline: auto; text-align: center; }
+  .section-heading--dark .eyebrow { color: #8fc9ee; }
   h2 { font-size: clamp(1.9rem, 3.8vw, 3rem); letter-spacing: -.04em; line-height: 1.02; margin: .75rem 0 1rem; }
   .section-heading p:last-child { color: var(--color-supporting); line-height: 1.65; margin: 0; max-width: 38rem; }
+  .section-heading--dark p:last-child { color: #c7d0d4; }
 </style>

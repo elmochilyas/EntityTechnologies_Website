@@ -12,13 +12,15 @@ import CloudCapabilities from '../components/cloud/CloudCapabilities.astro';
 import CloudEcosystem from '../components/cloud/CloudEcosystem.astro';
 import PublicLayout from '../layouts/PublicLayout.astro';
 import { ContentError, getPublishedCloudSolutions } from '../server/content/repository';
+import { buildStructuredData } from '../server/seo';
 import type { AppEnv } from '../server/db/types';
 
 export const prerender = false;
+const appEnv = env as unknown as AppEnv;
 let cloud;
 let unavailable = false;
 try {
-  cloud = await getPublishedCloudSolutions((env as unknown as AppEnv).DB);
+  cloud = await getPublishedCloudSolutions(appEnv.DB);
 } catch (error) {
   if (!(error instanceof ContentError)) throw error;
   unavailable = true;
@@ -27,7 +29,7 @@ try {
 }
 ---
 
-{unavailable || !cloud ? <PublicLayout title="Cloud Solutions unavailable" description="Cloud Solutions content is not available." currentPath="/cloud-solutions"><section class="unavailable container"><p class="eyebrow">CLOUD SOLUTIONS</p><h1 class="font-heading">This page is temporarily unavailable.</h1><p>Published page content could not be loaded. Please return to the homepage or try again later.</p></section></PublicLayout> : <PublicLayout title={cloud.page.publishedSeo.title} description={cloud.page.publishedSeo.description} currentPath="/cloud-solutions">
+{unavailable || !cloud ? <PublicLayout title="Cloud Solutions unavailable" description="Cloud Solutions content is not available." currentPath="/cloud-solutions"><section class="unavailable container"><p class="eyebrow">CLOUD SOLUTIONS</p><h1 class="font-heading">This page is temporarily unavailable.</h1><p>Published page content could not be loaded. Please return to the homepage or try again later.</p></section></PublicLayout> : <PublicLayout seo={cloud.page.publishedSeo} title={cloud.page.publishedSeo.title} description={cloud.page.publishedSeo.description} currentPath="/cloud-solutions" structuredData={buildStructuredData({ env: appEnv, slug: 'cloud-solutions', seo: cloud.page.publishedSeo, heroDescription: cloud.content.hero.description })}>
   <ServiceHero content={cloud.content.hero} currentLabel="Cloud Solutions" primaryHref="/contact?service=cloud-solutions" secondaryHref="#capabilities" highlight="work smarter" imageAlt="Connected cloud workplace" fallbackLabel="Approved cloud workplace imagery pending" />
   <CapabilityStrip content={cloud.content.benefits} />
   <EditorialSplit id="cloud-introduction" eyebrow={cloud.content.introduction.eyebrow} heading={cloud.content.introduction.heading} paragraphs={cloud.content.introduction.paragraphs} bullets={cloud.content.introduction.bullets} image={cloud.content.introduction.image} imageAlt="Connected workplace collaboration" imageFallback="Approved workplace imagery pending" ctaLabel={cloud.content.introduction.ctaLabel} ctaHref="/contact?service=cloud-solutions" />

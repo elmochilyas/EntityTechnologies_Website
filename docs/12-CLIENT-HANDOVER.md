@@ -26,5 +26,12 @@
 - Approved copy/asset register, privacy approval, real contact and offer approval, owner walkthrough evidence.
 - Support responsibilities, monitoring, incident escalation, renewal/billing owner, data retention tasks, access removal/offboarding.
 
+## Task 06 local verification state
+
+- Local SSR metadata, canonical/OG/Twitter tags, JSON-LD, dynamic sitemap and environment-aware robots policy are implemented and browser-tested. The local sitemap/robots response is intentionally non-indexing; production must be rechecked with the approved HTTPS domain.
+- The five public routes pass the local axe/browser matrix, JavaScript-disabled content checks and responsive overflow checks at 360/390/768/1024/1440. Manual authenticated admin review remains blocked until an owner-configured Cloudflare Access identity is available.
+- Lighthouse mobile lab results, bundle/query review and known limitations are recorded in `docs/audits/task-06/`. They are not field or production metrics.
+- Staging, real Access, real Turnstile/Resend, disposable backup/restore and owner content/legal sign-off remain required before D6-GATE or production release.
+
 ## Release approval
 Owner signs off on public content, real contact/notification, access security, domain changes and budget. Developer confirms G1–G7. If missing actual contact recipient, domain approval, privacy notice or authorised admin identity, production release is blocked, but staging/local work continues. Optional unapproved stats/offers/industries can be omitted with explicit owner acknowledgement; do not block implementation on them. No false claim of completed deployment or client approval.

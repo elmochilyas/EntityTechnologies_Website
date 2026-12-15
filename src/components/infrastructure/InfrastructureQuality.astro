@@ -8,13 +8,12 @@ const { content } = Astro.props;
 ---
 
 <section class="quality section-space" aria-labelledby="quality-heading">
-  <div class="container quality-layout"><div class="quality-visual"><ResponsiveImage image={content.image} alt="Professional network infrastructure" width={900} height={720} fallbackLabel="Approved infrastructure imagery pending" /></div><div class="quality-copy"><SectionHeading id="quality-heading" eyebrow={content.eyebrow} heading={content.heading} intro={content.intro} /><div class="quality-list">{content.items.map((item, index) => <div><span>{String(index + 1).padStart(2, '0')}</span><h3 class="font-heading">{item.label}</h3><p>{item.description}</p></div>)}</div></div></div>
+  <div class="container quality-layout"><div class="quality-visual"><ResponsiveImage image={content.image} alt="Professional network infrastructure" width={900} height={720} fallbackLabel="Approved infrastructure imagery pending" /></div><div class="quality-copy"><SectionHeading id="quality-heading" eyebrow={content.eyebrow} heading={content.heading} intro={content.intro} dark /><div class="quality-list">{content.items.map((item, index) => <div><span>{String(index + 1).padStart(2, '0')}</span><h3 class="font-heading">{item.label}</h3><p>{item.description}</p></div>)}</div></div></div>
 </section>
 
 <style>
   .section-space { padding: var(--section-space) 0; }
   .quality { background: var(--color-graphite); color: var(--color-white); }
-  .quality :global(.section-heading p:last-child) { color: rgb(255 255 255 / 68%); }
   .quality-layout { align-items: center; display: grid; gap: clamp(2rem, 7vw, 7rem); grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); }
   .quality-layout > * { min-width: 0; }
   .quality-visual :global(.image-fallback) { min-height: 26rem; }
@@ -22,6 +21,6 @@ const { content } = Astro.props;
   .quality-list > div { border-top: 1px solid rgb(255 255 255 / 18%); display: grid; gap: .4rem 1rem; grid-template-columns: 2rem 1fr; padding-top: 1rem; }
   .quality-list span { color: #8fc9ee; font-size: .75rem; font-weight: 700; grid-row: span 2; }
   .quality-list h3 { font-size: 1rem; margin: 0; }
-  .quality-list p { color: rgb(255 255 255 / 68%); line-height: 1.5; margin: 0; }
+  .quality-list p { color: #c7d0d4; line-height: 1.5; margin: 0; }
   @media (max-width: 800px) { .quality-layout { grid-template-columns: 1fr; } }
 </style>

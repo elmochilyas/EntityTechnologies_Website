@@ -6,7 +6,7 @@ const { content, company } = Astro.props;
 const hasPublicDetails = Boolean(company?.publicEmail || company?.publicPhone || company?.serviceAreas?.length || company?.openingHours?.length || company?.address?.lines?.length);
 ---
 
-<aside class="direct-panel" aria-labelledby="direct-panel-heading">
+<div class="direct-panel" aria-labelledby="direct-panel-heading">
   <p class="eyebrow">{company?.displayName ?? content.directPanelEyebrow}</p><h2 class="font-heading" id="direct-panel-heading">{hasPublicDetails ? 'Speak to the team' : content.directPanelHeading}</h2><p>{hasPublicDetails ? company?.description ?? 'Share a few details and we can understand the right next conversation.' : content.directPanelDescription}</p>
   {hasPublicDetails ? <dl class="direct-details">
     {company?.publicEmail && <div><dt>Email</dt><dd><a href={`mailto:${company.publicEmail}`}>{company.publicEmail}</a></dd></div>}
@@ -15,7 +15,7 @@ const hasPublicDetails = Boolean(company?.publicEmail || company?.publicPhone ||
     {company?.openingHours?.length && <div><dt>Business hours</dt><dd>{company.openingHours.map((hour) => <span>{hour}</span>)}</dd></div>}
     {company?.address?.lines?.length && <div><dt>Address</dt><dd>{company.address.lines.map((line) => <span>{line}</span>)}</dd></div>}
   </dl> : <div class="direct-guidance"><span aria-hidden="true">+</span><p>Direct contact details will appear here after owner approval. You can still use the project form to prepare your requirements locally.</p></div>}
-</aside>
+</div>
 
 <style>
   .direct-panel { background: var(--color-graphite); color: var(--color-white); min-height: 100%; padding: clamp(1.4rem, 3vw, 2.5rem); position: relative; }

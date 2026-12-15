@@ -1,7 +1,11 @@
 ---
+import { env } from 'cloudflare:workers';
 import PublicLayout from '../layouts/PublicLayout.astro';
+import { contactSubmissionsEnabled } from '../server/config';
+import type { AppEnv } from '../server/db/types';
 
 export const prerender = false;
+const submissionsEnabled = contactSubmissionsEnabled(env as unknown as AppEnv);
 ---
 
 <PublicLayout title="Privacy policy | Entity Technologies Ltd." description="Current privacy information for the Entity Technologies Ltd. website." currentPath="/privacy-policy" indexable={false}>
@@ -16,11 +20,11 @@ export const prerender = false;
         <h2 class="font-heading">Website content</h2>
         <p>The public pages display approved content managed by Entity Technologies. Draft content is not intended to be publicly accessible.</p>
         <h2 class="font-heading">Enquiry form</h2>
-        <p>The contact form is currently an interface preview. It validates required information in your browser but does not send or store enquiry details until the approved submission service is connected.</p>
+        <p>{submissionsEnabled ? 'The contact form stores a validated enquiry after the approved submission and privacy controls succeed. Notification acceptance is tracked separately from mailbox delivery.' : 'The contact form is visible in this environment but submission is disabled until the approved privacy and provider configuration is enabled. No enquiry is stored while that gate is closed.'}</p>
         <h2 class="font-heading">Contact details</h2>
         <p>Public email, telephone, address and service-area details will only appear when they have been verified and approved for publication.</p>
         <h2 class="font-heading">Updates</h2>
-        <p>This provisional page will be reviewed when the live contact, security and retention arrangements are implemented. It is not indexed while those details remain incomplete.</p>
+        <p>This provisional page will be reviewed with the owner when the live contact, security and retention arrangements are approved. It is not indexed while those details remain incomplete.</p>
       </div>
     </div>
   </article>

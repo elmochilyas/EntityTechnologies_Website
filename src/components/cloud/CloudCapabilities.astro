@@ -29,10 +29,10 @@ const visualNodes: Record<CloudCapabilitiesContent['items'][number]['id'], strin
         {content.items.map((item, index) => <button class:list={{ 'capability-tab': true, 'is-active': index === 0 }} type="button" role="tab" aria-selected={index === 0 ? 'true' : 'false'} aria-controls={`capability-panel-${item.id}`} id={`capability-tab-${item.id}`} tabindex={index === 0 ? 0 : -1} data-capability-tab={item.id}><span>{String(index + 1).padStart(2, '0')}</span>{item.label}<Icon name="arrow-up-right" size={15} /></button>)}
       </div>
       <div class="capability-panels">
-        {content.items.map((item, index) => <article class:list={{ 'capability-panel': true, 'is-active': index === 0 }} id={`capability-panel-${item.id}`} role="tabpanel" aria-labelledby={`capability-tab-${item.id}`} data-capability-panel={item.id}>
+        {content.items.map((item, index) => <div class:list={{ 'capability-panel': true, 'is-active': index === 0 }} id={`capability-panel-${item.id}`} role="tabpanel" aria-labelledby={`capability-tab-${item.id}`} data-capability-panel={item.id}>
           <div class="capability-panel__visual" aria-hidden="true"><div class="visual-core"><Icon name={icons[item.id]} size={30} /><span>{item.label}</span></div>{visualNodes[item.id].map((node) => <span class="visual-node">{node}</span>)}<i class="visual-path visual-path--one"></i><i class="visual-path visual-path--two"></i></div>
           <div class="capability-panel__copy"><p class="eyebrow">{item.label}</p><h3 class="font-heading">{item.benefit}</h3><p>{item.description}</p><Button href={`/contact?service=cloud-solutions&capability=${item.id}`}>{item.ctaLabel}</Button></div>
-        </article>)}
+        </div>)}
       </div>
     </div>
   </div>

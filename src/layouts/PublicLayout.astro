@@ -1,30 +1,65 @@
 ---
+import { env } from 'cloudflare:workers';
 import Header from '../components/website/Header.astro';
 import Footer from '../components/website/Footer.astro';
+import { getPublishedCompanySettings } from '../server/content/repository';
+import { getMedia } from '../server/media/repository';
+import { canonicalUrl, safeJsonLd, type JsonLdDocument } from '../server/seo';
+import { readConfig } from '../server/config';
+import type { CompanySettings, SeoMetadata } from '../content/schemas/contracts';
+import type { AppEnv } from '../server/db/types';
 import '../styles/global.css';
 
-interface Props { title: string; description?: string; currentPath?: string; draftPreview?: boolean; draftReturnPath?: string; indexable?: boolean; }
-const { title, description, currentPath = '/', draftPreview = false, draftReturnPath = '/admin/pages/home', indexable = true } = Astro.props;
-if (draftPreview) Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
-if (!indexable) Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
-Astro.response.headers.set('Cache-Control', draftPreview ? 'private, no-store' : 'no-store');
+interface Props { title: string; description?: string; seo?: SeoMetadata; currentPath?: string; draftPreview?: boolean; draftReturnPath?: string; indexable?: boolean; company?: CompanySettings | null; structuredData?: JsonLdDocument; }
+const { title, description, seo, currentPath = '/', draftPreview = false, draftReturnPath = '/admin/pages/home', indexable = true, company: suppliedCompany, structuredData } = Astro.props;
+const appEnv = env as unknown as AppEnv;
+const config = readConfig(appEnv);
+const staging = config.ENVIRONMENT === 'staging';
+const effectiveIndexable = indexable && !draftPreview && !staging;
+const pageTitle = seo?.title ?? title;
+const pageDescription = seo?.description ?? description ?? '';
+const canonical = canonicalUrl(appEnv, currentPath);
+let company = suppliedCompany;
+if (company === undefined) {
+  try { company = await getPublishedCompanySettings(appEnv.DB); } catch { company = null; }
+}
+let socialImage: { url: string; width: number; height: number; mimeType: string } | null = null;
+if (effectiveIndexable && seo?.shareImageId) {
+  try {
+    const media = await getMedia(appEnv.DB, seo.shareImageId, { publicOnly: true });
+    socialImage = { url: `${canonicalUrl(appEnv, `/media/${media.id}`)}`, width: media.width, height: media.height, mimeType: media.mimeType };
+  } catch { socialImage = null; }
+}
+if (!effectiveIndexable) Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+Astro.response.headers.set('Cache-Control', draftPreview || staging ? 'private, no-store' : 'no-store');
 ---
 <!doctype html>
 <html lang="en-GB">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width" />
-    <meta name="description" content={description} />
-    {(!indexable || draftPreview) && <meta name="robots" content="noindex, nofollow" />}
-    <link rel="canonical" href={new URL(currentPath, Astro.site ?? 'http://localhost:8787')} />
-    <title>{title}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={pageDescription} />
+    <meta name="robots" content={effectiveIndexable ? 'index, follow' : 'noindex, nofollow'} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={pageDescription} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={company?.displayName ?? 'Entity Technologies Ltd.'} />
+    <meta property="og:locale" content="en_GB" />
+    <meta name="twitter:card" content={socialImage ? 'summary_large_image' : 'summary'} />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={pageDescription} />
+    {socialImage && <><meta property="og:image" content={socialImage.url} /><meta property="og:image:width" content={String(socialImage.width)} /><meta property="og:image:height" content={String(socialImage.height)} /><meta property="og:image:type" content={socialImage.mimeType} /><meta name="twitter:image" content={socialImage.url} /></>}
+    {structuredData && <script type="application/ld+json" set:html={safeJsonLd(structuredData)} />}
+    <title>{pageTitle}</title>
   </head>
   <body>
     {draftPreview && <div class="draft-banner" role="status"><span>Draft preview</span><a href={draftReturnPath}>Return to editor</a></div>}
     <a class="skip-link" href="#main-content">Skip to content</a>
     <Header currentPath={currentPath} />
     <main id="main-content"><slot /></main>
-    <Footer />
+    <Footer company={company ?? null} />
   </body>
 </html>
 <style>

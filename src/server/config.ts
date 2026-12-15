@@ -35,6 +35,7 @@ export function readConfig(env: AppEnv) {
   });
   if (!parsed.success) throw new Error('Invalid application configuration');
   if (parsed.data.ENVIRONMENT === 'production') {
+    if (new URL(parsed.data.SITE_ORIGIN).protocol !== 'https:') throw new Error('Production SITE_ORIGIN must use HTTPS');
     const required = ['ACCESS_ISSUER', 'ACCESS_AUD', 'MAIL_FROM', 'ENQUIRY_RECIPIENT', 'TURNSTILE_SECRET_KEY', 'RATE_LIMIT_SECRET'] as const;
     if (required.some((key) => !parsed.data[key])) throw new Error('Production configuration is incomplete');
   }

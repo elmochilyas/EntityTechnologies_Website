@@ -7,22 +7,21 @@ const { content } = Astro.props;
 ---
 
 <section class="commitments section-space" aria-labelledby="commitments-heading">
-  <div class="container"><SectionHeading id="commitments-heading" eyebrow={content.eyebrow} heading={content.heading} intro={content.intro} /><div class="counters">{content.counters.map((counter) => <div><strong class="font-heading">{counter.value}</strong><span>{counter.label}</span><small>{counter.description}</small></div>)}</div><div class="commitment-list">{content.commitments.map((commitment) => <div><span class="commitment-mark" aria-hidden="true">+</span><strong>{commitment.label}</strong><p>{commitment.description}</p></div>)}</div></div>
+  <div class="container"><SectionHeading id="commitments-heading" eyebrow={content.eyebrow} heading={content.heading} intro={content.intro} dark /><div class="counters">{content.counters.map((counter) => <div><strong class="font-heading">{counter.value}</strong><span>{counter.label}</span><small>{counter.description}</small></div>)}</div><div class="commitment-list">{content.commitments.map((commitment) => <div><span class="commitment-mark" aria-hidden="true">+</span><strong>{commitment.label}</strong><p>{commitment.description}</p></div>)}</div></div>
 </section>
 
 <style>
   .section-space { background: var(--color-graphite); color: var(--color-white); padding: var(--section-space) 0; }
-  .commitments :global(.section-heading p:last-child) { color: rgb(255 255 255 / 68%); }
   .counters { border-bottom: 1px solid rgb(255 255 255 / 18%); border-top: 1px solid rgb(255 255 255 / 18%); display: grid; gap: 1rem; grid-template-columns: repeat(3, 1fr); margin-top: 4rem; padding: 1.6rem 0 1.8rem; }
   .counters div { display: grid; gap: .2rem; }
   .counters strong { color: #8fc9ee; font-size: clamp(2.8rem, 6vw, 5rem); line-height: .85; }
   .counters span { font-weight: 700; }
-  .counters small { color: rgb(255 255 255 / 62%); line-height: 1.45; max-width: 16rem; }
+  .counters small { color: #c7d0d4; line-height: 1.45; max-width: 16rem; }
   .commitment-list { display: grid; gap: 1rem; grid-template-columns: repeat(5, 1fr); margin-top: 1.3rem; }
   .commitment-list > div { border-right: 1px solid rgb(255 255 255 / 15%); padding-right: 1rem; }
   .commitment-list > div:last-child { border-right: 0; }
   .commitment-mark { color: #8fc9ee; display: block; font-size: 1.2rem; margin-bottom: .8rem; }
   .commitment-list strong { display: block; font-size: .82rem; }
-  .commitment-list p { color: rgb(255 255 255 / 62%); font-size: .75rem; line-height: 1.5; margin: .4rem 0 0; }
+  .commitment-list p { color: #c7d0d4; font-size: .75rem; line-height: 1.5; margin: .4rem 0 0; }
   @media (max-width: 760px) { .counters { gap: 2rem; grid-template-columns: 1fr; margin-top: 2.5rem; } .commitment-list { grid-template-columns: repeat(2, 1fr); } .commitment-list > div:nth-child(2) { border-right: 0; } }
 </style>

@@ -9,6 +9,7 @@ import { resolveContactContext } from '../content/contact';
 import { ContentError, getPublishedContact } from '../server/content/repository';
 import type { AppEnv } from '../server/db/types';
 import { contactSubmissionsEnabled } from '../server/config';
+import { buildStructuredData } from '../server/seo';
 
 export const prerender = false;
 let contact;
@@ -26,7 +27,7 @@ const contactConfig = env as unknown as AppEnv;
 const submissionEnabled = contactSubmissionsEnabled(contactConfig);
 ---
 
-{unavailable || !contact ? <PublicLayout title="Contact unavailable" description="Contact content is not available." currentPath="/contact"><section class="unavailable container"><p class="eyebrow">CONTACT</p><h1 class="font-heading">This page is temporarily unavailable.</h1><p>Published page content could not be loaded. Please return to the homepage or try again later.</p></section></PublicLayout> : <PublicLayout title={contact.page.publishedSeo.title} description={contact.page.publishedSeo.description} currentPath="/contact">
+{unavailable || !contact ? <PublicLayout title="Contact unavailable" description="Contact content is not available." currentPath="/contact"><section class="unavailable container"><p class="eyebrow">CONTACT</p><h1 class="font-heading">This page is temporarily unavailable.</h1><p>Published page content could not be loaded. Please return to the homepage or try again later.</p></section></PublicLayout> : <PublicLayout seo={contact.page.publishedSeo} title={contact.page.publishedSeo.title} description={contact.page.publishedSeo.description} currentPath="/contact" company={contact.company} structuredData={buildStructuredData({ env: env as unknown as AppEnv, slug: 'contact', seo: contact.page.publishedSeo, heroDescription: contact.content.hero.description, company: contact.company })}>
   <section class="contact-hero engineering-grid" aria-labelledby="contact-hero-heading"><div class="container"><nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li aria-current="page">Contact</li></ol></nav><div class="contact-hero__inner"><div><p class="eyebrow">{contact.content.hero.eyebrow}</p><h1 class="font-heading" id="contact-hero-heading">{contact.content.hero.heading.split('something better')[0]}<span>something better</span>{contact.content.hero.heading.split('something better')[1]}</h1><p>{contact.content.hero.description}</p><a class="text-link" href="#enquiry">Tell us about your project <span aria-hidden="true">↘</span></a></div><div class="contact-hero__geometry" aria-hidden="true"><i></i><i></i><i></i></div></div></div></section>
   <EnquiryForm content={contact.content.enquiry} services={context.services} type={context.type} offer={context.offer} notice={context.notice} company={contact.company} submissionEnabled={submissionEnabled} turnstileSiteKey={contactConfig.TURNSTILE_SITE_KEY ?? ''} />
   <Timeline content={contact.content.next} id="next" />

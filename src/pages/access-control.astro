@@ -14,13 +14,15 @@ import SectionHeading from '../components/shared/SectionHeading.astro';
 import Timeline from '../components/shared/Timeline.astro';
 import PublicLayout from '../layouts/PublicLayout.astro';
 import { ContentError, getPublishedAccessControl } from '../server/content/repository';
+import { buildStructuredData } from '../server/seo';
 import type { AppEnv } from '../server/db/types';
 
 export const prerender = false;
+const appEnv = env as unknown as AppEnv;
 let access;
 let unavailable = false;
 try {
-  access = await getPublishedAccessControl((env as unknown as AppEnv).DB);
+  access = await getPublishedAccessControl(appEnv.DB);
 } catch (error) {
   if (error instanceof ContentError) unavailable = true;
   else throw error;
@@ -34,7 +36,7 @@ try {
     <section class="unavailable container"><p class="eyebrow">Temporarily unavailable</p><h1 class="font-heading">We’re preparing the access control page.</h1><p>The content service is temporarily unavailable. Please try again shortly.</p></section>
   </PublicLayout>
 ) : access ? (
-  <PublicLayout title={access.page.publishedSeo.title} description={access.page.publishedSeo.description} currentPath="/access-control">
+  <PublicLayout seo={access.page.publishedSeo} title={access.page.publishedSeo.title} description={access.page.publishedSeo.description} currentPath="/access-control" structuredData={buildStructuredData({ env: appEnv, slug: 'access-control', seo: access.page.publishedSeo, heroDescription: access.content.hero.description })}>
     <section class="access-hero engineering-grid" aria-labelledby="access-hero-heading">
       <div class="container"><nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li aria-current="page">Access Control</li></ol></nav><div class="access-hero__grid"><div><p class="eyebrow">{access.content.hero.eyebrow}</p><h1 class="font-heading" id="access-hero-heading">{access.content.hero.heading}</h1><p class="access-hero__description">{access.content.hero.description}</p><div class="hero-actions"><Button href="/contact?service=access-control">{access.content.hero.primaryCtaLabel}</Button><Button href="#solutions" variant="secondary">{access.content.hero.secondaryCtaLabel}</Button></div></div><div class="access-hero__visual"><ResponsiveImage image={access.content.hero.image} alt="Commercial entrance access control" width={900} height={720} fallbackLabel="Approved entrance imagery pending" /><span class="annotation annotation--top">Reader / entrance</span><span class="annotation annotation--bottom">Conceptual visual</span></div></div></div>
     </section>

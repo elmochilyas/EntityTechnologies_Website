@@ -11,13 +11,15 @@ import Timeline from '../components/shared/Timeline.astro';
 import HomeHero from '../components/website/HomeHero.astro';
 import PublicLayout from '../layouts/PublicLayout.astro';
 import { ContentError, getPublishedHome } from '../server/content/repository';
+import { buildStructuredData } from '../server/seo';
 import type { AppEnv } from '../server/db/types';
 
 export const prerender = false;
+const appEnv = env as unknown as AppEnv;
 let home;
 let unavailable = false;
 try {
-  home = await getPublishedHome((env as unknown as AppEnv).DB);
+  home = await getPublishedHome(appEnv.DB);
 } catch (error) {
   if (error instanceof ContentError) unavailable = true;
   else throw error;
@@ -31,7 +33,7 @@ try {
     <section class="unavailable container"><p class="eyebrow">Temporarily unavailable</p><h1 class="font-heading">We’re preparing the published website.</h1><p>The content service is temporarily unavailable. Please try again shortly.</p></section>
   </PublicLayout>
 ) : home ? (
-  <PublicLayout title={home.page.publishedSeo.title} description={home.page.publishedSeo.description} currentPath="/">
+  <PublicLayout seo={home.page.publishedSeo} title={home.page.publishedSeo.title} description={home.page.publishedSeo.description} currentPath="/" structuredData={buildStructuredData({ env: appEnv, slug: 'home', seo: home.page.publishedSeo, heroDescription: home.content.hero.description })}>
     <HomeHero content={home.content.hero} />
     <CapabilityStrip content={home.content.capabilities} />
     <EditorialSplit id="about" eyebrow={home.content.about.eyebrow} heading={home.content.about.heading} paragraphs={home.content.about.paragraphs} attributes={home.content.about.attributes} image={home.content.about.image} imageAlt="Professional technology installation" imageFallback="Approved installation imagery pending" ctaLabel={home.content.about.ctaLabel} ctaHref="/#approach" />
