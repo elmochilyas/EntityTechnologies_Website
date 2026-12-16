@@ -23,7 +23,7 @@ export default defineConfig((ctx) => {
             CONTACT_PRIVACY_APPROVED: bindings.text('false'),
             ANALYTICS_ENABLED: bindings.text('false'),
             GA_MEASUREMENT_ID: bindings.text(''),
-            TURNSTILE_SITE_KEY: bindings.text(''),
+            TURNSTILE_SITE_KEY: bindings.text('0x4AAAAAAGyXcd-XNL6G3LLl'),
           }
         : {
             DB: bindings.d1({ name: 'entity-local', id: '11111111-1111-4111-8111-111111111111' }),
