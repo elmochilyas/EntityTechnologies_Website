@@ -2,6 +2,8 @@
 
 One Worker application per environment (staging and production are independent environments, not a split public/admin architecture). Use client-owned Cloudflare, domain/DNS, Resend and GitHub accounts or explicitly delegated access. Never request raw secrets in chat or commit them. Use least-privilege deployment token, secret storage, approved production changes. The actual account, resource IDs and domain are not yet provided.
 
+Task 08 inventory status is maintained in [`docs/INFRASTRUCTURE.md`](INFRASTRUCTURE.md). At the current checkpoint, only local resources and GitHub CI are verified: Cloudflare CLI is unauthenticated, no hosted staging or production URL exists, and no provider, DNS, billing or real-data change has been made. The configurable GA4 adapter is disabled unless production configuration, explicit enablement, a valid Entity measurement ID and user consent are all present.
+
 ## Day 1: local bootstrap
 Inspect folder/git status; use official current Astro Cloudflare starter in temporary directory if root non-empty, merge generated files safely into root without overwriting handoff. Example official initializer `npm create cloudflare@latest -- --framework=astro` (check current CLI prompts). Add Tailwind build integration, optional React, Zod, Lucide, test tooling; commit package lock. Verify Node and adapter peer deps. Current adapter docs list Astro 6+ bindings import `env` from `cloudflare:workers`. Generate Worker types (`npx wrangler types`); do not copy stale config/main path. Verify `npm run dev` and `npm run preview` execute in compatible workerd runtime, not a false Node-only test. Configure `DB`, `MEDIA`; local `.dev.vars` ignored; test harness no production auth bypass.
 

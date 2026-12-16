@@ -14,7 +14,7 @@ const { content } = Astro.props;
     <div class="hero-rule"></div>
     <div class="hero-footer">
       <p>{content.description}</p>
-      <div class="hero-actions"><Button href="/contact">{content.primaryCtaLabel}</Button><Button href="/#services" variant="secondary">{content.secondaryCtaLabel}</Button></div>
+      <div class="hero-actions"><Button href="/contact" analyticsEvent="contact_cta_click" analyticsLabel="home-hero">{content.primaryCtaLabel}</Button><Button href="/#services" variant="secondary" analyticsEvent="service_discovery_link_click" analyticsLabel="home-hero-services">{content.secondaryCtaLabel}</Button></div>
     </div>
   </div>
 </section>

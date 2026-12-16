@@ -15,6 +15,8 @@ const configSchema = z.object({
   RATE_LIMIT_SECRET: z.string().optional(),
   CONTACT_SUBMISSIONS_ENABLED: z.string().optional(),
   CONTACT_PRIVACY_APPROVED: z.string().optional(),
+  ANALYTICS_ENABLED: z.string().optional(),
+  GA_MEASUREMENT_ID: z.string().optional(),
 });
 
 export function readConfig(env: AppEnv) {
@@ -32,6 +34,8 @@ export function readConfig(env: AppEnv) {
     RATE_LIMIT_SECRET: env.RATE_LIMIT_SECRET,
     CONTACT_SUBMISSIONS_ENABLED: env.CONTACT_SUBMISSIONS_ENABLED,
     CONTACT_PRIVACY_APPROVED: env.CONTACT_PRIVACY_APPROVED,
+    ANALYTICS_ENABLED: env.ANALYTICS_ENABLED,
+    GA_MEASUREMENT_ID: env.GA_MEASUREMENT_ID,
   });
   if (!parsed.success) throw new Error('Invalid application configuration');
   if (parsed.data.ENVIRONMENT === 'production') {
@@ -40,6 +44,16 @@ export function readConfig(env: AppEnv) {
     if (required.some((key) => !parsed.data[key])) throw new Error('Production configuration is incomplete');
   }
   return parsed.data;
+}
+
+export function analyticsConfig(env: AppEnv) {
+  const config = readConfig(env);
+  const measurementId = config.GA_MEASUREMENT_ID?.trim() ?? '';
+  const validMeasurementId = /^G-[A-Z0-9]+$/i.test(measurementId);
+  return {
+    enabled: config.ENVIRONMENT === 'production' && config.ANALYTICS_ENABLED === 'true' && validMeasurementId,
+    measurementId: validMeasurementId ? measurementId : null,
+  };
 }
 
 export function contactSubmissionsEnabled(env: AppEnv) {

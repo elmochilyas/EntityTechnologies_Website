@@ -15,7 +15,7 @@ const { currentPath = '/' } = Astro.props;
       {navigation.map((item) => <a class:list={{ active: currentPath === item.href }} href={item.href} aria-current={currentPath === item.href ? 'page' : undefined}>{item.label}</a>)}
     </nav>
     <div class="header-actions">
-      <Button href="/contact" icon={true}>Get in touch</Button>
+      <Button href="/contact" icon={true} analyticsEvent="contact_cta_click" analyticsLabel="header">Get in touch</Button>
       <button class="menu-button" type="button" aria-expanded="false" aria-controls="mobile-navigation" aria-label="Open navigation menu" data-menu-button>
         <span data-menu-icon><Icon name="menu" /></span>
       </button>
@@ -23,7 +23,7 @@ const { currentPath = '/' } = Astro.props;
   </div>
   <nav class="mobile-nav" id="mobile-navigation" aria-label="Mobile navigation" data-mobile-navigation hidden>
     {navigation.map((item) => <a class:list={{ active: currentPath === item.href }} href={item.href} aria-current={currentPath === item.href ? 'page' : undefined}>{item.label}</a>)}
-    <a class="mobile-contact" href="/contact">Get in touch <Icon name="arrow-up-right" size={16} /></a>
+    <a class="mobile-contact" href="/contact" data-analytics-event="contact_cta_click" data-analytics-label="mobile-navigation">Get in touch <Icon name="arrow-up-right" size={16} /></a>
   </nav>
 </header>
 

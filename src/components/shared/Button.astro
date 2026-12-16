@@ -7,15 +7,18 @@ interface Props {
   type?: 'button' | 'submit';
   class?: string;
   icon?: boolean;
+  analyticsEvent?: string;
+  analyticsLabel?: string;
 }
-const { href, variant = 'primary', type = 'button', class: className = '', icon = true } = Astro.props;
+const { href, variant = 'primary', type = 'button', class: className = '', icon = true, analyticsEvent, analyticsLabel } = Astro.props;
 const classes = `button button--${variant} ${className}`;
+const analytics = analyticsEvent ? { 'data-analytics-event': analyticsEvent, 'data-analytics-label': analyticsLabel } : {};
 ---
 
 {href ? (
-  <a class={classes} href={href}><span><slot /></span>{icon && <Icon name="arrow-up-right" size={17} />}</a>
+  <a class={classes} href={href} {...analytics}><span><slot /></span>{icon && <Icon name="arrow-up-right" size={17} />}</a>
 ) : (
-  <button class={classes} type={type}><span><slot /></span>{icon && <Icon name="arrow-up-right" size={17} />}</button>
+  <button class={classes} type={type} {...analytics}><span><slot /></span>{icon && <Icon name="arrow-up-right" size={17} />}</button>
 )}
 
 <style>

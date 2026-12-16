@@ -2,7 +2,7 @@
 
 **Planning baseline:** 15 December 2026 · **Target:** seven working calendar days from kickoff (15–21 December if starting today).
 
-Day 1 foundation and the CMS vertical slice, the complete five-page public site, the Day 5 media/contact/enquiry/security slice, the Day 6 SEO/QA/performance slice and Stage 07A release preparation are implemented in this repository. The current release candidate is `177f902`; GitHub is synchronised and exact-SHA CI run `49644633590` passed. Live collection remains behind the server-side staging/production privacy and provider configuration gate, and staging, production deployment and authenticated browser evidence remain owner-dependent. See `TASKS.md` for evidence and blockers.
+Day 1 foundation and the CMS vertical slice, the complete five-page public site, the Day 5 media/contact/enquiry/security slice, the Day 6 SEO/QA/performance slice and Stage 07A release preparation are implemented in this repository. The Task 08 working baseline is `a02a77a`; GitHub is synchronised and exact-SHA CI run `49647595401` passed. Live collection remains behind the server-side staging/production privacy and provider configuration gate, and staging, production deployment and authenticated browser evidence remain owner-dependent. See `TASKS.md` and [`docs/INFRASTRUCTURE.md`](docs/INFRASTRUCTURE.md) for evidence and blockers.
 
 ## Start here
 
@@ -37,6 +37,7 @@ The current Cloudflare adapter uses `cloudflare.config.ts` and the `cf` CLI. `np
 | `docs/10-DEPLOYMENT.md` | Local, staging, production, rollback and ownership |
 | `docs/11-DESIGN-HANDOFF.md` | Source inventory, defects, visual baseline, asset process |
 | `docs/12-CLIENT-HANDOVER.md` | Owner inputs, operations and approval checklist |
+| `docs/INFRASTRUCTURE.md` | Task 08 non-secret resource inventory, integration tracker and owner actions |
 | `docs/ASSET-IMPLEMENTATION-INVENTORY.md` | Day 2 local asset, font and pending-owner inventory |
 | `docs/DECISIONS.md` | Locked decisions, assumptions and decision log |
 | `docs/REFERENCES.md` | Official technical references |

@@ -37,6 +37,12 @@
 
 This is the single consolidated checklist for the remaining release dependencies. It records the owner action, affected gate and current evidence without putting credentials or unverified business facts in the repository.
 
+## Task 08 infrastructure checkpoint
+
+The full non-secret resource and integration inventory is [`docs/INFRASTRUCTURE.md`](INFRASTRUCTURE.md). The current status is **local application and GitHub CI verified; hosted infrastructure configuration pending**. The existing `ilyas` browser profile was inspected through normal interfaces. Cloudflare and Resend require login, the visible Google Analytics/Search Console properties are unrelated KARTI properties, and no domain was guessed. No DNS, billing, provider, production, analytics collection or public-launch action was taken.
+
+The repository now contains a disabled-by-default GA4 consent adapter. It cannot load on local, staging, admin or preview pages; production requires `ANALYTICS_ENABLED=true`, a valid approved `GA_MEASUREMENT_ID` and visitor acceptance. This is implementation readiness, not privacy approval or evidence of an Entity Analytics property.
+
 | Item | Status | Responsible owner | Required action | Gate impact |
 |---|---|---|---|---|
 | Exact release candidate | Ready and CI-verified | Engineering | Use `177f902`; exact-SHA CI run `49644633590` passed. Do not deploy an uncommitted tree. | D6-GATE / D7-01 |
@@ -89,4 +95,4 @@ The same mobile-only text-zoom test is declared once and intentionally skipped i
 | GitHub / CI | Synchronised and exact-SHA CI verified | Remote `main` contains the CI-verified release candidate `177f902` plus documentation-only handover commits; run `49644633590` passed for the candidate and run `49645783715` passed for the documentation tip `50dc1b6`. Workflow is `.github/workflows/ci.yml` and contains no deployment step. | GitHub is complete for Stage 07A. Cloudflare staging/production, provider and owner-approval gates remain separate and pending. |
 
 ## Release approval
-Current release decision: **GitHub synchronised; exact-SHA CI verified; staging configuration pending.** Owner signs off on public content, real contact/notification, access security, domain changes and budget. Developer confirms G1–G7. If missing actual contact recipient, domain approval, privacy notice or authorised admin identity, production release is blocked, but staging/local work continues. Optional unapproved stats/offers/industries can be omitted with explicit owner acknowledgement; do not block implementation on them. No false claim of completed staging deployment or client approval.
+Current release decision: **GitHub synchronised; exact-SHA CI verified; hosted infrastructure configuration pending.** Owner signs off on public content, real contact/notification, access security, domain changes, analytics/privacy and budget. Developer confirms G1–G7 and INF-GATE. If missing actual contact recipient, domain approval, privacy notice or authorised admin identity, production release is blocked, but staging/local work continues. Optional unapproved stats/offers/industries can be omitted with explicit owner acknowledgement; do not block implementation on them. No false claim of completed staging deployment, analytics activation or client approval.

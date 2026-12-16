@@ -58,6 +58,28 @@ Status conventions: `[ ]` not done; `[x]` done only with evidence in log. Add `I
 - [ ] D7-05 P0 Client walkthrough (edit text/photo/offer, preview/publish, enquiry/status/retry), operational runbook, resource ownership, backup/retention/support, final approvals and known limitations. (12) **BLOCKED: the operational guide is prepared, but no production URLs/resource IDs, live walkthrough or owner acceptance exists.**
 - [ ] D7-GATE P0 G1–G7 evidence and owner approval; mark actual release status. If blocked, leave staging ready and list exact blockers. No fake completion. **BLOCKED: the accurate final status is “GitHub synchronised; exact-SHA CI verified; staging configuration pending.” D4-GATE, D6-04, D6-05 and D6-GATE remain open; do not claim staging or production release.**
 
+## Task 08 — Infrastructure and external integrations (16 Dec)
+
+Technical deployment remains separate from visual approval and public launch. The existing `ilyas` browser profile was inspected through normal provider interfaces; no credentials, cookies, passwords or tokens were copied. Cloudflare CLI authentication is unavailable, Cloudflare/Resend are at login pages, and the visible Google properties belong to unrelated KARTI context. See [`docs/INFRASTRUCTURE.md`](docs/INFRASTRUCTURE.md) for the non-secret inventory and owner actions.
+
+- [ ] INF-01 Account and resource inventory — **PARTIAL:** local bindings, GitHub repository and CI are identified; Cloudflare, Resend, domain and Entity Google identities remain unverified. Evidence: `docs/INFRASTRUCTURE.md`; next: authenticate intended accounts and confirm ownership.
+- [ ] INF-02 Cloudflare staging environment — **BLOCKED:** no owner-confirmed staging Worker/D1/R2 resources or hostname; no duplicate resources created. Next: confirm account, plan/quota and staging names.
+- [ ] INF-03 D1 database and migrations — **PARTIAL:** local `entity-local` applies migrations `0001_initial.sql`, `0002_cms.sql`, `0003_task05.sql`; no remote D1 identity or migration was touched. Next: apply the ordered migrations to approved staging only.
+- [ ] INF-04 Private R2 storage — **PARTIAL:** local controlled media routes and immutable keys are present; no remote bucket identity verified. Next: create/reuse approved private staging R2 and exercise publication controls.
+- [ ] INF-05 Cloudflare Access — **BLOCKED:** application JWT verification remains fail-closed, but no live issuer/audience/policy/approved administrator was available. Next: configure whole-site staging protection and distinct admin authorisation.
+- [ ] INF-06 Protected staging deployment — **BLOCKED:** no hosted staging URL or Worker version; no deployment attempted. Next: deploy the exact CI-verified SHA after INF-02–05.
+- [ ] INF-07 Administrator and CMS acceptance — **BLOCKED:** local negative checks pass, but real Access sign-in and reversible CMS/media/offer acceptance have not run. Next: complete authenticated staging walkthrough.
+- [ ] INF-08 Client domain configuration — **BLOCKED:** exact domain, registrar, DNS zone and current mail records are unverified; no DNS or nameserver change attempted. Next: owner confirms domain and separately approves any connection/cutover.
+- [ ] INF-09 Turnstile integration — **PARTIAL:** existing server-side contract and local-disabled gate are present; no live widget/hostnames/secret verified. Next: configure separate approved staging credentials and run synthetic verification.
+- [ ] INF-10 Resend integration and inbox receipt — **BLOCKED:** account, verified sender, recipient, plan and test mailbox unavailable; no email sent. Next: owner supplies approved provider configuration and synthetic receipt target.
+- [ ] INF-11 Google Analytics 4 — **PARTIAL:** code is configurable and disabled by default; production + explicit enablement + valid Entity measurement ID + consent are required. Unrelated KARTI property was not reused. Next: verify Entity property and privacy approval.
+- [ ] INF-12 Google Search Console — **BLOCKED:** only unrelated `karti.pro` property was visible; no sitemap submitted. Next: verify Entity production property after host approval.
+- [ ] INF-13 Production infrastructure — **BLOCKED:** no production Worker/D1/R2/Access/domain/backup identity exists in the available scope. Next: create only after staging acceptance and owner approvals.
+- [ ] INF-14 Protected production-candidate deployment — **BLOCKED:** no production candidate URL/version. Next: deploy accepted SHA with protection/noindex/no analytics/no real collection after INF-13.
+- [ ] INF-15 Deployment workflow and monitoring — **PARTIAL:** exact-SHA GitHub CI and local Worker observability configuration are present; no provider-authenticated deployment workflow or hosted telemetry was verified. Next: enable manual exact-SHA deployment after provider identity is confirmed.
+- [ ] INF-16 Backup and restoration — **BLOCKED:** local migration/seed reproducibility is not a remote backup; no disposable remote recovery exercise ran. Next: exercise approved staging/disposable D1/R2 recovery without overwriting production.
+- [ ] INF-GATE Technical infrastructure acceptance — **BLOCKED:** GitHub/CI and local checks are verified; hosted infrastructure, authenticated CMS, provider, backup and owner evidence are absent. Keep D4-GATE, D6-GATE and D7-GATE open.
+
 ## Deferred P1 (after stable launch)
 - [ ] P1-01 Custom isometric access diagram, cloud illustrations, detailed interactive workplace floor plan (US18).
 - [ ] P1-02 Global visual refinement and advanced animation based on actual browser screenshots.

@@ -20,7 +20,7 @@ const offerHref = (offer: PublishedOffer) => `/contact?service=${encodeURICompon
         {offers.map((offer, index) => (
           <article class:list={{ 'offer-card': true, 'offer-card--featured': index === 0 && offers.length >= 3 }}>
             <ResponsiveImage image={offer.content.image} alt={offer.content.name} width={900} height={620} fallbackLabel="Approved offer imagery pending" />
-            <div class="offer-card__body"><p class="eyebrow">{offer.content.category.replaceAll('-', ' ')}</p><h3 class="font-heading">{offer.content.headline}</h3>{offer.content.priceText && <p class="offer-price">{offer.content.priceText}</p>}<p>{offer.content.summary}</p><ul>{offer.content.inclusions.slice(0, 4).map((item) => <li>{item}</li>)}</ul><a class="text-link" href={offerHref(offer)}>{offer.content.ctaLabel}<span aria-hidden="true">↗</span></a></div>
+            <div class="offer-card__body"><p class="eyebrow">{offer.content.category.replaceAll('-', ' ')}</p><h3 class="font-heading">{offer.content.headline}</h3>{offer.content.priceText && <p class="offer-price">{offer.content.priceText}</p>}<p>{offer.content.summary}</p><ul>{offer.content.inclusions.slice(0, 4).map((item) => <li>{item}</li>)}</ul><a class="text-link" href={offerHref(offer)} data-analytics-event="offer_enquiry_click" data-analytics-label={offer.slug}>{offer.content.ctaLabel}<span aria-hidden="true">↗</span></a></div>
           </article>
         ))}
       </div>

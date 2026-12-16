@@ -6,14 +6,17 @@ import { getPublishedCompanySettings } from '../server/content/repository';
 import { getMedia } from '../server/media/repository';
 import { canonicalUrl, safeJsonLd, type JsonLdDocument } from '../server/seo';
 import { readConfig } from '../server/config';
+import { analyticsConfig } from '../server/config';
 import type { CompanySettings, SeoMetadata } from '../content/schemas/contracts';
 import type { AppEnv } from '../server/db/types';
+import AnalyticsConsent from '../components/website/AnalyticsConsent.astro';
 import '../styles/global.css';
 
 interface Props { title: string; description?: string; seo?: SeoMetadata; currentPath?: string; draftPreview?: boolean; draftReturnPath?: string; indexable?: boolean; company?: CompanySettings | null; structuredData?: JsonLdDocument; }
 const { title, description, seo, currentPath = '/', draftPreview = false, draftReturnPath = '/admin/pages/home', indexable = true, company: suppliedCompany, structuredData } = Astro.props;
 const appEnv = env as unknown as AppEnv;
 const config = readConfig(appEnv);
+const analytics = analyticsConfig(appEnv);
 const staging = config.ENVIRONMENT === 'staging';
 const effectiveIndexable = indexable && !draftPreview && !staging;
 const pageTitle = seo?.title ?? title;
@@ -60,6 +63,7 @@ Astro.response.headers.set('Cache-Control', draftPreview || staging ? 'private, 
     <Header currentPath={currentPath} />
     <main id="main-content"><slot /></main>
     <Footer company={company ?? null} />
+    <AnalyticsConsent enabled={analytics.enabled && !draftPreview} measurementId={analytics.measurementId} />
   </body>
 </html>
 <style>

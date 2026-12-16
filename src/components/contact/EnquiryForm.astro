@@ -139,6 +139,7 @@ const offerCategory = offer?.category satisfies OfferCategory | undefined;
         if (!response.ok || !result.ok) { Object.entries(result.error?.fields ?? {}).forEach(([name, message]) => setError(name, message)); throw new Error(result.error?.message ?? 'The enquiry could not be submitted.'); }
         announce('Thank you for getting in touch. Your enquiry has been received. Our team will review your requirements and contact you using the details you provided.');
         if (result.data?.reference && status) status.textContent = `Thank you for getting in touch. Your enquiry has been received. Reference: ${result.data.reference}`;
+        window.dispatchEvent(new CustomEvent('entity:enquiry-success'));
         resetTurnstile(); if (key && typeof crypto !== 'undefined' && 'randomUUID' in crypto) key.value = crypto.randomUUID();
       } catch (error) { announce(error instanceof Error ? error.message : 'The enquiry could not be submitted. Please try again.'); if (responseMessageIsTurnstile(error)) resetTurnstile(); }
       finally { busy = false; submitButton.disabled = false; }

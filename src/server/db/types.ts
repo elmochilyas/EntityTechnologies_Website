@@ -17,6 +17,8 @@ export interface AppEnv {
   RATE_LIMIT_SECRET?: string;
   CONTACT_SUBMISSIONS_ENABLED?: string;
   CONTACT_PRIVACY_APPROVED?: string;
+  ANALYTICS_ENABLED?: string;
+  GA_MEASUREMENT_ID?: string;
 }
 
 export interface StoredPage {
