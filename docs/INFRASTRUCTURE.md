@@ -19,7 +19,7 @@ This is the non-secret infrastructure record for Entity Technologies. The person
 | Cloudflare MCP connection | The connected Cloudflare MCP session is scoped to the unrelated Peri Peri Grill account and cannot access the authorised personal staging account | A read-only Turnstile list returned the session-account restriction; the authenticated local CLI remains the verified path for account `92044a4372d323b58bc6578e6a308c0e` |
 | Google Analytics / Search Console | The authenticated browser context exposed unrelated Peri Peri Grill properties only; no Entity property was created or reused | Analytics showed measurement ID `G-XJ5SS9K3BR`; Search Console showed `periperi.ma`; both were left untouched and no data collection or sitemap submission occurred |
 | Resend | Registration, domain verification, team invitation and pricing workflows were inspected without creating an account, entering an identity, verifying a domain or selecting a plan | Official signup, domain, team and pricing pages; no email, API key, invitation or billing change was made |
-| GitHub / CI | Task 08 configuration commit `d9eb3addacac3a420155b5260588c0c9cbd43ef3` passed exact-SHA Actions run `49766818226`; the subsequent documentation-only tracker refresh is separately CI-gated | `.github/workflows/ci.yml` and exact-SHA GitHub Actions runs |
+| GitHub / CI | Provider-onboarding configuration commit `3e336bc18223c8cbb72cdfa974b1215826950a56` passed exact-SHA Actions run `49770241913` | `.github/workflows/ci.yml`; all workflow steps passed, including isolated D1, Worker smoke and E2E |
 
 ## Account ownership inventory
 
