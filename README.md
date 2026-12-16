@@ -2,7 +2,7 @@
 
 **Planning baseline:** 15 December 2026 · **Target:** seven working calendar days from kickoff (15–21 December if starting today).
 
-Day 1 foundation and the CMS vertical slice, the complete five-page public site, the Day 5 media/contact/enquiry/security slice, the Day 6 SEO/QA/performance slice and Stage 07A release preparation are implemented in this repository. Task 08 started from the synchronised baseline `a02a77a` (exact-SHA CI run `49647595401` passed); the local Task 08 implementation is committed as `f9f9b10` with evidence log `9a44c5e` and needs a fresh CI run after synchronisation. Live collection remains behind the server-side staging/production privacy and provider configuration gate, and staging, production deployment and authenticated browser evidence remain owner-dependent. See `TASKS.md` and [`docs/INFRASTRUCTURE.md`](docs/INFRASTRUCTURE.md) for evidence and blockers.
+Day 1 foundation and the CMS vertical slice, the complete five-page public site, the Day 5 media/contact/enquiry/security slice, the Day 6 SEO/QA/performance slice and Stage 07A release preparation are implemented in this repository. Task 08 implementation is synchronized at code tip `50a372b`; exact-SHA GitHub Actions run `49692128303` passed. Live collection remains behind the server-side staging/production privacy and provider configuration gate, and staging, production deployment and authenticated browser evidence remain owner-dependent. See `TASKS.md` and [`docs/INFRASTRUCTURE.md`](docs/INFRASTRUCTURE.md) for evidence and blockers.
 
 ## Start here
 

@@ -39,7 +39,7 @@ This is the single consolidated checklist for the remaining release dependencies
 
 ## Task 08 infrastructure checkpoint
 
-The full non-secret resource and integration inventory is [`docs/INFRASTRUCTURE.md`](INFRASTRUCTURE.md). The current status is **local application and GitHub CI verified; hosted infrastructure configuration pending**. The existing `ilyas` browser profile was inspected through normal interfaces. Cloudflare and Resend require login, the visible Google Analytics/Search Console properties are unrelated KARTI properties, and no domain was guessed. No DNS, billing, provider, production, analytics collection or public-launch action was taken.
+The full non-secret resource and integration inventory is [`docs/INFRASTRUCTURE.md`](INFRASTRUCTURE.md). The current status is **application and GitHub CI verified; hosted infrastructure configuration pending**. Synchronized code tip `50a372b` passed exact-SHA Actions run `49692128303`. The existing `ilyas` browser profile was inspected through normal interfaces. Cloudflare and Resend require login, the visible Google Analytics/Search Console properties are unrelated KARTI properties, and no domain was guessed. No DNS, billing, provider, production, analytics collection or public-launch action was taken.
 
 The repository now contains a disabled-by-default GA4 consent adapter. It cannot load on local, staging, admin or preview pages; production requires `ANALYTICS_ENABLED=true`, a valid approved `GA_MEASUREMENT_ID` and visitor acceptance. This is implementation readiness, not privacy approval or evidence of an Entity Analytics property.
 
