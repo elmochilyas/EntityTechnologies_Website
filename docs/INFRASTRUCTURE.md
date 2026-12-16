@@ -15,7 +15,7 @@ This is the non-secret infrastructure record for Entity Technologies. The person
 | R2 | R2 is not activated for the personal account; the Dashboard reached secure billing checkout and required a payment method plus overage authorisation | `cf r2 buckets list` returned `[10042]`; no card, agreement or activation was submitted |
 | Zero Trust / Access | A Zero Trust organisation, whole-host application and owner-only reusable policy now exist, but the Free plan checkout is not activated; the Dashboard requires billing details and overage authorisation | `cf zero-trust organization get`, `cf zero-trust access applications list`, and `cf accounts subscriptions get`; no card, agreement or activation was submitted |
 | DNS | No Entity domain was present in the accessible zones; no zone or record was changed | Owner-provided zone inventory and read-only checks |
-| GitHub / CI | `main` contains exact SHA `55ee68e4ceaf82836122ee1dd2483d85fcef344d`; run `49759917451` passed all workflow steps | `.github/workflows/ci.yml` and exact-SHA GitHub Actions run |
+| GitHub / CI | Task 08 configuration commit `d9eb3addacac3a420155b5260588c0c9cbd43ef3` passed exact-SHA Actions run `49766818226`; the subsequent documentation-only tracker refresh is separately CI-gated | `.github/workflows/ci.yml` and exact-SHA GitHub Actions runs |
 
 ## Account ownership inventory
 
