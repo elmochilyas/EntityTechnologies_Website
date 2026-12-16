@@ -1,7 +1,7 @@
 # Architecture
 
 ## Stack (locked unless evidenced blocker)
-Astro + TypeScript strict + Tailwind via build integration, React only for interactive islands when vanilla JS/HTML is insufficient, Lucide icons, Cloudflare Workers single full-stack deployment, D1 SQLite-compatible SQL, R2 private bucket, Cloudflare Access path protection and verified JWT, Resend REST API (or compatible SDK), Turnstile, Zod, npm, Vitest and Playwright. No ORM required; prepared statements and small repository modules. Use native Fetch APIs and Web Crypto. No Node-only runtime dependencies unless adapter compatibility is verified. Use current stable supported Node LTS locally and CI, pin `.nvmrc`/engines and lock versions on Day 1. Prefer official Astro Cloudflare starter; verify adapter runtime version, bindings and emitted Wrangler config. Astro 6+ uses `env` from `cloudflare:workers`; do not reuse legacy `locals.runtime.env` examples blindly. Avoid Astro sessions; if starter auto-provisions KV or Images, check adapter documentation and disable unused bindings where supported, do not add business dependencies on them. Use public SSR for editable pages; legal static route may be prerendered if immutable and reviewed.
+Astro + TypeScript strict + Tailwind via build integration, React only for interactive islands when vanilla JS/HTML is insufficient, Lucide icons, Cloudflare Workers single full-stack deployment, D1 SQLite-compatible SQL, R2 private bucket, Cloudflare Access path protection and verified JWT, Resend REST API (or compatible SDK), Turnstile, Zod, npm, Vitest and Playwright. No ORM required; prepared statements and small repository modules. Use native Fetch APIs and Web Crypto. No Node-only runtime dependencies unless adapter compatibility is verified. Use current stable supported Node LTS locally and CI, pin `.nvmrc`/engines and lock versions on Day 1. The current Astro Cloudflare adapter uses `cloudflare.config.ts` and the project-local `cf` CLI; do not copy legacy Wrangler config or runtime examples blindly. Avoid Astro sessions; if starter auto-provisions KV or Images, check adapter documentation and disable unused bindings where supported, do not add business dependencies on them. Use public SSR for editable pages; legal static route may be prerendered if immutable and reviewed.
 
 ## Boundaries
 ```
@@ -30,7 +30,7 @@ src/
   middleware.ts
 public/ brand/ fonts/ static/ (approved local assets only)
 migrations/ tests/ scripts/ .github/workflows/ci.yml
-astro.config.mjs wrangler.jsonc package.json package-lock.json .dev.vars.example
+astro.config.mjs cloudflare.config.ts package.json package-lock.json .dev.vars.example
 ```
 Do not expose `designs/` or original exports from public assets. `assets/` is source/reference; only approved derivatives under public or R2. Keep migration/seed code repeatable and separate from runtime. Prefer server-rendered admin forms and progressive enhancement; React Hook Form/shadcn not mandatory. No public JSON content endpoints unless needed. Use explicit server-side typed content readers; production D1 failures show honest error/503 rather than silently switching to mock content. Unknown route returns 404.
 

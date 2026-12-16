@@ -2,7 +2,7 @@
 
 **Planning baseline:** 15 December 2026 · **Target:** seven working calendar days from kickoff (15–21 December if starting today).
 
-Day 1 foundation and the CMS vertical slice, the complete five-page public site, the Day 5 media/contact/enquiry/security slice, the Day 6 SEO/QA/performance slice and Stage 07A release preparation are implemented in this repository. Task 08 implementation is synchronized at code tip `50a372b`; exact-SHA GitHub Actions run `49692128303` passed. Live collection remains behind the server-side staging/production privacy and provider configuration gate, and staging, production deployment and authenticated browser evidence remain owner-dependent. See `TASKS.md` and [`docs/INFRASTRUCTURE.md`](docs/INFRASTRUCTURE.md) for evidence and blockers.
+Day 1 foundation and the CMS vertical slice, the complete five-page public site, the Day 5 media/contact/enquiry/security slice, the Day 6 SEO/QA/performance slice and Stage 07A release preparation are implemented in this repository. Task 08 has an explicit Cloudflare staging mode and a prepared, migrated and seeded personal-account D1. The staging Worker has not been deployed because the account still requires R2 and Zero Trust Access enablement; live collection remains disabled. See `TASKS.md` and [`docs/INFRASTRUCTURE.md`](docs/INFRASTRUCTURE.md) for evidence and blockers.
 
 ## Start here
 
@@ -17,6 +17,8 @@ GitHub Actions runs on pushes and pull requests targeting `main` and reproduces 
 The local homepage is served at `http://127.0.0.1:8787/`. The admin and preview routes are server-protected by Cloudflare Access JWT verification; unit tests use an explicit test-only identity injection and no browser or production bypass exists. No `.env`, `.dev.vars`, credentials or generated Cloudflare state should be committed.
 
 The current Cloudflare adapter uses `cloudflare.config.ts` and the `cf` CLI. `npm run seed:local` applies the versioned migrations in `migrations/` (including the additive Day 4 CAS markers and Day 5 media/contact fields) and executes the approved local seed via `cf d1 raw --local`; the persisted state is ignored under `.cloudflare/`.
+
+Use the project-local CLI for remote work: `npx --no-install cf`. The staging dry-run is `npx --no-install cf deploy --mode staging --dry-run --no-provision`; do not deploy until the whole staging hostname is protected by Cloudflare Access.
 
 ## Document map
 
