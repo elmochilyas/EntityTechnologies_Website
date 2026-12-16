@@ -39,14 +39,14 @@ This is the single consolidated checklist for the remaining release dependencies
 
 ## Task 08 infrastructure checkpoint
 
-The full non-secret resource and integration inventory is [`docs/INFRASTRUCTURE.md`](INFRASTRUCTURE.md). The current status is **application and local staging configuration verified; protected hosting blocked**. The owner-authorised personal Cloudflare account is authenticated. Dedicated staging D1 `entity-technologies-staging-db` is migrated and seeded; R2 and Zero Trust Access are not enabled, so no Worker has been deployed and no staging URL is live. No DNS, billing-plan upgrade, provider, production, analytics collection or public-launch action was taken.
+The full non-secret resource and integration inventory is [`docs/INFRASTRUCTURE.md`](INFRASTRUCTURE.md). The current status is **application, GitHub exact-SHA CI and local staging configuration verified; protected hosting blocked**. The owner-authorised personal Cloudflare account is authenticated. Dedicated staging D1 `entity-technologies-staging-db` is migrated and seeded; R2 and Zero Trust Access are not enabled, so no Worker has been deployed and no staging URL is live. No DNS, billing-plan upgrade, provider, production, analytics collection or public-launch action was taken.
 
 The repository now contains a disabled-by-default GA4 consent adapter. It cannot load on local, staging, admin or preview pages; production requires `ANALYTICS_ENABLED=true`, a valid approved `GA_MEASUREMENT_ID` and visitor acceptance. This is implementation readiness, not privacy approval or evidence of an Entity Analytics property.
 
 | Item | Status | Responsible owner | Required action | Gate impact |
 |---|---|---|---|---|
-| Exact release candidate | Local checks passed; hosted CI pending this Task 08 commit | Engineering | Use committed SHA `247bec5` for the isolated staging-mode configuration only after its exact-SHA CI run passes. Do not deploy an uncommitted tree. | D6-GATE / D7-01 |
-| GitHub synchronisation and CI | Stage 07A baseline verified; Task 08 config push pending | Repository owner/admin | Push the normal commit, verify the exact-SHA Actions result, and keep Cloudflare deployment separately owner-gated. | D7-01 / D7-GATE |
+| Exact release candidate | Ready and exact-SHA CI-verified | Engineering | Use committed SHA `55ee68e4ceaf82836122ee1dd2483d85fcef344d`; Actions run `49759917451` passed all workflow steps. Do not deploy an uncommitted tree. | D6-GATE / D7-01 |
+| GitHub synchronisation and CI | Verified for Task 08 | Repository owner/admin | `main` contains `55ee68e4ceaf82836122ee1dd2483d85fcef344d`; exact-SHA run `49759917451` passed. Keep Cloudflare deployment separately owner-gated. | D7-01 / D7-GATE |
 | Legal company identity and public business details | Blocked | Client owner | Confirm legal name, domain, country/service area, public contacts, address/hours if applicable and approved company description. | D7-01 / G4 |
 | Cloudflare account, DNS and budget | Partial / owner action required | Client/Cloudflare owner | R2 must be enabled and Zero Trust/Access onboarded in the personal account; confirm the account plan/quota. No DNS change is requested. | D6-04 / D7-02 |
 | Administrator identity and recovery owner | Partial / Access pending | Client owner | The owner-supplied administrator is in the staging application allowlist; complete Access onboarding, whole-host policy and recovery/MFA review. | D4-GATE / D6-05 / D7-03 |

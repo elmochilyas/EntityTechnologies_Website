@@ -15,7 +15,7 @@ This is the non-secret infrastructure record for Entity Technologies. The person
 | R2 | R2 is not enabled for the personal account | `cf r2 buckets list` returned `[10042] Please enable R2 through the Cloudflare Dashboard` |
 | Zero Trust / Access | Access is not enabled for the personal account | `cf zero-trust access applications list` returned `[9999] access.api.error.not_enabled` |
 | DNS | No Entity domain was present in the accessible zones; no zone or record was changed | Owner-provided zone inventory and read-only checks |
-| GitHub / CI | Existing `main` remains synchronised; the previous exact-SHA CI baseline passed | `.github/workflows/ci.yml` and the existing task evidence |
+| GitHub / CI | `main` contains exact SHA `55ee68e4ceaf82836122ee1dd2483d85fcef344d`; run `49759917451` passed all workflow steps | `.github/workflows/ci.yml` and exact-SHA GitHub Actions run |
 
 ## Dedicated staging resources
 
