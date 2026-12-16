@@ -16,6 +16,8 @@ export default defineConfig((ctx) => {
             MEDIA: bindings.r2({ name: 'entity-technologies-staging-media' }),
             ENVIRONMENT: bindings.text('staging'),
             SITE_ORIGIN: bindings.text('https://entity-technologies-staging.elmochilyas.workers.dev'),
+            ACCESS_ISSUER: bindings.text('https://sparkling-glitter-22b1.cloudflareaccess.com'),
+            ACCESS_AUD: bindings.text('5c904d3e6b856689c5d039247495d33da44110a235165e73e4f8ca997fea62cc'),
             ADMIN_EMAILS: bindings.text('elmochilyas@gmail.com'),
             CONTACT_SUBMISSIONS_ENABLED: bindings.text('false'),
             CONTACT_PRIVACY_APPROVED: bindings.text('false'),

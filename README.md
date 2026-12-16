@@ -2,7 +2,7 @@
 
 **Planning baseline:** 15 December 2026 · **Target:** seven working calendar days from kickoff (15–21 December if starting today).
 
-Day 1 foundation and the CMS vertical slice, the complete five-page public site, the Day 5 media/contact/enquiry/security slice, the Day 6 SEO/QA/performance slice and Stage 07A release preparation are implemented in this repository. Task 08 has an explicit Cloudflare staging mode and a prepared, migrated and seeded personal-account D1. The staging Worker has not been deployed because the account still requires R2 and Zero Trust Access enablement; live collection remains disabled. See `TASKS.md` and [`docs/INFRASTRUCTURE.md`](docs/INFRASTRUCTURE.md) for evidence and blockers.
+Day 1 foundation and the CMS vertical slice, the complete five-page public site, the Day 5 media/contact/enquiry/security slice, the Day 6 SEO/QA/performance slice and Stage 07A release preparation are implemented in this repository. Task 08 has an explicit Cloudflare staging mode, a prepared/migrated/seeded personal-account D1 and a configured whole-host Access application with an owner-only policy. The staging Worker has not been deployed because R2 and Zero Trust plan activation still require secure billing checkout; live collection remains disabled. See `TASKS.md` and [`docs/INFRASTRUCTURE.md`](docs/INFRASTRUCTURE.md) for evidence and blockers.
 
 ## Start here
 
