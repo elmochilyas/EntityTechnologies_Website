@@ -1,17 +1,6 @@
 ---
 import { env } from 'cloudflare:workers';
-import SystemDiagram from '../components/access/SystemDiagram.astro';
-import Button from '../components/shared/Button.astro';
-import CapabilityStrip from '../components/shared/CapabilityStrip.astro';
-import CommitmentGrid from '../components/shared/CommitmentGrid.astro';
-import EditorialCta from '../components/shared/EditorialCta.astro';
-import EditorialSplit from '../components/shared/EditorialSplit.astro';
-import Faq from '../components/shared/Faq.astro';
-import OfferGrid from '../components/shared/OfferGrid.astro';
-import OptionalGallery from '../components/shared/OptionalGallery.astro';
-import ResponsiveImage from '../components/shared/ResponsiveImage.astro';
-import SectionHeading from '../components/shared/SectionHeading.astro';
-import Timeline from '../components/shared/Timeline.astro';
+import AccessPage from '../components/access/AccessPage.astro';
 import PublicLayout from '../layouts/PublicLayout.astro';
 import { ContentError, getPublishedAccessControl } from '../server/content/repository';
 import { buildStructuredData } from '../server/seo';
@@ -33,54 +22,31 @@ try {
 
 {unavailable ? (
   <PublicLayout title="Temporarily unavailable | Access Control | Entity Technologies Ltd." description="The published access control content is temporarily unavailable.">
-    <section class="unavailable container"><p class="eyebrow">Temporarily unavailable</p><h1 class="font-heading">We’re preparing the access control page.</h1><p>The content service is temporarily unavailable. Please try again shortly.</p></section>
+    <section class="unavailable container">
+      <p class="eyebrow">Temporarily unavailable</p>
+      <h1 class="font-heading">We’re preparing the access control page.</h1>
+      <p>The content service is temporarily unavailable. Please try again shortly.</p>
+    </section>
   </PublicLayout>
 ) : access ? (
-  <PublicLayout seo={access.page.publishedSeo} title={access.page.publishedSeo.title} description={access.page.publishedSeo.description} currentPath="/access-control" structuredData={buildStructuredData({ env: appEnv, slug: 'access-control', seo: access.page.publishedSeo, heroDescription: access.content.hero.description })}>
-    <section class="access-hero engineering-grid" aria-labelledby="access-hero-heading">
-      <div class="container"><nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li aria-current="page">Access Control</li></ol></nav><div class="access-hero__grid"><div><p class="eyebrow">{access.content.hero.eyebrow}</p><h1 class="font-heading" id="access-hero-heading">{access.content.hero.heading}</h1><p class="access-hero__description">{access.content.hero.description}</p><div class="hero-actions"><Button href="/contact?service=access-control">{access.content.hero.primaryCtaLabel}</Button><Button href="#solutions" variant="secondary">{access.content.hero.secondaryCtaLabel}</Button></div></div><div class="access-hero__visual"><ResponsiveImage image={access.content.hero.image} alt="Commercial entrance access control" width={900} height={720} fallbackLabel="Approved entrance imagery pending" /><span class="annotation annotation--top">Reader / entrance</span><span class="annotation annotation--bottom">Conceptual visual</span></div></div></div>
-    </section>
-    <CapabilityStrip content={access.content.benefits} />
-    <EditorialSplit eyebrow={access.content.introduction.eyebrow} heading={access.content.introduction.heading} paragraphs={access.content.introduction.paragraphs} bullets={access.content.introduction.bullets} image={access.content.introduction.image} imageAlt="Access control installation" imageFallback="Approved access installation imagery pending" ctaLabel={access.content.introduction.ctaLabel} ctaHref="/contact?service=access-control" />
-    <section class="access-capabilities section-space" id="solutions" aria-labelledby="access-capabilities-heading"><div class="container"><SectionHeading id="access-capabilities-heading" eyebrow={access.content.capabilities.eyebrow} heading={access.content.capabilities.heading} intro={access.content.capabilities.intro} /><div class="access-capabilities__grid">{access.content.capabilities.items.map((item) => <article><ResponsiveImage image={item.image} alt={item.title} width={720} height={520} fallbackLabel="Approved equipment imagery pending" /><div><p class="eyebrow">ACCESS CONTROL</p><h3 class="font-heading">{item.title}</h3><p>{item.description}</p><a class="capability-link" href="/contact?service=access-control">{item.ctaLabel}<span aria-hidden="true">↗</span></a></div></article>)}</div></div></section>
-    <SystemDiagram content={access.content.system} />
-    {access.content.environments.enabled && <OptionalGallery content={access.content.environments} />}
-    <OfferGrid content={access.content.offer} offers={access.offers} id="access-offer" />
-    <Timeline content={access.content.process} />
-    {access.content.commitments.enabled && <CommitmentGrid content={access.content.commitments} />}
-    <Faq content={access.content.faq} />
-    <EditorialCta content={access.content.cta} primaryHref="/contact?service=access-control" secondaryHref="#solutions" />
+  <PublicLayout
+    seo={access.page.publishedSeo}
+    title={access.page.publishedSeo.title}
+    description={access.page.publishedSeo.description}
+    currentPath="/access-control"
+    structuredData={buildStructuredData({
+      env: appEnv,
+      slug: 'access-control',
+      seo: access.page.publishedSeo,
+      heroDescription: access.content.hero.description,
+    })}
+  >
+    <AccessPage content={access.content} offers={access.offers} />
   </PublicLayout>
 ) : null}
 
 <style>
-  .access-hero { background-color: var(--color-white); padding: 2rem 0 clamp(4.5rem, 8vw, 7.5rem); }
-  .breadcrumbs ol { display: flex; flex-wrap: wrap; gap: .5rem; list-style: none; margin: 0 0 2.5rem; padding: 0; }
-  .breadcrumbs li { color: var(--color-supporting); font-size: .75rem; }
-  .breadcrumbs li + li::before { color: var(--color-border); content: '/'; margin-right: .5rem; }
-  .breadcrumbs a { color: var(--color-supporting); text-decoration: none; }
-  .access-hero__grid { align-items: center; display: grid; gap: clamp(2.5rem, 8vw, 8rem); grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); }
-  .access-hero__grid > * { min-width: 0; }
-  .access-hero h1 { font-size: clamp(3rem, 6.5vw, 6rem); letter-spacing: -.07em; line-height: .93; margin: .75rem 0 1.4rem; max-width: 38rem; }
-  .access-hero__description { color: var(--color-supporting); font-size: clamp(1rem, 1.5vw, 1.15rem); line-height: 1.65; max-width: 34rem; }
-  .hero-actions { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: 2rem; }
-  .access-hero__visual { min-height: 25rem; position: relative; }
-  .access-hero__visual :global(.image-fallback) { min-height: 25rem; }
-  .annotation { background: var(--color-graphite); color: var(--color-white); font-size: .65rem; letter-spacing: .12em; padding: .55rem .7rem; position: absolute; text-transform: uppercase; }
-  .annotation--top { left: -1rem; top: 15%; }
-  .annotation--bottom { bottom: 8%; right: -1rem; }
-  .section-space { padding: var(--section-space) 0; }
-  .access-capabilities { background: var(--color-neutral); }
-  .access-capabilities__grid { display: grid; gap: 1rem; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 3.5rem; }
-  .access-capabilities__grid article { background: var(--color-white); border: 1px solid var(--color-border); display: grid; grid-template-columns: minmax(10rem, .75fr) 1.25fr; min-width: 0; }
-  .access-capabilities__grid article > div { padding: clamp(1rem, 2vw, 1.6rem); }
-  .access-capabilities__grid h3 { font-size: clamp(1.25rem, 2vw, 1.8rem); letter-spacing: -.04em; line-height: 1.05; margin: .55rem 0 .7rem; }
-  .access-capabilities__grid p:not(.eyebrow) { color: var(--color-supporting); line-height: 1.6; margin: 0 0 1rem; }
-  .capability-link { color: var(--color-blue); font-size: .78rem; font-weight: 700; text-decoration: none; }
-  .capability-link span { margin-left: .35rem; }
   .unavailable { padding: 7rem 0; }
-  .unavailable h1 { font-size: clamp(2rem, 5vw, 4rem); letter-spacing: -.05em; line-height: 1; max-width: 42rem; }
+  .unavailable h1 { font-size: clamp(2rem, 4vw, 3.25rem); letter-spacing: -.025em; line-height: 1.08; max-width: 42rem; }
   .unavailable p:last-child { color: var(--color-supporting); line-height: 1.7; max-width: 42rem; }
-  @media (max-width: 800px) { .access-hero__grid { grid-template-columns: 1fr; } .access-hero__visual { order: -1; } .access-capabilities__grid { grid-template-columns: 1fr; } }
-  @media (max-width: 520px) { .access-hero h1 { font-size: clamp(2.8rem, 13vw, 4.5rem); } .hero-actions .button { flex: 1; } .annotation--top { left: .5rem; } .annotation--bottom { right: .5rem; } }
 </style>

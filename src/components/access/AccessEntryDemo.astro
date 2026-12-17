@@ -1,0 +1,529 @@
+---
+import type { AccessSystemContent } from '../../content/schemas/contracts';
+import Icon from '../shared/Icon.astro';
+import SectionHeading from '../shared/SectionHeading.astro';
+
+interface Props {
+  content: AccessSystemContent;
+}
+
+const { content } = Astro.props;
+
+const statusMeta = [
+  { label: 'Credential presented', tone: 'blue' },
+  { label: 'Verifying permissions', tone: 'blue' },
+  { label: 'Access authorised', tone: 'green' },
+  { label: 'Entrance unlocked', tone: 'green' },
+] as const;
+
+const diagramNodes = ['Access card', 'Access controller', 'Reader indicator', 'Entrance lock'];
+---
+
+<section
+  class="entry-demo-section"
+  id="access-system"
+  aria-labelledby="system-heading"
+  data-entry-demo
+  data-active-step="0"
+>
+  <div class="container">
+    <SectionHeading
+      id="system-heading"
+      eyebrow={content.eyebrow}
+      heading={content.heading}
+      intro={content.intro}
+      dark
+    />
+
+    <div class="entry-demo-grid">
+      <div class="entry-stage">
+        <div class="entry-stage__canvas">
+          <img
+            src="/images/access-control/intelligent-entry-demo.webp"
+            alt="Access card beside a reader, connected to a controller and a lock above a glass door."
+            width="1250"
+            height="1000"
+            loading="lazy"
+            decoding="async"
+          />
+
+          <svg class="entry-overlay" viewBox="0 0 1250 1000" aria-hidden="true">
+            <!-- Stage 0: Credential + Contactless Reader Waves -->
+            <g class="overlay-layer overlay-layer--step0">
+              <circle cx="301" cy="480" r="56" class="telemetry-ring" />
+              <path d="M 244 452 A 42 42 0 0 1 244 508" class="telemetry-wave" />
+              <path d="M 228 438 A 60 60 0 0 1 228 522" class="telemetry-wave telemetry-wave--outer" />
+              <circle cx="309" cy="435" r="5.5" class="telemetry-led telemetry-led--blue" />
+            </g>
+
+            <!-- Stage 1: Signal Path Reader -> Controller -->
+            <g class="overlay-layer overlay-layer--step1">
+              <path d="M332 468 H356 M626 472 L800 475 L892 473" class="telemetry-beam" pathLength="100" />
+              <circle cx="332" cy="468" r="5" class="telemetry-node" />
+              <circle cx="892" cy="473" r="5" class="telemetry-node" />
+              <rect x="884" y="382" width="160" height="190" rx="10" class="telemetry-frame" />
+            </g>
+
+            <!-- Stage 2: Authorised Green Indicator on Reader & Controller -->
+            <g class="overlay-layer overlay-layer--step2">
+              <circle cx="309" cy="435" r="16" class="telemetry-halo telemetry-halo--green" />
+              <circle cx="309" cy="435" r="6" class="telemetry-led telemetry-led--green" />
+              <rect x="884" y="382" width="160" height="190" rx="10" class="telemetry-frame telemetry-frame--green" />
+              <circle cx="964" cy="456" r="7" class="telemetry-led telemetry-led--green" />
+            </g>
+
+            <!-- Stage 3: Controller -> Upper Electromagnetic Lock Release -->
+            <g class="overlay-layer overlay-layer--step3">
+              <path d="M967 384 V154 Q967 141 955 144 L810 182 Q800 185 790 182 L580 134 Q567 131 567 143 V165" class="telemetry-beam telemetry-beam--green" pathLength="100" />
+              <rect x="510" y="148" width="114" height="62" rx="8" class="telemetry-frame telemetry-frame--green" />
+              <circle cx="566" cy="184" r="6" class="telemetry-led telemetry-led--green" />
+              <path d="M392 205 L591 235 V771 L392 803 Z" class="telemetry-door-release" />
+              <circle cx="309" cy="435" r="6" class="telemetry-led telemetry-led--green" />
+            </g>
+          </svg>
+
+          <div class="entry-node-targets" hidden>
+            {diagramNodes.map((label, index) => (
+              <button
+                type="button"
+                class="entry-node-btn"
+                aria-label={`Show step ${index + 1}: ${label}`}
+                data-demo-jump={index}
+              ></button>
+            ))}
+          </div>
+        </div>
+
+        <div class="entry-stage__bar" hidden>
+          <div class="entry-status" data-demo-status role="status" aria-atomic="true">
+            <span class="entry-status__label" data-demo-status-label></span>
+            <span class="entry-status__description" data-demo-description></span>
+          </div>
+          <div class="entry-controls__arrows">
+            <button type="button" class="step-nav-btn" data-demo-prev aria-label="Previous sequence step">
+              <Icon name="arrow-right" size={21} />
+            </button>
+            <button type="button" class="step-nav-btn" data-demo-next aria-label="Next sequence step">
+              <Icon name="arrow-right" size={21} />
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <ol class="entry-steps" role="list">
+        {content.stages.map((stage, index) => {
+          const number = String(index + 1).padStart(2, '0');
+          const meta = statusMeta[index] ?? statusMeta[0];
+          return (
+            <li>
+              <span class="entry-step-num font-heading" aria-hidden="true">{number}</span>
+              <div class="entry-step-copy">
+                <h3 class="font-heading" id={`entry-title-${index}`}>{stage.title}</h3>
+                <p id={`entry-description-${index}`}>{stage.description}</p>
+              </div>
+              <button
+                type="button"
+                class="entry-step-btn"
+                hidden
+                aria-labelledby={`entry-title-${index}`}
+                aria-describedby={`entry-description-${index}`}
+                data-demo-step={index}
+                data-status-label={`${number} · ${meta.label}`}
+                data-status-tone={meta.tone}
+              ></button>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+  </div>
+</section>
+
+<script>
+  const initEntryDemo = () => {
+    const root = document.querySelector<HTMLElement>('[data-entry-demo]');
+    if (!root || root.dataset.bound) return;
+
+    const steps = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-demo-step]'));
+    const jumps = root.querySelectorAll<HTMLButtonElement>('[data-demo-jump]');
+    const status = root.querySelector<HTMLElement>('[data-demo-status]');
+    const label = root.querySelector<HTMLElement>('[data-demo-status-label]');
+    const description = root.querySelector<HTMLElement>('[data-demo-description]');
+    const prev = root.querySelector<HTMLButtonElement>('[data-demo-prev]');
+    const next = root.querySelector<HTMLButtonElement>('[data-demo-next]');
+    if (!steps.length || !status || !label || !description || !prev || !next) return;
+
+    let current = 0;
+    const setStep = (index: number) => {
+      current = (index + steps.length) % steps.length;
+      const active = steps[current];
+      if (!active) return;
+
+      root.dataset.activeStep = String(current);
+      steps.forEach((button, i) => {
+        button.setAttribute('aria-pressed', String(i === current));
+      });
+      jumps.forEach((button) => {
+        button.setAttribute('aria-pressed', String(Number(button.dataset.demoJump) === current));
+      });
+      status.dataset.tone = active.dataset.statusTone;
+      label.textContent = active.dataset.statusLabel ?? '';
+      description.textContent = active.parentElement?.querySelector('p')?.textContent ?? '';
+    };
+
+    steps.forEach((button, index) => {
+      button.addEventListener('click', () => setStep(index));
+      button.addEventListener('keydown', (event) => {
+        if (event.altKey || event.ctrlKey || event.metaKey) return;
+        switch (event.key) {
+          case 'ArrowUp':
+          case 'ArrowLeft': setStep(index - 1); break;
+          case 'ArrowDown':
+          case 'ArrowRight': setStep(index + 1); break;
+          case 'Home': setStep(0); break;
+          case 'End': setStep(steps.length - 1); break;
+          default: return;
+        }
+        event.preventDefault();
+        steps[current]?.focus();
+      });
+    });
+
+    jumps.forEach((button) => {
+      button.addEventListener('click', () => setStep(Number(button.dataset.demoJump)));
+    });
+    prev.addEventListener('click', () => setStep(current - 1));
+    next.addEventListener('click', () => setStep(current + 1));
+
+    setStep(0);
+    root.dataset.bound = 'true';
+    root.querySelectorAll<HTMLElement>('.entry-node-targets, .entry-stage__bar, [data-demo-step]').forEach((element) => {
+      element.hidden = false;
+    });
+  };
+
+  initEntryDemo();
+  document.addEventListener('astro:page-load', initEntryDemo);
+</script>
+
+<style>
+  .entry-demo-section {
+    --accent: #91d4ff;
+    --rule: rgb(199 225 244 / 26%);
+    --columns: minmax(0, 1.12fr) minmax(0, 1fr);
+    --gap: clamp(2rem, 5vw, 5rem);
+    background: #122b3d;
+    color: var(--color-white);
+    overflow-wrap: anywhere;
+    padding-block: var(--section-space);
+  }
+
+  .entry-demo-grid {
+    align-items: center;
+    display: grid;
+    gap: var(--gap);
+    grid-template-columns: var(--columns);
+    margin-top: var(--section-gap);
+  }
+
+  @media (min-width: 56rem) {
+    .entry-demo-section :global(.section-heading) {
+      align-items: start;
+      column-gap: var(--gap);
+      display: grid;
+      grid-template-columns: var(--columns);
+      max-width: none;
+      grid-template-rows: auto 1fr;
+    }
+
+    .entry-demo-section :global(.section-intro) {
+      align-self: center;
+      grid-area: 1 / 2 / 3 / 3;
+    }
+
+    .entry-demo-section :global(#system-heading) {
+      margin-bottom: 0;
+    }
+  }
+
+  .entry-stage__canvas {
+    aspect-ratio: 5 / 4;
+    width: min(100%, 62svh);
+    margin-inline: auto;
+    background: #142630;
+    border-radius: 4px;
+    position: relative;
+  }
+
+  .entry-stage__canvas img {
+    border-radius: inherit;
+    display: block;
+    width: 100%;
+  }
+
+  .entry-overlay,
+  .entry-node-targets,
+  .entry-step-btn {
+    height: 100%;
+    inset: 0;
+    position: absolute;
+    width: 100%;
+  }
+
+  .entry-overlay,
+  .entry-node-targets {
+    pointer-events: none;
+  }
+
+  .overlay-layer {
+    opacity: 0;
+  }
+
+  [data-bound][data-active-step='0'] .overlay-layer--step0,
+  [data-bound][data-active-step='1'] .overlay-layer--step1,
+  [data-bound][data-active-step='2'] .overlay-layer--step2,
+  [data-bound][data-active-step='3'] .overlay-layer--step3 {
+    opacity: 1;
+  }
+
+  .telemetry-ring {
+    fill: rgb(128 196 236 / 10%);
+    stroke: #80c4ec;
+    stroke-width: 3;
+  }
+
+  .telemetry-wave {
+    fill: none;
+    stroke: #80c4ec;
+    stroke-linecap: round;
+    stroke-width: 4;
+  }
+
+  .telemetry-wave--outer {
+    stroke: #3d92c8;
+    stroke-opacity: 0.75;
+  }
+
+  .telemetry-beam {
+    fill: none;
+    stroke: #80c4ec;
+    stroke-dasharray: 100;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 5.5;
+  }
+
+  .telemetry-beam--green {
+    stroke: #2bd38d;
+  }
+
+  .telemetry-node {
+    fill: #80c4ec;
+  }
+
+  .telemetry-frame {
+    fill: rgb(61 146 200 / 8%);
+    stroke: #80c4ec;
+    stroke-width: 3;
+  }
+
+  .telemetry-frame--green {
+    fill: rgb(30 158 106 / 10%);
+    stroke: #2bd38d;
+  }
+
+  .telemetry-door-release {
+    fill: rgb(30 158 106 / 7%);
+    stroke: rgb(43 211 141 / 52%);
+    stroke-dasharray: 8 6;
+    stroke-width: 2.5;
+  }
+
+  .telemetry-halo--green {
+    fill: rgb(43 211 141 / 25%);
+  }
+
+  .telemetry-led--blue {
+    fill: #80c4ec;
+  }
+
+  .telemetry-led--green {
+    fill: #2bd38d;
+  }
+
+  .entry-demo-section button {
+    cursor: pointer;
+    scroll-margin-block: 6rem 1rem;
+  }
+
+  .entry-demo-section button:focus-visible {
+    outline: 3px solid white;
+    outline-offset: 3px;
+  }
+
+  .entry-node-btn {
+    background: transparent;
+    border-radius: 50%;
+    height: 44px;
+    pointer-events: auto;
+    position: absolute;
+    transform: translate(-50%, -50%);
+    width: 44px;
+  }
+
+  [data-demo-jump="0"] { left: min(15.4%, 20% - 22px); top: 48%; }
+  [data-demo-jump="1"] { left: 77%; top: 47.5%; }
+  [data-demo-jump="2"] { left: max(24.7%, 20% + 22px); top: 47%; }
+  [data-demo-jump="3"] { left: 45.3%; top: 18.5%; }
+
+  .entry-node-btn::before {
+    background: var(--color-blue);
+    border: 2px solid white;
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px #122b3d;
+    content: '';
+    display: block;
+    height: 12px;
+    margin: auto;
+    width: 12px;
+  }
+
+  .entry-node-btn:is(:hover, :focus-visible)::before {
+    background: var(--accent);
+  }
+
+  .entry-node-btn[aria-pressed="true"]::before {
+    background: transparent;
+    height: 22px;
+    width: 22px;
+  }
+
+  .entry-stage__bar:not([hidden]) {
+    align-items: center;
+    display: flex;
+    gap: .75rem;
+    justify-content: space-between;
+    margin-top: 1rem;
+  }
+
+  .entry-status__label {
+    color: var(--accent);
+    font-size: .9375rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+  }
+
+  .entry-status[data-tone="green"] .entry-status__label { color: #81ebbc; }
+  .entry-status__description { display: none; }
+  .entry-controls__arrows { display: flex; gap: .625rem; }
+
+  .step-nav-btn {
+    border: 1px solid #83a4bc;
+    border-radius: 4px;
+    color: white;
+    display: grid;
+    height: 44px;
+    place-items: center;
+    width: 44px;
+  }
+
+  [data-demo-prev] :global(svg) { transform: rotate(180deg); }
+  .step-nav-btn:hover { background: var(--color-blue); border-color: var(--accent); }
+
+  .entry-steps {
+    border-bottom: 1px solid var(--rule);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .entry-steps li {
+    border-top: 1px solid var(--rule);
+    display: grid;
+    gap: clamp(1rem, 2vw, 2rem);
+    grid-template-columns: 2.5ch minmax(0, 1fr);
+    padding-block: clamp(.7rem, 1.45svh, 1.2rem);
+    position: relative;
+  }
+
+  .entry-step-btn {
+    background: transparent;
+    border: 0;
+  }
+
+  .entry-step-num {
+    color: #b1cddd;
+    font-size: 1rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    line-height: 1.6;
+  }
+
+  .entry-step-copy h3 {
+    font-size: clamp(1.1875rem, 1.65vw, 1.5rem);
+    font-weight: 700;
+    letter-spacing: -.02em;
+    line-height: 1.25;
+    margin: 0;
+  }
+
+  .entry-step-copy p,
+  .entry-status__description {
+    color: #d0e0eb;
+    font-size: 1rem;
+    line-height: 1.6;
+    margin: .5rem 0 0;
+    text-wrap: pretty;
+  }
+
+  .entry-steps li:has([aria-pressed="true"])::before {
+    border-top: 3px solid var(--accent);
+    content: '';
+    inset: -2px auto auto 0;
+    position: absolute;
+    width: 3rem;
+  }
+
+  .entry-steps li:has(button:is([aria-pressed="true"], :hover, :focus-visible)) :is(h3, .entry-step-num) {
+    color: var(--accent);
+  }
+
+  @media (width < 56rem) {
+    .entry-demo-grid {
+      gap: 1.5rem;
+      grid-template-columns: minmax(0, 1fr);
+      max-width: 40rem;
+    }
+
+    .entry-stage__canvas { max-width: 23rem; }
+    .entry-stage__bar:not([hidden]) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .entry-status {
+      display: grid;
+      grid-area: 1 / 1 / 3 / -1;
+      grid-template-columns: subgrid;
+      grid-template-rows: subgrid;
+      align-items: center;
+    }
+    .entry-status__description { display: block; grid-area: 2 / 1 / 3 / -1; margin: 0; }
+    .entry-controls__arrows { grid-area: 1 / 2; align-self: start; }
+    [data-bound] .entry-step-copy p { display: none; }
+    [data-bound] .entry-steps li { align-items: center; padding-block: .875rem; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .overlay-layer { transition: opacity 180ms ease; }
+    [data-active-step="1"] .overlay-layer--step1 .telemetry-beam,
+    [data-active-step="3"] .overlay-layer--step3 .telemetry-beam {
+      animation: signal-draw 480ms ease-out;
+    }
+  }
+
+  @keyframes signal-draw {
+    from { stroke-dashoffset: 100; }
+    to { stroke-dashoffset: 0; }
+  }
+</style>

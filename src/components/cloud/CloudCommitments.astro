@@ -1,0 +1,146 @@
+---
+import type { ServiceCommitmentsContent } from '../../content/schemas/contracts';
+import Icon, { type IconName } from '../shared/Icon.astro';
+import SectionHeading from '../shared/SectionHeading.astro';
+
+interface Props {
+  content: Extract<ServiceCommitmentsContent, { enabled: true }>;
+  id?: string | undefined;
+}
+
+const { content, id = 'cloud-commitments' } = Astro.props;
+
+const iconsById: Record<string, IconName> = {
+  'clear-requirements': 'search',
+  'considered-design': 'layers',
+  'careful-delivery': 'check',
+  'dependable-support': 'shield-check',
+};
+---
+
+<section class="cloud-commitments" id={id} aria-labelledby={`${id}-heading`}>
+  <div class="container cloud-commitments__layout">
+    <div class="cloud-commitments__intro">
+      <SectionHeading
+        id={`${id}-heading`}
+        eyebrow={content.eyebrow}
+        heading={content.heading}
+        intro={content.intro}
+      />
+    </div>
+
+    <div class="cloud-commitments__grid">
+      {content.items.map((item, index) => (
+        <article class="commitment-cell">
+          <div class="commitment-cell__top">
+            <span class="commitment-cell__icon" aria-hidden="true">
+              <Icon name={iconsById[item.id] ?? 'check'} size={18} strokeWidth={1.8} />
+            </span>
+            <span class="commitment-cell__num" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+          </div>
+          <h3 class="font-heading">{item.label}</h3>
+          <p>{item.description}</p>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .cloud-commitments {
+    background: #f4f8fb;
+    border-top: 1px solid var(--color-border);
+    padding-block: clamp(2.25rem, min(4vw, 5svh), 3.75rem);
+  }
+
+  .cloud-commitments__layout {
+    align-items: start;
+    display: grid;
+    gap: clamp(2rem, 4.5vw, 4.5rem);
+    grid-template-columns: minmax(0, 0.42fr) minmax(0, 0.58fr);
+  }
+
+  .cloud-commitments__intro {
+    min-width: 0;
+  }
+
+  .cloud-commitments__grid {
+    border-top: 1px solid #d5e4ef;
+    display: grid;
+    gap: 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .commitment-cell {
+    border-bottom: 1px solid #d5e4ef;
+    min-width: 0;
+    padding: 1.35rem 1.5rem 1.35rem 0;
+  }
+
+  .commitment-cell:nth-child(even) {
+    border-left: 1px solid #d5e4ef;
+    padding: 1.35rem 0 1.35rem 1.5rem;
+  }
+
+  .commitment-cell__top {
+    align-items: center;
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.7rem;
+  }
+
+  .commitment-cell__icon {
+    align-items: center;
+    background: var(--color-white);
+    border: 1px solid #d5e7f5;
+    border-radius: 8px;
+    color: var(--color-blue);
+    display: inline-flex;
+    height: 2.15rem;
+    justify-content: center;
+    width: 2.15rem;
+  }
+
+  .commitment-cell__num {
+    color: var(--color-blue);
+    font-size: 0.74rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+  }
+
+  h3 {
+    color: var(--color-graphite);
+    font-size: 1.06rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    margin: 0 0 0.4rem;
+  }
+
+  p {
+    color: var(--color-supporting);
+    font-size: 0.9rem;
+    line-height: 1.58;
+    margin: 0;
+    text-wrap: pretty;
+  }
+
+  @media (max-width: 880px) {
+    .cloud-commitments__layout {
+      gap: 1.5rem;
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 540px) {
+    .cloud-commitments__grid {
+      grid-template-columns: 1fr;
+    }
+
+    .commitment-cell,
+    .commitment-cell:nth-child(even) {
+      border-left: 0;
+      padding: 1rem 0;
+    }
+  }
+</style>

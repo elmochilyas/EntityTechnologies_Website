@@ -1,0 +1,502 @@
+---
+import type { ServiceHeroContent } from '../../content/schemas/contracts';
+import Button from '../shared/Button.astro';
+import ResponsiveImage from '../shared/ResponsiveImage.astro';
+
+interface Props {
+  content: ServiceHeroContent;
+  currentLabel?: string | undefined;
+  primaryHref?: string | undefined;
+  secondaryHref?: string | undefined;
+}
+
+const {
+  content,
+  currentLabel = 'IT Infrastructure',
+  primaryHref = '/contact?service=it-infrastructure',
+  secondaryHref = '#capabilities',
+} = Astro.props;
+
+// Accent the closing phrase cleanly when using standard infrastructure copy.
+const marker = 'your business ';
+const markerIdx = content.heading.toLowerCase().indexOf(marker);
+const sentenceBreak = content.heading.indexOf('. ');
+const splitAt = markerIdx > 0 ? markerIdx : sentenceBreak >= 0 ? sentenceBreak + 2 : -1;
+const leadHeading = splitAt > 0 ? content.heading.slice(0, splitAt).trimEnd() : content.heading;
+const accentHeading = splitAt > 0 ? content.heading.slice(splitAt).trimStart() : '';
+
+// Coordinates calibrated on 1000x1000 normalised viewBox over infrastructure-hero.webp (1250x1000 5:4).
+const highlights = [
+  {
+    id: 'cabling',
+    name: 'Structured cabling',
+    title: 'Structured cabling',
+    summary: 'Organised cable pathways link the network cabinet directly to workplace outlets and ceiling hardware.',
+    path: 'M702 276 L760 175 H815',
+    x: 702,
+    y: 276,
+  },
+  {
+    id: 'networking',
+    name: 'Networking',
+    title: 'Core networking',
+    summary: 'Switches and patch panels inside the central rack bring rooms and devices onto one dependable foundation.',
+    path: 'M468 300 L395 118 H345',
+    x: 468,
+    y: 300,
+  },
+  {
+    id: 'cctv',
+    name: 'CCTV',
+    title: 'CCTV infrastructure',
+    summary: 'Premises cameras connect back to the wider technical infrastructure alongside entrance and corridor layouts.',
+    path: 'M246 402 L162 292 H120',
+    x: 246,
+    y: 402,
+  },
+  {
+    id: 'wifi',
+    name: 'Wi-Fi',
+    title: 'Business Wi-Fi',
+    summary: 'Ceiling-mounted wireless access points are positioned around how shared spaces and work areas are used.',
+    path: 'M522 506 V865 H585',
+    x: 522,
+    y: 506,
+  },
+];
+---
+
+<section class="infra-hero" aria-labelledby="service-hero-heading" data-infra-hero>
+  <div class="container">
+    <nav aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">{currentLabel}</span>
+    </nav>
+
+    <div class="infra-hero__grid">
+      <div class="infra-hero__copy">
+        <p class="eyebrow">
+          <span class="eyebrow__rule" aria-hidden="true"></span>
+          <span>{content.eyebrow}</span>
+        </p>
+
+        <h1 class="font-heading" id="service-hero-heading">
+          <span class="headline-line">{leadHeading}</span>{accentHeading && <>{' '}<span class="headline-accent">{accentHeading}</span></>}
+        </h1>
+
+        <p class="infra-hero__desc">{content.description}</p>
+
+        <div class="infra-hero__actions">
+          <Button href={primaryHref}>{content.primaryCtaLabel}</Button>
+          <Button href={secondaryHref} variant="secondary">{content.secondaryCtaLabel}</Button>
+        </div>
+      </div>
+
+      <div class:list={['infra-hero__visual', { 'is-illustrated': !content.image }]}>
+        <ResponsiveImage
+          image={content.image}
+          fallbackSrc="/images/it-infrastructure/infrastructure-hero.webp"
+          fallbackLabel="Connected workplace IT infrastructure architectural cutaway"
+          alt="Isometric flat-vector cutaway of a modern workplace showing an equipment room network cabinet wired to office workstations, a ceiling wireless access point over a meeting room, and a reception CCTV camera."
+          width={1250}
+          height={1000}
+          loading="eager"
+          variant="infra-hero"
+        />
+
+        {!content.image && (
+          <div class="infra-annotations" role="group" aria-label="Explore infrastructure elements" data-infra-annotations hidden>
+            <svg viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+              {highlights.map(({ path, x, y }) => (
+                <g>
+                  <path d={path} fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke" />
+                  <circle cx={x} cy={y} r="9" fill="currentColor" stroke="white" stroke-width="3.5" />
+                </g>
+              ))}
+            </svg>
+            {highlights.map(({ id, name, title, summary }) => (
+              <button
+                type="button"
+                class="infra-marker"
+                data-hotspot-id={id}
+                data-title={title}
+                data-summary={summary}
+                aria-expanded="false"
+                aria-controls="infra-hero-hotspot-readout"
+              >
+                <span aria-hidden="true">+</span>{name}
+              </button>
+            ))}
+            <div id="infra-hero-hotspot-readout" aria-live="polite" aria-atomic="true"></div>
+          </div>
+        )}
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const initInfraHero = () => {
+    for (const root of document.querySelectorAll<HTMLElement>('[data-infra-hero]')) {
+      const annotations = root.querySelector<HTMLElement>('[data-infra-annotations]');
+      const readout = root.querySelector<HTMLElement>('#infra-hero-hotspot-readout');
+      if (!annotations || !readout || !annotations.hidden) continue;
+
+      const markers = annotations.querySelectorAll<HTMLButtonElement>('[data-hotspot-id]');
+      let current: HTMLButtonElement | null = null;
+
+      const select = (next: HTMLButtonElement | null) => {
+        current?.setAttribute('aria-expanded', 'false');
+        current = next;
+        current?.setAttribute('aria-expanded', 'true');
+        if (next) {
+          const title = document.createElement('strong');
+          title.textContent = `${next.dataset.title ?? ''}: `;
+          readout.replaceChildren(title, next.dataset.summary ?? '');
+        } else {
+          readout.replaceChildren();
+        }
+      };
+
+      markers.forEach((marker) => marker.addEventListener('click', () => select(current === marker ? null : marker)));
+      annotations.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') select(null);
+      });
+      annotations.addEventListener('focusout', (event) => {
+        if (!annotations.contains(event.relatedTarget as Node | null)) select(null);
+      });
+      annotations.hidden = false;
+    }
+  };
+
+  initInfraHero();
+  document.addEventListener('astro:page-load', initInfraHero);
+</script>
+
+<style>
+  .infra-hero {
+    background: linear-gradient(112deg, #ffffff 10%, #f5fafd 52%, #e8f3fb 100%);
+    color: var(--color-graphite);
+    overflow: clip;
+  }
+
+  nav {
+    align-items: center;
+    color: var(--color-supporting);
+    display: flex;
+    font-size: 0.8rem;
+    gap: 0.75rem;
+    padding-top: 1.3rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  nav a:hover {
+    color: var(--color-blue);
+    text-decoration: underline;
+  }
+
+  nav span[aria-hidden] {
+    color: #97afbe;
+  }
+
+  nav span[aria-current] {
+    color: var(--color-graphite);
+    font-weight: 500;
+  }
+
+  .infra-hero__grid {
+    align-items: center;
+    display: grid;
+    gap: clamp(1.4rem, 2.8vw, 2.5rem);
+    grid-template-columns: minmax(0, 0.44fr) minmax(0, 0.56fr);
+    padding-bottom: clamp(1.35rem, 2.4vw, 2.35rem);
+  }
+
+  .infra-hero__copy {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    padding-block: clamp(1.4rem, 2.8vw, 2.75rem);
+    position: relative;
+    z-index: 1;
+  }
+
+  .eyebrow {
+    align-items: center;
+    color: var(--color-blue);
+    display: inline-flex;
+    font-size: 0.75rem;
+    font-weight: 700;
+    gap: 0.65rem;
+    letter-spacing: 0.14em;
+    margin: 0;
+    text-transform: uppercase;
+  }
+
+  .eyebrow__rule {
+    background: currentColor;
+    height: 2px;
+    width: 1.75rem;
+  }
+
+  h1 {
+    font-size: clamp(2.05rem, 3.65vw, 3.35rem);
+    font-weight: 800;
+    letter-spacing: -0.042em;
+    line-height: 1.07;
+    margin: 0.95rem 0 1rem;
+  }
+
+  .headline-line,
+  .headline-accent {
+    display: inline;
+  }
+
+  .headline-accent {
+    color: var(--color-blue);
+  }
+
+  .infra-hero__desc {
+    color: #41596a;
+    font-size: clamp(0.98rem, 1.28vw, 1.1rem);
+    line-height: 1.62;
+    margin: 0;
+    max-width: 34ch;
+    text-wrap: pretty;
+  }
+
+  .infra-hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+    margin-top: 1.6rem;
+  }
+
+  .infra-hero__actions :global(.button) {
+    min-height: 48px;
+  }
+
+  .infra-hero__visual {
+    aspect-ratio: 5 / 4;
+    container-type: inline-size;
+    justify-self: center;
+    max-height: min(55svh, 27.5rem);
+    max-width: 100%;
+    position: relative;
+    width: min(100%, 39rem);
+  }
+
+  .infra-hero__visual :global(img) {
+    border-radius: 16px;
+    display: block;
+    height: 100%;
+    object-fit: contain;
+    width: 100%;
+  }
+
+  .infra-hero__visual.is-illustrated :global(img) {
+    mix-blend-mode: multiply;
+  }
+
+  .infra-annotations,
+  .infra-annotations svg {
+    height: 100%;
+    inset: 0;
+    position: absolute;
+    width: 100%;
+  }
+
+  .infra-annotations {
+    pointer-events: none;
+  }
+
+  .infra-annotations svg {
+    color: var(--color-blue);
+    opacity: 0.82;
+  }
+
+  .infra-marker {
+    align-items: center;
+    background: rgb(255 255 255 / 96%);
+    border: 1px solid #c6dce9;
+    border-radius: 999px;
+    box-shadow: 0 4px 16px rgb(20 38 48 / 12%);
+    color: var(--color-graphite);
+    cursor: pointer;
+    display: inline-flex;
+    font-size: 0.76rem;
+    font-weight: 600;
+    gap: 0.38rem;
+    min-height: 34px;
+    padding: 0.25rem 0.7rem 0.25rem 0.34rem;
+    pointer-events: auto;
+    position: absolute;
+    transform: translateY(-50%);
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+    white-space: nowrap;
+  }
+
+  .infra-marker span {
+    align-items: center;
+    background: var(--color-blue);
+    border-radius: 50%;
+    color: var(--color-white);
+    display: inline-flex;
+    font-size: 0.95rem;
+    font-weight: 500;
+    height: 1.28rem;
+    justify-content: center;
+    line-height: 1;
+    transition: transform 150ms ease;
+    width: 1.28rem;
+  }
+
+  .infra-marker:hover,
+  .infra-marker[aria-expanded='true'] {
+    background: var(--color-blue);
+    border-color: var(--color-blue);
+    color: var(--color-white);
+  }
+
+  .infra-marker:hover span,
+  .infra-marker[aria-expanded='true'] span {
+    background: var(--color-white);
+    color: var(--color-blue);
+  }
+
+  .infra-marker[aria-expanded='true'] span {
+    transform: rotate(45deg);
+  }
+
+  [data-hotspot-id='networking'] {
+    left: 22%;
+    top: 11.8%;
+  }
+
+  [data-hotspot-id='cabling'] {
+    right: 3%;
+    top: 17.5%;
+  }
+
+  [data-hotspot-id='cctv'] {
+    left: 1%;
+    top: 29.2%;
+  }
+
+  [data-hotspot-id='wifi'] {
+    left: 56%;
+    top: 86.5%;
+  }
+
+  #infra-hero-hotspot-readout {
+    background: #142630;
+    border: 1px solid rgb(128 196 236 / 35%);
+    border-radius: 10px;
+    bottom: 0.25rem;
+    box-shadow: 0 12px 24px rgb(20 38 48 / 22%);
+    color: var(--color-white);
+    font-size: 0.85rem;
+    left: 50%;
+    line-height: 1.48;
+    padding: 0.72rem 0.95rem;
+    pointer-events: auto;
+    position: absolute;
+    transform: translateX(-50%);
+    width: min(96%, 26rem);
+    z-index: 2;
+  }
+
+  #infra-hero-hotspot-readout:empty {
+    display: none;
+  }
+
+  @media (max-width: 960px) {
+    .infra-hero__grid {
+      gap: 1.25rem;
+      grid-template-columns: 1fr;
+      padding-bottom: 2rem;
+    }
+
+    .infra-hero__copy {
+      padding-block: 1.65rem 0.45rem;
+      text-align: center;
+    }
+
+    .eyebrow,
+    .infra-hero__actions {
+      justify-content: center;
+    }
+
+    .infra-hero__desc {
+      margin-inline: auto;
+    }
+
+    .infra-hero__visual {
+      max-height: none;
+      width: min(100%, 30rem);
+    }
+  }
+
+  @media (max-width: 540px) {
+    nav {
+      padding-top: 1rem;
+    }
+
+    .infra-hero__copy {
+      padding-top: 1.2rem;
+    }
+
+    h1 {
+      font-size: clamp(1.85rem, 8.2vw, 2.55rem);
+      margin: 0.8rem 0;
+    }
+
+    .infra-hero__actions {
+      gap: 0.55rem;
+      margin-top: 1.25rem;
+    }
+
+    .infra-hero__actions :global(.button) {
+      width: 100%;
+    }
+  }
+
+  @container (width < 22rem) {
+    .infra-annotations:not([hidden]) {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      height: auto;
+      margin-top: 0.55rem;
+      position: relative;
+    }
+
+    .infra-annotations svg {
+      display: none;
+    }
+
+    .infra-marker,
+    #infra-hero-hotspot-readout {
+      position: static;
+      transform: none;
+    }
+
+    .infra-marker {
+      flex: 1 1 auto;
+      justify-content: flex-start;
+      min-height: 44px;
+    }
+
+    #infra-hero-hotspot-readout {
+      width: 100%;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .infra-marker,
+    .infra-marker span {
+      transition: none;
+    }
+  }
+</style>

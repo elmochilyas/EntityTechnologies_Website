@@ -1,0 +1,322 @@
+---
+import type { AccessCapabilitiesContent } from '../../content/schemas/contracts';
+import Icon from '../shared/Icon.astro';
+import ResponsiveImage, { type SchematicVariant } from '../shared/ResponsiveImage.astro';
+import SectionHeading from '../shared/SectionHeading.astro';
+
+interface Props {
+  content: AccessCapabilitiesContent;
+}
+
+const { content } = Astro.props;
+
+const metaById: Record<
+  string,
+  {
+    fallbackSrc: string;
+    variant: SchematicVariant;
+    alt: string;
+  }
+> = {
+  'door-entry-systems': {
+    fallbackSrc: '/images/access-control/door-entry-systems.webp',
+    variant: 'access-door',
+    alt: 'Flat-vector architectural illustration of a commercial glass entrance door connected to a wall-mounted entry intercom unit',
+  },
+  'magnetic-locks': {
+    fallbackSrc: '/images/access-control/magnetic-locks.webp',
+    variant: 'access-lock',
+    alt: 'Close-up architectural illustration of an electromagnetic lock mounted on a commercial door header above a door-leaf armature plate',
+  },
+  'access-cards-and-fobs': {
+    fallbackSrc: '/images/access-control/access-cards-fobs.webp',
+    variant: 'access-card',
+    alt: 'Flat-vector product illustration of white and pale-blue contactless access cards with two key fobs beside a proximity reader',
+  },
+  'readers-and-controllers': {
+    fallbackSrc: '/images/access-control/readers-controllers.webp',
+    variant: 'access-reader',
+    alt: 'Architectural vector illustration linking a wall-mounted access reader through a controller enclosure to a controlled doorway',
+  },
+};
+
+const defaultFallback = '/images/access-control/door-entry-systems.webp';
+---
+
+<section class="access-explorer" id="solutions" aria-labelledby="access-capabilities-heading" data-access-explorer>
+  <div class="container explorer-layout">
+    <div class="explorer-intro">
+      <SectionHeading
+        id="access-capabilities-heading"
+        eyebrow={content.eyebrow}
+        heading={content.heading}
+        intro={content.intro}
+      />
+
+      <div class="explorer-tabs" role="tablist" aria-label="Access control solutions" aria-orientation="vertical">
+        {content.items.map((item, index) => (
+          <button
+            type="button"
+            role="tab"
+            id={`access-tab-${item.id}`}
+            aria-controls={`access-panel-${item.id}`}
+            class="explorer-tab font-heading"
+            data-explorer-tab={item.id}
+          >
+            <span class="explorer-tab__num" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+            <span>{item.title}</span>
+            <span class="explorer-tab__arrow" aria-hidden="true">
+              <Icon name="arrow-right" size={20} strokeWidth={1.75} />
+            </span>
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <div class="explorer-panels">
+      {content.items.map((item) => {
+        const meta = metaById[item.id];
+        return (
+          <div
+            id={`access-panel-${item.id}`}
+            class="explorer-panel"
+            data-explorer-panel={item.id}
+          >
+            <div class="explorer-panel__media">
+              <ResponsiveImage
+                image={item.image}
+                fallbackSrc={meta?.fallbackSrc ?? defaultFallback}
+                fallbackLabel={`${item.title} architectural illustration`}
+                alt={meta?.alt ?? item.title}
+                width={1200}
+                height={900}
+                loading="lazy"
+                variant={meta?.variant ?? 'access-door'}
+              />
+            </div>
+
+            <div class="explorer-panel__body">
+              <h3 class="font-heading">{item.title}</h3>
+              <p class="explorer-panel__desc">{item.description}</p>
+              <a class="explorer-panel__link" href={`/contact?service=access-control&capability=${item.id}`}>
+                <span>{item.ctaLabel}</span>
+                <Icon name="arrow-right" size={17} />
+              </a>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  </div>
+</section>
+
+<script>
+  const initAccessExplorer = () => {
+    const root = document.querySelector<HTMLElement>('[data-access-explorer]');
+    if (!root || root.dataset.enhanced) return;
+
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-explorer-tab]'));
+    const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-explorer-panel]'));
+    if (!tabs.length || tabs.length !== panels.length) return;
+
+    const activate = (index: number) => {
+      tabs.forEach((tab, i) => {
+        tab.setAttribute('aria-selected', String(i === index));
+        tab.tabIndex = i === index ? 0 : -1;
+      });
+      panels.forEach((panel, i) => {
+        panel.hidden = i !== index;
+      });
+    };
+
+    tabs.forEach((tab, index) => {
+      const panel = panels[index]!;
+      panel.setAttribute('role', 'tabpanel');
+      panel.setAttribute('aria-labelledby', tab.id);
+      panel.tabIndex = 0;
+
+      tab.addEventListener('click', () => activate(index));
+      tab.addEventListener('keydown', (event) => {
+        if (event.altKey || event.ctrlKey || event.metaKey) return;
+        let next: number;
+        switch (event.key) {
+          case 'Home': next = 0; break;
+          case 'End': next = tabs.length - 1; break;
+          case 'ArrowDown':
+          case 'ArrowRight': next = (index + 1) % tabs.length; break;
+          case 'ArrowUp':
+          case 'ArrowLeft': next = (index - 1 + tabs.length) % tabs.length; break;
+          default: return;
+        }
+        event.preventDefault();
+        activate(next);
+        tabs[next]?.focus();
+      });
+    });
+
+    activate(0);
+    root.dataset.enhanced = 'true';
+  };
+
+  initAccessExplorer();
+  document.addEventListener('astro:page-load', initAccessExplorer);
+</script>
+
+<style>
+  .access-explorer {
+    background: var(--color-white);
+    color: #122b3d;
+    overflow-wrap: anywhere;
+    padding-block: var(--section-space);
+  }
+
+  .explorer-layout,
+  .explorer-panels {
+    display: grid;
+    gap: clamp(1.5rem, 4vw, 3rem);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Keep the four illustrated entries readable until tab behaviour is ready. */
+  .explorer-tabs,
+  [data-enhanced] .explorer-panel h3 {
+    display: none;
+  }
+
+  [data-enhanced] .explorer-tabs {
+    border-top: 1px solid var(--color-border);
+    display: grid;
+    margin-top: var(--section-gap);
+  }
+
+  .explorer-tab {
+    align-items: center;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--color-border);
+    color: inherit;
+    cursor: pointer;
+    display: grid;
+    font-size: clamp(1rem, 1.5vw, 1.25rem);
+    font-weight: 700;
+    gap: clamp(.625rem, 1.5vw, 1.25rem);
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    letter-spacing: -.015em;
+    line-height: 1.3;
+    min-height: clamp(3rem, min(5.5vw, 8svh), 4.5rem);
+    padding: .8rem clamp(.625rem, 1.5vw, 1.25rem);
+    text-align: left;
+  }
+
+  .explorer-tab__num {
+    color: var(--color-supporting);
+    font-size: .8125rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    letter-spacing: .04em;
+  }
+
+  .explorer-tab__arrow {
+    transform: rotate(90deg);
+    visibility: hidden;
+  }
+
+  .explorer-tab:hover,
+  .explorer-tab[aria-selected="true"],
+  .explorer-tab[aria-selected="true"] .explorer-tab__num {
+    color: var(--color-blue);
+  }
+
+  .explorer-tab[aria-selected="true"] {
+    background: #f1f8fd;
+    box-shadow: inset 3px 0 var(--color-blue);
+  }
+
+  .explorer-tab[aria-selected="true"] .explorer-tab__arrow {
+    visibility: visible;
+  }
+
+  .explorer-tab:focus-visible {
+    outline-offset: -3px;
+  }
+
+  .explorer-panel__media {
+    aspect-ratio: 4 / 3;
+    width: 100%;
+    max-height: min(51svh, 29rem);
+    background: #f3f8fb;
+    border-radius: var(--radius-card);
+    overflow: hidden;
+  }
+
+  .explorer-panel__media :global(img) {
+    display: block;
+    height: 100%;
+    object-fit: contain;
+    width: 100%;
+  }
+
+  .explorer-panel__body {
+    padding-top: clamp(1rem, 1.6vw, 1.5rem);
+  }
+
+  .explorer-panel h3 {
+    font-size: 1.375rem;
+    font-weight: 700;
+    line-height: 1.25;
+    margin: 0 0 .5rem;
+  }
+
+  .explorer-panel__desc {
+    color: var(--color-supporting);
+    line-height: 1.6;
+    margin: 0;
+    max-width: 58ch;
+    text-wrap: pretty;
+  }
+
+  /* Reserve space for the third line when switching solutions on smaller screens. */
+  @media (max-width: 1100px) {
+    [data-enhanced] .explorer-panel__desc { min-height: 3lh; }
+  }
+
+  .explorer-panel__link {
+    align-items: center;
+    color: var(--color-blue);
+    display: inline-flex;
+    font-size: .9375rem;
+    font-weight: 600;
+    gap: .55rem;
+    margin-top: .25rem;
+    min-height: 44px;
+    text-decoration: none;
+  }
+
+  .explorer-panel__link:hover {
+    color: var(--color-blue-dark);
+    text-decoration: underline;
+    text-underline-offset: .25em;
+  }
+
+  @media (max-width: 47.99rem) {
+    .explorer-tabs .explorer-tab { min-height: 44px; padding-block: .6rem; }
+    .explorer-panel__media { max-height: 13rem; }
+    .explorer-layout { gap: 1rem; }
+  }
+
+  @media (min-width: 48rem) {
+    .access-explorer:not([data-enhanced]) .explorer-panels {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    [data-enhanced] .explorer-layout {
+      align-items: center;
+      gap: clamp(2rem, 6vw, 6rem);
+      grid-template-columns: minmax(0, 47fr) minmax(0, 53fr);
+    }
+
+    .explorer-tab__arrow {
+      transform: none;
+    }
+  }
+</style>

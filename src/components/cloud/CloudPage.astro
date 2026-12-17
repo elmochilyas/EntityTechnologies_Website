@@ -1,0 +1,40 @@
+---
+import type { CloudSolutionsPageContent } from '../../content/schemas/contracts';
+import type { PublishedOffer } from '../../server/db/types';
+import EditorialCta from '../shared/EditorialCta.astro';
+import Faq from '../shared/Faq.astro';
+import Timeline from '../shared/Timeline.astro';
+import CloudBenefits from './CloudBenefits.astro';
+import CloudCapabilities from './CloudCapabilities.astro';
+import CloudCommitments from './CloudCommitments.astro';
+import CloudEcosystem from './CloudEcosystem.astro';
+import CloudHero from './CloudHero.astro';
+import CloudProjectSelector from './CloudProjectSelector.astro';
+import CloudWorkplaceIntro from './CloudWorkplaceIntro.astro';
+
+interface Props {
+  content: CloudSolutionsPageContent;
+  offers: PublishedOffer[];
+}
+
+const { content, offers } = Astro.props;
+const contactHref = '/contact?service=cloud-solutions';
+---
+
+<CloudHero content={content.hero} />
+<CloudBenefits content={content.benefits} />
+<CloudWorkplaceIntro content={content.introduction} id="cloud-introduction" ctaHref={contactHref} />
+<CloudCapabilities content={content.capabilities} />
+<CloudEcosystem content={content.ecosystem} />
+<CloudProjectSelector content={content.offer} offers={offers} id="cloud-offer" />
+<Timeline content={content.process} id="approach" compact contactHref={contactHref} />
+{content.commitments.enabled && <CloudCommitments content={content.commitments} id="cloud-commitments" />}
+<Faq content={content.faq} />
+<EditorialCta
+  content={content.cta}
+  primaryHref={contactHref}
+  secondaryHref="#approach"
+  variant="access-vector"
+  imageSrc="/images/cloud-solutions/cloud-solutions-final-cta.webp"
+  imageAlt="Flat-vector illustration of a connected laptop, mobile device, organised documents and cloud workspace on a deep navy background."
+/>

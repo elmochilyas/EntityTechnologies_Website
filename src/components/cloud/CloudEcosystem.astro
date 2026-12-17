@@ -1,38 +1,603 @@
 ---
 import type { EcosystemContent } from '../../content/schemas/contracts';
+import Icon, { type IconName } from '../shared/Icon.astro';
 import SectionHeading from '../shared/SectionHeading.astro';
 
-interface Props { content: EcosystemContent; }
+interface Props {
+  content: EcosystemContent;
+}
+
 const { content } = Astro.props;
+
+type EcosystemId = EcosystemContent['items'][number]['id'];
+
+const nodeMeta: Record<
+  EcosystemId,
+  {
+    icon: IconName;
+    cx: number;
+    cy: number;
+    rx: number;
+    ry: number;
+    role: string;
+    paths: string[];
+  }
+> = {
+  users: {
+    icon: 'layout-dashboard',
+    cx: 220,
+    cy: 230,
+    rx: 88,
+    ry: 78,
+    role: 'People & access',
+    paths: ['M298 230 L420 230 L508 352', 'M298 205 H420 V155 H545'],
+  },
+  devices: {
+    icon: 'settings-2',
+    cx: 220,
+    cy: 580,
+    rx: 88,
+    ry: 78,
+    role: 'Workplace endpoints',
+    paths: ['M298 580 L420 580 L508 475', 'M220 502 V320 L548 184'],
+  },
+  'identity-management': {
+    icon: 'key-round',
+    cx: 640,
+    cy: 155,
+    rx: 102,
+    ry: 68,
+    role: 'Permissions hub',
+    paths: ['M640 223 V320', 'M298 205 H420 V155 H545', 'M220 502 V320 L548 184'],
+  },
+  'cloud-environment': {
+    icon: 'cloud',
+    cx: 640,
+    cy: 415,
+    rx: 146,
+    ry: 106,
+    role: 'Connected core',
+    paths: [
+      'M298 230 L420 230 L508 352',
+      'M298 580 L420 580 L508 475',
+      'M640 223 V320',
+      'M775 365 L895 210 H962',
+      'M775 420 H980',
+      'M775 465 L895 625 H952',
+    ],
+  },
+  'microsoft-365': {
+    icon: 'layers',
+    cx: 1050,
+    cy: 210,
+    rx: 98,
+    ry: 78,
+    role: 'Productivity suite',
+    paths: ['M775 365 L895 210 H962'],
+  },
+  'business-email': {
+    icon: 'mail',
+    cx: 1070,
+    cy: 420,
+    rx: 98,
+    ry: 74,
+    role: 'Messaging',
+    paths: ['M775 420 H980'],
+  },
+  sharepoint: {
+    icon: 'file-text',
+    cx: 1040,
+    cy: 625,
+    rx: 98,
+    ry: 74,
+    role: 'Shared information',
+    paths: ['M775 465 L895 625 H952'],
+  },
+};
+
+const defaultItem = content.items[0]!;
 ---
 
-<section class="ecosystem section-space" aria-labelledby="ecosystem-heading">
-  <div class="container"><SectionHeading id="ecosystem-heading" eyebrow={content.eyebrow} heading={content.heading} intro={content.intro} />
+<section
+  class="cloud-ecosystem"
+  id="cloud-ecosystem"
+  aria-labelledby="ecosystem-heading"
+  data-cloud-ecosystem
+>
+  <div class="container">
+    <div class="ecosystem-header">
+      <SectionHeading
+        id="ecosystem-heading"
+        eyebrow={content.eyebrow}
+        heading={content.heading}
+        intro={content.intro}
+        dark
+        wide
+      />
+    </div>
+
     <div class="ecosystem-layout">
-      <div class="ecosystem-diagram"><svg viewBox="0 0 760 430" role="img" aria-labelledby="ecosystem-title ecosystem-desc"><title id="ecosystem-title">Conceptual connected workplace ecosystem</title><desc id="ecosystem-desc">Users and devices connect through identity management to a cloud environment containing Microsoft 365, business email and SharePoint.</desc><rect class="cloud-shell" x="245" y="55" width="270" height="300" rx="18" /><path class="ecosystem-path" d="M150 120 245 145M150 310 245 275M610 120 515 145M610 310 515 275M380 28v27M380 355v45" /><circle class="node node--outer" cx="120" cy="120" r="30" /><circle class="node node--outer" cx="120" cy="310" r="30" /><circle class="node node--outer" cx="640" cy="120" r="30" /><circle class="node node--outer" cx="640" cy="310" r="30" /><rect class="node node--inner" x="300" y="95" width="160" height="58" rx="8" /><rect class="node node--inner" x="300" y="185" width="160" height="58" rx="8" /><rect class="node node--inner" x="300" y="275" width="160" height="58" rx="8" /><text x="120" y="125" text-anchor="middle">Users</text><text x="120" y="315" text-anchor="middle">Devices</text><text x="640" y="125" text-anchor="middle">Identity</text><text x="640" y="315" text-anchor="middle">Cloud</text><text x="380" y="130" text-anchor="middle">Microsoft 365</text><text x="380" y="220" text-anchor="middle">Email</text><text x="380" y="310" text-anchor="middle">SharePoint</text></svg><p class="diagram-note">Conceptual illustration — each organisation's technology environment should be assessed on its own requirements.</p></div>
-      <ol class="ecosystem-list">{content.items.map((item, index) => <li><span>{String(index + 1).padStart(2, '0')}</span><div><h3 class="font-heading">{item.label}</h3><p>{item.description}</p></div></li>)}</ol>
+      <div class="ecosystem-stage">
+        <div class="ecosystem-canvas">
+          <img
+            src="/images/cloud-solutions/cloud-ecosystem.webp"
+            alt="Conceptual flat-vector cloud workplace architecture showing users and devices connected through identity management to a central cloud environment, Microsoft 365, business email, and SharePoint."
+            width="1280"
+            height="800"
+            loading="lazy"
+            decoding="async"
+          />
+
+          <svg class="ecosystem-overlay" viewBox="0 0 1280 800" aria-hidden="true">
+            {content.items.map((item, index) => {
+              const meta = nodeMeta[item.id];
+              return (
+                <g class:list={['eco-layer', { 'is-active': index === 0 }]} data-eco-layer={item.id}>
+                  {meta.paths.map((d) => (
+                    <>
+                      <path d={d} class="eco-beam" />
+                      <path d={d} class="eco-pulse" pathLength="100" />
+                    </>
+                  ))}
+                  <rect
+                    x={meta.cx - meta.rx}
+                    y={meta.cy - meta.ry}
+                    width={meta.rx * 2}
+                    height={meta.ry * 2}
+                    rx="20"
+                    class="eco-ring"
+                  />
+                  <circle cx={meta.cx} cy={meta.cy - meta.ry} r="5.5" class="eco-pin" />
+                </g>
+              );
+            })}
+          </svg>
+
+          <div class="ecosystem-hotspots" hidden>
+            {content.items.map((item, index) => {
+              const meta = nodeMeta[item.id];
+              const leftPct = (meta.cx / 1280) * 100;
+              const topPct = (meta.cy / 800) * 100;
+              return (
+                <button
+                  type="button"
+                  class="eco-hotspot"
+                  style={`left:${leftPct.toFixed(1)}%;top:${topPct.toFixed(1)}%;`}
+                  aria-label={`Inspect ${item.label}`}
+                  aria-pressed={index === 0 ? 'true' : 'false'}
+                  data-eco-trigger={item.id}
+                ></button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      <div class="ecosystem-inspector">
+        <div class="eco-controls" role="group" aria-label="Select ecosystem component" hidden>
+          {content.items.map((item, index) => {
+            const meta = nodeMeta[item.id];
+            return (
+              <button
+                type="button"
+                class:list={['eco-pill', { 'is-active': index === 0 }]}
+                aria-pressed={index === 0 ? 'true' : 'false'}
+                data-eco-trigger={item.id}
+                data-eco-num={String(index + 1).padStart(2, '0')}
+                data-eco-role={meta.role}
+                data-eco-title={item.label}
+                data-eco-desc={item.description}
+              >
+                <Icon name={meta.icon} size={16} strokeWidth={1.75} />
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div class="eco-readout" role="region" aria-live="polite" aria-atomic="true" hidden>
+          <div class="eco-readout__meta">
+            <span class="eco-readout__badge" data-eco-active-num>01</span>
+            <span class="eco-readout__role" data-eco-active-role>{nodeMeta[defaultItem.id].role}</span>
+          </div>
+          <h3 class="font-heading" data-eco-active-title>{defaultItem.label}</h3>
+          <p class="eco-readout__desc" data-eco-active-desc>{defaultItem.description}</p>
+        </div>
+
+        <ol class="ecosystem-list eco-nojs-list">
+          {content.items.map((item, index) => (
+            <li>
+              <span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+              <div>
+                <h3 class="font-heading">{item.label}</h3>
+                <p>{item.description}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+
+        <p class="eco-note">
+          Conceptual service overview — every organisation’s cloud setup is tailored around its people, systems and security requirements.
+        </p>
+      </div>
     </div>
   </div>
 </section>
 
+<script>
+  const initCloudEcosystem = () => {
+    for (const root of document.querySelectorAll<HTMLElement>('[data-cloud-ecosystem]')) {
+      if (root.dataset.enhanced === 'true') continue;
+      const controls = root.querySelector<HTMLElement>('.eco-controls');
+      const hotspots = root.querySelector<HTMLElement>('.ecosystem-hotspots');
+      const readout = root.querySelector<HTMLElement>('.eco-readout');
+      const nojs = root.querySelector<HTMLElement>('.eco-nojs-list');
+      const triggers = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-eco-trigger]'));
+      const layers = Array.from(root.querySelectorAll<SVGGElement>('[data-eco-layer]'));
+      const activeNum = root.querySelector<HTMLElement>('[data-eco-active-num]');
+      const activeRole = root.querySelector<HTMLElement>('[data-eco-active-role]');
+      const activeTitle = root.querySelector<HTMLElement>('[data-eco-active-title]');
+      const activeDesc = root.querySelector<HTMLElement>('[data-eco-active-desc]');
+
+      if (!controls || !readout || !triggers.length || !activeNum || !activeRole || !activeTitle || !activeDesc) continue;
+
+      const pillButtons = Array.from(controls.querySelectorAll<HTMLButtonElement>('[data-eco-trigger]'));
+
+      const select = (id: string) => {
+        const source = pillButtons.find((btn) => btn.dataset.ecoTrigger === id);
+        if (!source) return;
+
+        triggers.forEach((btn) => {
+          const active = btn.dataset.ecoTrigger === id;
+          btn.classList.toggle('is-active', active);
+          btn.setAttribute('aria-pressed', String(active));
+        });
+
+        layers.forEach((layer) => {
+          layer.classList.toggle('is-active', layer.dataset.ecoLayer === id);
+        });
+
+        activeNum.textContent = source.dataset.ecoNum ?? '01';
+        activeRole.textContent = source.dataset.ecoRole ?? '';
+        activeTitle.textContent = source.dataset.ecoTitle ?? '';
+        activeDesc.textContent = source.dataset.ecoDesc ?? '';
+      };
+
+      triggers.forEach((btn) => {
+        btn.addEventListener('click', () => select(btn.dataset.ecoTrigger ?? 'users'));
+      });
+
+      pillButtons.forEach((btn, index) => {
+        btn.addEventListener('keydown', (event) => {
+          if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) return;
+          event.preventDefault();
+          const next =
+            event.key === 'Home'
+              ? 0
+              : event.key === 'End'
+                ? pillButtons.length - 1
+                : event.key === 'ArrowRight' || event.key === 'ArrowDown'
+                  ? (index + 1) % pillButtons.length
+                  : (index - 1 + pillButtons.length) % pillButtons.length;
+          const target = pillButtons[next];
+          if (target) {
+            select(target.dataset.ecoTrigger ?? 'users');
+            target.focus();
+          }
+        });
+      });
+
+      controls.hidden = false;
+      readout.hidden = false;
+      if (hotspots) hotspots.hidden = false;
+      if (nojs) nojs.hidden = true;
+      root.dataset.enhanced = 'true';
+    }
+  };
+
+  initCloudEcosystem();
+  document.addEventListener('astro:page-load', initCloudEcosystem);
+</script>
+
 <style>
-  .section-space { padding: var(--section-space) 0; }
-  .ecosystem { background: var(--color-white); }
-  .ecosystem-layout { align-items: start; display: grid; gap: clamp(2rem, 7vw, 7rem); grid-template-columns: minmax(0, 1.25fr) minmax(15rem, .75fr); margin-top: 3.5rem; }
-  .ecosystem-diagram { background: var(--color-neutral); border: 1px solid var(--color-border); padding: clamp(1rem, 3vw, 2rem); }
-  .ecosystem-diagram svg { display: block; height: auto; width: 100%; }
-  .cloud-shell { fill: var(--color-white); stroke: #bcd7e8; stroke-width: 2; }
-  .ecosystem-path { fill: none; stroke: var(--color-blue); stroke-dasharray: 5 8; stroke-linecap: round; stroke-width: 3; }
-  .node { stroke: var(--color-blue); stroke-width: 2; }
-  .node--outer { fill: var(--color-light-blue); }
-  .node--inner { fill: var(--color-graphite); }
-  svg text { fill: var(--color-supporting); font-family: Inter, sans-serif; font-size: 13px; }
-  svg .node--inner + text, svg text:nth-last-child(-n + 3) { fill: var(--color-white); }
-  .diagram-note { color: var(--color-supporting); font-size: .75rem; line-height: 1.5; margin: 1rem 0 0; }
-  .ecosystem-list { display: grid; gap: 1rem; list-style: none; margin: 0; padding: 0; }
-  .ecosystem-list li { display: grid; gap: 1rem; grid-template-columns: 2.2rem 1fr; }
-  .ecosystem-list li > span { align-items: center; border: 1px solid var(--color-blue); border-radius: 50%; color: var(--color-blue); display: flex; font-size: .7rem; font-weight: 700; height: 2.2rem; justify-content: center; width: 2.2rem; }
-  .ecosystem-list h3 { font-size: 1rem; margin: .15rem 0 .35rem; }
-  .ecosystem-list p { color: var(--color-supporting); line-height: 1.55; margin: 0; }
-  @media (max-width: 800px) { .ecosystem-layout { grid-template-columns: 1fr; } }
+  .cloud-ecosystem {
+    background: #142630;
+    color: var(--color-white);
+    overflow-wrap: anywhere;
+    padding-block: clamp(2.25rem, min(4vw, 5svh), 3.6rem);
+  }
+
+  @media (min-width: 56rem) {
+    .ecosystem-header :global(.section-heading) {
+      align-items: start;
+      column-gap: clamp(1.75rem, 4vw, 4rem);
+      display: grid;
+      grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+      grid-template-rows: auto 1fr;
+      max-width: none;
+    }
+
+    .ecosystem-header :global(.section-intro) {
+      align-self: center;
+      grid-area: 1 / 2 / 3 / 3;
+      max-width: 44ch;
+    }
+
+    .ecosystem-header :global(#ecosystem-heading) {
+      margin-bottom: 0;
+    }
+  }
+
+  .ecosystem-layout {
+    align-items: center;
+    display: grid;
+    gap: clamp(1.4rem, 3.2vw, 2.75rem);
+    grid-template-columns: minmax(0, 1.24fr) minmax(18rem, 0.76fr);
+    margin-top: clamp(1.35rem, 2.6vw, 2rem);
+  }
+
+  .ecosystem-stage {
+    min-width: 0;
+  }
+
+  .ecosystem-canvas {
+    aspect-ratio: 16 / 10;
+    background: #142630;
+    border: 1px solid rgb(128 196 236 / 18%);
+    border-radius: 14px;
+    margin-inline: auto;
+    max-height: min(44svh, 22.5rem);
+    overflow: hidden;
+    position: relative;
+    width: 100%;
+  }
+
+  .ecosystem-canvas img {
+    display: block;
+    height: 100%;
+    object-fit: contain;
+    width: 100%;
+  }
+
+  .ecosystem-overlay {
+    height: 100%;
+    inset: 0;
+    pointer-events: none;
+    position: absolute;
+    width: 100%;
+  }
+
+  .eco-layer {
+    opacity: 0;
+    transition: opacity 220ms ease;
+  }
+
+  .eco-layer.is-active {
+    opacity: 1;
+  }
+
+  .eco-beam {
+    fill: none;
+    stroke: #80c4ec;
+    stroke-opacity: 0.45;
+    stroke-width: 4.5;
+  }
+
+  .eco-pulse {
+    animation: ecoSignal 1.4s ease-out infinite;
+    fill: none;
+    stroke: #ffffff;
+    stroke-dasharray: 24 76;
+    stroke-linecap: round;
+    stroke-opacity: 0.9;
+    stroke-width: 3.5;
+  }
+
+  .eco-ring {
+    fill: rgb(0 108 181 / 12%);
+    stroke: #80c4ec;
+    stroke-width: 3.5;
+  }
+
+  .eco-pin {
+    fill: #1f9d6b;
+    stroke: #142630;
+    stroke-width: 2;
+  }
+
+  @keyframes ecoSignal {
+    from { stroke-dashoffset: 100; }
+    to { stroke-dashoffset: -100; }
+  }
+
+  .ecosystem-hotspots {
+    inset: 0;
+    position: absolute;
+  }
+
+  .eco-hotspot {
+    background: transparent;
+    border: 0;
+    border-radius: 999px;
+    cursor: pointer;
+    height: 44px;
+    position: absolute;
+    transform: translate(-50%, -50%);
+    width: 44px;
+  }
+
+  .eco-hotspot:focus-visible {
+    outline: 2px solid #80c4ec;
+    outline-offset: 2px;
+  }
+
+  .ecosystem-inspector {
+    display: grid;
+    gap: 0.9rem;
+    min-width: 0;
+  }
+
+  .eco-controls {
+    display: grid;
+    gap: 0.45rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .eco-pill {
+    align-items: center;
+    background: rgb(255 255 255 / 5%);
+    border: 1px solid rgb(128 196 236 / 24%);
+    border-radius: 10px;
+    color: #d6e4ef;
+    cursor: pointer;
+    display: flex;
+    font: inherit;
+    font-size: 0.84rem;
+    font-weight: 600;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0.45rem 0.7rem;
+    text-align: left;
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+  }
+
+  .eco-pill:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .eco-pill:hover {
+    background: rgb(128 196 236 / 14%);
+    color: var(--color-white);
+  }
+
+  .eco-pill.is-active {
+    background: var(--color-blue);
+    border-color: #80c4ec;
+    color: var(--color-white);
+  }
+
+  .eco-pill :global(svg) {
+    color: #80c4ec;
+    flex: 0 0 auto;
+  }
+
+  .eco-pill.is-active :global(svg) {
+    color: var(--color-white);
+  }
+
+  .eco-readout {
+    background: #1c3645;
+    border: 1px solid rgb(128 196 236 / 28%);
+    border-radius: 12px;
+    padding: 1rem 1.1rem;
+  }
+
+  .eco-readout__meta {
+    align-items: center;
+    display: flex;
+    gap: 0.55rem;
+    margin-bottom: 0.45rem;
+  }
+
+  .eco-readout__badge {
+    background: var(--color-blue);
+    border-radius: 5px;
+    color: var(--color-white);
+    font-size: 0.72rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    padding: 0.14rem 0.45rem;
+  }
+
+  .eco-readout__role {
+    color: #80c4ec;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .eco-readout h3 {
+    color: var(--color-white);
+    font-size: 1.14rem;
+    font-weight: 700;
+    margin: 0 0 0.32rem;
+  }
+
+  .eco-readout__desc {
+    color: #d6e3ee;
+    font-size: 0.9rem;
+    line-height: 1.55;
+    margin: 0;
+  }
+
+  .eco-note {
+    color: #9bb5c7;
+    font-size: 0.79rem;
+    line-height: 1.48;
+    margin: 0;
+  }
+
+  .eco-nojs-list {
+    display: grid;
+    gap: 0.55rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .eco-nojs-list li {
+    align-items: start;
+    border-top: 1px solid rgb(128 196 236 / 20%);
+    display: flex;
+    gap: 0.65rem;
+    padding-top: 0.55rem;
+  }
+
+  .eco-nojs-list li > span {
+    color: #80c4ec;
+    font-size: 0.74rem;
+    font-weight: 700;
+  }
+
+  .eco-nojs-list h3 {
+    color: var(--color-white);
+    font-size: 0.92rem;
+    margin: 0;
+  }
+
+  .eco-nojs-list p {
+    color: #c3d5e2;
+    font-size: 0.82rem;
+    margin: 0.15rem 0 0;
+  }
+
+  @media (max-width: 960px) {
+    .ecosystem-layout {
+      grid-template-columns: 1fr;
+    }
+
+    .ecosystem-canvas {
+      max-height: none;
+      max-width: 34rem;
+    }
+  }
+
+  @media (max-width: 440px) {
+    .eco-controls {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .eco-pulse {
+      animation: none;
+      display: none;
+    }
+
+    .eco-layer,
+    .eco-pill {
+      transition: none;
+    }
+  }
 </style>

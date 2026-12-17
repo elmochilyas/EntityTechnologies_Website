@@ -1,16 +1,6 @@
 ---
 import { env } from 'cloudflare:workers';
-import CapabilityStrip from '../components/shared/CapabilityStrip.astro';
-import EditorialCta from '../components/shared/EditorialCta.astro';
-import EditorialSplit from '../components/shared/EditorialSplit.astro';
-import Faq from '../components/shared/Faq.astro';
-import OfferGrid from '../components/shared/OfferGrid.astro';
-import ServiceHero from '../components/shared/ServiceHero.astro';
-import Timeline from '../components/shared/Timeline.astro';
-import InfrastructureCapabilities from '../components/infrastructure/InfrastructureCapabilities.astro';
-import InfrastructureFloorplan from '../components/infrastructure/InfrastructureFloorplan.astro';
-import InfrastructureQuality from '../components/infrastructure/InfrastructureQuality.astro';
-import InfrastructureScenarios from '../components/infrastructure/InfrastructureScenarios.astro';
+import InfrastructurePage from '../components/infrastructure/InfrastructurePage.astro';
 import PublicLayout from '../layouts/PublicLayout.astro';
 import { ContentError, getPublishedInfrastructure } from '../server/content/repository';
 import { buildStructuredData } from '../server/seo';
@@ -28,22 +18,36 @@ try {
   Astro.response.status = 503;
   Astro.response.headers.set('Cache-Control', 'no-store');
 }
-const capabilityLinks = { networking: '#networking', wifi: '#wifi', 'structured-cabling': '#structured-cabling', cctv: '#cctv' };
 ---
 
-{unavailable || !infrastructure ? <PublicLayout title="IT Infrastructure unavailable" description="IT Infrastructure content is not available." currentPath="/it-infrastructure"><section class="unavailable container"><p class="eyebrow">IT INFRASTRUCTURE</p><h1 class="font-heading">This page is temporarily unavailable.</h1><p>Published page content could not be loaded. Please return to the homepage or try again later.</p></section></PublicLayout> : <PublicLayout seo={infrastructure.page.publishedSeo} title={infrastructure.page.publishedSeo.title} description={infrastructure.page.publishedSeo.description} currentPath="/it-infrastructure" structuredData={buildStructuredData({ env: appEnv, slug: 'it-infrastructure', seo: infrastructure.page.publishedSeo, heroDescription: infrastructure.content.hero.description })}>
-  <ServiceHero content={infrastructure.content.hero} currentLabel="IT Infrastructure" primaryHref="/contact?service=it-infrastructure" secondaryHref="#capabilities" highlight="can depend on" imageAlt="Network infrastructure" fallbackLabel="Approved infrastructure imagery pending" />
-  <CapabilityStrip content={infrastructure.content['capabilities-strip']} links={capabilityLinks} />
-  <EditorialSplit id="infrastructure-introduction" eyebrow={infrastructure.content.introduction.eyebrow} heading={infrastructure.content.introduction.heading} paragraphs={infrastructure.content.introduction.paragraphs} bullets={infrastructure.content.introduction.bullets} image={infrastructure.content.introduction.image} imageAlt="Professional infrastructure installation" imageFallback="Approved installation imagery pending" ctaLabel={infrastructure.content.introduction.ctaLabel} ctaHref="/contact?service=it-infrastructure" reverse />
-  <InfrastructureCapabilities content={infrastructure.content.capabilities} />
-  <InfrastructureFloorplan content={infrastructure.content.floorplan} />
-  <InfrastructureQuality content={infrastructure.content.quality} />
-  <InfrastructureScenarios content={infrastructure.content.scenarios} />
-  <OfferGrid id="infrastructure-offer" content={infrastructure.content.offer} offers={infrastructure.offers} />
-  <Timeline content={infrastructure.content.process} id="approach" />
-  <Faq content={infrastructure.content.faq} />
-  <EditorialCta content={infrastructure.content.cta} primaryHref="/contact?service=it-infrastructure" secondaryHref="#capabilities" />
-</PublicLayout>}
+{unavailable || !infrastructure ? (
+  <PublicLayout
+    title="IT Infrastructure unavailable"
+    description="IT Infrastructure content is not available."
+    currentPath="/it-infrastructure"
+  >
+    <section class="unavailable container">
+      <p class="eyebrow">IT INFRASTRUCTURE</p>
+      <h1 class="font-heading">This page is temporarily unavailable.</h1>
+      <p>Published page content could not be loaded. Please return to the homepage or try again later.</p>
+    </section>
+  </PublicLayout>
+) : (
+  <PublicLayout
+    seo={infrastructure.page.publishedSeo}
+    title={infrastructure.page.publishedSeo.title}
+    description={infrastructure.page.publishedSeo.description}
+    currentPath="/it-infrastructure"
+    structuredData={buildStructuredData({
+      env: appEnv,
+      slug: 'it-infrastructure',
+      seo: infrastructure.page.publishedSeo,
+      heroDescription: infrastructure.content.hero.description,
+    })}
+  >
+    <InfrastructurePage content={infrastructure.content} offers={infrastructure.offers} />
+  </PublicLayout>
+)}
 
 <style>
   .unavailable { padding-bottom: 8rem; padding-top: 8rem; }

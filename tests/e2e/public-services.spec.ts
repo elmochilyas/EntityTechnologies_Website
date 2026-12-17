@@ -2,11 +2,28 @@ import { expect, test } from '@playwright/test';
 
 const routes = ['/', '/access-control', '/cloud-solutions', '/it-infrastructure', '/contact', '/privacy-policy'] as const;
 
+test('seeded sections fit below the sticky header on a laptop', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop', 'This check uses a laptop viewport.');
+  await page.setViewportSize({ width: 1366, height: 768 });
+  for (const route of routes) {
+    await page.goto(route);
+    await expect(page.locator('main h1')).toBeVisible();
+    const oversized = await page.evaluate(async () => {
+      await document.fonts.ready;
+      const available = innerHeight - document.querySelector('header.site-header')!.getBoundingClientRect().height;
+      return Array.from(document.querySelectorAll<HTMLElement>('main > section, main > article'))
+        .filter(section => section.offsetHeight > available)
+        .map(section => ({ section: section.id || section.className, height: section.offsetHeight, available }));
+    });
+    expect(oversized, route).toEqual([]);
+  }
+});
+
 test('public routes have published pages, navigation and no horizontal overflow', async ({ page }, testInfo) => {
   for (const route of routes) {
     const response = await page.goto(route);
     expect(response?.status(), route).toBe(200);
-    await expect(page.locator('header')).toBeVisible();
+    await expect(page.locator('header.site-header')).toBeVisible();
     await expect(page.locator('footer')).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), route).toBe(true);
     if (route !== '/privacy-policy') await expect(page.getByRole('link', { name: 'Contact', exact: true }).first()).toHaveAttribute('href', '/contact');
@@ -41,20 +58,52 @@ test('infrastructure page exposes the four capability anchors, floor plan and sc
   await page.screenshot({ path: testInfo.outputPath('it-infrastructure.png'), fullPage: !testInfo.project.name.startsWith('mobile') });
 });
 
-test('contact route gives honest context-aware form states without submitting data', async ({ page }, testInfo) => {
+test('contact route provides two-step guided enquiry with contextual prefill and honest submission state', async ({ page }, testInfo) => {
   await page.goto('/contact');
-  await expect(page.locator('.direct-panel')).toBeVisible();
-  await expect(page.getByText('Direct contact details will appear here after owner approval.')).toBeVisible();
-  await page.locator('[data-enquiry-submit]').click();
-  await expect(page.locator('[data-form-status]')).toContainText('Please check the highlighted fields');
-  await page.goto('/contact?service=cloud-solutions&type=consultation');
-  await expect(page.locator('[data-service-choice="cloud-solutions"]')).toBeChecked();
-  await expect(page.locator('input[name="type"][value="consultation"]')).toBeChecked();
-  await page.locator('#fullName').fill('Test visitor');
-  await page.locator('#email').fill('visitor@example.invalid');
-  await page.locator('#message').fill('I would like to understand the right cloud starting point.');
-  await page.locator('[data-enquiry-submit]').click();
-  await expect(page.locator('[data-form-status]')).toContainText('not connected');
+  await expect(page.getByText('Direct contact details will appear here after owner approval.')).toHaveCount(0);
+  await expect(page.locator('#step-1-heading')).toContainText('What can we help you with?');
+  await page.locator('[data-step-next]').click();
+  await expect(page.locator('[data-field-error="services"]')).toContainText('Please choose at least one service area');
+
+  await page.goto('/contact?service=access-control&capability=magnetic-locks&type=upgrade');
+  await expect(page.locator('[data-service-choice="access-control"]')).toBeChecked();
+  await expect(page.locator('input[name="type"][value="upgrade"]')).toBeChecked();
+  await expect(page.locator('[data-capability-badge]')).toContainText('Magnetic locks');
+
+  // Mutual exclusivity with "I'm not sure yet" and multi-service selection
+  await page.locator('[data-service-choice="cloud-solutions"]').check();
+  await expect(page.locator('[data-service-choice="access-control"]')).toBeChecked();
+  await page.locator('[data-unsure-choice="true"]').check();
+  await expect(page.locator('[data-service-choice="access-control"]')).not.toBeChecked();
+  await page.locator('[data-service-choice="cloud-solutions"]').check();
+  await expect(page.locator('[data-unsure-choice="true"]')).not.toBeChecked();
+
+  await page.locator('#enquiry-message').fill('Looking at Microsoft 365 consolidation.');
+  await page.locator('[data-step-next]').click();
+  await expect(page.locator('#step-2-heading')).toContainText('How can we reach you?');
+  await expect(page.locator('[data-summary-text]')).toContainText('Cloud Solutions');
+
+  await page.locator('[data-phone-toggle]').click();
+  await expect(page.locator('#enquiry-phone')).toBeVisible();
+  await page.locator('#enquiry-full-name').focus();
+  await page.locator('#enquiry-full-name').blur();
+  await expect(page.locator('[data-field-error="fullName"]')).toContainText('Please enter your full name.');
+  await page.locator('#enquiry-email').fill('invalid-email');
+  await page.locator('#enquiry-email').blur();
+  await expect(page.locator('[data-field-error="email"]')).toContainText('Please enter a valid email address.');
+
+  await page.locator('#enquiry-full-name').fill('Test visitor');
+  await page.locator('#enquiry-email').fill('visitor@example.invalid');
+  await page.locator('#enquiry-email').blur();
+  await expect(page.locator('[data-field-error="fullName"]')).toBeHidden();
+  await expect(page.locator('[data-field-error="email"]')).toBeHidden();
+
+  await page.locator('[data-step-back]').click();
+  await expect(page.locator('#enquiry-message')).toHaveValue('Looking at Microsoft 365 consolidation.');
+  await page.locator('[data-step-next]').click();
+  await expect(page.locator('#enquiry-full-name')).toHaveValue('Test visitor');
+  await expect(page.locator('#submission-blocker-note')).toContainText('Submission not connected yet');
+  await expect(page.locator('[data-enquiry-success]')).toBeHidden();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.screenshot({ path: testInfo.outputPath('contact.png'), fullPage: true });
 });
@@ -66,5 +115,5 @@ test('privacy is explicitly noindex and unknown routes return the custom 404', a
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow');
   const missing = await page.goto('/route-that-does-not-exist');
   expect(missing?.status()).toBe(404);
-  await expect(page.locator('h1')).toContainText('That page is not part of the route.');
+  await expect(page.locator('main h1')).toContainText('That page is not part of the route.');
 });

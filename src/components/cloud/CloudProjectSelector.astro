@@ -1,0 +1,285 @@
+---
+import type { OfferHeaderContent } from '../../content/schemas/contracts';
+import type { PublishedOffer } from '../../server/db/types';
+import Button from '../shared/Button.astro';
+import OfferGrid from '../shared/OfferGrid.astro';
+import SectionHeading from '../shared/SectionHeading.astro';
+
+interface Props {
+  content: OfferHeaderContent;
+  offers: PublishedOffer[];
+  id?: string | undefined;
+}
+
+const { content, offers, id = 'cloud-offer' } = Astro.props;
+const headingId = `${id}-heading`;
+
+const projectTypes = [
+  {
+    value: 'new-installation',
+    label: 'New installation',
+    guidance: 'Set up Microsoft 365, business email and shared workspaces for a new environment or team.',
+  },
+  {
+    value: 'upgrade',
+    label: 'System upgrade',
+    guidance: 'Modernise existing email, file storage or identity permissions with a planned move to the cloud.',
+  },
+  {
+    value: 'consultation',
+    label: 'Technical consultation',
+    guidance: 'Review your current tools and priorities together to agree the clearest starting point.',
+  },
+] as const;
+
+const contactHref = (type: string) => `/contact?service=cloud-solutions&type=${type}`;
+---
+
+{offers.length > 0 ? (
+  <OfferGrid
+    content={content}
+    offers={offers}
+    id={id}
+    consultationImageSrc="/images/cloud-solutions/cloud-project-planning.webp"
+  />
+) : (
+  <section class="cloud-selector-section" id={id} aria-labelledby={headingId} data-cloud-selector>
+    <div class="container">
+      <div class="cloud-selector-panel">
+        <div class="cloud-selector-copy">
+          <SectionHeading
+            id={headingId}
+            eyebrow={content.eyebrow}
+            heading={content.heading}
+            intro={content.intro}
+          />
+
+          <div class="selector-controls" hidden>
+            <fieldset>
+              <legend class="font-heading">Choose your starting point</legend>
+              {projectTypes.map((choice, index) => (
+                <label class="selector-choice">
+                  <input
+                    type="radio"
+                    name={`${id}-project-type`}
+                    value={choice.value}
+                    checked={index === 0}
+                    data-project-choice={choice.value}
+                    data-project-label={choice.label}
+                    data-project-href={contactHref(choice.value)}
+                    aria-labelledby={`${id}-${choice.value}-label`}
+                    aria-describedby={`${id}-${choice.value}-help`}
+                  />
+                  <span>
+                    <span class="choice-title font-heading" id={`${id}-${choice.value}-label`}>{choice.label}</span>
+                    <span class="choice-help" id={`${id}-${choice.value}-help`}>{choice.guidance}</span>
+                  </span>
+                </label>
+              ))}
+            </fieldset>
+
+            <div class="selector-action-row">
+              <Button href={contactHref(projectTypes[0].value)} class="selector-cta">
+                {content.emptyStateCtaLabel}
+                <span class="sr-only"> — <span data-selector-active-label>{projectTypes[0].label}</span></span>
+              </Button>
+            </div>
+          </div>
+
+          <div class="selector-nojs-links">
+            <h3 class="font-heading">{content.emptyStateCtaLabel}</h3>
+            {projectTypes.map((choice) => (
+              <a href={contactHref(choice.value)}>
+                <span class="choice-title font-heading">{choice.label} <span aria-hidden="true">→</span></span>
+                <span class="choice-help">{choice.guidance}</span>
+              </a>
+            ))}
+          </div>
+
+          <p class="selector-note">{content.emptyState}</p>
+        </div>
+
+        <div class="cloud-selector-media">
+          <img
+            class="selector-image"
+            src="/images/cloud-solutions/cloud-project-planning.webp"
+            alt="A technical consultant and business representative reviewing cloud service architecture plans together at a desk."
+            width="1200"
+            height="900"
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
+      </div>
+    </div>
+  </section>
+)}
+
+<script>
+  function initCloudSelector() {
+    for (const root of document.querySelectorAll<HTMLElement>('[data-cloud-selector]')) {
+      const controls = root.querySelector<HTMLElement>('.selector-controls');
+      const links = root.querySelector<HTMLElement>('.selector-nojs-links');
+      const cta = root.querySelector<HTMLAnchorElement>('.selector-cta');
+      const label = root.querySelector<HTMLElement>('[data-selector-active-label]');
+      if (!controls || !links || !cta || !label) continue;
+
+      const syncChoice = () => {
+        const choice = controls.querySelector<HTMLInputElement>('[data-project-choice]:checked');
+        if (!choice?.dataset.projectHref) return;
+        cta.href = choice.dataset.projectHref;
+        label.textContent = choice.dataset.projectLabel ?? '';
+      };
+
+      syncChoice();
+      if (!controls.hidden) continue;
+      controls.addEventListener('change', syncChoice);
+      links.hidden = true;
+      controls.hidden = false;
+    }
+  }
+
+  initCloudSelector();
+  document.addEventListener('astro:page-load', initCloudSelector);
+  window.addEventListener('pageshow', initCloudSelector);
+</script>
+
+<style>
+  .cloud-selector-section {
+    background: #f4f8fb;
+    border-bottom: 1px solid var(--color-border);
+    border-top: 1px solid var(--color-border);
+    color: var(--color-graphite);
+    overflow-wrap: anywhere;
+    padding-block: clamp(2.25rem, min(4vw, 5svh), 3.75rem);
+  }
+
+  .cloud-selector-panel {
+    align-items: center;
+    display: grid;
+    gap: clamp(1.75rem, 4.5vw, 4.25rem);
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  }
+
+  .cloud-selector-media {
+    aspect-ratio: 4 / 3;
+    max-height: min(46svh, 24rem);
+    overflow: hidden;
+    width: 100%;
+  }
+
+  .selector-image {
+    border-radius: 16px;
+    display: block;
+    height: 100%;
+    mix-blend-mode: multiply;
+    object-fit: contain;
+    width: 100%;
+  }
+
+  .selector-controls,
+  .selector-nojs-links {
+    margin-top: 1rem;
+  }
+
+  fieldset {
+    border: 0;
+    margin: 0;
+    min-width: 0;
+    padding: 0;
+  }
+
+  legend,
+  h3 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    margin-bottom: 0.65rem;
+  }
+
+  .selector-choice,
+  .selector-nojs-links a {
+    border-top: 1px solid #c5dbe9;
+    cursor: pointer;
+    display: block;
+    padding: 0.6rem 0.85rem;
+    text-decoration: none;
+  }
+
+  .selector-choice:last-child,
+  .selector-nojs-links a:last-child {
+    border-bottom: 1px solid #c5dbe9;
+  }
+
+  .selector-choice {
+    align-items: start;
+    display: grid;
+    gap: 0.75rem;
+    grid-template-columns: 1.15rem 1fr;
+  }
+
+  .selector-choice input {
+    accent-color: var(--color-blue);
+    cursor: pointer;
+    height: 1.15rem;
+    margin-top: 0.15rem;
+    width: 1.15rem;
+  }
+
+  .selector-choice:hover,
+  .selector-nojs-links a:hover {
+    background: rgb(255 255 255 / 65%);
+  }
+
+  .selector-choice:has(:checked) {
+    background: var(--color-white);
+    box-shadow: inset 3px 0 var(--color-blue);
+    color: var(--color-blue-dark);
+  }
+
+  .choice-title {
+    color: var(--color-graphite);
+    display: block;
+    font-size: 0.98rem;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+
+  .choice-help {
+    color: var(--color-supporting);
+    display: block;
+    font-size: 0.85rem;
+    line-height: 1.48;
+    margin-top: 0.18rem;
+  }
+
+  .selector-action-row {
+    margin-top: 1.1rem;
+  }
+
+  .selector-note {
+    color: var(--color-supporting);
+    font-size: 0.84rem;
+    line-height: 1.5;
+    margin: 0.85rem 0 0;
+    max-width: 50ch;
+  }
+
+  @media (max-width: 900px) {
+    .cloud-selector-panel {
+      gap: 1.5rem;
+      grid-template-columns: 1fr;
+    }
+
+    .cloud-selector-media {
+      max-height: 17.5rem;
+      max-width: 28rem;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .selector-action-row :global(.button) {
+      width: 100%;
+    }
+  }
+</style>

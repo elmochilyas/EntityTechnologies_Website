@@ -7,23 +7,81 @@ const { content } = Astro.props;
 ---
 
 <section class="system-section section-space" id="access-system" aria-labelledby="system-heading">
-  <div class="container"><SectionHeading id="system-heading" eyebrow={content.eyebrow} heading={content.heading} intro={content.intro} /><div class="system-grid"><div class="diagram-card" aria-label="Conceptual access control relationship diagram"><svg viewBox="0 0 640 300" role="img" aria-labelledby="diagram-title diagram-desc"><title id="diagram-title">Conceptual access control flow</title><desc id="diagram-desc">A credential is presented to a reader, permissions are verified by an access control unit, and the entrance responds.</desc><path class="diagram-path" d="M80 150h120m40 0h120m40 0h120" /><circle cx="64" cy="150" r="25" /><rect x="200" y="116" width="80" height="68" rx="6" /><rect x="360" y="106" width="110" height="88" rx="6" /><path d="M530 106v88m0-88 35 22v44l-35 22" /><path class="diagram-pulse" d="M103 150h81m120 0h45m118 0h50" /><text x="64" y="205" text-anchor="middle">Credential</text><text x="240" y="210" text-anchor="middle">Reader</text><text x="415" y="220" text-anchor="middle">Control unit</text><text x="565" y="220" text-anchor="middle">Door</text></svg></div><ol class="system-stages">{content.stages.map((stage, index) => <li><span>{String(index + 1).padStart(2, '0')}</span><div><h3 class="font-heading">{stage.title}</h3><p>{stage.description}</p></div></li>)}</ol></div></div>
+  <div class="container">
+    <SectionHeading id="system-heading" eyebrow={content.eyebrow} heading={content.heading} intro={content.intro} />
+    <div class="system-grid">
+      <div class="diagram-card" aria-label="Conceptual access control relationship diagram">
+        <svg viewBox="0 0 640 280" role="img" aria-labelledby="diagram-title diagram-desc">
+          <title id="diagram-title">Conceptual access control flow</title>
+          <desc id="diagram-desc">A credential is presented to a reader, permissions are verified by an access control unit, and the entrance responds.</desc>
+          <path class="diagram-path" d="M108 130h84M284 130h72M476 130h58" />
+          <path class="diagram-pulse" d="M108 130h84M284 130h72M476 130h58" />
+          <polygon class="diagram-arrow" points="186,125 196,130 186,135" />
+          <polygon class="diagram-arrow" points="350,125 360,130 350,135" />
+          <polygon class="diagram-arrow" points="528,125 538,130 528,135" />
+
+          <circle class="node-outer" cx="76" cy="130" r="32" />
+          <circle class="node-core" cx="76" cy="130" r="10" />
+
+          <rect class="node-box" x="196" y="92" width="88" height="76" rx="6" />
+          <circle class="node-dot" cx="240" cy="130" r="12" />
+
+          <rect class="node-solid" x="360" y="82" width="116" height="96" rx="6" />
+          <rect class="node-bar" x="378" y="104" width="80" height="12" rx="2" />
+          <rect class="node-bar" x="378" y="124" width="60" height="12" rx="2" />
+          <circle class="node-light" cx="386" cy="154" r="4" />
+
+          <rect class="node-box" x="538" y="86" width="54" height="88" rx="4" />
+          <line class="door-line" x1="565" y1="86" x2="565" y2="174" />
+
+          <text x="76" y="198" text-anchor="middle">Credential</text>
+          <text x="240" y="198" text-anchor="middle">Reader</text>
+          <text x="418" y="198" text-anchor="middle">Control unit</text>
+          <text x="565" y="198" text-anchor="middle">Door</text>
+        </svg>
+        <p class="diagram-note">Conceptual architecture flow — system components are configured around your building and entry policy.</p>
+      </div>
+      <ol class="system-stages">
+        {content.stages.map((stage, index) => (
+          <li>
+            <span>{String(index + 1).padStart(2, '0')}</span>
+            <div><h3 class="font-heading">{stage.title}</h3><p>{stage.description}</p></div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
 </section>
 
 <style>
-  .section-space { background: var(--color-neutral); padding: var(--section-space) 0; }
-  .system-grid { align-items: center; display: grid; gap: clamp(2rem, 7vw, 7rem); grid-template-columns: minmax(0, 1.2fr) minmax(15rem, .8fr); margin-top: 3.5rem; }
-  .diagram-card { background: var(--color-white); border: 1px solid var(--color-border); padding: clamp(1rem, 3vw, 2.5rem); }
+  .section-space { background: var(--color-white); border-top: 1px solid var(--color-border); padding: var(--section-space) 0; }
+  .system-grid { align-items: center; display: grid; gap: clamp(2.5rem, 6vw, 5.5rem); grid-template-columns: minmax(0, 1.15fr) minmax(16rem, .85fr); margin-top: 3.25rem; }
+  .diagram-card {
+    background-color: var(--color-neutral);
+    background-image: linear-gradient(to right, rgb(25 42 52 / 4%) 1px, transparent 1px), linear-gradient(to bottom, rgb(25 42 52 / 4%) 1px, transparent 1px);
+    background-size: 24px 24px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    padding: clamp(1.25rem, 3vw, 2.25rem);
+  }
   svg { display: block; height: auto; width: 100%; }
-  svg text { fill: var(--color-supporting); font-family: Inter, sans-serif; font-size: 13px; }
-  svg circle, svg rect { fill: var(--color-light-blue); stroke: var(--color-blue); stroke-width: 2; }
-  svg path { fill: none; stroke: var(--color-graphite); stroke-linecap: round; stroke-linejoin: round; stroke-width: 2; }
-  svg .diagram-path { stroke: rgb(0 109 184 / 30%); stroke-dasharray: 4 8; stroke-width: 4; }
-  svg .diagram-pulse { stroke: var(--color-blue); stroke-width: 4; }
-  .system-stages { display: grid; gap: 1.2rem; list-style: none; margin: 0; padding: 0; }
-  .system-stages li { display: grid; gap: 1rem; grid-template-columns: 2.4rem 1fr; }
-  .system-stages li > span { align-items: center; border: 1px solid var(--color-blue); border-radius: 50%; color: var(--color-blue); display: flex; font-size: .7rem; font-weight: 700; height: 2.4rem; justify-content: center; width: 2.4rem; }
-  .system-stages h3 { font-size: 1rem; margin: .2rem 0 .35rem; }
-  .system-stages p { color: var(--color-supporting); line-height: 1.55; margin: 0; }
-  @media (max-width: 800px) { .system-grid { grid-template-columns: 1fr; } }
+  svg text { fill: var(--color-graphite); font-family: Inter, sans-serif; font-size: 14px; font-weight: 600; }
+  .node-outer { fill: var(--color-light-blue); stroke: var(--color-blue); stroke-width: 1.75; }
+  .node-core { fill: var(--color-blue); }
+  .node-box { fill: var(--color-white); stroke: var(--color-graphite); stroke-width: 1.75; }
+  .node-dot { fill: var(--color-light-blue); stroke: var(--color-blue); stroke-width: 1.75; }
+  .node-solid { fill: var(--color-graphite); stroke: var(--color-graphite); stroke-width: 1.75; }
+  .node-bar { fill: rgb(255 255 255 / 16%); }
+  .node-light { fill: #8fc9ee; }
+  .door-line { stroke: var(--color-blue); stroke-width: 1.75; }
+  .diagram-path { fill: none; stroke: rgb(0 109 184 / 22%); stroke-width: 4; }
+  .diagram-pulse { fill: none; stroke: var(--color-blue); stroke-dasharray: 5 7; stroke-width: 2; }
+  .diagram-arrow { fill: var(--color-blue); }
+  .diagram-note { color: var(--color-supporting); font-size: .8rem; line-height: 1.5; margin: 1.25rem 0 0; }
+  .system-stages { display: grid; gap: 1.35rem; list-style: none; margin: 0; padding: 0; }
+  .system-stages li { display: grid; gap: 1rem; grid-template-columns: 2.3rem 1fr; }
+  .system-stages li > span { align-items: center; background: var(--color-light-blue); border: 1px solid var(--color-light-blue-border); border-radius: var(--radius-button); color: var(--color-blue); display: flex; font-size: .78rem; font-variant-numeric: tabular-nums; font-weight: 700; height: 2.3rem; justify-content: center; width: 2.3rem; }
+  .system-stages h3 { font-size: 1.05rem; font-weight: 600; margin: .15rem 0 .35rem; }
+  .system-stages p { color: var(--color-supporting); font-size: .92rem; line-height: 1.6; margin: 0; }
+  @media (max-width: 860px) { .system-grid { grid-template-columns: 1fr; } }
 </style>

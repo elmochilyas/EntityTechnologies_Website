@@ -1,40 +1,703 @@
 ---
 import type { FloorplanContent } from '../../content/schemas/contracts';
+import Icon, { type IconName } from '../shared/Icon.astro';
 import SectionHeading from '../shared/SectionHeading.astro';
 
-interface Props { content: FloorplanContent; }
+interface Props {
+  content: FloorplanContent;
+}
+
 const { content } = Astro.props;
+
+type BuildingId = FloorplanContent['items'][number]['id'];
+
+// Exact geometry calibrated to connected-building.webp (1280x800, 16:10 isometric cutaway).
+const nodeMeta: Record<
+  BuildingId,
+  {
+    icon: IconName;
+    role: string;
+    cx: number;
+    cy: number;
+    bx: number;
+    by: number;
+    rx: number;
+    ry: number;
+    paths: string[];
+  }
+> = {
+  reception: {
+    icon: 'door-open',
+    role: 'Premises entry & front desk',
+    cx: 441.2,
+    cy: 325.9,
+    bx: 425,
+    by: 342,
+    rx: 92,
+    ry: 70,
+    paths: ['M663.1 383 L541.8 321.3 L470.9 330.8'],
+  },
+  workspaces: {
+    icon: 'layout-dashboard',
+    role: 'Desk bays & fixed points',
+    cx: 598.2,
+    cy: 227.9,
+    bx: 540,
+    by: 235,
+    rx: 120,
+    ry: 72,
+    paths: [
+      'M663.1 383 L722.5 348.7 L601.2 278.7 L772.2 179.9 L707.7 142.7 L676.7 209.6',
+      'M707.7 142.7 L629.2 97.4 L598.2 164.3',
+    ],
+  },
+  'meeting-room': {
+    icon: 'layers',
+    role: 'Shared collaboration space',
+    cx: 804,
+    cy: 361.5,
+    bx: 816,
+    by: 374,
+    rx: 108,
+    ry: 70,
+    paths: ['M663.1 383 L722.5 348.7 L802.3 281.6 L802.3 288'],
+  },
+  'equipment-room': {
+    icon: 'settings-2',
+    role: 'Dedicated core room',
+    cx: 628,
+    cy: 433.7,
+    bx: 562,
+    by: 446,
+    rx: 112,
+    ry: 70,
+    paths: [
+      'M663.1 383 L722.5 348.7 L601.2 278.7 L772.2 179.9 L707.7 142.7 L676.7 209.6',
+      'M663.1 383 L722.5 348.7 L802.3 281.6 L802.3 288',
+      'M663.1 383 L541.8 321.3 L470.9 330.8',
+    ],
+  },
+  devices: {
+    icon: 'search',
+    role: 'Connected endpoints',
+    cx: 668.2,
+    cy: 224.3,
+    bx: 702,
+    by: 204,
+    rx: 84,
+    ry: 56,
+    paths: [
+      'M663.1 383 L722.5 348.7 L601.2 278.7 L772.2 179.9 L707.7 142.7 L676.7 209.6',
+      'M707.7 142.7 L629.2 97.4 L598.2 164.3',
+    ],
+  },
+  'network-cabinet': {
+    icon: 'network',
+    role: 'Central switching & patch rack',
+    cx: 666.1,
+    cy: 431.3,
+    bx: 678,
+    by: 424,
+    rx: 64,
+    ry: 68,
+    paths: [
+      'M663.1 383 L722.5 348.7 L601.2 278.7 L772.2 179.9 L707.7 142.7 L676.7 209.6',
+      'M663.1 383 L722.5 348.7 L802.3 281.6 L802.3 288',
+      'M663.1 383 L541.8 321.3 L470.9 330.8',
+      'M541.8 321.3 L618.1 273.8 L406 151.3 L376.3 168.4 L394.5 185.3',
+    ],
+  },
+  wireless: {
+    icon: 'wifi',
+    role: 'Ceiling access points',
+    cx: 802.3,
+    cy: 288,
+    bx: 816,
+    by: 274,
+    rx: 68,
+    ry: 56,
+    paths: [
+      'M663.1 383 L722.5 348.7 L802.3 281.6 L802.3 288',
+      'M696.6 223.5 L593.9 163.3',
+    ],
+  },
+  cctv: {
+    icon: 'camera',
+    role: 'Entrance visibility',
+    cx: 394.5,
+    cy: 185.3,
+    bx: 388,
+    by: 176,
+    rx: 62,
+    ry: 52,
+    paths: ['M541.8 321.3 L618.1 273.8 L406 151.3 L376.3 168.4 L394.5 185.3'],
+  },
+};
+
+const defaultItem = content.items[0]!;
 ---
 
-<section class="floorplan section-space" id="floorplan" aria-labelledby="floorplan-heading">
-  <div class="container"><SectionHeading id="floorplan-heading" eyebrow={content.eyebrow} heading={content.heading} intro={content.intro} />
-    <div class="floorplan-layout">
-      <div class="floorplan-diagram"><svg viewBox="0 0 760 470" role="img" aria-labelledby="floorplan-title floorplan-desc"><title id="floorplan-title">Conceptual workplace infrastructure floor plan</title><desc id="floorplan-desc">A conceptual workplace layout showing reception, workspaces, a meeting room, an equipment room, devices, wireless access points, network cabinet and CCTV markers connected by blue infrastructure paths.</desc><rect class="plan-shell" x="35" y="35" width="690" height="400" rx="5" /><rect class="room room--reception" x="55" y="60" width="150" height="110" /><rect class="room room--workspace" x="225" y="60" width="220" height="165" /><rect class="room room--meeting" x="465" y="60" width="235" height="120" /><rect class="room room--workspace" x="55" y="205" width="270" height="205" /><rect class="room room--equipment" x="345" y="245" width="150" height="165" /><rect class="room room--workspace" x="515" y="205" width="185" height="205" /><path class="cable-path" d="M420 325 275 142M420 325 580 142M420 325 180 300M420 325 610 300" /><circle class="marker marker--ap" cx="275" cy="142" r="12" /><circle class="marker marker--ap" cx="580" cy="142" r="12" /><circle class="marker marker--cctv" cx="180" cy="300" r="10" /><circle class="marker marker--cctv" cx="610" cy="300" r="10" /><rect class="cabinet" x="390" y="295" width="60" height="60" rx="4" /><text x="130" y="120">Reception</text><text x="300" y="145">Workspaces</text><text x="535" y="125">Meeting room</text><text x="420" y="330">Network cabinet</text><text x="420" y="380">Equipment room</text><text x="275" y="138">Wi-Fi</text><text x="180" y="296">CCTV</text><text x="610" y="296">CCTV</text></svg><p class="diagram-note">Conceptual illustration only — not a surveyed coverage map, installation plan or engineering specification.</p></div>
-      <ol class="floorplan-list">{content.items.map((item, index) => <li><span>{String(index + 1).padStart(2, '0')}</span><div><h3 class="font-heading">{item.title}</h3><p>{item.description}</p></div></li>)}</ol>
+<section
+  class="connected-building"
+  id="floorplan"
+  aria-labelledby="floorplan-heading"
+  data-connected-building
+>
+  <div class="container">
+    <div class="building-header">
+      <SectionHeading
+        id="floorplan-heading"
+        eyebrow={content.eyebrow}
+        heading={content.heading}
+        intro={content.intro}
+        dark
+        wide
+      />
+    </div>
+
+    <div class="building-layout">
+      <div class="building-stage">
+        <div class="building-canvas">
+          <img
+            src="/images/it-infrastructure/connected-building.webp"
+            alt="Conceptual workplace infrastructure floor plan — isometric flat-vector cutaway showing reception, workspaces, meeting room, equipment room, workplace devices, network cabinet, ceiling wireless access points and CCTV connected by blue structured cabling pathways."
+            width="1280"
+            height="800"
+            loading="lazy"
+            decoding="async"
+          />
+
+          <svg class="building-overlay" viewBox="0 0 1280 800" aria-hidden="true">
+            {content.items.map((item, index) => {
+              const meta = nodeMeta[item.id];
+              return (
+                <g class:list={['building-layer', { 'is-active': index === 0 }]} data-building-layer={item.id}>
+                  {meta.paths.map((d) => (
+                    <>
+                      <path d={d} class="building-beam" />
+                      <path d={d} class="building-pulse" pathLength="100" />
+                    </>
+                  ))}
+                  <rect
+                    x={meta.cx - meta.rx}
+                    y={meta.cy - meta.ry}
+                    width={meta.rx * 2}
+                    height={meta.ry * 2}
+                    rx="18"
+                    class="building-ring"
+                  />
+                  <circle cx={meta.cx} cy={meta.cy} r="6.5" class="building-pin" />
+                </g>
+              );
+            })}
+          </svg>
+
+          <div class="building-hotspots" hidden>
+            {content.items.map((item, index) => {
+              const meta = nodeMeta[item.id];
+              const leftPct = (meta.bx / 1280) * 100;
+              const topPct = (meta.by / 800) * 100;
+              return (
+                <button
+                  type="button"
+                  class:list={['building-hotspot', { 'is-active': index === 0 }]}
+                  style={`left:${leftPct.toFixed(1)}%;top:${topPct.toFixed(1)}%;`}
+                  aria-label={`Inspect ${item.title}`}
+                  aria-pressed={index === 0 ? 'true' : 'false'}
+                  data-building-trigger={item.id}
+                >
+                  <span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      <div class="building-inspector">
+        <ol class="floorplan-list">
+          {content.items.map((item, index) => {
+            const meta = nodeMeta[item.id];
+            return (
+              <li class="floorplan-list__item">
+                <button
+                  type="button"
+                  class:list={['building-pill', { 'is-active': index === 0 }]}
+                  aria-pressed={index === 0 ? 'true' : 'false'}
+                  data-building-trigger={item.id}
+                  data-building-num={String(index + 1).padStart(2, '0')}
+                  data-building-role={meta.role}
+                  data-building-title={item.title}
+                  data-building-desc={item.description}
+                  hidden
+                >
+                  <span class="building-pill__num" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                  <span class="building-pill__label">{item.title}</span>
+                </button>
+                <div class="building-nojs-item">
+                  <span class="building-nojs-num" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                  <div>
+                    <h3 class="font-heading">{item.title}</h3>
+                    <p>{item.description}</p>
+                  </div>
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+
+        <div class="building-readout" role="region" aria-live="polite" aria-atomic="true" hidden>
+          <div class="building-readout__meta">
+            <span class="building-readout__badge" data-building-active-num>01</span>
+            <span class="building-readout__role" data-building-active-role>{nodeMeta[defaultItem.id].role}</span>
+          </div>
+          <h3 class="font-heading" data-building-active-title>{defaultItem.title}</h3>
+          <p class="building-readout__desc" data-building-active-desc>{defaultItem.description}</p>
+          <a class="building-readout__link" href="/contact?service=it-infrastructure">
+            <span>Discuss infrastructure requirements</span>
+            <Icon name="arrow-right" size={15} />
+          </a>
+        </div>
+
+        <p class="building-note">
+          Conceptual workplace infrastructure floor plan — illustrative overview only, not a surveyed coverage map, installation drawing or engineering specification.
+        </p>
+      </div>
     </div>
   </div>
 </section>
 
+<script>
+  const initConnectedBuilding = () => {
+    for (const root of document.querySelectorAll<HTMLElement>('[data-connected-building]')) {
+      if (root.dataset.enhanced === 'true') continue;
+      const hotspots = root.querySelector<HTMLElement>('.building-hotspots');
+      const readout = root.querySelector<HTMLElement>('.building-readout');
+      const pillButtons = Array.from(root.querySelectorAll<HTMLButtonElement>('.building-pill'));
+      const triggers = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-building-trigger]'));
+      const layers = Array.from(root.querySelectorAll<SVGGElement>('[data-building-layer]'));
+      const activeNum = root.querySelector<HTMLElement>('[data-building-active-num]');
+      const activeRole = root.querySelector<HTMLElement>('[data-building-active-role]');
+      const activeTitle = root.querySelector<HTMLElement>('[data-building-active-title]');
+      const activeDesc = root.querySelector<HTMLElement>('[data-building-active-desc]');
+
+      if (!readout || !pillButtons.length || !activeNum || !activeRole || !activeTitle || !activeDesc) continue;
+
+      const select = (id: string) => {
+        const source = pillButtons.find((btn) => btn.dataset.buildingTrigger === id);
+        if (!source) return;
+
+        triggers.forEach((btn) => {
+          const active = btn.dataset.buildingTrigger === id;
+          btn.classList.toggle('is-active', active);
+          btn.setAttribute('aria-pressed', String(active));
+        });
+
+        layers.forEach((layer) => {
+          layer.classList.toggle('is-active', layer.dataset.buildingLayer === id);
+        });
+
+        activeNum.textContent = source.dataset.buildingNum ?? '01';
+        activeRole.textContent = source.dataset.buildingRole ?? '';
+        activeTitle.textContent = source.dataset.buildingTitle ?? '';
+        activeDesc.textContent = source.dataset.buildingDesc ?? '';
+      };
+
+      triggers.forEach((btn) => {
+        btn.addEventListener('click', () => select(btn.dataset.buildingTrigger ?? 'reception'));
+      });
+
+      pillButtons.forEach((btn, index) => {
+        btn.hidden = false;
+        btn.addEventListener('keydown', (event) => {
+          if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) return;
+          event.preventDefault();
+          const next =
+            event.key === 'Home'
+              ? 0
+              : event.key === 'End'
+                ? pillButtons.length - 1
+                : event.key === 'ArrowRight' || event.key === 'ArrowDown'
+                  ? (index + 1) % pillButtons.length
+                  : (index - 1 + pillButtons.length) % pillButtons.length;
+          const target = pillButtons[next];
+          if (target) {
+            select(target.dataset.buildingTrigger ?? 'reception');
+            target.focus();
+          }
+        });
+      });
+
+      if (hotspots) hotspots.hidden = false;
+      readout.hidden = false;
+      root.dataset.enhanced = 'true';
+    }
+  };
+
+  initConnectedBuilding();
+  document.addEventListener('astro:page-load', initConnectedBuilding);
+</script>
+
 <style>
-  .section-space { padding: var(--section-space) 0; }
-  .floorplan { background: var(--color-white); }
-  .floorplan-layout { align-items: start; display: grid; gap: clamp(2rem, 6vw, 6rem); grid-template-columns: minmax(0, 1.25fr) minmax(15rem, .75fr); margin-top: 3.5rem; }
-  .floorplan-diagram { background: var(--color-neutral); border: 1px solid var(--color-border); padding: clamp(.8rem, 2vw, 1.5rem); }
-  .floorplan-diagram svg { display: block; height: auto; width: 100%; }
-  .plan-shell { fill: #fafdff; stroke: var(--color-border); stroke-width: 2; }
-  .room { fill: var(--color-white); stroke: #bcd7e8; stroke-width: 2; }
-  .room--equipment { fill: #e8f2f8; stroke: var(--color-graphite); }
-  .cable-path { fill: none; stroke: var(--color-blue); stroke-dasharray: 5 7; stroke-linecap: round; stroke-width: 3; }
-  .marker { stroke: var(--color-blue); stroke-width: 2; }
-  .marker--ap { fill: #d9edf9; }
-  .marker--cctv { fill: var(--color-graphite); }
-  .cabinet { fill: var(--color-graphite); stroke: #8fc9ee; stroke-width: 2; }
-  svg text { fill: var(--color-supporting); font-family: Inter, sans-serif; font-size: 12px; }
-  .diagram-note { color: var(--color-supporting); font-size: .75rem; line-height: 1.5; margin: 1rem 0 0; }
-  .floorplan-list { display: grid; gap: 1rem; list-style: none; margin: 0; padding: 0; }
-  .floorplan-list li { display: grid; gap: 1rem; grid-template-columns: 2.2rem 1fr; }
-  .floorplan-list li > span { align-items: center; border: 1px solid var(--color-blue); border-radius: 50%; color: var(--color-blue); display: flex; font-size: .7rem; font-weight: 700; height: 2.2rem; justify-content: center; width: 2.2rem; }
-  .floorplan-list h3 { font-size: 1rem; margin: .15rem 0 .35rem; }
-  .floorplan-list p { color: var(--color-supporting); line-height: 1.55; margin: 0; }
-  @media (max-width: 800px) { .floorplan-layout { grid-template-columns: 1fr; } }
+  .connected-building {
+    background: #142630;
+    color: var(--color-white);
+    overflow-wrap: anywhere;
+    padding-block: clamp(2.1rem, min(3.6vw, 4.6svh), 3.35rem);
+  }
+
+  @media (min-width: 56rem) {
+    .building-header :global(.section-heading) {
+      align-items: start;
+      column-gap: clamp(1.75rem, 4vw, 4rem);
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+      grid-template-rows: auto 1fr;
+      max-width: none;
+    }
+
+    .building-header :global(.section-intro) {
+      align-self: center;
+      grid-area: 1 / 2 / 3 / 3;
+      max-width: 44ch;
+    }
+
+    .building-header :global(#floorplan-heading) {
+      margin-bottom: 0;
+    }
+  }
+
+  .building-layout {
+    align-items: center;
+    display: grid;
+    gap: clamp(1.25rem, 2.8vw, 2.4rem);
+    grid-template-columns: minmax(0, 1.38fr) minmax(18.5rem, 0.86fr);
+    margin-top: clamp(1.2rem, 2.2vw, 1.75rem);
+  }
+
+  .building-stage {
+    min-width: 0;
+  }
+
+  .building-canvas {
+    aspect-ratio: 16 / 10;
+    background: #142630;
+    border: 1px solid rgb(128 196 236 / 20%);
+    border-radius: 14px;
+    margin-inline: auto;
+    max-height: min(44svh, 23.5rem);
+    overflow: hidden;
+    position: relative;
+    width: 100%;
+  }
+
+  .building-canvas img {
+    display: block;
+    height: 100%;
+    object-fit: contain;
+    width: 100%;
+  }
+
+  .building-overlay {
+    height: 100%;
+    inset: 0;
+    pointer-events: none;
+    position: absolute;
+    width: 100%;
+  }
+
+  .building-layer {
+    opacity: 0;
+    transition: opacity 200ms ease;
+  }
+
+  .building-layer.is-active {
+    opacity: 1;
+  }
+
+  .building-beam {
+    fill: none;
+    stroke: #80c4ec;
+    stroke-opacity: 0.55;
+    stroke-width: 4.5;
+  }
+
+  .building-pulse {
+    animation: buildingSignal 1.6s ease-out infinite;
+    fill: none;
+    stroke: #ffffff;
+    stroke-dasharray: 22 78;
+    stroke-linecap: round;
+    stroke-opacity: 0.92;
+    stroke-width: 3.2;
+  }
+
+  .building-ring {
+    fill: rgb(0 108 181 / 12%);
+    stroke: #80c4ec;
+    stroke-width: 3;
+  }
+
+  .building-pin {
+    fill: #1f9d6b;
+    stroke: #142630;
+    stroke-width: 2;
+  }
+
+  @keyframes buildingSignal {
+    from {
+      stroke-dashoffset: 100;
+    }
+    to {
+      stroke-dashoffset: -100;
+    }
+  }
+
+  .building-hotspots {
+    inset: 0;
+    position: absolute;
+  }
+
+  .building-hotspot {
+    align-items: center;
+    background: rgb(20 38 48 / 92%);
+    border: 1.5px solid #80c4ec;
+    border-radius: 999px;
+    box-shadow: 0 4px 12px rgb(0 0 0 / 35%);
+    color: var(--color-white);
+    cursor: pointer;
+    display: inline-flex;
+    font-size: 0.68rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    height: 28px;
+    justify-content: center;
+    padding: 0;
+    position: absolute;
+    transform: translate(-50%, -50%);
+    transition: background-color 150ms ease, border-color 150ms ease, transform 150ms ease;
+    width: 28px;
+  }
+
+  .building-hotspot:hover {
+    background: #006cb5;
+    border-color: var(--color-white);
+  }
+
+  .building-hotspot.is-active {
+    background: var(--color-blue);
+    border-color: var(--color-white);
+    box-shadow: 0 0 0 4px rgb(128 196 236 / 32%);
+    transform: translate(-50%, -50%) scale(1.1);
+  }
+
+  .building-hotspot:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 2px;
+  }
+
+  .building-inspector {
+    display: grid;
+    gap: 0.8rem;
+    min-width: 0;
+  }
+
+  .floorplan-list {
+    display: grid;
+    gap: 0.45rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  [data-connected-building][data-enhanced='true'] .floorplan-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  [data-connected-building][data-enhanced='true'] .building-nojs-item {
+    display: none;
+  }
+
+  .floorplan-list__item {
+    min-width: 0;
+  }
+
+  .building-pill {
+    align-items: center;
+    background: rgb(255 255 255 / 5%);
+    border: 1px solid rgb(128 196 236 / 24%);
+    border-radius: 9px;
+    color: #d6e4ef;
+    cursor: pointer;
+    display: flex;
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    gap: 0.48rem;
+    min-height: 44px;
+    padding: 0.4rem 0.62rem;
+    text-align: left;
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+    width: 100%;
+  }
+
+  .building-pill__num {
+    color: #80c4ec;
+    flex: 0 0 auto;
+    font-size: 0.72rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+  }
+
+  .building-pill__label {
+    overflow-wrap: anywhere;
+  }
+
+  .building-pill:hover {
+    background: rgb(128 196 236 / 14%);
+    color: var(--color-white);
+  }
+
+  .building-pill.is-active {
+    background: var(--color-blue);
+    border-color: #80c4ec;
+    color: var(--color-white);
+  }
+
+  .building-pill.is-active .building-pill__num {
+    color: var(--color-white);
+  }
+
+  .building-readout {
+    background: #1c3645;
+    border: 1px solid rgb(128 196 236 / 28%);
+    border-radius: 12px;
+    padding: 0.9rem 1.05rem;
+  }
+
+  .building-readout__meta {
+    align-items: center;
+    display: flex;
+    gap: 0.55rem;
+    margin-bottom: 0.4rem;
+  }
+
+  .building-readout__badge {
+    background: var(--color-blue);
+    border-radius: 5px;
+    color: var(--color-white);
+    flex: 0 0 auto;
+    font-size: 0.72rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    padding: 0.14rem 0.45rem;
+    white-space: nowrap;
+  }
+
+  .building-readout__role {
+    color: #80c4ec;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .building-readout h3 {
+    color: var(--color-white);
+    font-size: 1.08rem;
+    font-weight: 700;
+    margin: 0 0 0.28rem;
+  }
+
+  .building-readout__desc {
+    color: #d6e3ee;
+    font-size: 0.88rem;
+    line-height: 1.52;
+    margin: 0;
+  }
+
+  .building-readout__link {
+    align-items: center;
+    color: #8fd0ff;
+    display: inline-flex;
+    font-size: 0.84rem;
+    font-weight: 600;
+    gap: 0.4rem;
+    margin-top: 0.55rem;
+    min-height: 34px;
+    text-decoration: none;
+  }
+
+  .building-readout__link:hover {
+    color: var(--color-white);
+    text-decoration: underline;
+    text-underline-offset: 0.24em;
+  }
+
+  .building-note {
+    color: #9bb5c7;
+    font-size: 0.77rem;
+    line-height: 1.46;
+    margin: 0;
+  }
+
+  .building-nojs-item {
+    align-items: start;
+    border-top: 1px solid rgb(128 196 236 / 20%);
+    display: flex;
+    gap: 0.65rem;
+    padding-top: 0.55rem;
+  }
+
+  .building-nojs-num {
+    color: #80c4ec;
+    font-size: 0.74rem;
+    font-weight: 700;
+  }
+
+  .building-nojs-item h3 {
+    color: var(--color-white);
+    font-size: 0.92rem;
+    margin: 0;
+  }
+
+  .building-nojs-item p {
+    color: #c3d5e2;
+    font-size: 0.82rem;
+    margin: 0.15rem 0 0;
+  }
+
+  @media (max-width: 960px) {
+    .building-layout {
+      grid-template-columns: 1fr;
+    }
+
+    .building-canvas {
+      max-height: none;
+      max-width: 36rem;
+    }
+
+    .building-hotspots {
+      display: none;
+    }
+  }
+
+  @media (max-width: 440px) {
+    [data-connected-building][data-enhanced='true'] .floorplan-list {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .building-pulse {
+      animation: none;
+      display: none;
+    }
+
+    .building-layer,
+    .building-pill,
+    .building-hotspot {
+      transition: none;
+    }
+  }
 </style>

@@ -1,0 +1,272 @@
+---
+import type { OfferHeaderContent } from '../../content/schemas/contracts';
+import type { PublishedOffer } from '../../server/db/types';
+import Button from '../shared/Button.astro';
+import SectionHeading from '../shared/SectionHeading.astro';
+import OfferGrid from '../shared/OfferGrid.astro';
+
+interface Props {
+  content: OfferHeaderContent;
+  offers: PublishedOffer[];
+  id?: string | undefined;
+}
+
+const { content, offers, id = 'access-offer' } = Astro.props;
+const headingId = `${id}-heading`;
+
+const projectTypes = [
+  {
+    value: 'new-installation',
+    label: 'New installation',
+    guidance: 'Tell us which doors you want to control and who needs access.',
+  },
+  {
+    value: 'upgrade',
+    label: 'Existing system upgrade',
+    guidance: 'Describe what you have now and what you’d like to change.',
+  },
+  {
+    value: 'consultation',
+    label: 'Technical consultation',
+    guidance: 'Ask about your options if you’re unsure where to start.',
+  },
+] as const;
+const contactHref = (type: string) => `/contact?service=access-control&type=${type}`;
+---
+
+{offers.length > 0 ? (
+  <OfferGrid
+    content={content}
+    offers={offers}
+    id={id}
+    consultationImageSrc="/images/access-control/access-control-planning.webp"
+  />
+) : (
+  <section class="selector-section section-space" id={id} aria-labelledby={headingId} data-access-selector>
+    <div class="container">
+      <div class="selector-panel">
+        <div class="selector-copy">
+          <SectionHeading
+            id={headingId}
+            eyebrow={content.eyebrow}
+            heading={content.heading}
+            intro={content.intro}
+          />
+
+          <div class="selector-controls" hidden>
+            <fieldset>
+              <legend class="font-heading">Choose your project type</legend>
+              {projectTypes.map((choice, index) => (
+                <label class="selector-choice">
+                  <input
+                    type="radio"
+                    name={`${id}-project-type`}
+                    value={choice.value}
+                    checked={index === 0}
+                    data-project-choice={choice.value}
+                    data-project-label={choice.label}
+                    data-project-href={contactHref(choice.value)}
+                    aria-labelledby={`${id}-${choice.value}-label`}
+                    aria-describedby={`${id}-${choice.value}-help`}
+                  />
+                  <span>
+                    <span class="choice-title font-heading" id={`${id}-${choice.value}-label`}>{choice.label}</span>
+                    <span class="choice-help" id={`${id}-${choice.value}-help`}>{choice.guidance}</span>
+                  </span>
+                </label>
+              ))}
+            </fieldset>
+
+            <Button href={contactHref(projectTypes[0].value)} class="selector-cta">
+              {content.emptyStateCtaLabel}
+              <span class="sr-only"> — <span data-selector-active-label>{projectTypes[0].label}</span></span>
+            </Button>
+          </div>
+
+          <div class="selector-nojs-links">
+            <h3 class="font-heading">{content.emptyStateCtaLabel}</h3>
+            {projectTypes.map((choice) => (
+              <a href={contactHref(choice.value)}>
+                <span class="choice-title font-heading">{choice.label} <span aria-hidden="true">→</span></span>
+                <span class="choice-help">{choice.guidance}</span>
+              </a>
+            ))}
+          </div>
+
+          <p class="selector-note">{content.emptyState}</p>
+        </div>
+
+        <img
+          class="selector-image"
+          src="/images/access-control/access-control-planning.webp"
+          alt="A specialist and client reviewing entrance plans, an access card and a reader."
+          width="1200"
+          height="900"
+          loading="lazy"
+          decoding="async"
+        />
+      </div>
+    </div>
+  </section>
+)}
+
+<script>
+  function initAccessSelector() {
+    for (const root of document.querySelectorAll<HTMLElement>('[data-access-selector]')) {
+      const controls = root.querySelector<HTMLElement>('.selector-controls');
+      const links = root.querySelector<HTMLElement>('.selector-nojs-links');
+      const cta = root.querySelector<HTMLAnchorElement>('.selector-cta');
+      const label = root.querySelector<HTMLElement>('[data-selector-active-label]');
+      if (!controls || !links || !cta || !label) continue;
+
+      const syncChoice = () => {
+        const choice = controls.querySelector<HTMLInputElement>('[data-project-choice]:checked');
+        if (!choice?.dataset.projectHref) return;
+        cta.href = choice.dataset.projectHref;
+        label.textContent = choice.dataset.projectLabel ?? '';
+      };
+
+      syncChoice();
+      if (!controls.hidden) continue;
+      controls.addEventListener('change', syncChoice);
+      links.hidden = true;
+      controls.hidden = false;
+    }
+  }
+
+  initAccessSelector();
+  document.addEventListener('astro:page-load', initAccessSelector);
+  window.addEventListener('pageshow', initAccessSelector);
+</script>
+
+<style>
+  .selector-section {
+    background: var(--color-light-blue);
+    color: #122b3d;
+    overflow-wrap: anywhere;
+    padding-block: var(--section-space);
+  }
+
+  .selector-panel {
+    align-items: center;
+    display: grid;
+    gap: clamp(2rem, 5vw, 5rem);
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  }
+
+  .selector-image {
+    border-radius: var(--radius-card);
+    height: auto;
+    width: 100%;
+  }
+
+  .selector-controls, .selector-nojs-links {
+    margin-top: 1.2rem;
+  }
+
+  fieldset {
+    min-width: 0;
+  }
+
+  legend, h3 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -.015em;
+    margin-bottom: .875rem;
+  }
+
+  .selector-choice, .selector-nojs-links a {
+    border-top: 1px solid #b9d4e6;
+    cursor: pointer;
+    display: block;
+    padding: .6rem .85rem;
+  }
+
+  .selector-choice:last-child, .selector-nojs-links a:last-child {
+    border-bottom: 1px solid #b9d4e6;
+  }
+
+  .selector-choice {
+    align-items: start;
+    display: grid;
+    gap: .875rem;
+    grid-template-columns: 1.25rem 1fr;
+  }
+
+  .selector-choice input {
+    accent-color: var(--color-blue);
+    cursor: pointer;
+    height: 1.25rem;
+    margin-top: .125rem;
+    width: 1.25rem;
+  }
+
+  .selector-choice:hover, .selector-nojs-links a:hover {
+    background: rgb(255 255 255 / 55%);
+  }
+
+  .selector-choice:has(:checked) {
+    background: var(--color-white);
+    box-shadow: inset 3px 0 var(--color-blue);
+    color: var(--color-blue-dark);
+  }
+
+  .choice-title {
+    display: block;
+    font-size: 1.0625rem;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+
+  .selector-nojs-links .choice-title {
+    color: var(--color-blue-dark);
+    text-decoration: underline;
+    text-underline-offset: .2em;
+  }
+
+  .choice-help, .selector-note {
+    color: var(--color-supporting);
+    font-size: .9375rem;
+    line-height: 1.55;
+    text-wrap: pretty;
+  }
+
+  .choice-help {
+    display: block;
+    margin-top: .2rem;
+  }
+
+  .selector-controls :global(.selector-cta) {
+    font-size: 1rem;
+    margin-top: 1rem;
+    max-width: 100%;
+    min-height: 3rem;
+  }
+
+  .selector-note {
+    font-size: .875rem;
+    margin-top: .6rem;
+    max-width: 65ch;
+  }
+
+  @media (max-width: 54rem) {
+    .selector-panel {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .selector-image {
+      justify-self: center;
+      max-width: 20rem;
+    }
+  }
+
+  @media (max-width: 35rem) {
+    .selector-choice, .selector-nojs-links a {
+      padding-inline: .75rem;
+    }
+
+    .selector-controls :global(.selector-cta) {
+      width: 100%;
+    }
+  }
+</style>

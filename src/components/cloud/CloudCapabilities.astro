@@ -1,106 +1,450 @@
 ---
-import type { CloudCapabilitiesContent, ContentIconName } from '../../content/schemas/contracts';
+import type { CloudCapabilitiesContent } from '../../content/schemas/contracts';
 import Button from '../shared/Button.astro';
-import Icon from '../shared/Icon.astro';
+import Icon, { type IconName } from '../shared/Icon.astro';
 import SectionHeading from '../shared/SectionHeading.astro';
 
-interface Props { content: CloudCapabilitiesContent; }
+interface Props {
+  content: CloudCapabilitiesContent;
+}
+
 const { content } = Astro.props;
-const icons: Record<CloudCapabilitiesContent['items'][number]['id'], ContentIconName> = {
-  'microsoft-365': 'layers',
-  'cloud-migrations': 'cloud',
-  'business-email': 'mail',
-  sharepoint: 'network',
-  'identity-management': 'key-round',
-};
-const visualNodes: Record<CloudCapabilitiesContent['items'][number]['id'], string[]> = {
-  'microsoft-365': ['Teams', 'Office apps', 'Shared work'],
-  'cloud-migrations': ['Existing systems', 'Planned transition', 'Cloud workplace'],
-  'business-email': ['Mailboxes', 'Domains', 'Mobile access'],
-  sharepoint: ['Documents', 'Permissions', 'Shared sites'],
-  'identity-management': ['Users', 'Roles', 'Secure access'],
+
+const metaById: Record<
+  CloudCapabilitiesContent['items'][number]['id'],
+  {
+    icon: IconName;
+    sublabel: string;
+    imageSrc: string;
+    imageAlt: string;
+  }
+> = {
+  'microsoft-365': {
+    icon: 'layers',
+    sublabel: 'Productivity & teamwork',
+    imageSrc: '/images/cloud-solutions/microsoft-365.webp',
+    imageAlt: 'Flat-vector illustration of a connected Microsoft 365 productivity workspace showing abstract documents, spreadsheets, and collaborative meetings.',
+  },
+  'cloud-migrations': {
+    icon: 'cloud',
+    sublabel: 'Planned environment move',
+    imageSrc: '/images/cloud-solutions/cloud-migration.webp',
+    imageAlt: 'Flat-vector illustration showing a staged, considered migration path from an existing server rack into a cloud workspace.',
+  },
+  'business-email': {
+    icon: 'mail',
+    sublabel: 'Dependable communication',
+    imageSrc: '/images/cloud-solutions/business-email.webp',
+    imageAlt: 'Flat-vector illustration of business email synchronised cleanly across a laptop inbox and mobile device.',
+  },
+  sharepoint: {
+    icon: 'file-text',
+    sublabel: 'Structured shared files',
+    imageSrc: '/images/cloud-solutions/sharepoint.webp',
+    imageAlt: 'Flat-vector illustration of a central SharePoint document library connected to surrounding team workstations.',
+  },
+  'identity-management': {
+    icon: 'key-round',
+    sublabel: 'Accounts & permissions',
+    imageSrc: '/images/cloud-solutions/identity-management.webp',
+    imageAlt: 'Flat-vector illustration showing an employee identity credential passing through a central key-governance hub to connected applications.',
+  },
 };
 ---
 
-<section class="cloud-capabilities section-space" id="capabilities" aria-labelledby="cloud-capabilities-heading" data-cloud-capabilities>
-  <div class="container"><SectionHeading id="cloud-capabilities-heading" eyebrow={content.eyebrow} heading={content.heading} intro={content.intro} />
+<section class="cloud-capabilities" id="capabilities" aria-labelledby="cloud-capabilities-heading" data-cloud-capabilities>
+  <div class="container">
+    <SectionHeading
+      id="cloud-capabilities-heading"
+      eyebrow={content.eyebrow}
+      heading={content.heading}
+      intro={content.intro}
+      wide
+    />
+
     <div class="capabilities-explorer">
-      <div class="capability-tabs" role="tablist" aria-label="Cloud capabilities">
-        {content.items.map((item, index) => <button class:list={{ 'capability-tab': true, 'is-active': index === 0 }} type="button" role="tab" aria-selected={index === 0 ? 'true' : 'false'} aria-controls={`capability-panel-${item.id}`} id={`capability-tab-${item.id}`} tabindex={index === 0 ? 0 : -1} data-capability-tab={item.id}><span>{String(index + 1).padStart(2, '0')}</span>{item.label}<Icon name="arrow-up-right" size={15} /></button>)}
+      <div class="capability-tabs" role="tablist" aria-label="Cloud capabilities" aria-orientation="vertical" data-capability-tablist>
+        {content.items.map((item, index) => {
+          const meta = metaById[item.id];
+          return (
+            <button
+              class:list={{ 'capability-tab': true, 'is-active': index === 0 }}
+              type="button"
+              role="tab"
+              aria-selected={index === 0 ? 'true' : 'false'}
+              aria-controls={`capability-panel-${item.id}`}
+              id={`capability-tab-${item.id}`}
+              tabindex={index === 0 ? 0 : -1}
+              data-capability-tab={item.id}
+            >
+              <span class="capability-tab__icon" aria-hidden="true">
+                <Icon name={meta.icon} size={18} strokeWidth={1.75} />
+              </span>
+              <span class="capability-tab__text">
+                <strong>{item.label}</strong>
+                <small>{meta.sublabel}</small>
+              </span>
+              <span class="capability-tab__arrow" aria-hidden="true">
+                <Icon name="arrow-right" size={16} />
+              </span>
+            </button>
+          );
+        })}
       </div>
+
       <div class="capability-panels">
-        {content.items.map((item, index) => <div class:list={{ 'capability-panel': true, 'is-active': index === 0 }} id={`capability-panel-${item.id}`} role="tabpanel" aria-labelledby={`capability-tab-${item.id}`} data-capability-panel={item.id}>
-          <div class="capability-panel__visual" aria-hidden="true"><div class="visual-core"><Icon name={icons[item.id]} size={30} /><span>{item.label}</span></div>{visualNodes[item.id].map((node) => <span class="visual-node">{node}</span>)}<i class="visual-path visual-path--one"></i><i class="visual-path visual-path--two"></i></div>
-          <div class="capability-panel__copy"><p class="eyebrow">{item.label}</p><h3 class="font-heading">{item.benefit}</h3><p>{item.description}</p><Button href={`/contact?service=cloud-solutions&capability=${item.id}`}>{item.ctaLabel}</Button></div>
-        </div>)}
+        {content.items.map((item, index) => {
+          const meta = metaById[item.id];
+          return (
+            <div
+              class:list={{ 'capability-panel': true, 'is-active': index === 0 }}
+              id={`capability-panel-${item.id}`}
+              role="tabpanel"
+              aria-labelledby={`capability-tab-${item.id}`}
+              data-capability-panel={item.id}
+            >
+              <div class="capability-panel__media">
+                <img
+                  src={meta.imageSrc}
+                  alt={meta.imageAlt}
+                  width="1200"
+                  height="900"
+                  loading={index === 0 ? 'eager' : 'lazy'}
+                  decoding="async"
+                />
+              </div>
+
+              <div class="capability-panel__copy">
+                <p class="eyebrow">
+                  <span class="capability-panel__num" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                  <span>{item.label}</span>
+                </p>
+                <h3 class="font-heading">{item.benefit}</h3>
+                <p class="capability-panel__desc">{item.description}</p>
+                <Button href={`/contact?service=cloud-solutions&capability=${item.id}`}>
+                  {item.ctaLabel}
+                </Button>
+              </div>
+            </div>
+          );
+        })}
       </div>
     </div>
   </div>
 </section>
 
 <script>
-  const root = document.querySelector<HTMLElement>('[data-cloud-capabilities]');
-  if (root) {
-    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-capability-tab]'));
-    const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-capability-panel]'));
-    root.dataset.enhanced = 'true';
-    const activate = (id: string, moveFocus = false) => {
-      tabs.forEach((tab) => {
-        const active = tab.dataset.capabilityTab === id;
-        tab.classList.toggle('is-active', active);
-        tab.setAttribute('aria-selected', String(active));
-        tab.tabIndex = active ? 0 : -1;
-        if (active && moveFocus) tab.focus();
+  const initCloudCapabilities = () => {
+    for (const root of document.querySelectorAll<HTMLElement>('[data-cloud-capabilities]')) {
+      if (root.dataset.enhanced === 'true') continue;
+      const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-capability-tab]'));
+      const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-capability-panel]'));
+      const tablist = root.querySelector<HTMLElement>('[data-capability-tablist]');
+      if (!tabs.length || tabs.length !== panels.length) continue;
+
+      root.dataset.enhanced = 'true';
+
+      const syncOrientation = () => {
+        tablist?.setAttribute('aria-orientation', window.matchMedia('(max-width: 1023px)').matches ? 'horizontal' : 'vertical');
+      };
+      syncOrientation();
+      window.matchMedia('(max-width: 1023px)').addEventListener('change', syncOrientation);
+
+      const activate = (id: string, moveFocus = false) => {
+        tabs.forEach((tab) => {
+          const active = tab.dataset.capabilityTab === id;
+          tab.classList.toggle('is-active', active);
+          tab.setAttribute('aria-selected', String(active));
+          tab.tabIndex = active ? 0 : -1;
+          if (active && moveFocus) tab.focus();
+        });
+        panels.forEach((panel) => {
+          const active = panel.dataset.capabilityPanel === id;
+          panel.classList.toggle('is-active', active);
+          panel.hidden = !active;
+        });
+      };
+
+      tabs.forEach((tab, index) => {
+        tab.addEventListener('click', () => activate(tab.dataset.capabilityTab ?? ''));
+        tab.addEventListener('keydown', (event) => {
+          if (!['ArrowDown', 'ArrowRight', 'ArrowUp', 'ArrowLeft', 'Home', 'End'].includes(event.key)) return;
+          event.preventDefault();
+          const nextIndex =
+            event.key === 'Home'
+              ? 0
+              : event.key === 'End'
+                ? tabs.length - 1
+                : event.key === 'ArrowDown' || event.key === 'ArrowRight'
+                  ? (index + 1) % tabs.length
+                  : (index - 1 + tabs.length) % tabs.length;
+          activate(tabs[nextIndex]?.dataset.capabilityTab ?? '', true);
+        });
       });
-      panels.forEach((panel) => {
-        const active = panel.dataset.capabilityPanel === id;
-        panel.classList.toggle('is-active', active);
-        panel.hidden = !active;
-      });
-    };
-    tabs.forEach((tab, index) => {
-      tab.addEventListener('click', () => activate(tab.dataset.capabilityTab ?? ''));
-      tab.addEventListener('keydown', (event) => {
-        if (!['ArrowDown', 'ArrowRight', 'ArrowUp', 'ArrowLeft', 'Home', 'End'].includes(event.key)) return;
-        event.preventDefault();
-        const nextIndex = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : event.key === 'ArrowDown' || event.key === 'ArrowRight' ? (index + 1) % tabs.length : (index - 1 + tabs.length) % tabs.length;
-        activate(tabs[nextIndex]?.dataset.capabilityTab ?? '', true);
-      });
-    });
-    const initial = tabs.find((tab) => tab.getAttribute('aria-selected') === 'true')?.dataset.capabilityTab;
-    if (initial) activate(initial);
-  }
+
+      const initial = tabs.find((tab) => tab.getAttribute('aria-selected') === 'true')?.dataset.capabilityTab;
+      if (initial) activate(initial);
+    }
+  };
+
+  initCloudCapabilities();
+  document.addEventListener('astro:page-load', initCloudCapabilities);
 </script>
 
 <style>
-  .section-space { padding: var(--section-space) 0; }
-  .cloud-capabilities { background: var(--color-neutral); }
-  .capabilities-explorer { display: grid; gap: 2rem; grid-template-columns: minmax(14rem, .7fr) minmax(0, 1.3fr); margin-top: 3.5rem; }
-  .capability-tabs { display: grid; align-content: start; }
-  .capability-tab { align-items: center; background: transparent; border: 0; border-bottom: 1px solid var(--color-border); color: var(--color-supporting); cursor: pointer; display: grid; font: inherit; gap: .7rem; grid-template-columns: 2.2rem 1fr auto; padding: 1rem 0; text-align: left; }
-  .capability-tab:first-child { border-top: 1px solid var(--color-border); }
-  .capability-tab > span { color: var(--color-blue); font-size: .72rem; font-weight: 700; }
-  .capability-tab > svg { color: var(--color-blue); opacity: 0; transition: opacity .2s ease, transform .2s ease; }
-  .capability-tab:hover, .capability-tab.is-active { color: var(--color-graphite); }
-  .capability-tab.is-active > svg { opacity: 1; transform: translate(2px, -2px); }
-  .capability-panels { min-width: 0; }
-  .capability-panel { background: var(--color-white); border: 1px solid var(--color-border); display: grid; gap: 2rem; grid-template-columns: minmax(13rem, .9fr) minmax(0, 1.1fr); min-width: 0; padding: clamp(1rem, 3vw, 2rem); }
-  [data-cloud-capabilities]:not([data-enhanced="true"]) .capability-panel + .capability-panel { margin-top: 1rem; }
-  [data-cloud-capabilities][data-enhanced="true"] .capability-panel:not(.is-active) { display: none; }
-  .capability-panel__visual { background: var(--color-light-blue); min-height: 20rem; overflow: hidden; position: relative; }
-  .visual-core { align-items: center; background: var(--color-graphite); color: var(--color-white); display: flex; flex-direction: column; gap: .6rem; justify-content: center; left: 50%; min-height: 6rem; min-width: 8rem; padding: 1rem; position: absolute; top: 50%; transform: translate(-50%, -50%); z-index: 1; }
-  .visual-core svg { color: #8fc9ee; }
-  .visual-core span, .visual-node { font-size: .68rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
-  .visual-node { background: var(--color-white); border: 1px solid #bcd7e8; color: var(--color-supporting); padding: .55rem .7rem; position: absolute; }
-  .visual-node:nth-of-type(2) { left: 8%; top: 12%; }
-  .visual-node:nth-of-type(3) { right: 8%; top: 18%; }
-  .visual-node:nth-of-type(4) { bottom: 12%; left: 14%; }
-  .visual-path { background: var(--color-blue); height: 1px; left: 22%; opacity: .6; position: absolute; top: 50%; transform-origin: left; width: 58%; }
-  .visual-path--one { transform: rotate(-28deg); }
-  .visual-path--two { transform: rotate(27deg); }
-  .capability-panel__copy { align-self: center; }
-  .capability-panel h3 { font-size: clamp(1.8rem, 3vw, 3rem); letter-spacing: -.055em; line-height: 1; margin: .7rem 0 1rem; }
-  .capability-panel__copy > p:not(.eyebrow) { color: var(--color-supporting); line-height: 1.7; margin: 0 0 1.4rem; max-width: 30rem; }
-  @media (max-width: 800px) { .capabilities-explorer { grid-template-columns: 1fr; } .capability-panel { grid-template-columns: 1fr; } .capability-panel__visual { min-height: 14rem; } }
-  @media (prefers-reduced-motion: reduce) { .capability-tab > svg { transition: none; } }
+  .cloud-capabilities {
+    background: var(--color-white);
+    overflow-wrap: anywhere;
+    padding-block: clamp(2.25rem, min(4vw, 5svh), 3.6rem);
+  }
+
+  .capabilities-explorer {
+    align-items: start;
+    display: grid;
+    gap: clamp(1.35rem, 2.8vw, 2.5rem);
+    grid-template-columns: minmax(15.5rem, 0.36fr) minmax(0, 0.64fr);
+    margin-top: clamp(1.35rem, 2.6vw, 2rem);
+  }
+
+  .capability-tabs {
+    border-top: 1px solid var(--color-border);
+    display: grid;
+  }
+
+  .capability-tab {
+    align-items: center;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--color-border);
+    border-left: 3px solid transparent;
+    color: var(--color-supporting);
+    cursor: pointer;
+    display: grid;
+    font: inherit;
+    gap: 0.75rem;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    min-height: 54px;
+    padding: 0.68rem 0.85rem;
+    text-align: left;
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+  }
+
+  .capability-tab__icon {
+    align-items: center;
+    background: #eef6fc;
+    border-radius: 7px;
+    color: var(--color-blue);
+    display: inline-flex;
+    height: 2rem;
+    justify-content: center;
+    width: 2rem;
+  }
+
+  .capability-tab__text {
+    display: grid;
+    gap: 0.1rem;
+    min-width: 0;
+  }
+
+  .capability-tab__text strong {
+    color: var(--color-graphite);
+    font-size: 0.94rem;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  .capability-tab__text small {
+    color: var(--color-supporting);
+    font-size: 0.76rem;
+    line-height: 1.25;
+  }
+
+  .capability-tab__arrow {
+    color: var(--color-blue);
+    opacity: 0;
+    transition: opacity 150ms ease, transform 150ms ease;
+  }
+
+  .capability-tab:hover {
+    background: #f8fbfd;
+  }
+
+  .capability-tab.is-active {
+    background: #f4f8fb;
+    border-left-color: var(--color-blue);
+  }
+
+  .capability-tab.is-active .capability-tab__icon {
+    background: var(--color-blue);
+    color: var(--color-white);
+  }
+
+  .capability-tab.is-active .capability-tab__text strong {
+    color: var(--color-blue-dark);
+    font-weight: 700;
+  }
+
+  .capability-tab.is-active .capability-tab__arrow {
+    opacity: 1;
+    transform: translateX(2px);
+  }
+
+  .capability-panels {
+    min-width: 0;
+  }
+
+  .capability-panel {
+    align-items: center;
+    background: #f7fafd;
+    border: 1px solid #d9e6f0;
+    border-radius: var(--radius-card);
+    display: grid;
+    gap: clamp(1.25rem, 2.5vw, 2.2rem);
+    grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+    min-width: 0;
+    padding: clamp(1.15rem, 2.4vw, 1.85rem);
+  }
+
+  [data-cloud-capabilities]:not([data-enhanced="true"]) .capability-panel + .capability-panel {
+    margin-top: 1.25rem;
+  }
+
+  [data-cloud-capabilities][data-enhanced="true"] .capability-panel:not(.is-active) {
+    display: none;
+  }
+
+  .capability-panel__media {
+    aspect-ratio: 4 / 3;
+    background: #f4f8fb;
+    border-radius: 12px;
+    max-height: min(39svh, 20rem);
+    overflow: hidden;
+    width: 100%;
+  }
+
+  .capability-panel__media img {
+    display: block;
+    height: 100%;
+    object-fit: contain;
+    width: 100%;
+  }
+
+  .capability-panel__copy {
+    min-width: 0;
+  }
+
+  .capability-panel__copy .eyebrow {
+    align-items: center;
+    display: inline-flex;
+    gap: 0.45rem;
+    margin: 0;
+  }
+
+  .capability-panel__num {
+    color: var(--color-blue);
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+  }
+
+  .capability-panel h3 {
+    color: var(--color-graphite);
+    font-size: clamp(1.32rem, 2.2vw, 1.78rem);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+    margin: 0.55rem 0 0.7rem;
+  }
+
+  .capability-panel__desc {
+    color: var(--color-supporting);
+    font-size: 0.94rem;
+    line-height: 1.6;
+    margin: 0 0 1.25rem;
+    max-width: 36ch;
+    text-wrap: pretty;
+  }
+
+  @media (max-width: 1023px) {
+    .capabilities-explorer {
+      gap: 1.15rem;
+      grid-template-columns: 1fr;
+    }
+
+    .capability-tabs {
+      border-top: 0;
+      display: flex;
+      gap: 0.5rem;
+      overflow-x: auto;
+      overscroll-behavior-inline: contain;
+      padding-bottom: 0.35rem;
+      padding-inline-end: 0.35rem;
+      scroll-padding-inline: 0.35rem;
+      scroll-snap-type: x proximity;
+      scrollbar-width: thin;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .capability-tab {
+      background: #f4f8fb;
+      border: 1px solid #d5e4ef;
+      border-left: 1px solid #d5e4ef;
+      border-radius: 999px;
+      flex: 0 0 auto;
+      grid-template-columns: auto auto;
+      min-height: 44px;
+      padding: 0.45rem 0.95rem 0.45rem 0.55rem;
+      scroll-snap-align: start;
+      white-space: nowrap;
+    }
+
+    .capability-tab.is-active {
+      background: var(--color-blue);
+      border-color: var(--color-blue);
+    }
+
+    .capability-tab.is-active .capability-tab__icon {
+      background: rgb(255 255 255 / 20%);
+      color: var(--color-white);
+    }
+
+    .capability-tab.is-active .capability-tab__text strong {
+      color: var(--color-white);
+    }
+
+    .capability-tab__text small,
+    .capability-tab__arrow {
+      display: none;
+    }
+  }
+
+  @media (max-width: 680px) {
+    .capability-tabs {
+      flex-wrap: wrap;
+      overflow-x: visible;
+      padding-bottom: 0;
+    }
+
+    .capability-tab {
+      flex: 1 1 calc(50% - 0.5rem);
+      min-width: 0;
+      white-space: normal;
+    }
+
+    .capability-panel {
+      gap: 1rem;
+      grid-template-columns: 1fr;
+      padding: 1rem;
+    }
+
+    .capability-panel__media {
+      max-height: 14.5rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .capability-tab,
+    .capability-tab__arrow {
+      transition: none;
+    }
+  }
 </style>

@@ -17,23 +17,40 @@ for (const route of routes) {
   });
 }
 
-test('contact remains honest when JavaScript is disabled', async ({ page }) => {
-  await page.goto('/contact');
-  await expect(page.getByText('Direct contact details will appear here after owner approval.')).toBeVisible();
-  await expect(page.getByRole('status')).toContainText(/enquiry service is not connected/i);
+test('access-control exposes every solution, step and project link without JavaScript', async ({ page }) => {
+  await page.goto('/access-control');
+  await expect(page.locator('[data-explorer-panel]:visible')).toHaveCount(4);
+  await expect(page.locator('#access-system li p:visible')).toHaveCount(4);
+  await expect(page.locator('[data-hotspot-id]:visible, [data-demo-step]:visible, [data-explorer-tab]:visible')).toHaveCount(0);
+  for (const type of ['new-installation', 'upgrade', 'consultation']) {
+    await expect(page.locator(`.selector-nojs-links a[href="/contact?service=access-control&type=${type}"]`)).toBeVisible();
+  }
 });
 
-test('mobile home remains usable at 200% text zoom with reduced motion', async ({ page }, testInfo) => {
+test('contact remains readable and honest when JavaScript is disabled', async ({ page }) => {
+  await page.goto('/contact');
+  await expect(page.locator('#step-1-heading')).toBeVisible();
+  await expect(page.locator('#step-2-heading')).toBeVisible();
+  await expect(page.getByRole('status')).toContainText(/submission not connected yet/i);
+  await expect(page.locator('[data-submit-button]')).toBeDisabled();
+});
+
+test('mobile pages remain usable at 200% text zoom with reduced motion', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'mobile', 'Run once against the mobile viewport.');
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/');
-  await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
-  await expect(page.locator('h1')).toBeVisible();
-  const result = await page.evaluate(() => ({
-    scrollWidth: document.documentElement.scrollWidth,
-    clientWidth: document.documentElement.clientWidth,
-    scrollBehavior: getComputedStyle(document.documentElement).scrollBehavior,
-  }));
-  expect(result.scrollWidth).toBeLessThanOrEqual(result.clientWidth);
-  expect(result.scrollBehavior).toBe('auto');
+  for (const route of routes) {
+    await page.goto(route);
+    await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+    await expect(page.locator('main h1')).toBeVisible();
+    const result = await page.evaluate(async () => {
+      await document.fonts.ready;
+      return {
+        scrollWidth: document.documentElement.scrollWidth,
+        clientWidth: document.documentElement.clientWidth,
+        scrollBehavior: getComputedStyle(document.documentElement).scrollBehavior,
+      };
+    });
+    expect(result.scrollWidth, route).toBeLessThanOrEqual(result.clientWidth);
+    expect(result.scrollBehavior, route).toBe('auto');
+  }
 });

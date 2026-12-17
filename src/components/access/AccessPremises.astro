@@ -1,0 +1,219 @@
+---
+import type { AccessIntroductionContent } from '../../content/schemas/contracts';
+import Button from '../shared/Button.astro';
+import Icon from '../shared/Icon.astro';
+import ResponsiveImage from '../shared/ResponsiveImage.astro';
+import SectionHeading from '../shared/SectionHeading.astro';
+
+interface Props {
+  content: AccessIntroductionContent;
+}
+
+const { content } = Astro.props;
+const entrances = [
+  {
+    title: 'Main entrances',
+    description: 'Give staff a direct route in while visitors check in at reception.',
+    image: content.image,
+    src: '/images/access-control/workplace-access.webp',
+    alt: 'Staff entering a glass-fronted office through a door with an electronic reader.',
+  },
+  {
+    title: 'Restricted areas',
+    description: 'Limit access to private offices, plant rooms and stores to the people who need it.',
+    image: null,
+    src: '/images/access-control/restricted-area-access.webp',
+    alt: 'A wall-mounted reader beside an internal door in an office corridor.',
+  },
+  {
+    title: 'Multiple entrances',
+    description: 'Manage front doors, side entrances and internal routes together.',
+    image: null,
+    src: '/images/access-control/multi-entrance-access.webp',
+    alt: 'Cutaway of a building showing readers at several entrances.',
+  },
+];
+---
+
+<section class="access-premises section-space" id="access-introduction" aria-labelledby="access-introduction-heading">
+  <div class="container">
+    <div class="premises-intro">
+      <SectionHeading
+        id="access-introduction-heading"
+        eyebrow={content.eyebrow}
+        heading={content.heading}
+      />
+      <div class="premises-copy">
+        {content.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+      </div>
+    </div>
+
+    <div class="premises-gallery">
+      {entrances.map((entrance) => (
+        <figure>
+          <ResponsiveImage
+            image={entrance.image}
+            fallbackSrc={entrance.src}
+            fallbackLabel={entrance.title}
+            alt={entrance.alt}
+            width={1200}
+            height={900}
+            variant="access-reader"
+          />
+          <figcaption>
+            <h3 class="font-heading">{entrance.title}</h3>
+            <p>{entrance.description}</p>
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+
+    <div class="premises-footer">
+      <ul aria-label="Planning considerations">
+        {content.bullets.map((bullet) => (
+          <li>
+            <Icon name="check" size={18} />
+            <span>{bullet}</span>
+          </li>
+        ))}
+      </ul>
+      <Button href="/contact?service=access-control" variant="secondary">{content.ctaLabel}</Button>
+    </div>
+  </div>
+</section>
+
+<style>
+  .access-premises {
+    background: var(--color-white);
+    color: #122b3d;
+    overflow-wrap: anywhere;
+    padding-block: var(--section-space);
+  }
+
+  .premises-intro {
+    display: grid;
+    gap: 0 clamp(2rem, 6vw, 6rem);
+    grid-template-columns: 1fr 1.1fr;
+  }
+
+  .premises-copy {
+    color: var(--color-supporting);
+    font-size: clamp(1rem, 1.2vw, 1.0625rem);
+    line-height: 1.65;
+    max-width: 62ch;
+    text-wrap: pretty;
+  }
+
+  .premises-copy p + p {
+    margin-top: .75rem;
+  }
+
+  .premises-gallery {
+    display: grid;
+    gap: clamp(1.25rem, 2.5vw, 2.5rem);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-block: var(--section-gap);
+  }
+
+  figure :global(img) {
+    width: 100%;
+    max-height: clamp(10rem, 24svh, 16rem);
+    aspect-ratio: 4 / 3;
+    background: #f3f8fb;
+    border-radius: var(--radius-button);
+    object-fit: contain;
+  }
+
+  figcaption {
+    padding-top: .85rem;
+  }
+
+  h3 {
+    font-size: clamp(1.125rem, 1.55vw, 1.375rem);
+    font-weight: 700;
+    letter-spacing: -.02em;
+    line-height: 1.25;
+  }
+
+  figcaption p {
+    color: var(--color-supporting);
+    line-height: 1.6;
+    margin-top: .5rem;
+    max-width: 42ch;
+    text-wrap: pretty;
+  }
+
+  .premises-footer {
+    align-items: center;
+    border-top: 1px solid var(--color-border);
+    display: grid;
+    gap: 1.75rem;
+    grid-template-columns: 1fr auto;
+    padding-top: var(--section-gap);
+  }
+
+  ul {
+    display: grid;
+    gap: .6rem 1.5rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  li {
+    display: flex;
+    font-size: .9375rem;
+    gap: .625rem;
+    line-height: 1.55;
+  }
+
+  li :global(svg) {
+    color: var(--color-blue);
+    flex: none;
+    margin-top: .15rem;
+  }
+
+  .premises-footer :global(.button) {
+    justify-self: start;
+    max-width: 21rem;
+  }
+
+  @media (max-width: 64rem) {
+    .premises-footer {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 48rem) {
+    .premises-intro {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 44rem) {
+    .premises-gallery, ul {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .premises-gallery {
+      gap: 1.25rem;
+    }
+
+    .premises-footer :global(.button) {
+      max-width: 100%;
+      width: 100%;
+    }
+  }
+
+  @media (max-width: 44rem) {
+    figure {
+      align-items: center;
+      display: grid;
+      gap: 1rem;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    }
+
+    figcaption p { font-size: .9rem; line-height: 1.45; }
+    figcaption {
+      padding-top: 0;
+    }
+  }
+</style>

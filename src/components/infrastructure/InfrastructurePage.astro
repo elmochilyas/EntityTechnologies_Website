@@ -1,0 +1,42 @@
+---
+import type { InfrastructurePageContent } from '../../content/schemas/contracts';
+import type { PublishedOffer } from '../../server/db/types';
+import EditorialCta from '../shared/EditorialCta.astro';
+import Faq from '../shared/Faq.astro';
+import Timeline from '../shared/Timeline.astro';
+import InfrastructureBenefits from './InfrastructureBenefits.astro';
+import InfrastructureCapabilities from './InfrastructureCapabilities.astro';
+import InfrastructureFloorplan from './InfrastructureFloorplan.astro';
+import InfrastructureFoundation from './InfrastructureFoundation.astro';
+import InfrastructureHero from './InfrastructureHero.astro';
+import InfrastructureProjectSelector from './InfrastructureProjectSelector.astro';
+import InfrastructureQuality from './InfrastructureQuality.astro';
+import InfrastructureScenarios from './InfrastructureScenarios.astro';
+
+interface Props {
+  content: InfrastructurePageContent;
+  offers: PublishedOffer[];
+}
+
+const { content, offers } = Astro.props;
+const contactHref = '/contact?service=it-infrastructure';
+---
+
+<InfrastructureHero content={content.hero} />
+<InfrastructureBenefits content={content['capabilities-strip']} />
+<InfrastructureFoundation content={content.introduction} id="infrastructure-introduction" ctaHref={contactHref} />
+<InfrastructureCapabilities content={content.capabilities} />
+<InfrastructureFloorplan content={content.floorplan} />
+<InfrastructureQuality content={content.quality} />
+<InfrastructureScenarios content={content.scenarios} />
+<InfrastructureProjectSelector content={content.offer} offers={offers} id="infrastructure-offer" />
+<Timeline content={content.process} id="approach" compact contactHref={contactHref} />
+<Faq content={content.faq} />
+<EditorialCta
+  content={content.cta}
+  primaryHref={contactHref}
+  secondaryHref="#approach"
+  variant="access-vector"
+  imageSrc="/images/it-infrastructure/infrastructure-final-cta.webp"
+  imageAlt="Flat-vector isometric illustration of an organised network cabinet, illuminated rack switches, wireless access point and connected office workstation on a deep navy background."
+/>

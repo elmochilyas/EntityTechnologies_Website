@@ -1,0 +1,176 @@
+---
+import type { ServiceIntroductionContent } from '../../content/schemas/contracts';
+import Icon from '../shared/Icon.astro';
+import ResponsiveImage from '../shared/ResponsiveImage.astro';
+import SectionHeading from '../shared/SectionHeading.astro';
+
+interface Props {
+  content: ServiceIntroductionContent;
+  id?: string | undefined;
+  ctaHref?: string | undefined;
+}
+
+const {
+  content,
+  id = 'cloud-introduction',
+  ctaHref = '/contact?service=cloud-solutions',
+} = Astro.props;
+---
+
+<section class="workplace-intro" id={id} aria-labelledby={`${id}-heading`}>
+  <div class="container workplace-intro__grid">
+    <div class:list={['workplace-intro__media', { 'is-illustrated': !content.image }]}>
+      <ResponsiveImage
+        image={content.image}
+        fallbackSrc="/images/cloud-solutions/connected-workplace.webp"
+        fallbackLabel="Connected office and remote cloud workplace illustration"
+        alt="Architectural flat-vector illustration showing an office desktop colleague and a remote laptop colleague connected through a synchronised digital workspace."
+        width={1200}
+        height={900}
+        loading="lazy"
+        variant="cloud-workplace"
+      />
+    </div>
+
+    <div class="workplace-intro__copy">
+      <SectionHeading
+        id={`${id}-heading`}
+        eyebrow={content.eyebrow}
+        heading={content.heading}
+        intro={content.paragraphs[0] ?? ''}
+      />
+
+      {content.paragraphs.slice(1).map((paragraph) => (
+        <p class="workplace-intro__secondary">{paragraph}</p>
+      ))}
+
+      <ul class="workplace-intro__points">
+        {content.bullets.map((bullet) => (
+          <li>
+            <span class="point-check" aria-hidden="true">
+              <Icon name="check" size={15} strokeWidth={2.3} />
+            </span>
+            <span>{bullet}</span>
+          </li>
+        ))}
+      </ul>
+
+      <a class="workplace-intro__link" href={ctaHref}>
+        <span>{content.ctaLabel}</span>
+        <Icon name="arrow-right" size={17} />
+      </a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .workplace-intro {
+    background: #f4f8fb;
+    border-bottom: 1px solid var(--color-border);
+    padding-block: clamp(2.25rem, min(4vw, 5svh), 3.75rem);
+  }
+
+  .workplace-intro__grid {
+    align-items: center;
+    display: grid;
+    gap: clamp(1.75rem, 4.5vw, 4.25rem);
+    grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
+  }
+
+  .workplace-intro__media {
+    aspect-ratio: 4 / 3;
+    max-height: min(47svh, 25rem);
+    overflow: hidden;
+    width: 100%;
+  }
+
+  .workplace-intro__media :global(img) {
+    border-radius: 16px;
+    display: block;
+    height: 100%;
+    object-fit: contain;
+    width: 100%;
+  }
+
+  .workplace-intro__media.is-illustrated :global(img) {
+    mix-blend-mode: multiply;
+  }
+
+  .workplace-intro__copy {
+    min-width: 0;
+  }
+
+  .workplace-intro__secondary {
+    color: var(--color-supporting);
+    font-size: 0.96rem;
+    line-height: 1.62;
+    margin: 0.7rem 0 0;
+    max-width: 48ch;
+  }
+
+  .workplace-intro__points {
+    border-top: 1px solid #d5e4ef;
+    list-style: none;
+    margin: 1.25rem 0 0;
+    padding: 0;
+  }
+
+  .workplace-intro__points li {
+    align-items: flex-start;
+    border-bottom: 1px solid #d5e4ef;
+    color: var(--color-graphite);
+    display: flex;
+    font-size: 0.93rem;
+    font-weight: 500;
+    gap: 0.75rem;
+    line-height: 1.48;
+    padding: 0.72rem 0;
+  }
+
+  .point-check {
+    align-items: center;
+    background: #e1eff9;
+    border-radius: 999px;
+    color: var(--color-blue);
+    display: inline-flex;
+    flex: 0 0 auto;
+    height: 1.45rem;
+    justify-content: center;
+    margin-top: 0.08rem;
+    width: 1.45rem;
+  }
+
+  .workplace-intro__link {
+    align-items: center;
+    color: var(--color-blue);
+    display: inline-flex;
+    font-size: 0.95rem;
+    font-weight: 600;
+    gap: 0.5rem;
+    margin-top: 1rem;
+    min-height: 44px;
+    text-decoration: none;
+  }
+
+  .workplace-intro__link:hover {
+    color: var(--color-blue-dark);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+
+  @media (max-width: 900px) {
+    .workplace-intro__grid {
+      gap: 1.5rem;
+      grid-template-columns: 1fr;
+    }
+
+    .workplace-intro__copy {
+      order: -1;
+    }
+
+    .workplace-intro__media {
+      max-height: 18rem;
+      max-width: 30rem;
+    }
+  }
+</style>

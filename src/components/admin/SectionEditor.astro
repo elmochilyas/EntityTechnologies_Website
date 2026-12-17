@@ -12,16 +12,16 @@ import MediaPicker from './MediaPicker.astro';
 const { slug, sectionKey, title, description, data, revision } = Astro.props;
 
 const labels: Record<string, string> = {
-  eyebrow: 'Eyebrow', heading: 'Heading', description: 'Description', intro: 'Introduction',
+  eyebrow: 'Eyebrow', heading: 'Heading', headingPrefix: 'Headline lead', description: 'Description', intro: 'Introduction',
   primaryCtaLabel: 'Primary CTA label', secondaryCtaLabel: 'Secondary CTA label', ctaLabel: 'CTA label',
-  lines: 'Headline lines', paragraphs: 'Paragraphs', bullets: 'Key points', items: 'Items', stages: 'Stages',
+  lines: 'Typed headline phrases', paragraphs: 'Paragraphs', bullets: 'Key points', items: 'Items', stages: 'Stages',
   attributes: 'Attributes', counters: 'Statistics', commitments: 'Commitments', image: 'Image reference',
   enabled: 'Show this optional section', question: 'Question', answer: 'Answer', title: 'Title', label: 'Label',
   benefit: 'Benefit headline', visualLabel: 'Visual label', id: 'Fixed identifier', number: 'Stage number',
   directPanelEyebrow: 'Direct panel eyebrow', directPanelHeading: 'Direct panel heading',
   directPanelDescription: 'Direct panel description', unavailableMessage: 'Unavailable message',
 };
-const maxLengths: Record<string, number> = { eyebrow: 60, heading: 120, description: 600, intro: 600, primaryCtaLabel: 40, secondaryCtaLabel: 40, ctaLabel: 40, question: 180, answer: 1000, title: 140, label: 80, benefit: 160, visualLabel: 80, paragraphs: 600, bullets: 160 };
+const maxLengths: Record<string, number> = { eyebrow: 60, heading: 120, headingPrefix: 60, lines: 60, description: 600, intro: 600, primaryCtaLabel: 40, secondaryCtaLabel: 40, ctaLabel: 40, question: 180, answer: 1000, title: 140, label: 80, benefit: 160, visualLabel: 80, paragraphs: 600, bullets: 160 };
 const icons = ['door-open', 'cloud', 'mail', 'network', 'cable', 'wifi', 'camera', 'key-round', 'shield-check', 'layers', 'settings-2'];
 
 const escape = (value: unknown) => String(value ?? '').replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character] ?? character);
@@ -116,20 +116,23 @@ const rendered = Object.entries(data).map(([key, value]) => renderValue(key, val
   .section-editor-heading h2 { font-size: clamp(1.5rem, 3vw, 2.3rem); margin: .35rem 0 .6rem; }
   .section-editor-heading p:last-child { color: var(--color-supporting); line-height: 1.55; margin: 0; max-width: 44rem; }
   .saved-state { background: var(--color-light-blue); border-radius: 999px; color: var(--color-blue); font-size: .75rem; font-weight: 700; padding: .45rem .7rem; white-space: nowrap; }
-  .field-list { display: grid; gap: 1rem; padding: 1.5rem; }
-  .field { color: var(--color-graphite); display: grid; font-size: .82rem; font-weight: 700; gap: .4rem; }
-  .field small, .repeater legend small { color: var(--color-supporting); font-size: .72rem; font-weight: 500; }
-  input, textarea, select { background: var(--color-white); border: 1px solid var(--color-border); border-radius: var(--radius-button); color: var(--color-graphite); font: inherit; min-height: 42px; padding: .65rem .75rem; width: 100%; }
-  textarea { min-height: 6rem; resize: vertical; }
-  input[readonly] { background: var(--color-neutral); color: var(--color-supporting); }
-  .check-field { align-items: center; color: var(--color-graphite); display: flex; font-size: .85rem; gap: .55rem; }
-  .check-field input { min-height: auto; width: 1rem; }
-  .repeater, .image-fields { border: 1px solid var(--color-border); border-radius: var(--radius-button); display: grid; gap: .8rem; margin: 0; padding: 1rem; }
-  .repeater legend, .image-fields legend { font-family: Manrope, sans-serif; font-size: .95rem; font-weight: 700; padding: 0 .3rem; }
-  .repeat-row { border-top: 1px solid var(--color-border); display: grid; gap: .8rem; padding: 1rem 0 0; }
-  .repeat-actions { display: flex; flex-wrap: wrap; gap: .4rem; }
-  .icon-button { background: transparent; border: 1px solid var(--color-border); border-radius: var(--radius-button); color: var(--color-supporting); cursor: pointer; font: inherit; font-size: .75rem; padding: .45rem .6rem; }
-  .field-help { color: var(--color-supporting); font-size: .78rem; line-height: 1.45; margin: 0; }
+  .field-list { display: grid; gap: 1.15rem; padding: 1.5rem; }
+  .field-list :global(.field) { color: var(--color-graphite); display: grid; font-size: .85rem; font-weight: 600; gap: .4rem; }
+  .field-list :global(.field small), .field-list :global(.repeater legend small) { color: var(--color-supporting); font-size: .75rem; font-weight: 400; }
+  .field-list :global(input), .field-list :global(textarea), .field-list :global(select) { background: var(--color-white); border: 1px solid var(--color-border); border-radius: var(--radius-button); color: var(--color-graphite); font: inherit; font-weight: 400; min-height: 42px; padding: .65rem .75rem; width: 100%; }
+  .field-list :global(textarea) { min-height: 6rem; resize: vertical; }
+  .field-list :global(input[readonly]) { background: var(--color-neutral); color: var(--color-supporting); }
+  .field-list :global(.check-field) { align-items: center; color: var(--color-graphite); display: flex; font-size: .875rem; font-weight: 500; gap: .55rem; }
+  .field-list :global(.check-field input) { min-height: auto; width: 1rem; }
+  .field-list :global(.repeater), .field-list :global(.image-fields) { border: 1px solid var(--color-border); border-radius: var(--radius-button); display: grid; gap: .9rem; margin: 0; padding: 1.15rem; }
+  .field-list :global(.repeater legend), .field-list :global(.image-fields legend) { font-family: Manrope, sans-serif; font-size: .95rem; font-weight: 700; padding: 0 .35rem; }
+  .field-list :global(.repeat-row) { border-top: 1px solid var(--color-border); display: grid; gap: .85rem; padding: 1rem 0 0; }
+  .field-list :global(.repeat-actions) { display: flex; flex-wrap: wrap; gap: .45rem; }
+  .field-list :global(.inline-list) { display: grid; gap: .75rem; }
+  .field-list :global(.inline-list-label) { font-size: .82rem; font-weight: 600; }
+  .field-list :global(.icon-button) { background: var(--color-white); border: 1px solid var(--color-border); border-radius: var(--radius-button); color: var(--color-graphite); cursor: pointer; font: inherit; font-size: .78rem; font-weight: 500; min-height: 36px; padding: .45rem .75rem; }
+  .field-list :global(.icon-button:hover) { background: var(--color-neutral); }
+  .field-list :global(.field-help) { color: var(--color-supporting); font-size: .8rem; line-height: 1.5; margin: 0; }
   .editor-action-bar { align-items: center; border-top: 1px solid var(--color-border); display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; padding: 1rem 1.5rem; }
   .editor-action-bar > div { display: flex; flex-wrap: wrap; gap: .5rem; }
   .editor-feedback { color: var(--color-supporting); font-size: .82rem; margin: 0; min-height: 1.3em; }

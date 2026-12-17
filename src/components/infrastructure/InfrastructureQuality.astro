@@ -1,26 +1,191 @@
 ---
 import type { QualityContent } from '../../content/schemas/contracts';
+import Icon, { type IconName } from '../shared/Icon.astro';
 import ResponsiveImage from '../shared/ResponsiveImage.astro';
 import SectionHeading from '../shared/SectionHeading.astro';
 
-interface Props { content: QualityContent; }
-const { content } = Astro.props;
+interface Props {
+  content: QualityContent;
+  id?: string | undefined;
+}
+
+const { content, id = 'infrastructure-quality' } = Astro.props;
+
+const iconsById: Record<string, IconName> = {
+  'clear-planning': 'search',
+  'considered-installation': 'settings-2',
+  'organised-foundation': 'layers',
+  'future-ready': 'shield-check',
+};
 ---
 
-<section class="quality section-space" aria-labelledby="quality-heading">
-  <div class="container quality-layout"><div class="quality-visual"><ResponsiveImage image={content.image} alt="Professional network infrastructure" width={900} height={720} fallbackLabel="Approved infrastructure imagery pending" /></div><div class="quality-copy"><SectionHeading id="quality-heading" eyebrow={content.eyebrow} heading={content.heading} intro={content.intro} dark /><div class="quality-list">{content.items.map((item, index) => <div><span>{String(index + 1).padStart(2, '0')}</span><h3 class="font-heading">{item.label}</h3><p>{item.description}</p></div>)}</div></div></div>
+<section class="infra-quality" id={id} aria-labelledby="quality-heading">
+  <div class="container infra-quality__layout">
+    <div class:list={['infra-quality__media', { 'is-illustrated': !content.image }]}>
+      <ResponsiveImage
+        image={content.image}
+        fallbackSrc="/images/it-infrastructure/infrastructure-quality-details.webp"
+        fallbackLabel="Precision patch panel and switch installation illustration"
+        alt="Three-quarter isometric close-up illustration of an organised patch panel, blank identification strips, horizontal finger-duct cable management bar, uniform curved Ethernet patch cords and lower network switch with tiny green LEDs."
+        width={1200}
+        height={900}
+        loading="lazy"
+        variant="infra-quality"
+      />
+    </div>
+
+    <div class="infra-quality__copy">
+      <SectionHeading
+        id="quality-heading"
+        eyebrow={content.eyebrow}
+        heading={content.heading}
+        intro={content.intro}
+      />
+
+      <ol class="quality-grid">
+        {content.items.map((item, index) => (
+          <li class="quality-cell">
+            <div class="quality-cell__top">
+              <span class="quality-cell__icon" aria-hidden="true">
+                <Icon name={iconsById[item.id] ?? 'check'} size={17} strokeWidth={1.85} />
+              </span>
+              <span class="quality-cell__num" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+            </div>
+            <h3 class="font-heading">{item.label}</h3>
+            <p>{item.description}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
 </section>
 
 <style>
-  .section-space { padding: var(--section-space) 0; }
-  .quality { background: var(--color-graphite); color: var(--color-white); }
-  .quality-layout { align-items: center; display: grid; gap: clamp(2rem, 7vw, 7rem); grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); }
-  .quality-layout > * { min-width: 0; }
-  .quality-visual :global(.image-fallback) { min-height: 26rem; }
-  .quality-list { display: grid; gap: 1rem; margin-top: 3rem; }
-  .quality-list > div { border-top: 1px solid rgb(255 255 255 / 18%); display: grid; gap: .4rem 1rem; grid-template-columns: 2rem 1fr; padding-top: 1rem; }
-  .quality-list span { color: #8fc9ee; font-size: .75rem; font-weight: 700; grid-row: span 2; }
-  .quality-list h3 { font-size: 1rem; margin: 0; }
-  .quality-list p { color: #c7d0d4; line-height: 1.5; margin: 0; }
-  @media (max-width: 800px) { .quality-layout { grid-template-columns: 1fr; } }
+  .infra-quality {
+    background: #f4f8fb;
+    border-bottom: 1px solid var(--color-border);
+    padding-block: clamp(2.1rem, min(3.6vw, 4.5svh), 3.35rem);
+  }
+
+  .infra-quality__layout {
+    align-items: center;
+    display: grid;
+    gap: clamp(1.75rem, 4.5vw, 4.25rem);
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  }
+
+  .infra-quality__media {
+    aspect-ratio: 4 / 3;
+    max-height: min(44svh, 23.5rem);
+    overflow: hidden;
+    width: 100%;
+  }
+
+  .infra-quality__media :global(img) {
+    border-radius: 16px;
+    display: block;
+    height: 100%;
+    object-fit: contain;
+    width: 100%;
+  }
+
+  .infra-quality__media.is-illustrated :global(img) {
+    mix-blend-mode: multiply;
+  }
+
+  .infra-quality__copy {
+    min-width: 0;
+  }
+
+  .quality-grid {
+    border-top: 1px solid #d5e4ef;
+    display: grid;
+    gap: 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    list-style: none;
+    margin: 1.25rem 0 0;
+    padding: 0;
+  }
+
+  .quality-cell {
+    border-bottom: 1px solid #d5e4ef;
+    min-width: 0;
+    padding: 1rem 1.25rem 1rem 0;
+  }
+
+  .quality-cell:nth-child(even) {
+    border-left: 1px solid #d5e4ef;
+    padding: 1rem 0 1rem 1.25rem;
+  }
+
+  .quality-cell__top {
+    align-items: center;
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+  }
+
+  .quality-cell__icon {
+    align-items: center;
+    background: var(--color-white);
+    border: 1px solid #d5e7f5;
+    border-radius: 8px;
+    color: var(--color-blue);
+    display: inline-flex;
+    height: 2rem;
+    justify-content: center;
+    width: 2rem;
+  }
+
+  .quality-cell__num {
+    color: var(--color-blue);
+    font-size: 0.72rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+  }
+
+  h3 {
+    color: var(--color-graphite);
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    margin: 0 0 0.3rem;
+  }
+
+  p {
+    color: var(--color-supporting);
+    font-size: 0.87rem;
+    line-height: 1.52;
+    margin: 0;
+    text-wrap: pretty;
+  }
+
+  @media (max-width: 900px) {
+    .infra-quality__layout {
+      gap: 1.45rem;
+      grid-template-columns: 1fr;
+    }
+
+    .infra-quality__copy {
+      order: -1;
+    }
+
+    .infra-quality__media {
+      max-height: 17.5rem;
+      max-width: 29rem;
+    }
+  }
+
+  @media (max-width: 540px) {
+    .quality-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .quality-cell,
+    .quality-cell:nth-child(even) {
+      border-left: 0;
+      padding: 0.9rem 0;
+    }
+  }
 </style>

@@ -6,6 +6,13 @@ describe('homepage hero contract', () => {
     expect(heroSchema.safeParse(homeHeroDefaults).success).toBe(true);
   });
 
+  it('remains backwards compatible when optional headingPrefix is omitted and rejects unsafe prefixes', () => {
+    const { headingPrefix: _omitted, ...legacy } = homeHeroDefaults;
+    expect(heroSchema.safeParse(legacy).success).toBe(true);
+    expect(heroSchema.safeParse({ ...homeHeroDefaults, headingPrefix: '<script>alert(1)</script>' }).success).toBe(false);
+    expect(heroSchema.safeParse({ ...homeHeroDefaults, headingPrefix: 'x'.repeat(61) }).success).toBe(false);
+  });
+
   it('requires exactly three headline lines', () => {
     expect(heroSchema.safeParse({ ...homeHeroDefaults, lines: ['one', 'two'] }).success).toBe(false);
     expect(heroSchema.safeParse({ ...homeHeroDefaults, lines: ['one', 'two', 'three', 'four'] }).success).toBe(false);
