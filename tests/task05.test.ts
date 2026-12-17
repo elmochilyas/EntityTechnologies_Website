@@ -35,6 +35,50 @@ describe('Task 05 media and contact foundations', () => {
     expect(fetchImpl).toHaveBeenCalledTimes(2);
   });
 
+  it('accepts optional empty message when capability topic is supplied and renders clean fallback email', async () => {
+    const { adapter } = createSqliteD1();
+    const appEnv = envFor(adapter);
+    const fetchImpl = vi.fn(async (input: RequestInfo | URL) =>
+      String(input).includes('siteverify')
+        ? new Response(JSON.stringify({ success: true, action: 'contact' }), { status: 200 })
+        : new Response(JSON.stringify({ id: 'email_test_cap' }), { status: 200 }),
+    );
+    const submissionKey = crypto.randomUUID();
+    const body = {
+      fullName: 'Ben Example',
+      company: '',
+      email: 'ben@example.com',
+      phone: '',
+      location: '',
+      services: ['access-control'],
+      type: null,
+      capability: 'magnetic-locks',
+      offerSlug: '',
+      message: '',
+      submissionKey,
+      turnstileToken: 'turnstile-token',
+      website: '',
+    };
+    const response = await handleContactSubmission(
+      new Request('https://example.com/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Origin: 'https://example.com', 'CF-Connecting-IP': '203.0.113.11' },
+        body: JSON.stringify(body),
+      }),
+      appEnv,
+      { fetchImpl, allowTestCollection: true },
+    );
+    expect(response.status).toBe(201);
+    const stored = await adapter.prepare('SELECT message FROM enquiries WHERE submission_key = ?1').bind(submissionKey).first<{ message: string }>();
+    expect(stored?.message).toBe('Selected topic: Magnetic locks');
+
+    const emptyEmail = buildEmail(
+      { id: '22222222-2222-4222-8222-222222222222', fullName: 'Sam', company: null, email: 'sam@example.com', phone: null, location: null, services: ['unsure'], type: null, offerName: null, message: '', createdAt: '2026-12-17T12:00:00.000Z' } as unknown as AdminEnquiry,
+      appEnv,
+    );
+    expect(emptyEmail.text).toContain('Not provided');
+  });
+
   it('escapes enquiry content and keeps the recipient server-controlled', () => {
     const enquiry = { id: '11111111-1111-4111-8111-111111111111', fullName: '<script>alert(1)</script>', company: null, email: 'customer@example.com', phone: null, location: null, services: ['access-control'], type: 'other', offerName: null, message: '<img src=x>\nPlease call', createdAt: '2026-12-15T12:00:00.000Z' } as unknown as AdminEnquiry;
     const email = buildEmail(enquiry, { DB: {} as D1Database, MEDIA: {} as R2Bucket, ENVIRONMENT: 'test', SITE_ORIGIN: 'https://example.com', MAIL_FROM: 'Entity <no-reply@example.com>', ENQUIRY_RECIPIENT: 'owner@example.com' });

@@ -5,6 +5,7 @@ import { getPublishedOffers } from '../content/repository';
 import type { AppEnv } from '../db/types';
 import { failure, boundedJson, success } from '../http';
 import { enquirySubmissionSchema } from '../../content/schemas/contracts';
+import { CAPABILITY_CATALOG } from '../../content/contact';
 import { findEnquiryBySubmissionKey, insertEnquiry } from './repository';
 import { consumeContactRateLimit } from './rate-limit';
 import { attemptEnquiryNotification, notificationFingerprint } from '../email/resend';
@@ -15,7 +16,8 @@ function normaliseInput(value: unknown) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return value;
   const input = value as Record<string, unknown>;
   const optional = (key: string) => { const item = input[key]; return typeof item === 'string' && item.trim() ? item.trim() : ''; };
-  return { fullName: typeof input.fullName === 'string' ? input.fullName.trim() : input.fullName, company: optional('company'), email: typeof input.email === 'string' ? input.email.trim().toLowerCase() : input.email, phone: optional('phone'), location: optional('location'), services: Array.isArray(input.services) ? input.services.map((item) => typeof item === 'string' ? item.trim() : item) : input.services, type: optional('type') || null, offerSlug: optional('offerSlug') || null, message: typeof input.message === 'string' ? input.message.trim() : input.message, submissionKey: input.submissionKey, turnstileToken: input.turnstileToken, website: input.website };
+  const capabilityRaw = optional('capability');
+  return { fullName: typeof input.fullName === 'string' ? input.fullName.trim() : input.fullName, company: optional('company'), email: typeof input.email === 'string' ? input.email.trim().toLowerCase() : input.email, phone: optional('phone'), location: optional('location'), services: Array.isArray(input.services) ? input.services.map((item) => typeof item === 'string' ? item.trim() : item) : input.services, type: optional('type') || null, capability: capabilityRaw || null, offerSlug: optional('offerSlug') || null, message: typeof input.message === 'string' ? input.message.trim() : '', submissionKey: input.submissionKey, turnstileToken: input.turnstileToken, website: input.website };
 }
 
 async function sha256(value: string) {
@@ -24,7 +26,7 @@ async function sha256(value: string) {
 }
 
 function canonicalPayload(data: z.infer<typeof enquirySubmissionSchema>) {
-  return JSON.stringify({ fullName: data.fullName, company: data.company, email: data.email, phone: data.phone, location: data.location, services: [...data.services].sort(), type: data.type, offerSlug: data.offerSlug, message: data.message, submissionKey: data.submissionKey });
+  return JSON.stringify({ fullName: data.fullName, company: data.company, email: data.email, phone: data.phone, location: data.location, services: [...data.services].sort(), type: data.type, capability: data.capability ?? null, offerSlug: data.offerSlug, message: data.message, submissionKey: data.submissionKey });
 }
 
 async function verifyTurnstile(token: string, request: Request, env: AppEnv, fetchImpl: typeof fetch = fetch) {
@@ -70,7 +72,19 @@ export async function handleContactSubmission(request: Request, env: AppEnv, opt
   const offers = await getPublishedOffers(env.DB);
   const offer = parsed.data.offerSlug ? offers.find((candidate) => candidate.slug === parsed.data.offerSlug) : null;
   if (parsed.data.offerSlug && (!offer || parsed.data.services.includes('unsure') || !parsed.data.services.includes(offer.category))) return serviceError('OFFER_INVALID', 'The selected offer is no longer available for these services.', 422, { offerSlug: 'Select an available offer again.' });
-  const draftEnquiry = { id: crypto.randomUUID(), submissionKey: parsed.data.submissionKey, fullName: parsed.data.fullName, company: parsed.data.company || null, email: parsed.data.email, phone: parsed.data.phone || null, location: parsed.data.location || null, services: parsed.data.services, type: parsed.data.type, offerId: offer?.id ?? null, offerName: offer?.content.name ?? null, message: parsed.data.message, createdAt: new Date().toISOString() };
+  const capabilityMeta =
+    parsed.data.capability &&
+    !parsed.data.services.includes('unsure') &&
+    CAPABILITY_CATALOG[parsed.data.capability] &&
+    parsed.data.services.includes(CAPABILITY_CATALOG[parsed.data.capability].service)
+      ? CAPABILITY_CATALOG[parsed.data.capability]
+      : null;
+  const formattedMessage = capabilityMeta
+    ? parsed.data.message
+      ? `Selected topic: ${capabilityMeta.label}\n\n${parsed.data.message}`
+      : `Selected topic: ${capabilityMeta.label}`
+    : parsed.data.message;
+  const draftEnquiry = { id: crypto.randomUUID(), submissionKey: parsed.data.submissionKey, fullName: parsed.data.fullName, company: parsed.data.company || null, email: parsed.data.email, phone: parsed.data.phone || null, location: parsed.data.location || null, services: parsed.data.services, type: parsed.data.type, offerId: offer?.id ?? null, offerName: offer?.content.name ?? null, message: formattedMessage, createdAt: new Date().toISOString() };
   const fingerprint = await notificationFingerprint(draftEnquiry, env);
   let saved;
   try { saved = await insertEnquiry(env.DB, { ...draftEnquiry, payloadHash, notificationFingerprint: fingerprint, createdAt: draftEnquiry.createdAt }); } catch (error) {

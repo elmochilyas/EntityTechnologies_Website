@@ -1,35 +1,136 @@
 ---
 import type { CompanySettings, ContactEnquiryContent } from '../../content/schemas/contracts';
 
-interface Props { content: ContactEnquiryContent; company: CompanySettings | null; }
+interface Props {
+  content: ContactEnquiryContent;
+  company: CompanySettings | null;
+}
+
 const { content, company } = Astro.props;
-const hasPublicDetails = Boolean(company?.publicEmail || company?.publicPhone || company?.serviceAreas?.length || company?.openingHours?.length || company?.address?.lines?.length);
+const hasPublicDetails = Boolean(
+  company?.publicEmail ||
+    company?.publicPhone ||
+    company?.serviceAreas?.length ||
+    company?.openingHours?.length ||
+    company?.address?.lines?.length,
+);
 ---
 
-<div class="direct-panel" aria-labelledby="direct-panel-heading">
-  <p class="eyebrow">{company?.displayName ?? content.directPanelEyebrow}</p><h2 class="font-heading" id="direct-panel-heading">{hasPublicDetails ? 'Speak to the team' : content.directPanelHeading}</h2><p>{hasPublicDetails ? company?.description ?? 'Share a few details and we can understand the right next conversation.' : content.directPanelDescription}</p>
-  {hasPublicDetails ? <dl class="direct-details">
-    {company?.publicEmail && <div><dt>Email</dt><dd><a href={`mailto:${company.publicEmail}`}>{company.publicEmail}</a></dd></div>}
-    {company?.publicPhone && <div><dt>Telephone</dt><dd><a href={`tel:${company.publicPhone.replace(/[^+\d]/g, '')}`}>{company.publicPhone}</a></dd></div>}
-    {company?.serviceAreas?.length && <div><dt>Service areas</dt><dd>{company.serviceAreas.join(', ')}</dd></div>}
-    {company?.openingHours?.length && <div><dt>Business hours</dt><dd>{company.openingHours.map((hour) => <span>{hour}</span>)}</dd></div>}
-    {company?.address?.lines?.length && <div><dt>Address</dt><dd>{company.address.lines.map((line) => <span>{line}</span>)}</dd></div>}
-  </dl> : <div class="direct-guidance"><span aria-hidden="true">+</span><p>Direct contact details will appear here after owner approval. You can still use the project form to prepare your requirements locally.</p></div>}
-</div>
+{
+  hasPublicDetails && (
+    <aside class="direct-panel" aria-labelledby="direct-panel-heading">
+      <p class="eyebrow">{content.directPanelEyebrow}</p>
+      <h2 class="font-heading" id="direct-panel-heading">
+        {company?.displayName ?? content.directPanelHeading}
+      </h2>
+      {company?.description && <p class="direct-panel__intro">{company.description}</p>}
+      <dl class="direct-details">
+        {company?.publicEmail && (
+          <div>
+            <dt>Email</dt>
+            <dd>
+              <a href={`mailto:${company.publicEmail}`}>{company.publicEmail}</a>
+            </dd>
+          </div>
+        )}
+        {company?.publicPhone && (
+          <div>
+            <dt>Telephone</dt>
+            <dd>
+              <a href={`tel:${company.publicPhone.replace(/[^+\d]/g, '')}`}>{company.publicPhone}</a>
+            </dd>
+          </div>
+        )}
+        {company?.serviceAreas?.length && (
+          <div>
+            <dt>Service areas</dt>
+            <dd>{company.serviceAreas.join(', ')}</dd>
+          </div>
+        )}
+        {company?.openingHours?.length && (
+          <div>
+            <dt>Business hours</dt>
+            <dd>{company.openingHours.map((hour) => <span>{hour}</span>)}</dd>
+          </div>
+        )}
+        {company?.address?.lines?.length && (
+          <div>
+            <dt>Address</dt>
+            <dd>{company.address.lines.map((line) => <span>{line}</span>)}</dd>
+          </div>
+        )}
+      </dl>
+    </aside>
+  )
+}
 
 <style>
-  .direct-panel { background: var(--color-graphite); color: var(--color-white); min-height: 100%; padding: clamp(1.4rem, 3vw, 2.5rem); position: relative; }
-  .direct-panel::after { border-bottom: 2px solid #8fc9ee; border-right: 2px solid #8fc9ee; bottom: 1.5rem; content: ''; height: 2.4rem; opacity: .55; position: absolute; right: 1.5rem; transform: skew(-35deg); width: 3rem; }
-  .direct-panel .eyebrow { color: #8fc9ee; }
-  .direct-panel h2 { font-size: clamp(1.65rem, 3vw, 2.6rem); letter-spacing: -.05em; line-height: 1; margin: .7rem 0 1rem; }
-  .direct-panel > p:not(.eyebrow) { color: rgb(255 255 255 / 68%); line-height: 1.6; margin: 0; }
-  .direct-details { display: grid; gap: 1.1rem; margin: 2rem 0 0; }
-  .direct-details div { border-top: 1px solid rgb(255 255 255 / 18%); padding-top: .75rem; }
-  dt { color: rgb(255 255 255 / 55%); font-size: .65rem; letter-spacing: .12em; text-transform: uppercase; }
-  dd { line-height: 1.5; margin: .3rem 0 0; }
-  dd span { display: block; }
-  dd a { color: var(--color-white); }
-  .direct-guidance { border-top: 1px solid rgb(255 255 255 / 18%); margin-top: 2rem; padding-top: 1rem; }
-  .direct-guidance > span { color: #8fc9ee; font-size: 1.5rem; }
-  .direct-guidance p { color: rgb(255 255 255 / 68%); line-height: 1.55; margin: .5rem 0 0; }
+  .direct-panel {
+    background: var(--color-white);
+    border: 1px solid #d9e5ef;
+    border-radius: var(--radius-card);
+    box-shadow: 0 8px 24px rgb(20 38 48 / 4%);
+    padding: 1.25rem 1.35rem;
+  }
+
+  .direct-panel .eyebrow {
+    color: var(--color-blue);
+    margin: 0;
+  }
+
+  .direct-panel h2 {
+    color: var(--color-graphite);
+    font-size: 1.08rem;
+    letter-spacing: -0.015em;
+    line-height: 1.25;
+    margin: 0.45rem 0 0;
+  }
+
+  .direct-panel__intro {
+    color: var(--color-muted);
+    font-size: 0.875rem;
+    line-height: 1.55;
+    margin: 0.45rem 0 0;
+  }
+
+  .direct-details {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0.95rem 0 0;
+  }
+
+  .direct-details div {
+    border-top: 1px solid #e7eff5;
+    padding-top: 0.7rem;
+  }
+
+  dt {
+    color: var(--color-muted);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  dd {
+    color: var(--color-graphite);
+    font-size: 0.88rem;
+    line-height: 1.5;
+    margin: 0.2rem 0 0;
+  }
+
+  dd span {
+    display: block;
+  }
+
+  dd a {
+    color: var(--color-blue);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+
+  dd a:hover {
+    color: var(--color-blue-hover);
+  }
 </style>

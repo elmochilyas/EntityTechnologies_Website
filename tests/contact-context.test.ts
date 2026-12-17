@@ -50,4 +50,19 @@ describe('contact context', () => {
     expect(context.offer).toBeNull();
     expect(context.notice).toContain('does not belong');
   });
+
+  it('resolves valid capabilities and derives parent service cleanly', () => {
+    const fromCap = resolveContactContext(new URLSearchParams('capability=magnetic-locks'), []);
+    expect(fromCap.services).toEqual(['access-control']);
+    expect(fromCap.capability?.id).toBe('magnetic-locks');
+    expect(fromCap.capability?.label).toBe('Magnetic locks');
+
+    const mismatched = resolveContactContext(new URLSearchParams('service=cloud-solutions&capability=magnetic-locks'), []);
+    expect(mismatched.services).toEqual(['cloud-solutions']);
+    expect(mismatched.capability).toBeNull();
+
+    const invalid = resolveContactContext(new URLSearchParams('capability=not-valid'), []);
+    expect(invalid.services).toEqual([]);
+    expect(invalid.capability).toBeNull();
+  });
 });

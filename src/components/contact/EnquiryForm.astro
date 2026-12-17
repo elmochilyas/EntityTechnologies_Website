@@ -1,195 +1,1761 @@
 ---
-import type { CompanySettings, ContactEnquiryContent, EnquiryType } from '../../content/schemas/contracts';
-import type { OfferCategory, ServiceSlug } from '../../content/schemas/contracts';
-import type { PublishedOffer } from '../../server/db/types';
-import DirectContactPanel from './DirectContactPanel.astro';
+import type { ContactContext } from '../../content/contact';
+import Icon, { type IconName } from '../shared/Icon.astro';
 
 interface Props {
-  content: ContactEnquiryContent;
-  services: ServiceSlug[];
-  type: EnquiryType | null;
-  offer: PublishedOffer | null;
-  notice: string | null;
-  company: CompanySettings | null;
+  context: ContactContext;
   submissionEnabled: boolean;
-  turnstileSiteKey: string;
+  turnstileSiteKey: string | null;
+  previewMode?: boolean;
 }
 
-const { content, services, type, offer, notice, company, submissionEnabled, turnstileSiteKey } = Astro.props;
-const serviceOptions: Array<{ id: ServiceSlug; label: string }> = [
-  { id: 'access-control', label: 'Access Control' },
-  { id: 'cloud-solutions', label: 'Cloud Solutions' },
-  { id: 'it-infrastructure', label: 'IT Infrastructure' },
+const { context, submissionEnabled, turnstileSiteKey, previewMode = false } = Astro.props;
+const submissionAvailable = submissionEnabled && !previewMode;
+const initialServices = new Set(context.services);
+
+const serviceOptions: Array<{
+  value: 'access-control' | 'cloud-solutions' | 'it-infrastructure' | 'unsure';
+  title: string;
+  description: string;
+  icon: IconName;
+}> = [
+  {
+    value: 'access-control',
+    title: 'Access Control',
+    description: 'Entrances, readers and credentials.',
+    icon: 'door-open',
+  },
+  {
+    value: 'cloud-solutions',
+    title: 'Cloud Solutions',
+    description: 'Microsoft 365 and cloud services.',
+    icon: 'cloud',
+  },
+  {
+    value: 'it-infrastructure',
+    title: 'IT Infrastructure',
+    description: 'Networking, Wi-Fi, cabling and CCTV.',
+    icon: 'network',
+  },
+  {
+    value: 'unsure',
+    title: "I'm not sure yet",
+    description: 'Help me find the right direction.',
+    icon: 'search',
+  },
 ];
-const typeOptions: Array<{ id: EnquiryType; label: string }> = [
-  { id: 'new-installation', label: 'New installation' },
-  { id: 'upgrade', label: 'Existing system upgrade' },
-  { id: 'consultation', label: 'Consultation or advice' },
-  { id: 'support', label: 'Technical support' },
-  { id: 'other', label: 'Other enquiry' },
+
+const typeOptions: Array<{
+  value: 'new-installation' | 'upgrade' | 'consultation' | 'support' | 'other';
+  label: string;
+}> = [
+  { value: 'new-installation', label: 'New installation' },
+  { value: 'upgrade', label: 'Existing system upgrade' },
+  { value: 'consultation', label: 'Consultation or advice' },
+  { value: 'support', label: 'Technical support' },
+  { value: 'other', label: 'Other enquiry' },
 ];
-const offerCategory = offer?.category satisfies OfferCategory | undefined;
 ---
 
-<section class="enquiry-section section-space" id="enquiry" aria-labelledby="enquiry-heading">
-  <div class="container enquiry-layout">
-    <div class="enquiry-form-column">
-      <p class="eyebrow">{content.eyebrow}</p><h2 class="font-heading" id="enquiry-heading">{content.heading}</h2><p class="enquiry-intro">{content.intro}</p>
-      <form class="enquiry-form" data-enquiry-form data-submissions-enabled={submissionEnabled ? 'true' : 'false'} data-unavailable-message={content.unavailableMessage} novalidate>
-        {offer && <div class="offer-context" data-offer-context data-offer-category={offerCategory}><div><p class="eyebrow">Selected offer</p><strong>{offer.content.name}</strong><p>{offer.content.summary}</p></div><button type="button" data-remove-offer>Remove offer context</button><input type="hidden" name="offerSlug" value={offer.slug} data-offer-slug /></div>}
-        {notice && <p class="context-notice" role="status" data-context-notice>{notice}</p>}
-        <fieldset class="form-fieldset"><legend>What can we help you with? <span aria-hidden="true">*</span></legend><p class="field-hint">Select one service, several services, or choose that you are not sure yet.</p><div class="choice-grid">{serviceOptions.map((option) => <label class:list={{ choice: true, 'choice--selected': services.includes(option.id) }}><input type="checkbox" name="services" value={option.id} checked={services.includes(option.id)} data-service-choice={option.id} /><span>{option.label}</span></label>)}<button class="choice choice--mode" type="button" data-multiple-toggle aria-pressed={services.length > 1 ? 'true' : 'false'}><span>Multiple Services</span></button><label class="choice"><input type="checkbox" name="services" value="unsure" checked={false} data-unsure-choice /><span>I'm not sure yet</span></label></div><p class="field-error" id="services-error" data-error-for="services" hidden></p></fieldset>
-        <fieldset class="form-fieldset"><legend>What are you looking for?</legend><div class="choice-grid choice-grid--types">{typeOptions.map((option) => <label class:list={{ choice: true, 'choice--selected': type === option.id }}><input type="radio" name="type" value={option.id} checked={type === option.id} /><span>{option.label}</span></label>)}</div></fieldset>
-        <div class="form-grid"><label for="fullName">Full name <span aria-hidden="true">*</span><input id="fullName" name="fullName" type="text" autocomplete="name" maxlength="100" required /><span class="field-error" id="fullName-error" data-error-for="fullName" hidden></span></label><label for="company">Company or organisation <span class="optional">(optional)</span><input id="company" name="company" type="text" autocomplete="organization" maxlength="150" /><span class="field-error" id="company-error" data-error-for="company" hidden></span></label><label for="email">Email address <span aria-hidden="true">*</span><input id="email" name="email" type="email" autocomplete="email" maxlength="254" required /><span class="field-error" id="email-error" data-error-for="email" hidden></span></label><label for="phone">Phone number <span class="optional">(optional)</span><input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="40" /><span class="field-error" id="phone-error" data-error-for="phone" hidden></span></label><label class="form-grid__wide" for="location">Project location <span class="optional">(optional)</span><input id="location" name="location" type="text" autocomplete="address-level2" maxlength="150" /><span class="field-error" id="location-error" data-error-for="location" hidden></span></label><label class="form-grid__wide" for="message">Tell us a little about your project <span aria-hidden="true">*</span><textarea id="message" name="message" rows="6" minlength="10" maxlength="3000" required></textarea><span class="field-hint">You do not need to know all the technical details. Tell us what you are looking to achieve.</span><span class="field-error" id="message-error" data-error-for="message" hidden></span></label></div>
-        <input class="honeypot" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" /><input type="hidden" name="submissionKey" value="" data-submission-key />
-        {submissionEnabled && <div class="turnstile-wrap"><div class="cf-turnstile" data-sitekey={turnstileSiteKey} data-action="contact" data-expired-callback="entityTurnstileExpired" data-error-callback="entityTurnstileError"></div><p class="field-error" data-turnstile-error hidden></p></div>}
-        <div class="form-actions"><p class="privacy-note">Please review our <a href="/privacy-policy">provisional privacy notice</a> before submitting an enquiry.</p><button class="button" type="submit" data-enquiry-submit>Send your enquiry <span aria-hidden="true">↗</span></button></div>
-        <p class="form-status" role="status" aria-live="polite" data-form-status>{submissionEnabled ? 'Complete the verification before sending your enquiry.' : content.unavailableMessage}</p>
-      </form>
-    </div>
-    <DirectContactPanel content={content} company={company} />
+<div class="enquiry-card" data-enquiry-shell>
+  <div class="enquiry-form-container" data-form-container>
+    <nav class="stepper" aria-label="Enquiry progress" data-stepper>
+      <ol class="stepper__list">
+        <li class="stepper__item stepper__item--active" data-step-indicator="1">
+          <button type="button" class="stepper__btn" data-step-jump="1" aria-current="step">
+            <span class="stepper__num" aria-hidden="true">01</span>
+            <span class="stepper__label">Your project</span>
+          </button>
+        </li>
+        <li class="stepper__divider" aria-hidden="true">
+          <Icon name="arrow-right" size={14} />
+        </li>
+        <li class="stepper__item" data-step-indicator="2">
+          <span class="stepper__static" data-step-2-pill>
+            <span class="stepper__num" aria-hidden="true">02</span>
+            <span class="stepper__label">Your details</span>
+          </span>
+        </li>
+      </ol>
+    </nav>
+
+    {context.notice && (
+      <div class="notice-banner notice-banner--info" role="status">
+        {context.notice}
+      </div>
+    )}
+
+    {!submissionEnabled && (
+      <div class="notice-banner notice-banner--warning" id="submission-blocker-note" role="status">
+        <strong>Submission not connected yet:</strong> online enquiry submission is disabled while email and spam-protection settings are being finalised.
+      </div>
+    )}
+
+    <form
+      class="enquiry-form"
+      method="post"
+      action="/api/contact"
+      data-enquiry-form
+      data-submission-enabled={submissionAvailable ? 'true' : 'false'}
+      data-turnstile-required={submissionAvailable && Boolean(turnstileSiteKey) ? 'true' : 'false'}
+      data-initial-context={JSON.stringify({
+        services: context.services,
+        hasType: Boolean(context.type),
+        capabilityId: context.capability?.id ?? null,
+        capabilityLabel: context.capability?.label ?? null,
+        capabilityService: context.capability?.service ?? null,
+        offerSlug: context.offer?.slug ?? null,
+        offerName: context.offer?.content.name ?? null,
+        offerService: context.offer?.category ?? null,
+      })}
+      novalidate
+    >
+      <input type="hidden" name="submissionKey" value="" />
+      <input type="hidden" name="location" value="" />
+      <input type="hidden" name="capability" value={context.capability?.id ?? ''} />
+      <input type="hidden" name="offerSlug" value={context.offer?.slug ?? ''} />
+
+      <div class="honeypot" aria-hidden="true">
+        <label>
+          Leave this field blank
+          <input type="text" name="website" tabindex="-1" autocomplete="off" />
+        </label>
+      </div>
+
+      <section class="step-panel" data-step-panel="1" aria-labelledby="step-1-heading">
+        <div class="step-header">
+          <h2 class="font-heading step-heading" id="step-1-heading" tabindex="-1">
+            What can we help you with?
+          </h2>
+          {(context.capability || context.offer) && (
+            <div class="context-badges" data-context-badges>
+              {context.capability && (
+                <span class="context-pill" data-capability-badge>
+                  <span>
+                    Selected focus: <strong>{context.capability.label}</strong>
+                  </span>
+                  <button
+                    type="button"
+                    class="context-pill__clear"
+                    data-clear-capability
+                    aria-label={`Remove selected focus ${context.capability.label}`}
+                  >
+                    <Icon name="x" size={13} />
+                  </button>
+                </span>
+              )}
+              {context.offer && (
+                <span class="context-pill" data-offer-badge>
+                  <span>
+                    Offer: <strong>{context.offer.content.name}</strong>
+                  </span>
+                  <button
+                    type="button"
+                    class="context-pill__clear"
+                    data-clear-offer
+                    aria-label={`Remove selected offer ${context.offer.content.name}`}
+                  >
+                    <Icon name="x" size={13} />
+                  </button>
+                </span>
+              )}
+            </div>
+          )}
+        </div>
+
+        <fieldset class="field-group">
+          <legend class="field-label">
+            Select one or more services <span class="required-mark" aria-hidden="true">*</span>
+          </legend>
+          <div class="service-grid">
+            {serviceOptions.map((option) => (
+              <label class="service-option" for={`enquiry-service-${option.value}`}>
+                  <input
+                  id={`enquiry-service-${option.value}`}
+                  type="checkbox"
+                  name="services"
+                  value={option.value}
+                  checked={initialServices.has(option.value as typeof context.services[number])}
+                   aria-describedby="enquiry-error-services"
+                  data-service-choice={option.value === 'unsure' ? undefined : option.value}
+                  data-unsure-choice={option.value === 'unsure' ? 'true' : undefined}
+                />
+                <span class="service-option__icon" aria-hidden="true">
+                  <Icon name={option.icon} size={18} />
+                </span>
+                <span class="service-option__copy">
+                  <span class="service-option__title">{option.title}</span>
+                  <span class="service-option__desc">{option.description}</span>
+                </span>
+                <span class="service-option__check" aria-hidden="true">
+                  <Icon name="check" size={13} strokeWidth={2.5} />
+                </span>
+              </label>
+            ))}
+          </div>
+          <p class="field-error" id="enquiry-error-services" data-field-error="services" hidden></p>
+        </fieldset>
+
+        <fieldset class="field-group">
+          <div class="field-label-row">
+            <legend class="field-label">
+              What are you looking for? <span class="optional-tag">(optional)</span>
+            </legend>
+            <button type="button" class="clear-type-btn" data-clear-type hidden={!context.type}>
+              Clear selection
+            </button>
+          </div>
+          <div class="type-chips">
+            {typeOptions.map((option) => (
+              <label class="type-chip">
+                <input
+                  type="radio"
+                  name="type"
+                  value={option.value}
+                  checked={context.type === option.value}
+                />
+                <span>{option.label}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <div class="field-group">
+          <label class="field-label" for="enquiry-message">
+            Tell us a little about your project <span class="optional-tag">(optional)</span>
+          </label>
+          <textarea
+            id="enquiry-message"
+            name="message"
+            rows={2}
+            maxlength="3000"
+            placeholder="What would you like to improve?"
+            aria-describedby="enquiry-message-hint enquiry-error-message"
+          ></textarea>
+          <p class="field-hint" id="enquiry-message-hint">
+            You don't need to know all the technical details.
+          </p>
+          <p class="field-error" id="enquiry-error-message" data-field-error="message" hidden></p>
+        </div>
+
+        <div class="step-actions step-actions--single" data-step-continue-wrap>
+          <button type="button" class="button button--primary step-continue-btn" data-step-next>
+            <span>Continue to your details</span>
+            <Icon name="arrow-right" size={16} />
+          </button>
+        </div>
+      </section>
+
+      <section class="step-panel" data-step-panel="2" aria-labelledby="step-2-heading">
+        <div class="step-header">
+          <h2 class="font-heading step-heading" id="step-2-heading" tabindex="-1">
+            How can we reach you?
+          </h2>
+        </div>
+
+        <div class="project-summary" data-project-summary>
+          <div class="project-summary__copy">
+            <span class="project-summary__eyebrow">Selected project</span>
+            <p class="project-summary__text" data-summary-text></p>
+          </div>
+          <button type="button" class="project-summary__edit" data-step-edit>
+            Edit
+          </button>
+        </div>
+
+        <div class="details-grid">
+          <div class="field-group">
+            <label class="field-label" for="enquiry-full-name">
+              Full name <span class="required-mark" aria-hidden="true">*</span>
+            </label>
+            <input
+              id="enquiry-full-name"
+              type="text"
+              name="fullName"
+              required
+              minlength="2"
+              maxlength="100"
+              autocomplete="name"
+              placeholder="Your name"
+              aria-describedby="enquiry-error-full-name"
+            />
+            <p class="field-error" id="enquiry-error-full-name" data-field-error="fullName" hidden></p>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="enquiry-email">
+              Email address <span class="required-mark" aria-hidden="true">*</span>
+            </label>
+            <input
+              id="enquiry-email"
+              type="email"
+              name="email"
+              required
+              maxlength="254"
+              autocomplete="email"
+              inputmode="email"
+              placeholder="you@company.co.uk"
+              aria-describedby="enquiry-error-email"
+            />
+            <p class="field-error" id="enquiry-error-email" data-field-error="email" hidden></p>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="enquiry-company">
+              Company or organisation <span class="optional-tag">(optional)</span>
+            </label>
+            <input
+              id="enquiry-company"
+              type="text"
+              name="company"
+              maxlength="150"
+              autocomplete="organization"
+              placeholder="Organisation name"
+              aria-describedby="enquiry-error-company"
+            />
+            <p class="field-error" id="enquiry-error-company" data-field-error="company" hidden></p>
+          </div>
+
+          <div class="field-group phone-disclosure">
+            <button
+              type="button"
+              class="phone-toggle"
+              data-phone-toggle
+              aria-expanded="false"
+              aria-controls="enquiry-phone-wrap"
+            >
+              + Add a phone number
+            </button>
+            <div id="enquiry-phone-wrap" class="phone-wrap" data-phone-wrap hidden>
+              <label class="field-label" for="enquiry-phone">
+                Phone number <span class="optional-tag">(optional)</span>
+              </label>
+              <input
+                id="enquiry-phone"
+                type="tel"
+                name="phone"
+                maxlength="40"
+                autocomplete="tel"
+                inputmode="tel"
+                placeholder="Preferred contact number"
+                aria-describedby="enquiry-error-phone"
+              />
+              <p class="field-error" id="enquiry-error-phone" data-field-error="phone" hidden></p>
+            </div>
+          </div>
+        </div>
+
+        {submissionAvailable && turnstileSiteKey && (
+          <div class="turnstile-box">
+            <div class="cf-turnstile" data-sitekey={turnstileSiteKey} data-action="contact" data-theme="light"></div>
+            <p class="field-error" data-field-error="turnstileToken" hidden></p>
+          </div>
+        )}
+
+        <p class="privacy-note">
+          We review your enquiry to respond regarding your project in line with our{' '}
+          <a href="/privacy-policy">Privacy Policy</a>.
+        </p>
+
+        <div class="form-status" data-form-status role="alert" hidden></div>
+
+        <div class="step-actions step-actions--split">
+          <button type="button" class="button button--secondary step-back-btn" data-step-back>
+            <span class="icon-flip" aria-hidden="true">
+              <Icon name="arrow-right" size={16} />
+            </span>
+            <span>Back</span>
+          </button>
+          <button
+            type="submit"
+            class="button button--primary step-submit-btn"
+            data-submit-button
+            disabled={previewMode || !submissionAvailable}
+            aria-describedby={!submissionEnabled ? 'submission-blocker-note' : undefined}
+          >
+            {previewMode ? 'Preview only' : 'Send your enquiry'}
+          </button>
+        </div>
+      </section>
+    </form>
   </div>
-</section>
 
-{submissionEnabled && <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
+  <section class="enquiry-success" data-enquiry-success hidden aria-labelledby="enquiry-success-heading">
+    <div class="enquiry-success__badge" aria-hidden="true">
+      <Icon name="check" size={24} strokeWidth={2.4} />
+    </div>
+    <h2 class="font-heading" id="enquiry-success-heading" tabindex="-1">
+      Thank you for your enquiry.
+    </h2>
+    <p class="enquiry-success__lead">
+      We've received your requirements and look forward to discussing your project.
+    </p>
+    <p class="enquiry-success__ref" data-enquiry-reference hidden>
+      Reference: <strong data-reference-value></strong>
+    </p>
+    <ol class="enquiry-success__steps">
+      <li>
+        <span class="success-step-num" aria-hidden="true">1</span>
+        <span>Your enquiry is received.</span>
+      </li>
+      <li>
+        <span class="success-step-num" aria-hidden="true">2</span>
+        <span>Our team reviews your requirements.</span>
+      </li>
+      <li>
+        <span class="success-step-num" aria-hidden="true">3</span>
+        <span>We contact you to discuss the next steps.</span>
+      </li>
+    </ol>
+    <div class="enquiry-success__actions">
+      <a class="button button--primary" href="/">
+        Return to home
+      </a>
+    </div>
+  </section>
+</div>
+
+{submissionAvailable && turnstileSiteKey && (
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer is:inline></script>
+)}
+
 <script>
-  const form = document.querySelector<HTMLFormElement>('[data-enquiry-form]');
-  if (form) {
-    const status = form.querySelector<HTMLElement>('[data-form-status]');
-    const summary = form.querySelector<HTMLElement>('[data-context-notice]');
-    const serviceChoices = Array.from(form.querySelectorAll<HTMLInputElement>('[data-service-choice]'));
-    const unsureChoice = form.querySelector<HTMLInputElement>('[data-unsure-choice]');
-    const offerContext = form.querySelector<HTMLElement>('[data-offer-context]');
-    const offerSlug = form.querySelector<HTMLInputElement>('[data-offer-slug]');
-    const multipleToggle = form.querySelector<HTMLButtonElement>('[data-multiple-toggle]');
-    const key = form.querySelector<HTMLInputElement>('[data-submission-key]');
-    const submitButton = form.querySelector<HTMLButtonElement>('[data-enquiry-submit]');
-    const turnstileError = form.querySelector<HTMLElement>('[data-turnstile-error]');
-    const submissionsEnabled = form.dataset.submissionsEnabled === 'true';
-    const unavailableMessage = form.dataset.unavailableMessage ?? 'The enquiry service is not connected in this environment.';
-    let busy = false;
-    if (key && typeof crypto !== 'undefined' && 'randomUUID' in crypto) key.value = crypto.randomUUID();
+  interface InitialContextMeta {
+    services: string[];
+    hasType: boolean;
+    capabilityId: string | null;
+    capabilityLabel: string | null;
+    capabilityService: string | null;
+    offerSlug: string | null;
+    offerName: string | null;
+    offerService: string | null;
+  }
 
-    const selectedServices = () => serviceChoices.filter((choice) => choice.checked).map((choice) => choice.value);
-    const announce = (message: string) => { if (status) status.textContent = message; };
-    const syncChoices = () => {
-      serviceChoices.forEach((choice) => choice.closest('label')?.classList.toggle('choice--selected', choice.checked));
-      unsureChoice?.closest('label')?.classList.toggle('choice--selected', Boolean(unsureChoice?.checked));
-      if (multipleToggle) multipleToggle.setAttribute('aria-pressed', String(selectedServices().length > 1));
+  const SERVICE_LABELS: Record<string, string> = {
+    'access-control': 'Access Control',
+    'cloud-solutions': 'Cloud Solutions',
+    'it-infrastructure': 'IT Infrastructure',
+    unsure: "I'm not sure yet",
+  };
+
+  const TYPE_LABELS: Record<string, string> = {
+    'new-installation': 'New installation',
+    upgrade: 'Existing system upgrade',
+    consultation: 'Consultation or advice',
+    support: 'Technical support',
+    other: 'Other enquiry',
+  };
+
+  const emitAnalytics = (eventName: string, detail: Record<string, unknown> = {}) => {
+    window.dispatchEvent(new CustomEvent(eventName, { detail }));
+  };
+
+  const initEnquiryForm = () => {
+    const shell = document.querySelector<HTMLElement>('[data-enquiry-shell]');
+    const form = shell?.querySelector<HTMLFormElement>('[data-enquiry-form]');
+    const formContainer = shell?.querySelector<HTMLElement>('[data-form-container]');
+    const successPanel = shell?.querySelector<HTMLElement>('[data-enquiry-success]');
+    if (!shell || !form || !formContainer || !successPanel) return;
+
+    const step1Panel = form.querySelector<HTMLElement>('[data-step-panel="1"]');
+    const step2Panel = form.querySelector<HTMLElement>('[data-step-panel="2"]');
+    const step1Heading = form.querySelector<HTMLElement>('#step-1-heading');
+    const step2Heading = form.querySelector<HTMLElement>('#step-2-heading');
+    const step1Indicator = formContainer.querySelector<HTMLElement>('[data-step-indicator="1"]');
+    const step2Indicator = formContainer.querySelector<HTMLElement>('[data-step-indicator="2"]');
+    const step1Btn = formContainer.querySelector<HTMLButtonElement>('[data-step-jump="1"]');
+    const stepNextBtn = form.querySelector<HTMLButtonElement>('[data-step-next]');
+    const stepBackBtn = form.querySelector<HTMLButtonElement>('[data-step-back]');
+    const stepEditBtn = form.querySelector<HTMLButtonElement>('[data-step-edit]');
+    const submitBtn = form.querySelector<HTMLButtonElement>('[data-submit-button]');
+    const statusBox = form.querySelector<HTMLElement>('[data-form-status]');
+    const summaryTextEl = form.querySelector<HTMLElement>('[data-summary-text]');
+
+    const unsureInput = form.querySelector<HTMLInputElement>('[data-unsure-choice]');
+    const serviceInputs = Array.from(form.querySelectorAll<HTMLInputElement>('[data-service-choice]'));
+    const allServiceInputs = [...serviceInputs, ...(unsureInput ? [unsureInput] : [])];
+    const typeInputs = Array.from(form.querySelectorAll<HTMLInputElement>('input[name="type"]'));
+    const clearTypeBtn = form.querySelector<HTMLButtonElement>('[data-clear-type]');
+    const messageInput = form.querySelector<HTMLTextAreaElement>('textarea[name="message"]');
+    const fullNameInput = form.querySelector<HTMLInputElement>('input[name="fullName"]');
+    const emailInput = form.querySelector<HTMLInputElement>('input[name="email"]');
+    const phoneInput = form.querySelector<HTMLInputElement>('input[name="phone"]');
+    const phoneToggle = form.querySelector<HTMLButtonElement>('[data-phone-toggle]');
+    const phoneWrap = form.querySelector<HTMLElement>('[data-phone-wrap]');
+
+    const capabilityInput = form.querySelector<HTMLInputElement>('input[name="capability"]');
+    const offerInput = form.querySelector<HTMLInputElement>('input[name="offerSlug"]');
+    const capabilityBadge = form.querySelector<HTMLElement>('[data-capability-badge]');
+    const offerBadge = form.querySelector<HTMLElement>('[data-offer-badge]');
+    const clearCapabilityBtn = form.querySelector<HTMLButtonElement>('[data-clear-capability]');
+    const clearOfferBtn = form.querySelector<HTMLButtonElement>('[data-clear-offer]');
+    const contextBadgesWrap = form.querySelector<HTMLElement>('[data-context-badges]');
+    const submissionKeyInput = form.querySelector<HTMLInputElement>('input[name="submissionKey"]');
+
+    let initialMeta: InitialContextMeta = {
+      services: [],
+      hasType: false,
+      capabilityId: null,
+      capabilityLabel: null,
+      capabilityService: null,
+      offerSlug: null,
+      offerName: null,
+      offerService: null,
     };
-    serviceChoices.forEach((choice) => choice.addEventListener('change', () => {
-      if (choice.checked && unsureChoice) unsureChoice.checked = false;
-      const category = offerContext?.dataset.offerCategory;
-      if (category && !selectedServices().includes(category)) {
-        offerContext?.setAttribute('hidden', '');
-        if (offerSlug) offerSlug.value = '';
-        announce('The selected offer was removed because it no longer matches your selected service.');
+    try {
+      const parsedMeta = JSON.parse(form.dataset.initialContext ?? '{}');
+      initialMeta = { ...initialMeta, ...parsedMeta };
+    } catch {
+      /* ignore malformed metadata */
+    }
+
+    const createUuid = () =>
+      typeof crypto !== 'undefined' && 'randomUUID' in crypto
+        ? crypto.randomUUID()
+        : '00000000-0000-4000-8000-000000000000';
+
+    if (submissionKeyInput && !submissionKeyInput.value) {
+      submissionKeyInput.value = createUuid();
+    }
+
+    let currentStep = 1;
+    let isSubmitting = false;
+    let startedTracked = false;
+    let activeCapabilityLabel = initialMeta.capabilityLabel;
+    let activeOfferName = initialMeta.offerName;
+
+    const getSelectedServices = () =>
+      allServiceInputs.filter((input) => input.checked).map((input) => input.value);
+
+    const getSelectedType = () =>
+      typeInputs.find((input) => input.checked)?.value ?? null;
+
+    const setFieldError = (field: string, message: string | null) => {
+      const errorEl = form.querySelector<HTMLElement>(`[data-field-error="${field}"]`);
+      const control =
+        field === 'services'
+          ? null
+          : form.querySelector<HTMLInputElement | HTMLTextAreaElement>(`[name="${field}"]`);
+      if (errorEl) {
+        errorEl.textContent = message ?? '';
+        errorEl.hidden = !message;
       }
-      syncChoices();
-    }));
-    unsureChoice?.addEventListener('change', () => {
-      if (unsureChoice.checked) serviceChoices.forEach((choice) => { choice.checked = false; });
-      if (unsureChoice.checked && offerContext) { offerContext.setAttribute('hidden', ''); if (offerSlug) offerSlug.value = ''; announce('The selected offer was removed because you chose that you are not sure yet.'); }
-      syncChoices();
-    });
-    multipleToggle?.addEventListener('click', () => { multipleToggle.setAttribute('aria-pressed', 'true'); announce('Multiple service selection is enabled. Choose the individual services that apply.'); });
-    form.querySelector('[data-remove-offer]')?.addEventListener('click', () => { offerContext?.setAttribute('hidden', ''); if (offerSlug) offerSlug.value = ''; announce('Offer context removed.'); });
-
-    const setError = (name: string, message: string) => {
-      const input = form.elements.namedItem(name) as HTMLInputElement | HTMLTextAreaElement | null;
-      const error = form.querySelector<HTMLElement>(`[data-error-for="${name}"]`);
-      if (input) input.setAttribute('aria-invalid', message ? 'true' : 'false');
-      if (error) { error.textContent = message; error.hidden = !message; }
+      if (control) {
+        if (message) {
+          control.setAttribute('aria-invalid', 'true');
+        } else {
+          control.removeAttribute('aria-invalid');
+        }
+      }
     };
-    const resetTurnstile = () => { const api = (window as Window & { turnstile?: { reset: () => void } }).turnstile; api?.reset(); const token = form.querySelector<HTMLInputElement>('[name="cf-turnstile-response"]'); if (token) token.value = ''; };
-    const showTurnstileError = (message: string) => { if (turnstileError) { turnstileError.textContent = message; turnstileError.hidden = !message; } };
-    (window as Window & { entityTurnstileExpired?: () => void; entityTurnstileError?: () => void }).entityTurnstileExpired = () => showTurnstileError('The verification expired. Please complete it again.');
-    (window as Window & { entityTurnstileExpired?: () => void; entityTurnstileError?: () => void }).entityTurnstileError = () => showTurnstileError('The verification service is temporarily unavailable.');
+
+    const clearAllErrors = () => {
+      ['services', 'message', 'fullName', 'email', 'company', 'phone', 'turnstileToken'].forEach((f) =>
+        setFieldError(f, null),
+      );
+      if (statusBox) {
+        statusBox.textContent = '';
+        statusBox.hidden = true;
+      }
+    };
+
+    const updateContextBadges = () => {
+      const selected = getSelectedServices();
+      if (capabilityInput && capabilityBadge) {
+        const keepCapability =
+          Boolean(capabilityInput.value) &&
+          !selected.includes('unsure') &&
+          (!initialMeta.capabilityService || selected.includes(initialMeta.capabilityService));
+        if (!keepCapability && capabilityInput.value) {
+          capabilityInput.value = '';
+          activeCapabilityLabel = null;
+        }
+        capabilityBadge.hidden = !capabilityInput.value;
+      }
+      if (offerInput && offerBadge) {
+        const keepOffer =
+          Boolean(offerInput.value) &&
+          !selected.includes('unsure') &&
+          (!initialMeta.offerService || selected.includes(initialMeta.offerService));
+        if (!keepOffer && offerInput.value) {
+          offerInput.value = '';
+          activeOfferName = null;
+        }
+        offerBadge.hidden = !offerInput.value;
+      }
+      if (contextBadgesWrap) {
+        const hasVisible =
+          (capabilityBadge && !capabilityBadge.hidden) || (offerBadge && !offerBadge.hidden);
+        contextBadgesWrap.hidden = !hasVisible;
+      }
+    };
+
+    const updateSummary = () => {
+      if (!summaryTextEl) return;
+      const selectedServices = getSelectedServices();
+      const serviceText = selectedServices.map((val) => SERVICE_LABELS[val] ?? val).join(', ');
+      const parts: string[] = [serviceText];
+      if (capabilityInput?.value && activeCapabilityLabel) {
+        parts.push(activeCapabilityLabel);
+      }
+      if (offerInput?.value && activeOfferName) {
+        parts.push(activeOfferName);
+      }
+      const selectedType = getSelectedType();
+      if (selectedType && TYPE_LABELS[selectedType]) {
+        parts.push(TYPE_LABELS[selectedType]);
+      }
+      summaryTextEl.textContent = parts.join(' · ');
+    };
+
+    const goToStep = (step: 1 | 2, moveFocus = true) => {
+      currentStep = step;
+      if (step1Panel && step2Panel) {
+        step1Panel.hidden = step !== 1;
+        step2Panel.hidden = step !== 2;
+      }
+      if (step1Indicator && step2Indicator) {
+        step1Indicator.classList.toggle('stepper__item--active', step === 1);
+        step1Indicator.classList.toggle('stepper__item--complete', step === 2);
+        step2Indicator.classList.toggle('stepper__item--active', step === 2);
+      }
+      if (step1Btn) {
+        if (step === 1) {
+          step1Btn.setAttribute('aria-current', 'step');
+        } else {
+          step1Btn.removeAttribute('aria-current');
+        }
+      }
+      if (step === 2) {
+        updateSummary();
+        if (moveFocus) step2Heading?.focus({ preventScroll: false });
+      } else if (moveFocus) {
+        step1Heading?.focus({ preventScroll: false });
+      }
+    };
+
+    const markStarted = () => {
+      if (startedTracked) return;
+      startedTracked = true;
+      emitAnalytics('entity:enquiry-started', {
+        hasContext: Boolean(
+          initialMeta.services.length ||
+            initialMeta.hasType ||
+            initialMeta.capabilityId ||
+            initialMeta.offerSlug,
+        ),
+      });
+    };
+
+    const autoSizeTextarea = () => {
+      if (!messageInput) return;
+      messageInput.style.height = 'auto';
+      messageInput.style.height = `${Math.min(Math.max(messageInput.scrollHeight, 72), 220)}px`;
+    };
+
+    // Initialize enhanced two-step UI without blocking zero-JS stacked layout
+    form.dataset.stepReady = 'true';
+    goToStep(1, false);
+    updateContextBadges();
+
+    emitAnalytics('entity:contact-viewed', {
+      services: initialMeta.services,
+      serviceCount: initialMeta.services.length,
+      hasContext: Boolean(
+        initialMeta.services.length ||
+          initialMeta.hasType ||
+          initialMeta.capabilityId ||
+          initialMeta.offerSlug,
+      ),
+      hasCapability: Boolean(initialMeta.capabilityId),
+      hasOffer: Boolean(initialMeta.offerSlug),
+    });
+
+    form.addEventListener('input', () => {
+      markStarted();
+      if (submissionKeyInput && form.dataset.dirtyRetry === 'true') {
+        submissionKeyInput.value = createUuid();
+        delete form.dataset.dirtyRetry;
+      }
+    });
+
+    form.addEventListener('change', (event) => {
+      markStarted();
+      const target = event.target;
+      if (!(target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement)) return;
+      if (submissionKeyInput && form.dataset.dirtyRetry === 'true') {
+        submissionKeyInput.value = createUuid();
+        delete form.dataset.dirtyRetry;
+      }
+
+      if (target instanceof HTMLInputElement && target.name === 'services') {
+        if (target === unsureInput && unsureInput?.checked) {
+          serviceInputs.forEach((input) => {
+            input.checked = false;
+          });
+        } else if (target !== unsureInput && target.checked && unsureInput) {
+          unsureInput.checked = false;
+        }
+        setFieldError('services', null);
+        updateContextBadges();
+        const selected = getSelectedServices();
+        emitAnalytics('entity:service-selected', {
+          services: selected,
+          serviceCount: selected.length,
+        });
+      }
+
+      if (target.name === 'type' && clearTypeBtn) {
+        clearTypeBtn.hidden = !getSelectedType();
+      }
+      if (target.name === 'fullName') setFieldError('fullName', null);
+      if (target.name === 'email') setFieldError('email', null);
+    });
+
+    messageInput?.addEventListener('input', autoSizeTextarea);
+
+    clearTypeBtn?.addEventListener('click', () => {
+      typeInputs.forEach((input) => {
+        input.checked = false;
+      });
+      clearTypeBtn.hidden = true;
+    });
+
+    clearCapabilityBtn?.addEventListener('click', () => {
+      if (capabilityInput) capabilityInput.value = '';
+      activeCapabilityLabel = null;
+      updateContextBadges();
+    });
+
+    clearOfferBtn?.addEventListener('click', () => {
+      if (offerInput) offerInput.value = '';
+      activeOfferName = null;
+      updateContextBadges();
+    });
+
+    phoneToggle?.addEventListener('click', () => {
+      if (!phoneWrap || !phoneToggle) return;
+      const opening = phoneWrap.hidden;
+      phoneWrap.hidden = !opening;
+      phoneToggle.setAttribute('aria-expanded', opening ? 'true' : 'false');
+      phoneToggle.textContent = opening ? '− Hide phone number' : '+ Add a phone number';
+      if (opening) {
+        phoneInput?.focus();
+      }
+    });
+
+    const validateStep1 = (): boolean => {
+      const selected = getSelectedServices();
+      if (selected.length === 0) {
+        setFieldError(
+          'services',
+          'Please choose at least one service area, or select "I\'m not sure yet".',
+        );
+        allServiceInputs[0]?.focus();
+        return false;
+      }
+      setFieldError('services', null);
+      return true;
+    };
+
+    const validateFullName = (): boolean => {
+      const fullName = fullNameInput?.value.trim() ?? '';
+      if (fullName.length < 2) {
+        setFieldError('fullName', 'Please enter your full name.');
+        return false;
+      }
+      if (/<[^>]*>|javascript\s*:/i.test(fullName)) {
+        setFieldError('fullName', 'Please enter plain text without HTML markup.');
+        return false;
+      }
+      setFieldError('fullName', null);
+      return true;
+    };
+
+    const validateEmail = (): boolean => {
+      const email = emailInput?.value.trim() ?? '';
+      const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+      if (!email) {
+        setFieldError('email', 'Please enter your email address.');
+        return false;
+      }
+      if (!emailPattern.test(email)) {
+        setFieldError('email', 'Please enter a valid email address.');
+        return false;
+      }
+      setFieldError('email', null);
+      return true;
+    };
+
+    fullNameInput?.addEventListener('blur', validateFullName);
+    emailInput?.addEventListener('blur', validateEmail);
+
+    const validateStep2 = (): boolean => {
+      const nameValid = validateFullName();
+      const emailValid = validateEmail();
+      if (!nameValid) {
+        fullNameInput?.focus();
+      } else if (!emailValid) {
+        emailInput?.focus();
+      }
+      return nameValid && emailValid;
+    };
+
+    stepNextBtn?.addEventListener('click', () => {
+      clearAllErrors();
+      if (!validateStep1()) return;
+      const selected = getSelectedServices();
+      const stepDetail = {
+        services: selected,
+        serviceCount: selected.length,
+        hasType: Boolean(getSelectedType()),
+        hasCapability: Boolean(capabilityInput?.value),
+        hasOffer: Boolean(offerInput?.value),
+        hasMessage: Boolean(messageInput?.value.trim()),
+      };
+      emitAnalytics('entity:step1-completed', stepDetail);
+      goToStep(2, true);
+      emitAnalytics('entity:step2-reached', stepDetail);
+    });
+
+    const handleReturnToStep1 = () => {
+      if (currentStep !== 2 || isSubmitting) return;
+      if (statusBox) {
+        statusBox.textContent = '';
+        statusBox.hidden = true;
+      }
+      goToStep(1, true);
+    };
+
+    stepBackBtn?.addEventListener('click', handleReturnToStep1);
+    stepEditBtn?.addEventListener('click', handleReturnToStep1);
+    step1Btn?.addEventListener('click', handleReturnToStep1);
+
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
-      if (busy || !submitButton || !key) return;
-      const requiredFields = ['fullName', 'email', 'message'];
-      const errors: string[] = [];
-      requiredFields.forEach((name) => {
-        const input = form.elements.namedItem(name) as HTMLInputElement | HTMLTextAreaElement | null;
-        const value = input?.value.trim() ?? '';
-        const message = !value ? 'This field is required.' : name === 'email' && input && !input.validity.valid ? 'Enter a valid email address.' : name === 'message' && value.length < 10 ? 'Tell us a little more so we can understand the request.' : '';
-        setError(name, message);
-        if (message) errors.push(name);
-      });
-      const services = unsureChoice?.checked ? ['unsure'] : selectedServices();
-      const serviceError = services.length === 0 && !unsureChoice?.checked ? 'Choose a service or select that you are not sure yet.' : services.length > 3 ? 'Choose up to three services.' : '';
-      const servicesError = form.querySelector<HTMLElement>('[data-error-for="services"]');
-      if (servicesError) { servicesError.textContent = serviceError; servicesError.hidden = !serviceError; }
-      if (serviceError) errors.push('services');
-      if (!submissionsEnabled) {
-        if (errors.length) { announce('Please check the highlighted fields before continuing.'); const firstError = errors[0]; if (firstError) (form.elements.namedItem(firstError) as HTMLElement | null)?.focus(); return; }
-        announce(unavailableMessage);
+      if (isSubmitting) return;
+
+      if (form.dataset.submissionEnabled !== 'true') {
+        if (statusBox) {
+          statusBox.textContent =
+            'Online enquiry submission is not active yet while email and spam-protection settings are being finalised.';
+          statusBox.hidden = false;
+        }
         return;
       }
-      const token = (form.querySelector<HTMLInputElement>('[name="cf-turnstile-response"]')?.value ?? '').trim();
-      if (!token) { showTurnstileError('Complete the verification before sending your enquiry.'); errors.push('turnstile'); }
-      if (errors.length) { announce('Please check the highlighted fields before continuing.'); const firstError = errors[0]; if (firstError && firstError !== 'turnstile') (form.elements.namedItem(firstError) as HTMLElement | null)?.focus(); return; }
-      busy = true; submitButton.disabled = true; announce('Sending your enquiry…'); showTurnstileError('');
-      const value = (name: string) => String(new FormData(form).get(name) ?? '');
-      const requestBody = { fullName: value('fullName'), company: value('company'), email: value('email'), phone: value('phone'), location: value('location'), services, type: (form.querySelector<HTMLInputElement>('input[name="type"]:checked')?.value ?? ''), offerSlug: value('offerSlug'), message: value('message'), submissionKey: key.value, turnstileToken: token, website: value('website') };
+
+      clearAllErrors();
+      if (!validateStep1()) {
+        goToStep(1, false);
+        return;
+      }
+      if (!validateStep2()) {
+        if (currentStep !== 2) goToStep(2, false);
+        return;
+      }
+
+      const data = new FormData(form);
+      const turnstileToken = String(data.get('cf-turnstile-response') ?? '').trim();
+      if (form.dataset.turnstileRequired === 'true' && !turnstileToken) {
+        setFieldError('turnstileToken', 'Please complete the spam-protection check before sending.');
+        return;
+      }
+
+      if (!submissionKeyInput?.value) {
+        if (submissionKeyInput) submissionKeyInput.value = createUuid();
+      }
+
+      const selectedServices = getSelectedServices();
+      const payload = {
+        fullName: String(data.get('fullName') ?? '').trim(),
+        company: String(data.get('company') ?? '').trim(),
+        email: String(data.get('email') ?? '').trim(),
+        phone: String(data.get('phone') ?? '').trim(),
+        location: String(data.get('location') ?? '').trim(),
+        services: selectedServices,
+        type: String(data.get('type') ?? '').trim() || null,
+        capability: String(data.get('capability') ?? '').trim() || null,
+        offerSlug: String(data.get('offerSlug') ?? '').trim() || null,
+        message: String(data.get('message') ?? '').trim(),
+        submissionKey: submissionKeyInput?.value ?? createUuid(),
+        website: String(data.get('website') ?? ''),
+        turnstileToken,
+      };
+
+      isSubmitting = true;
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Sending your enquiry...';
+      }
+      if (stepBackBtn) stepBackBtn.disabled = true;
+
+      emitAnalytics('entity:enquiry-attempted', {
+        services: selectedServices,
+        serviceCount: selectedServices.length,
+        hasType: Boolean(payload.type),
+        hasCapability: Boolean(payload.capability),
+        hasOffer: Boolean(payload.offerSlug),
+        hasMessage: Boolean(payload.message),
+        hasCompany: Boolean(payload.company),
+        hasPhone: Boolean(payload.phone),
+      });
+
       try {
-        const response = await fetch('/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: window.location.origin }, body: JSON.stringify(requestBody) });
-        const result = await response.json() as { ok: boolean; data?: { reference?: string; notificationPending?: boolean }; error?: { message?: string; fields?: Record<string, string> } };
-        if (!response.ok || !result.ok) { Object.entries(result.error?.fields ?? {}).forEach(([name, message]) => setError(name, message)); throw new Error(result.error?.message ?? 'The enquiry could not be submitted.'); }
-        announce('Thank you for getting in touch. Your enquiry has been received. Our team will review your requirements and contact you using the details you provided.');
-        if (result.data?.reference && status) status.textContent = `Thank you for getting in touch. Your enquiry has been received. Reference: ${result.data.reference}`;
-        window.dispatchEvent(new CustomEvent('entity:enquiry-success'));
-        resetTurnstile(); if (key && typeof crypto !== 'undefined' && 'randomUUID' in crypto) key.value = crypto.randomUUID();
-      } catch (error) { announce(error instanceof Error ? error.message : 'The enquiry could not be submitted. Please try again.'); if (responseMessageIsTurnstile(error)) resetTurnstile(); }
-      finally { busy = false; submitButton.disabled = false; }
+        const response = await fetch('/api/contact', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const result = (await response.json().catch(() => null)) as
+          | {
+              ok?: boolean;
+              data?: { reference?: unknown; notificationPending?: unknown };
+              error?: { code?: string; message?: string; fields?: Record<string, string> };
+            }
+          | null;
+
+        if (!response.ok || !result?.ok) {
+          form.dataset.dirtyRetry = 'true';
+          if (result?.error?.fields) {
+            let needsStep1 = false;
+            Object.entries(result.error.fields).forEach(([field, msg]) => {
+              setFieldError(field, msg);
+              if (field === 'services' || field === 'message' || field === 'type' || field === 'capability') {
+                needsStep1 = true;
+              }
+            });
+            if (needsStep1) goToStep(1, true);
+          }
+          if (statusBox) {
+            statusBox.textContent =
+              result?.error?.message ?? 'Your enquiry could not be sent right now. Please try again.';
+            statusBox.hidden = false;
+          }
+          emitAnalytics('entity:enquiry-failed', {
+            errorCode: result?.error?.code ?? `http_${response.status}`,
+          });
+          (window as unknown as { turnstile?: { reset: () => void } }).turnstile?.reset();
+          return;
+        }
+
+        const referenceEl = successPanel.querySelector<HTMLElement>('[data-enquiry-reference]');
+        const referenceValEl = successPanel.querySelector<HTMLElement>('[data-reference-value]');
+        const refValue =
+          typeof result.data?.reference === 'string' && result.data.reference.trim()
+            ? result.data.reference.trim()
+            : null;
+        if (referenceEl && referenceValEl && refValue) {
+          referenceValEl.textContent = refValue;
+          referenceEl.hidden = false;
+        }
+
+        emitAnalytics('entity:enquiry-success', {
+          services: selectedServices,
+          serviceCount: selectedServices.length,
+          notificationPending: Boolean(result.data?.notificationPending),
+        });
+
+        formContainer.hidden = true;
+        successPanel.hidden = false;
+        const successHeading = successPanel.querySelector<HTMLElement>('#enquiry-success-heading');
+        successHeading?.focus({ preventScroll: false });
+      } catch {
+        form.dataset.dirtyRetry = 'true';
+        if (statusBox) {
+          statusBox.textContent =
+            'Unable to reach the enquiry service. Please check your connection and try again.';
+          statusBox.hidden = false;
+        }
+        emitAnalytics('entity:enquiry-failed', { errorCode: 'network_error' });
+      } finally {
+        isSubmitting = false;
+        if (submitBtn) {
+          submitBtn.disabled = form.dataset.submissionEnabled !== 'true';
+          submitBtn.textContent = 'Send your enquiry';
+        }
+        if (stepBackBtn) stepBackBtn.disabled = false;
+      }
     });
-    syncChoices();
-    if (summary) summary.removeAttribute('hidden');
-  }
-  function responseMessageIsTurnstile(error: unknown) { return error instanceof Error && /verification|turnstile/i.test(error.message); }
+  };
+
+  initEnquiryForm();
 </script>
 
 <style>
-  .section-space { padding: var(--section-space) 0; }
-  .enquiry-section { background: var(--color-white); }
-  .enquiry-layout { align-items: start; display: grid; gap: clamp(2rem, 6vw, 6rem); grid-template-columns: minmax(0, 1.3fr) minmax(17rem, .7fr); }
-  .enquiry-form-column { min-width: 0; }
-  .enquiry-form-column h2 { font-size: clamp(2.3rem, 5vw, 4.6rem); letter-spacing: -.06em; line-height: .98; margin: .7rem 0 1rem; max-width: 42rem; }
-  .enquiry-intro { color: var(--color-supporting); line-height: 1.65; margin: 0; max-width: 38rem; }
-  .enquiry-form { margin-top: 2.5rem; }
-  .offer-context { align-items: center; background: var(--color-light-blue); border: 1px solid #bcd7e8; display: flex; gap: 1rem; justify-content: space-between; margin-bottom: 1.5rem; padding: 1rem; }
-  .offer-context strong { display: block; margin: .25rem 0; }
-  .offer-context p:not(.eyebrow) { color: var(--color-supporting); font-size: .85rem; line-height: 1.5; margin: 0; }
-  .offer-context button { background: transparent; border: 0; color: var(--color-blue); cursor: pointer; font-size: .75rem; font-weight: 700; text-decoration: underline; }
-  .context-notice { background: #fff8e8; border-left: 3px solid #c68b00; color: #6c5200; line-height: 1.5; margin: 0 0 1.5rem; padding: .75rem 1rem; }
-  .form-fieldset { border: 0; margin: 0 0 2rem; padding: 0; }
-  legend, label { font-size: .82rem; font-weight: 700; }
-  legend { margin-bottom: .75rem; }
-  legend > span, label > span[aria-hidden] { color: var(--color-blue); }
-  .field-hint, .optional { color: var(--color-supporting); font-size: .75rem; font-weight: 400; }
-  .field-hint { margin: -.25rem 0 .9rem; }
-  .choice-grid { display: grid; gap: .55rem; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .choice { align-items: center; border: 1px solid var(--color-border); cursor: pointer; display: flex; gap: .55rem; min-height: 2.9rem; padding: .7rem .8rem; }
-  .choice:hover, .choice--selected { border-color: var(--color-blue); color: var(--color-blue); }
-  .choice input { accent-color: var(--color-blue); margin: 0; }
-  .choice--mode { background: var(--color-white); color: var(--color-supporting); font: inherit; text-align: left; }
-  .choice--mode[aria-pressed="true"] { background: var(--color-light-blue); border-color: var(--color-blue); color: var(--color-blue); }
-  .choice-grid--types { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .form-grid { display: grid; gap: 1rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .form-grid label { display: grid; gap: .45rem; }
-  input:not([type='checkbox']):not([type='radio']):not([type='hidden']), textarea { background: var(--color-white); border: 1px solid var(--color-border); border-radius: var(--radius-button); color: var(--color-graphite); min-height: 2.9rem; padding: .75rem .8rem; width: 100%; }
-  textarea { min-height: 8rem; resize: vertical; }
-  input:focus-visible, textarea:focus-visible { border-color: var(--color-blue); outline: 3px solid rgb(0 109 184 / 22%); outline-offset: 1px; }
-  input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--color-danger); }
-  .form-grid__wide { grid-column: 1 / -1; }
-  .field-error { color: var(--color-danger); font-size: .75rem; font-weight: 400; line-height: 1.4; }
-  .form-actions { align-items: end; display: flex; gap: 1rem; justify-content: space-between; margin-top: 1.5rem; }
-  .privacy-note { color: var(--color-supporting); font-size: .72rem; line-height: 1.5; margin: 0; max-width: 34rem; }
-  .privacy-note a { color: var(--color-blue-dark); text-decoration: underline; text-underline-offset: .15em; }
-  .form-status { background: var(--color-neutral); color: var(--color-supporting); font-size: .8rem; line-height: 1.5; margin: 1rem 0 0; padding: .8rem 1rem; }
-  .turnstile-wrap { margin-top: 1rem; min-height: 4.5rem; }
-  .honeypot { height: 1px; left: -9999px; opacity: 0; position: absolute; width: 1px; }
-  @media (max-width: 900px) { .enquiry-layout { grid-template-columns: 1fr; } .direct-panel { order: -1; } }
-  @media (max-width: 680px) { .choice-grid, .choice-grid--types, .form-grid { grid-template-columns: 1fr; } .form-grid__wide { grid-column: auto; } .form-actions { align-items: stretch; flex-direction: column; } .form-actions .button { width: 100%; } .offer-context { align-items: start; flex-direction: column; } }
+  .enquiry-card {
+    background: var(--color-white);
+    border: 1px solid #d5e2ed;
+    border-radius: 16px;
+    box-shadow: 0 20px 44px rgb(20 38 48 / 6%);
+    padding: clamp(1rem, 1.85vw, 1.6rem);
+  }
+
+  .stepper {
+    border-bottom: 1px solid #e7eff6;
+    margin-bottom: 0.72rem;
+    padding-bottom: 0.62rem;
+  }
+
+  .stepper__list {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .stepper__btn,
+  .stepper__static {
+    align-items: center;
+    background: transparent;
+    border: 0;
+    color: var(--color-muted);
+    display: inline-flex;
+    font: inherit;
+    gap: 0.48rem;
+    min-height: 44px;
+    padding: 0;
+  }
+
+  .stepper__btn {
+    cursor: pointer;
+  }
+
+  .stepper__num {
+    align-items: center;
+    background: #eef4f9;
+    border: 1px solid #d5e2ed;
+    border-radius: 999px;
+    color: var(--color-muted);
+    display: inline-flex;
+    font-size: 0.72rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    height: 1.55rem;
+    justify-content: center;
+    width: 1.55rem;
+  }
+
+  .stepper__label {
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+
+  .stepper__item--active .stepper__btn,
+  .stepper__item--active .stepper__static {
+    color: var(--color-graphite);
+  }
+
+  .stepper__item--active .stepper__num {
+    background: var(--color-blue);
+    border-color: var(--color-blue);
+    color: var(--color-white);
+  }
+
+  .stepper__item--complete .stepper__btn {
+    color: var(--color-blue);
+  }
+
+  .stepper__item--complete .stepper__num {
+    background: #e8f3fb;
+    border-color: #9ec8e7;
+    color: var(--color-blue);
+  }
+
+  .stepper__divider {
+    color: #9bb0be;
+    display: inline-flex;
+  }
+
+  .notice-banner {
+    border-radius: 10px;
+    font-size: 0.82rem;
+    line-height: 1.42;
+    margin-bottom: 0.68rem;
+    padding: 0.52rem 0.78rem;
+  }
+
+  .notice-banner--info {
+    background: #eff7fc;
+    border: 1px solid #c3dfef;
+    color: var(--color-graphite);
+  }
+
+  .notice-banner--warning {
+    background: #fff9ec;
+    border: 1px solid #e9d198;
+    color: #5b4312;
+  }
+
+  .honeypot {
+    height: 0;
+    overflow: hidden;
+    position: absolute;
+    width: 0;
+  }
+
+  .step-panel {
+    display: grid;
+    gap: 0.72rem;
+  }
+
+  .step-panel[hidden] {
+    display: none;
+  }
+
+  @media (scripting: enabled) {
+    .enquiry-form:not([data-step-ready='true']) [data-step-panel='2'] {
+      display: none;
+    }
+  }
+
+  @media (scripting: none) {
+    .stepper,
+    [data-step-continue-wrap],
+    [data-step-back],
+    .project-summary {
+      display: none;
+    }
+
+    .enquiry-form {
+      display: grid;
+      gap: 1.25rem;
+    }
+  }
+
+  .step-header {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .step-heading {
+    color: var(--color-graphite);
+    font-size: clamp(1.22rem, 1.8vw, 1.45rem);
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    margin: 0;
+  }
+
+  .step-heading:focus {
+    outline: none;
+  }
+
+  .context-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .context-badges[hidden] {
+    display: none;
+  }
+
+  .context-pill {
+    align-items: center;
+    background: #eef6fc;
+    border: 1px solid #bdd9ec;
+    border-radius: 999px;
+    color: var(--color-graphite);
+    display: inline-flex;
+    font-size: 0.78rem;
+    gap: 0.4rem;
+    padding: 0.25rem 0.4rem 0.25rem 0.7rem;
+  }
+
+  .context-pill[hidden] {
+    display: none;
+  }
+
+  .context-pill__clear {
+    align-items: center;
+    background: var(--color-white);
+    border: 1px solid #c9dfed;
+    border-radius: 999px;
+    color: var(--color-graphite);
+    cursor: pointer;
+    display: inline-flex;
+    height: 2.75rem;
+    justify-content: center;
+    padding: 0;
+    width: 2.75rem;
+  }
+
+  .context-pill__clear:hover {
+    border-color: var(--color-blue);
+    color: var(--color-blue);
+  }
+
+  .field-group {
+    border: 0;
+    display: grid;
+    gap: 0.35rem;
+    margin: 0;
+    min-width: 0;
+    padding: 0;
+  }
+
+  .field-label-row {
+    align-items: baseline;
+    display: flex;
+    gap: 0.75rem;
+    justify-content: space-between;
+  }
+
+  .field-label {
+    color: var(--color-graphite);
+    font-size: 0.85rem;
+    font-weight: 600;
+    line-height: 1.35;
+    padding: 0;
+  }
+
+  .required-mark {
+    color: var(--color-blue);
+    font-weight: 700;
+  }
+
+  .optional-tag {
+    color: var(--color-muted);
+    font-weight: 400;
+  }
+
+  .clear-type-btn {
+    background: transparent;
+    border: 0;
+    color: var(--color-blue);
+    cursor: pointer;
+    font: inherit;
+    font-size: 0.78rem;
+    font-weight: 600;
+    min-height: 44px;
+    padding: 0.4rem 0;
+    text-decoration: underline;
+    text-underline-offset: 0.16em;
+  }
+
+  .service-grid {
+    display: grid;
+    gap: 0.55rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .service-option {
+    align-items: flex-start;
+    background: var(--color-white);
+    border: 1px solid #d7e3ee;
+    border-radius: 12px;
+    cursor: pointer;
+    display: grid;
+    gap: 0.6rem;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    padding: 0.55rem 0.72rem;
+    position: relative;
+    transition:
+      border-color 0.16s ease,
+      background-color 0.16s ease,
+      box-shadow 0.16s ease;
+  }
+
+  .service-option input {
+    height: 1px;
+    opacity: 0;
+    position: absolute;
+    width: 1px;
+  }
+
+  .service-option:hover {
+    border-color: #9ec5df;
+    background: #f9fcfe;
+  }
+
+  .service-option:has(input:focus-visible) {
+    outline: 2px solid var(--color-blue);
+    outline-offset: 2px;
+  }
+
+  .service-option:has(input:checked) {
+    background: #eff7fc;
+    border-color: var(--color-blue);
+    box-shadow: 0 0 0 1px rgb(0 108 181 / 14%);
+  }
+
+  .service-option__icon {
+    align-items: center;
+    background: #eef5fa;
+    border-radius: 9px;
+    color: var(--color-blue);
+    display: inline-flex;
+    height: 2rem;
+    justify-content: center;
+    width: 2rem;
+  }
+
+  .service-option:has(input:checked) .service-option__icon {
+    background: var(--color-blue);
+    color: var(--color-white);
+  }
+
+  .service-option__copy {
+    display: grid;
+    gap: 0.12rem;
+  }
+
+  .service-option__title {
+    color: var(--color-graphite);
+    font-size: 0.88rem;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  .service-option__desc {
+    color: var(--color-muted);
+    font-size: 0.77rem;
+    line-height: 1.38;
+  }
+
+  .service-option__check {
+    align-items: center;
+    border: 1.5px solid #bfd1df;
+    border-radius: 999px;
+    color: transparent;
+    display: inline-flex;
+    height: 1.25rem;
+    justify-content: center;
+    transition:
+      background-color 0.15s ease,
+      border-color 0.15s ease,
+      color 0.15s ease;
+    width: 1.25rem;
+  }
+
+  .service-option:has(input:checked) .service-option__check {
+    background: var(--color-blue);
+    border-color: var(--color-blue);
+    color: var(--color-white);
+  }
+
+  .type-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.42rem;
+  }
+
+  .type-chip {
+    align-items: center;
+    background: var(--color-white);
+    border: 1px solid #d5e2ed;
+    border-radius: 999px;
+    color: var(--color-graphite);
+    cursor: pointer;
+    display: inline-flex;
+    font-size: 0.78rem;
+    font-weight: 500;
+    min-height: 2.75rem;
+    padding: 0.24rem 0.7rem;
+    position: relative;
+    transition:
+      background-color 0.15s ease,
+      border-color 0.15s ease,
+      color 0.15s ease;
+  }
+
+  .type-chip input {
+    height: 1px;
+    opacity: 0;
+    position: absolute;
+    width: 1px;
+  }
+
+  .type-chip:hover {
+    border-color: #9ec5df;
+    background: #f9fcfe;
+  }
+
+  .type-chip:has(input:focus-visible) {
+    outline: 2px solid var(--color-blue);
+    outline-offset: 2px;
+  }
+
+  .type-chip:has(input:checked) {
+    background: #ebf5fc;
+    border-color: var(--color-blue);
+    color: var(--color-blue-hover);
+    font-weight: 600;
+  }
+
+  input[type='text'],
+  input[type='email'],
+  input[type='tel'],
+  textarea {
+    appearance: none;
+    background: #fcfdff;
+    border: 1px solid #cfdce8;
+    border-radius: 10px;
+    color: var(--color-graphite);
+    font: inherit;
+    font-size: 0.92rem;
+    min-height: 2.75rem;
+    padding: 0.58rem 0.8rem;
+    transition:
+      border-color 0.15s ease,
+      box-shadow 0.15s ease,
+      background-color 0.15s ease;
+    width: 100%;
+  }
+
+  textarea {
+    line-height: 1.48;
+    min-height: 3.6rem;
+    resize: vertical;
+  }
+
+  input[type='text']:focus,
+  input[type='email']:focus,
+  input[type='tel']:focus,
+  textarea:focus {
+    background: var(--color-white);
+    border-color: var(--color-blue);
+    box-shadow: 0 0 0 3px rgb(0 108 181 / 12%);
+    outline: none;
+  }
+
+  input[aria-invalid='true'],
+  textarea[aria-invalid='true'] {
+    border-color: #b52d25;
+  }
+
+  .field-hint {
+    color: var(--color-muted);
+    font-size: 0.78rem;
+    line-height: 1.4;
+    margin: 0;
+  }
+
+  .field-error {
+    color: #9e221b;
+    font-size: 0.8rem;
+    font-weight: 600;
+    line-height: 1.4;
+    margin: 0.15rem 0 0;
+  }
+
+  .field-error[hidden] {
+    display: none;
+  }
+
+  .project-summary {
+    align-items: center;
+    background: #f4f8fb;
+    border: 1px solid #d9e6f1;
+    border-radius: 12px;
+    display: flex;
+    gap: 0.85rem;
+    justify-content: space-between;
+    padding: 0.72rem 0.9rem;
+  }
+
+  .project-summary__copy {
+    display: grid;
+    gap: 0.15rem;
+    min-width: 0;
+  }
+
+  .project-summary__eyebrow {
+    color: var(--color-muted);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .project-summary__text {
+    color: var(--color-graphite);
+    font-size: 0.86rem;
+    font-weight: 600;
+    line-height: 1.4;
+    margin: 0;
+  }
+
+  .project-summary__edit {
+    background: var(--color-white);
+    border: 1px solid #cbdae7;
+    border-radius: 8px;
+    color: var(--color-blue);
+    cursor: pointer;
+    flex-shrink: 0;
+    font: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    min-height: 2.75rem;
+    padding: 0.25rem 0.7rem;
+  }
+
+  .project-summary__edit:hover {
+    border-color: var(--color-blue);
+    background: #eff7fc;
+  }
+
+  .details-grid {
+    display: grid;
+    gap: 0.85rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .details-grid > .field-group:nth-child(3),
+  .details-grid > .phone-disclosure {
+    grid-column: 1 / -1;
+  }
+
+  .phone-disclosure {
+    gap: 0.5rem;
+  }
+
+  .phone-toggle {
+    align-self: start;
+    background: transparent;
+    border: 0;
+    color: var(--color-blue);
+    cursor: pointer;
+    font: inherit;
+    font-size: 0.84rem;
+    font-weight: 600;
+    justify-self: start;
+    min-height: 44px;
+    padding: 0.4rem 0;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .phone-wrap {
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  .phone-wrap[hidden] {
+    display: none;
+  }
+
+  .turnstile-box {
+    display: grid;
+    gap: 0.3rem;
+  }
+
+  .privacy-note {
+    color: var(--color-muted);
+    font-size: 0.8rem;
+    line-height: 1.5;
+    margin: 0;
+  }
+
+  .privacy-note a {
+    color: var(--color-blue);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+
+  .form-status {
+    background: #fdf2f2;
+    border: 1px solid #e7b9b6;
+    border-radius: 10px;
+    color: #8c1e18;
+    font-size: 0.85rem;
+    line-height: 1.48;
+    padding: 0.7rem 0.9rem;
+  }
+
+  .form-status[hidden] {
+    display: none;
+  }
+
+  .step-actions {
+    align-items: center;
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 0.2rem;
+  }
+
+  .step-actions--single {
+    justify-content: flex-end;
+  }
+
+  .step-actions--split {
+    justify-content: space-between;
+  }
+
+  .button {
+    align-items: center;
+    border: 1px solid transparent;
+    border-radius: var(--radius-button);
+    cursor: pointer;
+    display: inline-flex;
+    font-family: var(--font-heading);
+    font-size: 0.92rem;
+    font-weight: 600;
+    gap: 0.5rem;
+    justify-content: center;
+    min-height: 2.85rem;
+    padding: 0.7rem 1.35rem;
+    text-decoration: none;
+    transition:
+      background-color 0.16s ease,
+      border-color 0.16s ease,
+      color 0.16s ease,
+      box-shadow 0.16s ease;
+  }
+
+  .button--primary {
+    background: var(--color-blue);
+    color: var(--color-white);
+  }
+
+  .button--primary:hover:not(:disabled) {
+    background: var(--color-blue-hover);
+  }
+
+  .button--secondary {
+    background: var(--color-white);
+    border-color: #cbd8e5;
+    color: var(--color-graphite);
+  }
+
+  .button--secondary:hover:not(:disabled) {
+    border-color: var(--color-blue);
+    color: var(--color-blue);
+  }
+
+  .button:disabled {
+    cursor: not-allowed;
+    opacity: 0.58;
+  }
+
+  .icon-flip {
+    display: inline-flex;
+    transform: rotate(180deg);
+  }
+
+  .enquiry-success {
+    display: grid;
+    gap: 0.9rem;
+    padding: 0.5rem 0;
+  }
+
+  .enquiry-success[hidden] {
+    display: none;
+  }
+
+  .enquiry-success__badge {
+    align-items: center;
+    background: #eaf7ef;
+    border: 1px solid #b5dfc4;
+    border-radius: 999px;
+    color: #166a3c;
+    display: inline-flex;
+    height: 3rem;
+    justify-content: center;
+    width: 3rem;
+  }
+
+  .enquiry-success h2 {
+    color: var(--color-graphite);
+    font-size: clamp(1.4rem, 2.2vw, 1.85rem);
+    letter-spacing: -0.02em;
+    line-height: 1.18;
+    margin: 0;
+  }
+
+  .enquiry-success__lead {
+    color: var(--color-muted);
+    font-size: 0.96rem;
+    line-height: 1.6;
+    margin: 0;
+    max-width: 44ch;
+  }
+
+  .enquiry-success__ref {
+    background: #f4f8fb;
+    border: 1px solid #d9e6f1;
+    border-radius: 8px;
+    color: var(--color-graphite);
+    display: inline-block;
+    font-size: 0.84rem;
+    justify-self: start;
+    margin: 0;
+    padding: 0.45rem 0.75rem;
+  }
+
+  .enquiry-success__steps {
+    display: grid;
+    gap: 0.6rem;
+    list-style: none;
+    margin: 0.25rem 0 0;
+    padding: 0;
+  }
+
+  .enquiry-success__steps li {
+    align-items: center;
+    color: var(--color-graphite);
+    display: flex;
+    font-size: 0.9rem;
+    gap: 0.65rem;
+  }
+
+  .success-step-num {
+    align-items: center;
+    background: #eef5fa;
+    border: 1px solid #c9dfed;
+    border-radius: 999px;
+    color: var(--color-blue);
+    display: inline-flex;
+    flex-shrink: 0;
+    font-size: 0.75rem;
+    font-weight: 700;
+    height: 1.55rem;
+    justify-content: center;
+    width: 1.55rem;
+  }
+
+  .enquiry-success__actions {
+    margin-top: 0.45rem;
+  }
+
+  @media (max-width: 640px) {
+    .details-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .step-actions--single .step-continue-btn {
+      width: 100%;
+    }
+
+    .step-actions--split {
+      flex-direction: column-reverse;
+      align-items: stretch;
+    }
+  }
+
+  @media (max-width: 500px) {
+    .service-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .service-option,
+    .type-chip,
+    .button,
+    input[type='text'],
+    input[type='email'],
+    input[type='tel'],
+    textarea {
+      transition: none;
+    }
+  }
+
+  @media (scripting: none) {
+    .phone-toggle { display: none; }
+    .phone-wrap[hidden] { display: grid; }
+  }
 </style>
