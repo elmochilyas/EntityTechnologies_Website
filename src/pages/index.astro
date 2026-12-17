@@ -26,6 +26,16 @@ try {
   Astro.response.status = 503;
   Astro.response.headers.set('Cache-Control', 'no-store');
 }
+const homeCapabilityLinks: Record<string, string> = {
+  'access-control': '/access-control',
+  'cloud-solutions': '/cloud-solutions',
+  'microsoft-365': '/cloud-solutions#capabilities',
+  networking: '/it-infrastructure#networking',
+  'structured-cabling': '/it-infrastructure#structured-cabling',
+  'business-wifi': '/it-infrastructure#wifi',
+  cctv: '/it-infrastructure#cctv',
+  'identity-management': '/cloud-solutions#capabilities',
+};
 ---
 
 {unavailable ? (
@@ -35,14 +45,14 @@ try {
 ) : home ? (
   <PublicLayout seo={home.page.publishedSeo} title={home.page.publishedSeo.title} description={home.page.publishedSeo.description} currentPath="/" structuredData={buildStructuredData({ env: appEnv, slug: 'home', seo: home.page.publishedSeo, heroDescription: home.content.hero.description })}>
     <HomeHero content={home.content.hero} />
-    <CapabilityStrip content={home.content.capabilities} />
-    <EditorialSplit id="about" eyebrow={home.content.about.eyebrow} heading={home.content.about.heading} paragraphs={home.content.about.paragraphs} attributes={home.content.about.attributes} image={home.content.about.image} imageAlt="Professional technology installation" imageFallback="Approved installation imagery pending" ctaLabel={home.content.about.ctaLabel} ctaHref="/#approach" />
+    <CapabilityStrip content={home.content.capabilities} links={homeCapabilityLinks} />
+    <EditorialSplit id="about" eyebrow={home.content.about.eyebrow} heading={home.content.about.heading} paragraphs={home.content.about.paragraphs} attributes={home.content.about.attributes} image={home.content.about.image} imageAlt="Contemporary commercial workplace interior" imageFallback="Contemporary commercial workplace interior" fallbackSrc="/images/home/photo-about-workplace.webp" ctaLabel={home.content.about.ctaLabel} ctaHref="/#approach" variant="editorial" />
     <ServiceCards content={home.content.services} />
     <OfferGrid content={home.content.offers} offers={home.offers} id="solutions" />
     <Commitments content={home.content.why} />
     <Timeline content={home.content.process} />
     {home.content.industries.enabled && <OptionalGallery content={home.content.industries} />}
-    <EditorialCta content={home.content.cta} primaryHref="/contact" secondaryHref="/#approach" />
+    <EditorialCta content={home.content.cta} primaryHref="/contact" secondaryHref="/#services" />
   </PublicLayout>
 ) : null}
 

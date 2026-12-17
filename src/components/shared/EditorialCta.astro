@@ -2,27 +2,164 @@
 import Button from './Button.astro';
 import type { FinalCtaContent } from '../../content/schemas/contracts';
 
-interface Props { content: FinalCtaContent; primaryHref?: string; secondaryHref?: string; }
-const { content, primaryHref = '/contact', secondaryHref = '/#approach' } = Astro.props;
+interface Props {
+  content: FinalCtaContent;
+  primaryHref?: string;
+  secondaryHref?: string;
+  imageSrc?: string | undefined;
+  imageAlt?: string | undefined;
+  variant?: 'default' | 'access-vector' | undefined;
+}
+
+const {
+  content,
+  primaryHref = '/contact',
+  secondaryHref = '/#services',
+  imageSrc = '/images/home/photo-modern-premises.webp',
+  imageAlt = 'Contemporary commercial glass office building architecture',
+  variant = 'default',
+} = Astro.props;
 ---
 
-<section class="editorial-cta engineering-grid" aria-labelledby="editorial-cta-heading">
-  <div class="cta-geometry" aria-hidden="true"><span></span><span></span><i></i></div>
-  <div class="container editorial-cta__inner">
-    <div><p class="eyebrow">{content.eyebrow}</p><h2 class="font-heading" id="editorial-cta-heading">{content.heading}</h2><p class="editorial-cta__description">{content.description}</p></div>
-    <div class="editorial-cta__actions"><Button href={primaryHref}>{content.primaryCtaLabel}</Button><Button href={secondaryHref} variant="secondary">{content.secondaryCtaLabel}</Button></div>
+<section class="editorial-cta" aria-labelledby="editorial-cta-heading">
+  <div class="container">
+    <div class:list={['editorial-cta__card', variant === 'access-vector' && 'editorial-cta__card--access-vector']}>
+      <div class="editorial-cta__copy">
+        <p class="eyebrow"><span class="eyebrow-bar" aria-hidden="true"></span><span>{content.eyebrow}</span></p>
+        <h2 class="font-heading" id="editorial-cta-heading">{content.heading}</h2>
+        <p class="editorial-cta__description">{content.description}</p>
+        <div class="editorial-cta__actions">
+          <Button href={primaryHref}>{content.primaryCtaLabel}</Button>
+          <Button href={secondaryHref} variant="secondary">{content.secondaryCtaLabel}</Button>
+        </div>
+      </div>
+      <div class="editorial-cta__media">
+        <img src={imageSrc} alt={imageAlt} width="1200" height="900" loading="lazy" decoding="async" />
+      </div>
+    </div>
   </div>
 </section>
 
 <style>
-  .editorial-cta { background-color: var(--color-light-blue); overflow: hidden; padding: clamp(4.5rem, 9vw, 8rem) 0; position: relative; }
-  .editorial-cta__inner { align-items: end; display: grid; gap: 2rem; grid-template-columns: minmax(0, 1fr) auto; position: relative; z-index: 1; }
-  h2 { font-size: clamp(2.2rem, 5vw, 4.6rem); letter-spacing: -.06em; line-height: .98; margin: .75rem 0 1rem; max-width: 48rem; }
-  .editorial-cta__description { color: var(--color-supporting); line-height: 1.65; margin: 0; max-width: 38rem; }
-  .editorial-cta__actions { display: flex; flex-wrap: wrap; gap: .7rem; justify-content: flex-end; }
-  .cta-geometry { opacity: .6; position: absolute; right: 7%; top: 8%; transform: rotate(-45deg); }
-  .cta-geometry span { background: var(--color-blue); display: block; height: 9px; margin: .75rem; width: 210px; }
-  .cta-geometry span:first-child { background: var(--color-graphite); width: 160px; }
-  .cta-geometry i { background: var(--color-blue); border-radius: 50%; display: block; height: 8px; margin-left: 4rem; width: 8px; }
-  @media (max-width: 760px) { .editorial-cta__inner { align-items: start; grid-template-columns: 1fr; } .editorial-cta__actions { justify-content: flex-start; } .editorial-cta__actions .button { flex: 1; } .cta-geometry { right: -8rem; top: 1rem; transform: rotate(-45deg) scale(.7); } }
+  .editorial-cta {
+    background: var(--color-white);
+    border-top: 1px solid #e4ecf3;
+    padding: var(--section-space) 0;
+  }
+
+  .editorial-cta__card {
+    background:
+      radial-gradient(560px 360px at 88% 14%, rgb(56 161 243 / 24%), transparent 70%),
+      linear-gradient(128deg, #0f1e28 0%, #152d3e 58%, #0b4a7d 100%);
+    border-radius: 22px;
+    box-shadow: 0 26px 54px -18px rgb(15 30 40 / 26%);
+    color: var(--color-white);
+    display: grid;
+    gap: 0;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    overflow: hidden;
+  }
+
+  .editorial-cta__copy {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+    padding: clamp(1.85rem, 4.2vw, 3.25rem);
+  }
+
+  .eyebrow {
+    align-items: center;
+    color: #8fd0ff;
+    display: inline-flex;
+    gap: 0.55rem;
+    margin: 0;
+  }
+
+  .eyebrow-bar {
+    background: #8fd0ff;
+    display: inline-block;
+    height: 2px;
+    width: 14px;
+  }
+
+  h2 {
+    color: var(--color-white);
+    font-size: clamp(1.85rem, 3.4vw, 2.85rem);
+    letter-spacing: -0.025em;
+    line-height: 1.08;
+    margin: 0.85rem 0 1rem;
+    max-width: 36rem;
+  }
+
+  .editorial-cta__description {
+    color: #d6e3ee;
+    font-size: 1.02rem;
+    line-height: 1.65;
+    margin: 0 0 1.85rem;
+    max-width: 36rem;
+    text-wrap: pretty;
+  }
+
+  .editorial-cta__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .editorial-cta__media {
+    display: flex;
+    min-width: 0;
+    padding: 0.8rem 0.8rem 0.8rem 0;
+  }
+
+  .editorial-cta__media img {
+    border-radius: 15px;
+    display: block;
+    height: 100%;
+    object-fit: cover;
+    width: 100%;
+  }
+
+  .editorial-cta__card--access-vector {
+    background: #142630;
+    border: 1px solid rgb(128 196 236 / 18%);
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  }
+
+  .editorial-cta__card--access-vector .editorial-cta__media {
+    background: #142630;
+    padding: 0;
+  }
+
+  .editorial-cta__card--access-vector .editorial-cta__media img {
+    border-radius: 0;
+  }
+
+  @media (max-width: 860px) {
+    .editorial-cta__card {
+      grid-template-columns: 1fr;
+    }
+
+    .editorial-cta__media {
+      height: clamp(10rem, 26svh, 17rem);
+      padding: 0 1.25rem 1.25rem;
+    }
+
+    .editorial-cta__card--access-vector .editorial-cta__media {
+      height: clamp(12rem, 30svh, 20rem);
+      padding: 0;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .editorial-cta__actions {
+      flex-direction: column;
+      width: 100%;
+    }
+
+    .editorial-cta__actions :global(.button) {
+      width: 100%;
+    }
+  }
 </style>

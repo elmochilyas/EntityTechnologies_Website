@@ -1,4 +1,5 @@
 ---
+import Button from '../components/shared/Button.astro';
 import PublicLayout from '../layouts/PublicLayout.astro';
 
 export const prerender = false;
@@ -11,17 +12,18 @@ Astro.response.status = 404;
       <p class="eyebrow">404 / PAGE NOT FOUND</p>
       <h1 class="font-heading" id="not-found-heading">That page is not part of the route.</h1>
       <p>The address may have changed, or the page may not be available yet. Use the navigation to continue exploring the published site.</p>
-      <div class="actions"><a class="button" href="/">Return home</a><a class="button button--secondary" href="/contact">Contact Entity Technologies</a></div>
+      <div class="actions">
+        <Button href="/">Return home</Button>
+        <Button href="/contact" variant="secondary">Contact Entity Technologies</Button>
+      </div>
     </div>
   </section>
 </PublicLayout>
 
 <style>
-  .section-space { padding: clamp(5rem, 12vw, 11rem) 0; }
-  h1 { font-size: clamp(3rem, 8vw, 7rem); letter-spacing: -.08em; line-height: .9; margin: .8rem 0 1.25rem; max-width: 52rem; }
-  .not-found p:not(.eyebrow) { color: var(--color-supporting); line-height: 1.7; max-width: 34rem; }
-  .actions { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: 2rem; }
-  .button { align-items: center; background: var(--color-blue); color: var(--color-white); display: inline-flex; font-size: .78rem; font-weight: 700; justify-content: center; min-height: 2.9rem; padding: .8rem 1.1rem; text-decoration: none; }
-  .button--secondary { background: var(--color-white); border: 1px solid var(--color-graphite); color: var(--color-graphite); }
-  @media (max-width: 520px) { .actions .button { flex: 1 1 100%; } }
+  .section-space { padding: var(--section-space) 0; }
+  h1 { font-size: clamp(2.4rem, 5vw, 4.25rem); font-weight: 700; letter-spacing: -.028em; line-height: 1.06; margin: .8rem 0 1.25rem; max-width: 46rem; }
+  .not-found p:not(.eyebrow) { color: var(--color-supporting); font-size: 1.05rem; line-height: 1.68; max-width: 34rem; }
+  .actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2rem; }
+  @media (max-width: 520px) { .actions { flex-direction: column; } .actions :global(.button) { width: 100%; } }
 </style>

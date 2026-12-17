@@ -1,33 +1,28 @@
 ---
-import Icon from './Icon.astro';
+import Icon, { type IconName } from './Icon.astro';
 
 interface Props {
   href?: string;
-  variant?: 'primary' | 'secondary' | 'dark';
+  variant?: 'primary' | 'secondary' | 'dark' | 'danger';
   type?: 'button' | 'submit';
   class?: string;
-  icon?: boolean;
-  analyticsEvent?: string;
-  analyticsLabel?: string;
+  icon?: boolean | undefined;
+  iconName?: IconName | undefined;
+  analyticsEvent?: string | undefined;
+  analyticsLabel?: string | undefined;
 }
-const { href, variant = 'primary', type = 'button', class: className = '', icon = true, analyticsEvent, analyticsLabel } = Astro.props;
-const classes = `button button--${variant} ${className}`;
+const { href, variant = 'primary', type = 'button', class: className = '', icon = true, iconName, analyticsEvent, analyticsLabel } = Astro.props;
+const resolvedIcon: IconName = iconName ?? (href?.startsWith('#') ? 'arrow-down' : 'arrow-right');
+const classes = `button button--${variant} ${resolvedIcon === 'arrow-down' ? 'button--anchor' : ''} ${className}`.trim();
 const analytics = analyticsEvent ? { 'data-analytics-event': analyticsEvent, 'data-analytics-label': analyticsLabel } : {};
 ---
 
 {href ? (
-  <a class={classes} href={href} {...analytics}><span><slot /></span>{icon && <Icon name="arrow-up-right" size={17} />}</a>
+  <a class={classes} href={href} {...analytics}><span><slot /></span>{icon && <Icon name={resolvedIcon} size={16} />}</a>
 ) : (
-  <button class={classes} type={type} {...analytics}><span><slot /></span>{icon && <Icon name="arrow-up-right" size={17} />}</button>
+  <button class={classes} type={type} {...analytics}><span><slot /></span>{icon && <Icon name={resolvedIcon} size={16} />}</button>
 )}
 
 <style>
-  .button { align-items: center; border: 1px solid transparent; border-radius: var(--radius-button); display: inline-flex; gap: .55rem; justify-content: center; min-height: 44px; padding: .75rem 1.35rem; text-decoration: none; transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 150ms ease; }
-  .button:hover { transform: translateY(-1px); }
-  .button--primary { background: var(--color-blue); color: var(--color-white); }
-  .button--primary:hover { background: var(--color-blue-dark); }
-  .button--secondary { background: var(--color-white); border-color: var(--color-border); color: var(--color-graphite); }
-  .button--secondary:hover { background: var(--color-neutral); }
-  .button--dark { background: var(--color-graphite); color: var(--color-white); }
-  .button--dark:hover { background: #253c48; }
+  .button--anchor:hover:not(:disabled) svg { transform: translateY(2px); }
 </style>

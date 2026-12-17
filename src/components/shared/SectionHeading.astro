@@ -1,17 +1,36 @@
 ---
-interface Props { id?: string; eyebrow?: string; heading: string; intro?: string; align?: 'left' | 'center'; dark?: boolean; }
-const { id, eyebrow, heading, intro, align = 'left', dark = false } = Astro.props;
+interface Props { id?: string; eyebrow?: string; heading: string; intro?: string; align?: 'left' | 'center'; dark?: boolean; wide?: boolean; }
+const { id, eyebrow, heading, intro, align = 'left', dark = false, wide = false } = Astro.props;
 ---
-<div class:list={{ 'section-heading': true, [`section-heading--${align}`]: true, 'section-heading--dark': dark }}>
-  {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+<div class:list={{ 'section-heading': true, [`section-heading--${align}`]: true, 'section-heading--dark': dark, 'section-heading--wide': wide }}>
+  {eyebrow && <p class="eyebrow"><span class="eyebrow-bar" aria-hidden="true"></span><span>{eyebrow}</span></p>}
   <h2 class="font-heading" id={id}>{heading}</h2>
-  {intro && <p>{intro}</p>}
+  {intro && <p class="section-intro">{intro}</p>}
 </div>
 <style>
-  .section-heading { max-width: 42rem; }
+  .section-heading { max-width: 44rem; }
   .section-heading--center { margin-inline: auto; text-align: center; }
+  .eyebrow { align-items: center; display: inline-flex; gap: .55rem; margin: 0; }
+  .eyebrow-bar { background: var(--color-blue); display: inline-block; height: 2px; width: 14px; }
   .section-heading--dark .eyebrow { color: #8fc9ee; }
-  h2 { font-size: clamp(1.9rem, 3.8vw, 3rem); letter-spacing: -.04em; line-height: 1.02; margin: .75rem 0 1rem; }
-  .section-heading p:last-child { color: var(--color-supporting); line-height: 1.65; margin: 0; max-width: 38rem; }
-  .section-heading--dark p:last-child { color: #c7d0d4; }
+  .section-heading--dark .eyebrow-bar { background: #8fc9ee; }
+  h2 { font-size: clamp(1.75rem, min(3.3vw, 5svh), 2.75rem); letter-spacing: -.024em; line-height: 1.1; margin: .75rem 0 1rem; }
+  .section-intro { color: var(--color-supporting); font-size: 1.0625rem; line-height: 1.62; margin: 0; max-width: 40rem; text-wrap: pretty; }
+  .section-heading--dark .section-intro { color: #c9d4dc; }
+  .section-heading--center .section-intro { margin-inline: auto; }
+  @media (min-width: 900px) {
+    .section-heading--wide {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      grid-template-rows: auto 1fr;
+      column-gap: 5%;
+      max-width: none;
+    }
+    .section-heading--wide h2 { margin-bottom: 0; }
+    .section-heading--wide .section-intro { grid-area: 1 / 2 / 3 / 3; align-self: center; }
+  }
+  @media (max-width: 899px) {
+    h2 { margin-block: .5rem .75rem; }
+    .section-intro { font-size: 1rem; line-height: 1.5; }
+  }
 </style>

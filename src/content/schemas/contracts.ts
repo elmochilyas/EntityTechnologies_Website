@@ -8,6 +8,13 @@ export const plainText = (label: string, max: number) =>
     .max(max, `${label} must be ${max} characters or fewer`)
     .refine((value) => !/<[^>]*>|javascript\s*:/i.test(value), `${label} must be plain text`);
 
+const optionalPlainText = (label: string, max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max, `${label} must be ${max} characters or fewer`)
+    .refine((value) => !/<[^>]*>|javascript\s*:/i.test(value), `${label} must be plain text`);
+
 const stableId = (label: string) => plainText(label, 60).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, `${label} must be a stable kebab-case identifier`);
 
 export const pageSlugSchema = z.enum(['home', 'access-control', 'cloud-solutions', 'it-infrastructure', 'contact']);
@@ -16,6 +23,23 @@ export type PageSlug = z.infer<typeof pageSlugSchema>;
 export const serviceSlugSchema = z.enum(['access-control', 'cloud-solutions', 'it-infrastructure']);
 export type ServiceSlug = z.infer<typeof serviceSlugSchema>;
 
+export const capabilitySlugSchema = z.enum([
+  'door-entry-systems',
+  'magnetic-locks',
+  'access-cards-and-fobs',
+  'readers-and-controllers',
+  'microsoft-365',
+  'cloud-migrations',
+  'business-email',
+  'sharepoint',
+  'identity-management',
+  'networking',
+  'wifi',
+  'structured-cabling',
+  'cctv',
+]);
+export type CapabilitySlug = z.infer<typeof capabilitySlugSchema>;
+
 export const enquiryTypeSchema = z.enum(['new-installation', 'upgrade', 'consultation', 'support', 'other']);
 export type EnquiryType = z.infer<typeof enquiryTypeSchema>;
 
@@ -23,7 +47,8 @@ export const offerSlugSchema = z.string().trim().regex(/^[a-z0-9]+(?:-[a-z0-9]+)
 
 export const heroSchema = z.object({
   eyebrow: plainText('Eyebrow', 60),
-  lines: z.array(plainText('Headline line', 50)).length(3, 'Exactly three headline lines are required'),
+  headingPrefix: plainText('Heading prefix', 60).optional(),
+  lines: z.array(plainText('Headline line', 60)).length(3, 'Exactly three headline lines are required'),
   description: plainText('Description', 600),
   primaryCtaLabel: plainText('Primary CTA label', 40),
   secondaryCtaLabel: plainText('Secondary CTA label', 40),
@@ -458,8 +483,9 @@ const enquiryCommonSchema = z.object({
   location: z.string().trim().max(150),
   services: enquiryServicesSchema,
   type: enquiryTypeSchema.nullable(),
+  capability: capabilitySlugSchema.nullable().optional().default(null),
   offerSlug: offerSlugSchema.nullable(),
-  message: plainText('Message', 3000).min(10),
+  message: optionalPlainText('Message', 3000),
   submissionKey: z.string().uuid(),
   website: z.literal(''),
 }).strict();
@@ -626,7 +652,12 @@ export function validateSectionData(page: PageSlug, key: string, data: unknown) 
 
 export const homeHeroDefaults: HeroContent = {
   eyebrow: 'ENGINEERED FOR MODERN ORGANISATIONS',
-  lines: ['Secure your business.', 'Connect your people.', 'Build for tomorrow.'],
+  headingPrefix: 'Technology engineered to',
+  lines: [
+    'secure every entrance.',
+    'connect your cloud workplace.',
+    'power your IT infrastructure.',
+  ],
   description: 'From intelligent access control to cloud solutions and reliable IT infrastructure, we deliver technology designed around your business.',
   primaryCtaLabel: 'Discuss your project',
   secondaryCtaLabel: 'Explore our services',

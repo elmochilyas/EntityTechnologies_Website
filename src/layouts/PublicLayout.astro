@@ -41,6 +41,9 @@ Astro.response.headers.set('Cache-Control', draftPreview || staging ? 'private, 
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="preload" href="/fonts/manrope-700.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin />
     <meta name="description" content={pageDescription} />
     <meta name="robots" content={effectiveIndexable ? 'index, follow' : 'noindex, nofollow'} />
     <link rel="canonical" href={canonical} />
@@ -67,8 +70,8 @@ Astro.response.headers.set('Cache-Control', draftPreview || staging ? 'private, 
   </body>
 </html>
 <style>
-  .skip-link { background: var(--color-graphite); color: var(--color-white); left: 1rem; padding: .7rem 1rem; position: fixed; top: -5rem; z-index: 50; }
-  .skip-link:focus { top: 1rem; }
+  .skip-link { background: var(--color-graphite); border-radius: var(--radius-button); color: var(--color-white); font-size: .82rem; font-weight: 600; left: .75rem; opacity: 0; padding: .65rem 1rem; pointer-events: none; position: fixed; text-decoration: none; top: .75rem; transform: translateY(-200%); transition: transform 150ms ease, opacity 150ms ease; z-index: 50; }
+  .skip-link:focus, .skip-link:focus-visible { opacity: 1; pointer-events: auto; transform: translateY(0); }
   .draft-banner { align-items: center; background: var(--color-graphite); color: var(--color-white); display: flex; font-size: .8rem; gap: 1rem; justify-content: center; padding: .65rem 1rem; }
   .draft-banner span { color: #aad7f2; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
   .draft-banner a { color: var(--color-white); }

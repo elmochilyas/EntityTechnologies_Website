@@ -87,7 +87,42 @@ const { enabled, measurementId } = Astro.props;
       const eventName = target.dataset.analyticsEvent;
       if (eventName) track(eventName, { link_location: target.dataset.analyticsLabel ?? 'unspecified' });
     });
-    window.addEventListener('entity:enquiry-success', () => track('enquiry_created'));
+    const sanitizeFunnelParams = (detail) => {
+      if (!detail || typeof detail !== 'object' || Array.isArray(detail)) return {};
+      const allowed = {};
+      if (Array.isArray(detail.services)) {
+        allowed.services = detail.services.filter((s) => typeof s === 'string').slice(0, 4).join(',');
+      }
+      if (typeof detail.serviceCount === 'number') allowed.service_count = detail.serviceCount;
+      if (typeof detail.hasType === 'boolean') allowed.has_type = detail.hasType;
+      if (typeof detail.hasContext === 'boolean') allowed.has_context = detail.hasContext;
+      if (typeof detail.hasCapability === 'boolean') allowed.has_capability = detail.hasCapability;
+      if (typeof detail.hasOffer === 'boolean') allowed.has_offer = detail.hasOffer;
+      if (typeof detail.hasMessage === 'boolean') allowed.has_message = detail.hasMessage;
+      if (typeof detail.hasCompany === 'boolean') allowed.has_company = detail.hasCompany;
+      if (typeof detail.hasPhone === 'boolean') allowed.has_phone = detail.hasPhone;
+      if (typeof detail.errorCode === 'string') allowed.error_code = detail.errorCode.slice(0, 64);
+      if (typeof detail.notificationPending === 'boolean') allowed.notification_pending = detail.notificationPending;
+      return allowed;
+    };
+
+    const funnelEvents = [
+      ['entity:contact-viewed', 'contact_page_viewed'],
+      ['entity:enquiry-started', 'enquiry_started'],
+      ['entity:service-selected', 'enquiry_service_selected'],
+      ['entity:step1-completed', 'enquiry_step_1_completed'],
+      ['entity:step2-reached', 'enquiry_step_2_reached'],
+      ['entity:enquiry-attempted', 'enquiry_submission_attempted'],
+      ['entity:enquiry-success', 'enquiry_created'],
+      ['entity:enquiry-failed', 'enquiry_submission_failed'],
+    ];
+
+    funnelEvents.forEach(([domEvent, gaEvent]) => {
+      window.addEventListener(domEvent, (event) => {
+        const detail = event instanceof CustomEvent ? event.detail : undefined;
+        track(gaEvent, sanitizeFunnelParams(detail));
+      });
+    });
   </script>
   <style>
     .analytics-consent { align-items: end; background: var(--color-graphite); bottom: 1rem; color: var(--color-white); display: flex; gap: 1rem; justify-content: space-between; left: 1rem; max-width: 42rem; padding: 1rem 1.2rem; position: fixed; right: 1rem; z-index: 40; }

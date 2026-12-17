@@ -2,20 +2,175 @@
 import Icon from './Icon.astro';
 import type { HomeCapabilitiesContent, AccessBenefitsContent } from '../../content/schemas/contracts';
 
-interface Props { content: HomeCapabilitiesContent | AccessBenefitsContent; links?: Record<string, string>; }
+interface Props {
+  content: HomeCapabilitiesContent | AccessBenefitsContent;
+  links?: Record<string, string> | undefined;
+}
+
 const { content, links = {} } = Astro.props;
+const isFour = content.items.length <= 4;
 ---
 
-<section class="capability-strip" aria-label="Technology capabilities"><div class="capability-strip__inner container">{content.items.map((item) => links[item.id] ? <a class="capability" href={links[item.id]}><Icon name={item.icon} size={17} /><span>{item.label}</span></a> : <div class="capability"><Icon name={item.icon} size={17} /><span>{item.label}</span></div>)}</div></section>
+<section class="capability-strip" aria-label="Technology capabilities">
+  <div class="container">
+    <ul class:list={['capability-strip__list', { 'capability-strip__list--four': isFour }]}>
+      {content.items.map((item) => (
+        <li>
+          {links[item.id] ? (
+            <a class="capability" href={links[item.id]}>
+              <span class="capability__icon" aria-hidden="true"><Icon name={item.icon} size={isFour ? 16 : 15} /></span>
+              <span class="capability__label">{item.label}</span>
+            </a>
+          ) : (
+            <div class="capability">
+              <span class="capability__icon" aria-hidden="true"><Icon name={item.icon} size={isFour ? 16 : 15} /></span>
+              <span class="capability__label">{item.label}</span>
+            </div>
+          )}
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
 
 <style>
-  .capability-strip { background: var(--color-graphite); color: var(--color-white); overflow: hidden; }
-  .capability-strip__inner { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); }
-  .capability { align-items: center; border-right: 1px solid rgb(255 255 255 / 14%); color: rgb(255 255 255 / 82%); display: flex; font-size: .67rem; gap: .5rem; justify-content: center; min-height: 4rem; padding: .5rem; text-align: center; }
-  a.capability { text-decoration: none; }
-  a.capability:hover { background: rgb(255 255 255 / 8%); color: var(--color-white); }
-  .capability:first-child { border-left: 1px solid rgb(255 255 255 / 14%); }
-  .capability svg { color: #8fc9ee; flex: 0 0 auto; }
-  @media (max-width: 900px) { .capability-strip__inner { grid-template-columns: repeat(4, 1fr); } .capability:nth-child(5) { border-left: 1px solid rgb(255 255 255 / 14%); } }
-  @media (max-width: 480px) { .capability { align-items: flex-start; flex-direction: column; justify-content: center; min-height: 4.8rem; } }
+  .capability-strip {
+    background: var(--color-white);
+    border-top: 1px solid #eaf0f6;
+    padding: 1.25rem 0 1.45rem;
+  }
+
+  .capability-strip__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    justify-content: center;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .capability-strip__list > li {
+    min-width: 0;
+  }
+
+  .capability {
+    align-items: center;
+    background: #f8fbfe;
+    border: 1px solid #dde7f0;
+    border-radius: 999px;
+    color: var(--color-graphite);
+    display: inline-flex;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    gap: 0.55rem;
+    line-height: 1.25;
+    min-height: 44px;
+    min-width: 0;
+    padding: 0.38rem 0.88rem 0.38rem 0.44rem;
+    text-align: left;
+    transition: background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease, color 160ms ease, transform 160ms ease;
+  }
+
+  a.capability {
+    text-decoration: none;
+  }
+
+  a.capability:hover,
+  a.capability:focus-visible {
+    background: var(--color-white);
+    border-color: #9bc6e8;
+    box-shadow: 0 4px 14px rgb(0 109 184 / 9%);
+    color: var(--color-blue-dark);
+    transform: translateY(-1px);
+  }
+
+  .capability__icon {
+    align-items: center;
+    background: var(--color-light-blue);
+    border-radius: 999px;
+    color: var(--color-blue-dark);
+    display: inline-flex;
+    flex: 0 0 auto;
+    height: 26px;
+    justify-content: center;
+    transition: background-color 160ms ease, color 160ms ease;
+    width: 26px;
+  }
+
+  a.capability:hover .capability__icon,
+  a.capability:focus-visible .capability__icon {
+    background: var(--color-blue);
+    color: var(--color-white);
+  }
+
+  .capability__label {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  /* 4-item service page bar */
+  .capability-strip__list--four {
+    display: grid;
+    gap: 0.75rem;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .capability-strip__list--four .capability {
+    border-radius: 10px;
+    display: flex;
+    padding: 0.68rem 0.9rem;
+    width: 100%;
+  }
+
+  .capability-strip__list--four .capability__icon {
+    border-radius: 8px;
+    height: 30px;
+    width: 30px;
+  }
+
+  @media (max-width: 900px) {
+    .capability-strip__list--four {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 640px) {
+    .capability-strip__list:not(.capability-strip__list--four) {
+      display: grid;
+      gap: 0.5rem;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .capability-strip__list:not(.capability-strip__list--four) .capability {
+      border-radius: 10px;
+      display: flex;
+      padding: 0.45rem 0.6rem;
+      width: 100%;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .capability-strip { padding-block: .9rem; }
+    .capability-strip__list--four { gap: .5rem; }
+    .capability-strip__list--four .capability {
+      gap: .4rem;
+      height: 100%;
+      min-height: 44px;
+      overflow-wrap: anywhere;
+      padding: .5rem;
+    }
+  }
+
+  @media (max-width: 359px) {
+    .capability-strip__list--four {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 340px) {
+    .capability-strip__list:not(.capability-strip__list--four) {
+      grid-template-columns: 1fr;
+    }
+  }
 </style>

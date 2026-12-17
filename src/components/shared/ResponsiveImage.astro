@@ -1,6 +1,23 @@
 ---
 import type { ImageReference } from '../../content/schemas/contracts';
 
+export type SchematicVariant =
+  | 'editorial'
+  | 'access-hero'
+  | 'access-door'
+  | 'access-lock'
+  | 'access-card'
+  | 'access-reader'
+  | 'cloud-hero'
+  | 'cloud-workplace'
+  | 'infra-hero'
+  | 'infra-net'
+  | 'infra-wifi'
+  | 'infra-cabling'
+  | 'infra-cctv'
+  | 'infra-quality'
+  | 'offer';
+
 interface Props {
   src?: string;
   image?: ImageReference | null;
@@ -10,31 +27,284 @@ interface Props {
   loading?: 'eager' | 'lazy';
   class?: string;
   fallbackLabel: string;
-  focalPosition?: string;
+  focalPosition?: string | undefined;
+  variant?: SchematicVariant | undefined;
+  fallbackSrc?: string | undefined;
 }
 
-const { src, image, alt, width, height, loading = 'lazy', class: className = '', fallbackLabel, focalPosition = '50% 50%' } = Astro.props;
+const { src, image, alt, width, height, loading = 'lazy', class: className = '', fallbackLabel, focalPosition = '50% 50%', variant, fallbackSrc } = Astro.props;
 const imageAlt = image?.decorative ? '' : (image?.altOverride ?? alt);
-const imageSrc = src ?? (image ? `${Astro.url.pathname.startsWith('/admin/preview') ? '/api/admin/media' : '/media'}/${image.mediaId}${Astro.url.pathname.startsWith('/admin/preview') ? '/file' : ''}` : undefined);
+const cmsSrc = image ? `${Astro.url.pathname.startsWith('/admin/preview') ? '/api/admin/media' : '/media'}/${image.mediaId}${Astro.url.pathname.startsWith('/admin/preview') ? '/file' : ''}` : undefined;
+const imageSrc = src ?? cmsSrc ?? fallbackSrc;
+
+function inferVariant(text: string): SchematicVariant {
+  const lower = text.toLowerCase();
+  if (lower.includes('door')) return 'access-door';
+  if (lower.includes('lock')) return 'access-lock';
+  if (lower.includes('card') || lower.includes('fob') || lower.includes('credential')) return 'access-card';
+  if (lower.includes('reader') || lower.includes('controller')) return 'access-reader';
+  if (lower.includes('access') || lower.includes('entrance')) return 'access-hero';
+  if (lower.includes('cloud') || lower.includes('workplace')) return 'cloud-hero';
+  if (lower.includes('wi-fi') || lower.includes('wifi') || lower.includes('wireless')) return 'infra-wifi';
+  if (lower.includes('cabling')) return 'infra-cabling';
+  if (lower.includes('cctv') || lower.includes('camera')) return 'infra-cctv';
+  if (lower.includes('network') || lower.includes('infrastructure')) return 'infra-hero';
+  if (lower.includes('offer')) return 'offer';
+  return 'editorial';
+}
+
+const activeVariant: SchematicVariant = variant ?? inferVariant(`${alt} ${fallbackLabel}`);
+const darkPlate = activeVariant === 'infra-quality';
+
+const captions: Record<SchematicVariant, { code: string; label: string }> = {
+  editorial: { code: 'SYS-00', label: 'Integrated technology architecture' },
+  'access-hero': { code: 'AC-01', label: 'Controlled perimeter schematic' },
+  'access-door': { code: 'AC-02', label: 'Entry & intercom topology' },
+  'access-lock': { code: 'AC-03', label: 'Fail-safe locking assembly' },
+  'access-card': { code: 'AC-04', label: 'Credential & token management' },
+  'access-reader': { code: 'AC-05', label: 'Reader & controller bus' },
+  'cloud-hero': { code: 'CL-01', label: 'Connected workplace fabric' },
+  'cloud-workplace': { code: 'CL-02', label: 'Identity, mail & shared workspace' },
+  'infra-hero': { code: 'INF-01', label: 'Core rack & switching layout' },
+  'infra-net': { code: 'INF-02', label: 'Switching & VLAN backbone' },
+  'infra-wifi': { code: 'INF-03', label: 'Wireless coverage topology' },
+  'infra-cabling': { code: 'INF-04', label: 'Structured patch termination' },
+  'infra-cctv': { code: 'INF-05', label: 'Optical coverage & NVR link' },
+  'infra-quality': { code: 'QA-01', label: 'Tested termination & labelling' },
+  offer: { code: 'SOL-01', label: 'Tailored solution architecture' },
+};
+const plateMeta = captions[activeVariant];
 ---
 
 {imageSrc ? (
   <img class={className} src={imageSrc} alt={imageAlt} width={width} height={height} loading={loading} decoding="async" style={`object-position: ${focalPosition}`} />
 ) : (
-  <div class={`image-fallback ${className}`} role={image?.decorative ? undefined : 'img'} aria-label={image?.decorative ? undefined : fallbackLabel} style={`aspect-ratio: ${width} / ${height}`}>
-    <span class="image-fallback__line image-fallback__line--one"></span>
-    <span class="image-fallback__line image-fallback__line--two"></span>
-    <span class="image-fallback__dot"></span>
-    <span class="image-fallback__label">{fallbackLabel}</span>
+  <div class:list={['schematic-plate', { 'schematic-plate--dark': darkPlate }, className]} role={image?.decorative ? undefined : 'img'} aria-label={image?.decorative ? undefined : fallbackLabel} style={`aspect-ratio: ${width} / ${height}`}>
+    <svg class="schematic-plate__svg" viewBox="0 0 480 320" aria-hidden="true" preserveAspectRatio="xMidYMid meet">
+      <g class="plate-ticks">
+        <path d="M18 30V18h12M462 30V18h-12M18 290v12h12M462 290v12h-12" />
+      </g>
+
+      {activeVariant === 'access-hero' && (
+        <g>
+          <rect class="plate-box" x="96" y="54" width="164" height="212" rx="4" />
+          <rect class="plate-surface" x="116" y="74" width="124" height="172" rx="2" />
+          <line class="plate-stroke" x1="178" y1="74" x2="178" y2="246" />
+          <rect class="plate-accent-fill" x="282" y="114" width="38" height="62" rx="4" />
+          <circle class="plate-node" cx="301" cy="138" r="8" />
+          <path class="plate-signal" d="M320 145h56v-45h22" />
+          <rect class="plate-box-solid" x="356" y="76" width="54" height="44" rx="4" />
+          <circle class="plate-dot" cx="383" cy="98" r="5" />
+          <rect class="plate-surface" x="282" y="206" width="128" height="40" rx="4" />
+          <line class="plate-signal" x1="260" y1="145" x2="282" y2="145" />
+          <circle class="plate-dot" cx="260" cy="145" r="4" />
+        </g>
+      )}
+
+      {activeVariant === 'access-door' && (
+        <g>
+          <rect class="plate-box" x="110" y="56" width="128" height="208" rx="4" />
+          <rect class="plate-surface" x="130" y="76" width="88" height="168" rx="2" />
+          <circle class="plate-dot" cx="204" cy="160" r="5" />
+          <path class="plate-signal" d="M238 148h68" />
+          <rect class="plate-accent-fill" x="306" y="102" width="76" height="106" rx="6" />
+          <rect class="plate-surface" x="322" y="118" width="44" height="30" rx="3" />
+          <circle class="plate-node" cx="344" cy="176" r="10" />
+        </g>
+      )}
+
+      {activeVariant === 'access-lock' && (
+        <g>
+          <rect class="plate-box-solid" x="120" y="78" width="240" height="46" rx="4" />
+          <rect class="plate-surface" x="148" y="138" width="184" height="36" rx="3" />
+          <path class="plate-signal" d="M180 124v14M240 124v14M300 124v14" />
+          <rect class="plate-accent-fill" x="190" y="196" width="100" height="52" rx="4" />
+          <path class="plate-signal" d="M240 174v22" />
+          <circle class="plate-dot" cx="240" cy="222" r="7" />
+        </g>
+      )}
+
+      {activeVariant === 'access-card' && (
+        <g>
+          <rect class="plate-surface" x="94" y="88" width="176" height="114" rx="8" />
+          <rect class="plate-accent-fill" x="116" y="114" width="38" height="28" rx="4" />
+          <line class="plate-stroke" x1="116" y1="168" x2="210" y2="168" />
+          <line class="plate-muted" x1="116" y1="182" x2="178" y2="182" />
+          <circle class="plate-box" cx="338" cy="158" r="44" />
+          <circle class="plate-accent-fill" cx="338" cy="158" r="22" />
+          <path class="plate-signal" d="M270 146h24M338 202v36" />
+          <circle class="plate-dot" cx="338" cy="158" r="5" />
+        </g>
+      )}
+
+      {activeVariant === 'access-reader' && (
+        <g>
+          <rect class="plate-box-solid" x="88" y="96" width="84" height="128" rx="6" />
+          <circle class="plate-dot" cx="130" cy="144" r="14" />
+          <path class="plate-signal" d="M172 160h76" />
+          <rect class="plate-surface" x="248" y="78" width="144" height="164" rx="6" />
+          <rect class="plate-accent-fill" x="272" y="102" width="96" height="32" rx="3" />
+          <rect class="plate-accent-fill" x="272" y="146" width="96" height="32" rx="3" />
+          <rect class="plate-accent-fill" x="272" y="190" width="96" height="32" rx="3" />
+        </g>
+      )}
+
+      {(activeVariant === 'cloud-hero' || activeVariant === 'cloud-workplace') && (
+        <g>
+          <rect class="plate-box" x="166" y="64" width="148" height="192" rx="8" />
+          <rect class="plate-box-solid" x="186" y="84" width="108" height="36" rx="4" />
+          <rect class="plate-accent-fill" x="186" y="138" width="108" height="36" rx="4" />
+          <rect class="plate-surface" x="186" y="192" width="108" height="36" rx="4" />
+          <path class="plate-signal" d="M104 102h62M104 210h62M314 102h62M314 210h62" />
+          <circle class="plate-surface" cx="84" cy="102" r="20" />
+          <circle class="plate-surface" cx="84" cy="210" r="20" />
+          <circle class="plate-surface" cx="396" cy="102" r="20" />
+          <circle class="plate-surface" cx="396" cy="210" r="20" />
+          <circle class="plate-dot" cx="84" cy="102" r="5" />
+          <circle class="plate-dot" cx="396" cy="102" r="5" />
+        </g>
+      )}
+
+      {(activeVariant === 'infra-hero' || activeVariant === 'infra-net' || activeVariant === 'infra-quality') && (
+        <g>
+          <rect class="plate-box" x="128" y="48" width="224" height="224" rx="6" />
+          <rect class="plate-box-solid" x="148" y="68" width="184" height="38" rx="3" />
+          <rect class="plate-surface" x="148" y="118" width="184" height="38" rx="3" />
+          <rect class="plate-accent-fill" x="148" y="168" width="184" height="38" rx="3" />
+          <rect class="plate-surface" x="148" y="218" width="184" height="34" rx="3" />
+          <circle class="plate-dot" cx="168" cy="87" r="4" />
+          <circle class="plate-dot" cx="184" cy="87" r="4" />
+          <line class="plate-signal" x1="168" y1="137" x2="312" y2="137" />
+          <line class="plate-stroke" x1="168" y1="187" x2="292" y2="187" />
+          <path class="plate-signal" d="M76 137h52M352 137h52" />
+          <circle class="plate-node" cx="76" cy="137" r="6" />
+          <circle class="plate-node" cx="404" cy="137" r="6" />
+        </g>
+      )}
+
+      {activeVariant === 'infra-wifi' && (
+        <g>
+          <circle class="plate-muted" cx="240" cy="170" r="105" />
+          <circle class="plate-signal" cx="240" cy="170" r="72" />
+          <circle class="plate-accent-fill" cx="240" cy="170" r="40" />
+          <rect class="plate-box-solid" x="218" y="148" width="44" height="44" rx="8" />
+          <circle class="plate-dot" cx="240" cy="170" r="6" />
+        </g>
+      )}
+
+      {activeVariant === 'infra-cabling' && (
+        <g>
+          <rect class="plate-box-solid" x="84" y="78" width="312" height="58" rx="4" />
+          <rect class="plate-surface" x="104" y="96" width="28" height="22" rx="2" />
+          <rect class="plate-surface" x="146" y="96" width="28" height="22" rx="2" />
+          <rect class="plate-surface" x="188" y="96" width="28" height="22" rx="2" />
+          <rect class="plate-surface" x="230" y="96" width="28" height="22" rx="2" />
+          <rect class="plate-surface" x="272" y="96" width="28" height="22" rx="2" />
+          <rect class="plate-surface" x="314" y="96" width="28" height="22" rx="2" />
+          <path class="plate-signal" d="M118 136v64c0 16 14 28 32 28h196M160 136v50c0 16 14 26 32 26h154M202 136v36c0 16 14 24 32 24h112M244 136v24c0 14 12 20 28 20h74" />
+        </g>
+      )}
+
+      {activeVariant === 'infra-cctv' && (
+        <g>
+          <path class="plate-accent-fill" d="M148 132 384 68v184L148 188z" />
+          <rect class="plate-box-solid" x="82" y="122" width="76" height="56" rx="6" />
+          <circle class="plate-dot" cx="136" cy="150" r="8" />
+          <path class="plate-signal" d="M158 150h196" />
+          <circle class="plate-node" cx="290" cy="150" r="10" />
+        </g>
+      )}
+
+      {(activeVariant === 'editorial' || activeVariant === 'offer') && (
+        <g>
+          <rect class="plate-surface" x="76" y="62" width="150" height="196" rx="6" />
+          <rect class="plate-accent-fill" x="96" y="84" width="110" height="56" rx="4" />
+          <line class="plate-stroke" x1="96" y1="164" x2="206" y2="164" />
+          <line class="plate-muted" x1="96" y1="184" x2="184" y2="184" />
+          <rect class="plate-box" x="254" y="62" width="150" height="90" rx="6" />
+          <rect class="plate-box-solid" x="254" y="168" width="150" height="90" rx="6" />
+          <path class="plate-signal" d="M226 112h28M226 212h28" />
+          <circle class="plate-dot" cx="226" cy="112" r="4" />
+          <circle class="plate-dot" cx="226" cy="212" r="4" />
+        </g>
+      )}
+    </svg>
+    <div class="schematic-plate__bar">
+      <span class="schematic-plate__code">{plateMeta.code}</span>
+      <span class="schematic-plate__label">{plateMeta.label}</span>
+    </div>
   </div>
 )}
 
 <style>
-  img, .image-fallback { display: block; height: auto; object-fit: cover; width: 100%; }
-  .image-fallback { background: linear-gradient(135deg, #edf5f8, #dbe8ee); min-height: 12rem; overflow: hidden; position: relative; }
-  .image-fallback::before { background-image: linear-gradient(to right, rgb(0 109 184 / 14%) 1px, transparent 1px), linear-gradient(to bottom, rgb(0 109 184 / 14%) 1px, transparent 1px); background-size: 28px 28px; content: ''; inset: 0; position: absolute; }
-  .image-fallback__line { background: var(--color-blue); height: 2px; left: 18%; opacity: .7; position: absolute; top: 50%; transform: rotate(-34deg); width: 65%; }
-  .image-fallback__line--two { background: var(--color-graphite); left: 28%; top: 58%; transform: rotate(32deg); width: 42%; }
-  .image-fallback__dot { background: var(--color-blue); border: 4px solid rgb(255 255 255 / 70%); border-radius: 50%; height: 16px; left: 48%; position: absolute; top: 47%; width: 16px; }
-  .image-fallback__label { background: rgb(25 42 52 / 88%); bottom: 0; color: var(--color-white); font-size: .65rem; letter-spacing: .12em; padding: .65rem .8rem; position: absolute; text-transform: uppercase; width: 100%; }
+  img, .schematic-plate { display: block; width: 100%; }
+  img { height: auto; object-fit: cover; }
+  .schematic-plate {
+    background-color: var(--color-neutral);
+    background-image: linear-gradient(to right, rgb(25 42 52 / 5%) 1px, transparent 1px), linear-gradient(to bottom, rgb(25 42 52 / 5%) 1px, transparent 1px);
+    background-size: 24px 24px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+  }
+  .schematic-plate--dark {
+    background-color: #13212a;
+    background-image: linear-gradient(to right, rgb(255 255 255 / 5%) 1px, transparent 1px), linear-gradient(to bottom, rgb(255 255 255 / 5%) 1px, transparent 1px);
+    border-color: rgb(255 255 255 / 14%);
+  }
+  .schematic-plate__svg { display: block; flex: 1 1 auto; height: 100%; min-height: 0; width: 100%; }
+  .plate-ticks path { fill: none; stroke: #b4c2cd; stroke-width: 1.25; }
+  .plate-box { fill: var(--color-white); stroke: var(--color-graphite); stroke-width: 1.5; }
+  .plate-box-solid { fill: var(--color-graphite); stroke: var(--color-graphite); stroke-width: 1.5; }
+  .plate-surface { fill: var(--color-white); stroke: var(--color-border); stroke-width: 1.5; }
+  .plate-accent-fill { fill: var(--color-light-blue); stroke: var(--color-blue); stroke-width: 1.5; }
+  .plate-stroke { fill: none; stroke: var(--color-graphite); stroke-linecap: round; stroke-width: 1.75; }
+  .plate-muted { fill: none; stroke: #a8b7c4; stroke-dasharray: 4 6; stroke-width: 1.5; }
+  .plate-signal { fill: none; stroke: var(--color-blue); stroke-linecap: round; stroke-linejoin: round; stroke-width: 2; }
+  .plate-node { fill: var(--color-white); stroke: var(--color-blue); stroke-width: 2; }
+  .plate-dot { fill: var(--color-blue); }
+
+  .schematic-plate--dark .plate-ticks path { stroke: rgb(255 255 255 / 26%); }
+  .schematic-plate--dark .plate-box { fill: #1c2f3b; stroke: rgb(255 255 255 / 32%); }
+  .schematic-plate--dark .plate-box-solid { fill: #253c4a; stroke: #8fc9ee; }
+  .schematic-plate--dark .plate-surface { fill: #182934; stroke: rgb(255 255 255 / 22%); }
+  .schematic-plate--dark .plate-accent-fill { fill: rgb(0 109 184 / 24%); stroke: #8fc9ee; }
+  .schematic-plate--dark .plate-stroke { stroke: rgb(255 255 255 / 72%); }
+  .schematic-plate--dark .plate-signal { stroke: #8fc9ee; }
+  .schematic-plate--dark .plate-node { fill: #13212a; stroke: #8fc9ee; }
+  .schematic-plate--dark .plate-dot { fill: #8fc9ee; }
+
+  .schematic-plate__bar {
+    align-items: center;
+    background: var(--color-white);
+    border-top: 1px solid var(--color-border);
+    display: flex;
+    gap: .75rem;
+    justify-content: space-between;
+    padding: .62rem .9rem;
+  }
+  .schematic-plate--dark .schematic-plate__bar {
+    background: #101c24;
+    border-top-color: rgb(255 255 255 / 14%);
+  }
+  .schematic-plate__code {
+    color: var(--color-blue);
+    font-size: .72rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    letter-spacing: .08em;
+    white-space: nowrap;
+  }
+  .schematic-plate--dark .schematic-plate__code { color: #8fc9ee; }
+  .schematic-plate__label {
+    color: var(--color-supporting);
+    font-size: .75rem;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+    text-align: right;
+  }
+  .schematic-plate--dark .schematic-plate__label { color: #c9d4dc; }
 </style>

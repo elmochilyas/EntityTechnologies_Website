@@ -1,36 +1,1093 @@
 ---
+import Button from './Button.astro';
+import Icon from './Icon.astro';
 import type { ShortTimelineContent, TimelineContent } from '../../content/schemas/contracts';
-import SectionHeading from './SectionHeading.astro';
 
-interface Props { content: TimelineContent | ShortTimelineContent; dark?: boolean; id?: string; }
-const { content, dark = false, id = 'approach' } = Astro.props;
+interface Props {
+  content: TimelineContent | ShortTimelineContent;
+  dark?: boolean | undefined;
+  compact?: boolean | undefined;
+  contactHref?: string;
+  id?: string | undefined;
+}
+
+const { content, dark = false, compact = false, id = 'approach', contactHref = '/contact' } = Astro.props;
+const stages = content.stages;
+
+const getMobileEntrySide = (index: number): 'left' | 'right' => (index === 2 ? 'left' : 'right');
+const getMobileExitSide = (index: number): 'left' | 'right' => (index % 2 === 0 ? 'left' : 'right');
+
+const lastIndex = Math.max(0, stages.length - 1);
+const mobileTailSide = getMobileExitSide(lastIndex);
+const isFourOrMore = stages.length >= 4;
+const showCta = id !== 'next';
+
+const bootRibs = [
+  { x: 60, y: 14.3, h: 11.4 },
+  { x: 65, y: 14.5, h: 11 },
+  { x: 70, y: 14.7, h: 10.6 },
+  { x: 75, y: 15, h: 10 },
+];
+const goldPins = [14.3, 16.9, 19.5, 22.1, 24.7];
 ---
 
-<section class:list={{ 'timeline-section': true, 'timeline-section--dark': dark }} class="section-space" id={id} aria-labelledby={`${id}-heading`}>
+<section
+  id={id}
+  aria-labelledby={`${id}-heading`}
+  class:list={[
+    'approach-section',
+    'timeline-section',
+    dark && 'approach-section--dark',
+    compact && 'approach-section--compact',
+  ]}
+  data-approach-section
+>
   <div class="container">
-    <SectionHeading id={`${id}-heading`} eyebrow={content.eyebrow} heading={content.heading} intro={content.intro} />
-    <ol class:list={{ timeline: true, 'timeline--short': content.stages.length === 3 }}>
-      {content.stages.map((stage) => (
-        <li class="timeline-item">
-          <div class="timeline-number">{stage.number}</div>
-          <div><h3 class="font-heading">{stage.title}</h3><p>{stage.description}</p></div>
+    <div class="approach-header">
+      <p class="approach-eyebrow eyebrow">
+        <span class="approach-eyebrow__rule" aria-hidden="true"></span>
+        <span>{content.eyebrow}</span>
+        <span class="approach-eyebrow__rule" aria-hidden="true"></span>
+      </p>
+      <h2 id={`${id}-heading`} class="approach-heading font-heading">{content.heading}</h2>
+      <p class="approach-intro">{content.intro}</p>
+    </div>
+
+    <div class="approach-canvas">
+      <ol class:list={['approach-track', isFourOrMore ? 'approach-track--four' : 'approach-track--short']}>
+        <!-- Leading RJ45 Connector + Entry Cable -->
+        <li class="track-lead" aria-hidden="true">
+          <!-- Desktop Left RJ45 & Cable -->
+          <div class="cable-desk cable-desk--lead">
+            <div class="rj45-anchor rj45-anchor--desk-lead">
+              <div class="rj45-plug rj45-plug--desk-lead">
+                <svg viewBox="0 0 88 38" fill="none" aria-hidden="true" class="rj45-svg">
+                  <ellipse cx="44" cy="34" rx="32" ry="2.6" fill="rgb(15 38 64 / 10%)" />
+                  <path d="M51 13L78 14.2C80.2 14.3 81.5 15.8 81.5 17.8V22.2C81.5 24.2 80.2 25.7 78 25.8L51 27V13Z" fill="#10538a" stroke="#0c3d66" stroke-width="1.1" />
+                  <path d="M51 13.7L77 14.7C78.8 14.8 80 15.6 80.2 17H51V13.7Z" fill="#4f96ce" fill-opacity="0.32" />
+                  {bootRibs.map((rib) => (
+                    <rect x={rib.x} y={rib.y} width="2.2" height={rib.h} rx="0.9" fill="#0b3a61" />
+                  ))}
+                  <path d="M47 11.2H52.5V28.8H47C45.9 28.8 45 27.9 45 26.8V13.2C45 12.1 45.9 11.2 47 11.2Z" fill="#1363a3" stroke="#0c3d66" stroke-width="1.05" />
+                  <path d="M36 9.5L45 12V14.3L33 12L36 9.5Z" fill="#dfebf6" stroke="#85a2be" stroke-width="1" stroke-linejoin="round" />
+                  <path d="M29.5 7.4L41.5 11.2L39.8 12.8L27.8 9.1C27 8.8 26.8 7.8 27.6 7.4C28.2 7 28.9 7 29.5 7.4Z" fill="#f3f8fc" stroke="#7b9ab8" stroke-width="1" />
+                  <rect x="12" y="11.5" width="34.5" height="18" rx="2.6" fill="#eef5fc" fill-opacity="0.92" stroke="#7b9ab8" stroke-width="1.15" />
+                  <rect x="13.5" y="12.8" width="31" height="3.6" rx="1" fill="#ffffff" fill-opacity="0.65" />
+                  <rect x="33" y="15.8" width="11.5" height="9.4" rx="1" fill="#d4e4f3" fill-opacity="0.72" />
+                  <line x1="34" y1="18.2" x2="44" y2="18.2" stroke="#4f8cc0" stroke-width="1.1" />
+                  <line x1="34" y1="20.5" x2="44" y2="20.5" stroke="#d48942" stroke-width="1.1" />
+                  <line x1="34" y1="22.8" x2="44" y2="22.8" stroke="#629ed0" stroke-width="1.1" />
+                  <path d="M12.5 14H24V26.6H12.5V14Z" fill="#dceaf7" fill-opacity="0.65" />
+                  {goldPins.map((y, idx) => (
+                    <>
+                      <rect x="13.5" y={y} width="9.5" height="1.4" rx="0.5" fill={idx % 2 === 0 ? '#c99218' : '#dca828'} />
+                      <rect x="16" y={y} width="4.8" height="1.4" rx="0.4" fill="#f3d26b" />
+                    </>
+                  ))}
+                  <line x1="26" y1="12.8" x2="26" y2="28" stroke="#96b2cd" stroke-width="1" />
+                </svg>
+              </div>
+            </div>
+            <div class="cable-desk-lead-wrap">
+              <svg viewBox="0 0 100 100" preserveAspectRatio="none" class="cable-svg" aria-hidden="true">
+                <path d="M 0 50 C 45 50, 55 44, 100 44" fill="none" class="cable-casing" vector-effect="non-scaling-stroke" />
+                <path d="M 0 50 C 45 50, 55 44, 100 44" fill="none" class="cable-body" vector-effect="non-scaling-stroke" />
+                <path d="M 0 50 C 45 50, 55 44, 100 44" fill="none" class="cable-mid" vector-effect="non-scaling-stroke" />
+                <path d="M 0 50 C 45 50, 55 44, 100 44" fill="none" class="cable-sheen" vector-effect="non-scaling-stroke" />
+                <path d="M 0 50 C 45 50, 55 44, 100 44" fill="none" pathLength="100" class="cable-pulse cable-pulse--0" vector-effect="non-scaling-stroke" />
+              </svg>
+            </div>
+          </div>
+
+          <!-- Mobile Top-Right RJ45 & Cable -->
+          <div class="cable-mob cable-mob--lead">
+            <div class="cable-mob-lead-wrap">
+              <svg viewBox="0 0 132 54" fill="none" class="cable-svg cable-svg--pixel" aria-hidden="true">
+                <path d="M 48 18 C 94 18, 132 28, 132 54" fill="none" class="cable-casing" />
+                <path d="M 48 18 C 94 18, 132 28, 132 54" fill="none" class="cable-body" />
+                <path d="M 48 18 C 94 18, 132 28, 132 54" fill="none" class="cable-mid" />
+                <path d="M 48 18 C 94 18, 132 28, 132 54" fill="none" class="cable-sheen" />
+                <path d="M 48 18 C 94 18, 132 28, 132 54" fill="none" pathLength="100" class="cable-pulse cable-pulse--0" />
+              </svg>
+              <div class="rj45-anchor rj45-anchor--mob-lead">
+                <div class="rj45-plug rj45-plug--mob-lead">
+                  <svg viewBox="0 0 88 38" fill="none" aria-hidden="true" class="rj45-svg">
+                    <ellipse cx="44" cy="34" rx="32" ry="2.6" fill="rgb(15 38 64 / 10%)" />
+                    <path d="M51 13L78 14.2C80.2 14.3 81.5 15.8 81.5 17.8V22.2C81.5 24.2 80.2 25.7 78 25.8L51 27V13Z" fill="#10538a" stroke="#0c3d66" stroke-width="1.1" />
+                    <path d="M51 13.7L77 14.7C78.8 14.8 80 15.6 80.2 17H51V13.7Z" fill="#4f96ce" fill-opacity="0.32" />
+                    {bootRibs.map((rib) => (
+                      <rect x={rib.x} y={rib.y} width="2.2" height={rib.h} rx="0.9" fill="#0b3a61" />
+                    ))}
+                    <path d="M47 11.2H52.5V28.8H47C45.9 28.8 45 27.9 45 26.8V13.2C45 12.1 45.9 11.2 47 11.2Z" fill="#1363a3" stroke="#0c3d66" stroke-width="1.05" />
+                    <path d="M36 9.5L45 12V14.3L33 12L36 9.5Z" fill="#dfebf6" stroke="#85a2be" stroke-width="1" stroke-linejoin="round" />
+                    <path d="M29.5 7.4L41.5 11.2L39.8 12.8L27.8 9.1C27 8.8 26.8 7.8 27.6 7.4C28.2 7 28.9 7 29.5 7.4Z" fill="#f3f8fc" stroke="#7b9ab8" stroke-width="1" />
+                    <rect x="12" y="11.5" width="34.5" height="18" rx="2.6" fill="#eef5fc" fill-opacity="0.92" stroke="#7b9ab8" stroke-width="1.15" />
+                    <rect x="13.5" y="12.8" width="31" height="3.6" rx="1" fill="#ffffff" fill-opacity="0.65" />
+                    <rect x="33" y="15.8" width="11.5" height="9.4" rx="1" fill="#d4e4f3" fill-opacity="0.72" />
+                    <line x1="34" y1="18.2" x2="44" y2="18.2" stroke="#4f8cc0" stroke-width="1.1" />
+                    <line x1="34" y1="20.5" x2="44" y2="20.5" stroke="#d48942" stroke-width="1.1" />
+                    <line x1="34" y1="22.8" x2="44" y2="22.8" stroke="#629ed0" stroke-width="1.1" />
+                    <path d="M12.5 14H24V26.6H12.5V14Z" fill="#dceaf7" fill-opacity="0.65" />
+                    {goldPins.map((y, idx) => (
+                      <>
+                        <rect x="13.5" y={y} width="9.5" height="1.4" rx="0.5" fill={idx % 2 === 0 ? '#c99218' : '#dca828'} />
+                        <rect x="16" y={y} width="4.8" height="1.4" rx="0.4" fill="#f3d26b" />
+                      </>
+                    ))}
+                    <line x1="26" y1="12.8" x2="26" y2="28" stroke="#96b2cd" stroke-width="1" />
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </div>
         </li>
-      ))}
-    </ol>
+
+        {stages.map((stage, index) => {
+          const mobIn = getMobileEntrySide(index);
+          const mobOut = getMobileExitSide(index);
+          const nextMobIn = getMobileEntrySide(index + 1);
+          const bridgePathDesk = 'M 0 58 C 46 58, 54 44, 100 44';
+          const bridgePathMob =
+            mobOut === 'left' && nextMobIn === 'right'
+              ? 'M 0 0 C 0 50, 100 50, 100 100'
+              : 'M 100 0 C 100 50, 0 50, 0 100';
+
+          return (
+            <>
+              <li class="stage-item">
+                <article class="stage-card">
+                  <!-- Desktop Machined Bulkhead Entry & Exit Ports -->
+                  <span class="port port--desk-in" aria-hidden="true"></span>
+                  <span class="port port--desk-out" aria-hidden="true"></span>
+
+                  <!-- Mobile Serpentine Bulkhead Entry & Exit Ports -->
+                  <span class:list={['port', 'port--mob-in', `port--mob-in-${mobIn}`]} aria-hidden="true"></span>
+                  <span class:list={['port', 'port--mob-out', `port--mob-out-${mobOut}`]} aria-hidden="true"></span>
+
+                  <div class="stage-card__top">
+                    <span class="stage-badge">STAGE {stage.number}</span>
+                    <span class="stage-icon" aria-hidden="true">
+                      {index === 0 ? (
+                        <svg
+                          viewBox="0 0 24 24"
+                          width="18"
+                          height="18"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="1.75"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          aria-hidden="true"
+                        >
+                          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                          <circle cx="9" cy="7" r="4" />
+                          <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                          <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                        </svg>
+                      ) : index === 1 ? (
+                        <Icon name="layers" size={18} strokeWidth={1.75} />
+                      ) : index === 2 ? (
+                        <Icon name="network" size={18} strokeWidth={1.75} />
+                      ) : (
+                        <Icon name="shield-check" size={18} strokeWidth={1.75} />
+                      )}
+                    </span>
+                  </div>
+
+                  <h3 class="stage-title font-heading">{stage.title}</h3>
+                  <p class="stage-desc">{stage.description}</p>
+                </article>
+              </li>
+
+              {index < stages.length - 1 && (
+                <li class="track-bridge" aria-hidden="true">
+                  <!-- Desktop Intermediate S-Curve -->
+                  <div class="cable-desk cable-desk--bridge">
+                    <svg viewBox="0 0 100 100" preserveAspectRatio="none" class="cable-svg" aria-hidden="true">
+                      <path d={bridgePathDesk} fill="none" class="cable-casing" vector-effect="non-scaling-stroke" />
+                      <path d={bridgePathDesk} fill="none" class="cable-body" vector-effect="non-scaling-stroke" />
+                      <path d={bridgePathDesk} fill="none" class="cable-mid" vector-effect="non-scaling-stroke" />
+                      <path d={bridgePathDesk} fill="none" class="cable-sheen" vector-effect="non-scaling-stroke" />
+                      <path
+                        d={bridgePathDesk}
+                        fill="none"
+                        pathLength="100"
+                        class:list={['cable-pulse', `cable-pulse--${index + 1}`]}
+                        vector-effect="non-scaling-stroke"
+                      />
+                    </svg>
+                  </div>
+
+                  <!-- Mobile Serpentine S-Curve -->
+                  <div class="cable-mob cable-mob--bridge">
+                    <div class="cable-mob-bridge-wrap">
+                      <svg viewBox="0 0 100 100" preserveAspectRatio="none" class="cable-svg" aria-hidden="true">
+                        <path d={bridgePathMob} fill="none" class="cable-casing" vector-effect="non-scaling-stroke" />
+                        <path d={bridgePathMob} fill="none" class="cable-body" vector-effect="non-scaling-stroke" />
+                        <path d={bridgePathMob} fill="none" class="cable-mid" vector-effect="non-scaling-stroke" />
+                        <path d={bridgePathMob} fill="none" class="cable-sheen" vector-effect="non-scaling-stroke" />
+                        <path
+                          d={bridgePathMob}
+                          fill="none"
+                          pathLength="100"
+                          class:list={['cable-pulse', `cable-pulse--${index + 1}`]}
+                          vector-effect="non-scaling-stroke"
+                        />
+                      </svg>
+                    </div>
+                  </div>
+                </li>
+              )}
+            </>
+          );
+        })}
+
+        <!-- Trailing Exit Cable + Terminal RJ45 Connector -->
+        <li class="track-tail" aria-hidden="true">
+          <!-- Desktop Right Curved Loop + RJ45 -->
+          <div class="cable-desk cable-desk--tail">
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none" class="cable-svg cable-svg--desk-tail" aria-hidden="true">
+              <path d="M 0 58 C 56 58, 88 70, 86 83 S 70 95, 56 94" fill="none" class="cable-casing" vector-effect="non-scaling-stroke" />
+              <path d="M 0 58 C 56 58, 88 70, 86 83 S 70 95, 56 94" fill="none" class="cable-body" vector-effect="non-scaling-stroke" />
+              <path d="M 0 58 C 56 58, 88 70, 86 83 S 70 95, 56 94" fill="none" class="cable-mid" vector-effect="non-scaling-stroke" />
+              <path d="M 0 58 C 56 58, 88 70, 86 83 S 70 95, 56 94" fill="none" class="cable-sheen" vector-effect="non-scaling-stroke" />
+              <path
+                d="M 0 58 C 56 58, 88 70, 86 83 S 70 95, 56 94"
+                fill="none"
+                pathLength="100"
+                class="cable-pulse cable-pulse--4"
+                vector-effect="non-scaling-stroke"
+              />
+            </svg>
+            <div class="rj45-anchor rj45-anchor--desk-tail">
+              <div class="rj45-plug rj45-plug--desk-tail">
+                <svg viewBox="0 0 88 38" fill="none" aria-hidden="true" class="rj45-svg">
+                  <ellipse cx="44" cy="34" rx="32" ry="2.6" fill="rgb(15 38 64 / 10%)" />
+                  <path d="M51 13L78 14.2C80.2 14.3 81.5 15.8 81.5 17.8V22.2C81.5 24.2 80.2 25.7 78 25.8L51 27V13Z" fill="#10538a" stroke="#0c3d66" stroke-width="1.1" />
+                  <path d="M51 13.7L77 14.7C78.8 14.8 80 15.6 80.2 17H51V13.7Z" fill="#4f96ce" fill-opacity="0.32" />
+                  {bootRibs.map((rib) => (
+                    <rect x={rib.x} y={rib.y} width="2.2" height={rib.h} rx="0.9" fill="#0b3a61" />
+                  ))}
+                  <path d="M47 11.2H52.5V28.8H47C45.9 28.8 45 27.9 45 26.8V13.2C45 12.1 45.9 11.2 47 11.2Z" fill="#1363a3" stroke="#0c3d66" stroke-width="1.05" />
+                  <path d="M36 9.5L45 12V14.3L33 12L36 9.5Z" fill="#dfebf6" stroke="#85a2be" stroke-width="1" stroke-linejoin="round" />
+                  <path d="M29.5 7.4L41.5 11.2L39.8 12.8L27.8 9.1C27 8.8 26.8 7.8 27.6 7.4C28.2 7 28.9 7 29.5 7.4Z" fill="#f3f8fc" stroke="#7b9ab8" stroke-width="1" />
+                  <rect x="12" y="11.5" width="34.5" height="18" rx="2.6" fill="#eef5fc" fill-opacity="0.92" stroke="#7b9ab8" stroke-width="1.15" />
+                  <rect x="13.5" y="12.8" width="31" height="3.6" rx="1" fill="#ffffff" fill-opacity="0.65" />
+                  <rect x="33" y="15.8" width="11.5" height="9.4" rx="1" fill="#d4e4f3" fill-opacity="0.72" />
+                  <line x1="34" y1="18.2" x2="44" y2="18.2" stroke="#4f8cc0" stroke-width="1.1" />
+                  <line x1="34" y1="20.5" x2="44" y2="20.5" stroke="#d48942" stroke-width="1.1" />
+                  <line x1="34" y1="22.8" x2="44" y2="22.8" stroke="#629ed0" stroke-width="1.1" />
+                  <path d="M12.5 14H24V26.6H12.5V14Z" fill="#dceaf7" fill-opacity="0.65" />
+                  {goldPins.map((y, idx) => (
+                    <>
+                      <rect x="13.5" y={y} width="9.5" height="1.4" rx="0.5" fill={idx % 2 === 0 ? '#c99218' : '#dca828'} />
+                      <rect x="16" y={y} width="4.8" height="1.4" rx="0.4" fill="#f3d26b" />
+                    </>
+                  ))}
+                  <line x1="26" y1="12.8" x2="26" y2="28" stroke="#96b2cd" stroke-width="1" />
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mobile Bottom RJ45 & Cable -->
+          <div class="cable-mob cable-mob--tail">
+            <div class:list={['cable-mob-tail-wrap', mobileTailSide === 'right' ? 'cable-mob-tail-wrap--right' : 'cable-mob-tail-wrap--left']}>
+              <svg viewBox="0 0 132 64" fill="none" class="cable-svg cable-svg--pixel" aria-hidden="true">
+                {mobileTailSide === 'right' ? (
+                  <>
+                    <path d="M 132 0 C 132 30, 96 40, 48 40" fill="none" class="cable-casing" />
+                    <path d="M 132 0 C 132 30, 96 40, 48 40" fill="none" class="cable-body" />
+                    <path d="M 132 0 C 132 30, 96 40, 48 40" fill="none" class="cable-mid" />
+                    <path d="M 132 0 C 132 30, 96 40, 48 40" fill="none" class="cable-sheen" />
+                    <path d="M 132 0 C 132 30, 96 40, 48 40" fill="none" pathLength="100" class="cable-pulse cable-pulse--4" />
+                  </>
+                ) : (
+                  <>
+                    <path d="M 0 0 C 0 30, 36 40, 84 40" fill="none" class="cable-casing" />
+                    <path d="M 0 0 C 0 30, 36 40, 84 40" fill="none" class="cable-body" />
+                    <path d="M 0 0 C 0 30, 36 40, 84 40" fill="none" class="cable-mid" />
+                    <path d="M 0 0 C 0 30, 36 40, 84 40" fill="none" class="cable-sheen" />
+                    <path d="M 0 0 C 0 30, 36 40, 84 40" fill="none" pathLength="100" class="cable-pulse cable-pulse--3" />
+                  </>
+                )}
+              </svg>
+              <div class:list={['rj45-anchor', mobileTailSide === 'right' ? 'rj45-anchor--mob-tail-right' : 'rj45-anchor--mob-tail-left']}>
+                <div class:list={['rj45-plug', mobileTailSide === 'right' ? 'rj45-plug--mob-tail-right' : 'rj45-plug--mob-tail-left']}>
+                  <svg viewBox="0 0 88 38" fill="none" aria-hidden="true" class="rj45-svg">
+                    <g transform={mobileTailSide === 'left' ? 'translate(88 0) scale(-1 1)' : undefined}>
+                      <ellipse cx="44" cy="34" rx="32" ry="2.6" fill="rgb(15 38 64 / 10%)" />
+                      <path d="M51 13L78 14.2C80.2 14.3 81.5 15.8 81.5 17.8V22.2C81.5 24.2 80.2 25.7 78 25.8L51 27V13Z" fill="#10538a" stroke="#0c3d66" stroke-width="1.1" />
+                      <path d="M51 13.7L77 14.7C78.8 14.8 80 15.6 80.2 17H51V13.7Z" fill="#4f96ce" fill-opacity="0.32" />
+                      {bootRibs.map((rib) => (
+                        <rect x={rib.x} y={rib.y} width="2.2" height={rib.h} rx="0.9" fill="#0b3a61" />
+                      ))}
+                      <path d="M47 11.2H52.5V28.8H47C45.9 28.8 45 27.9 45 26.8V13.2C45 12.1 45.9 11.2 47 11.2Z" fill="#1363a3" stroke="#0c3d66" stroke-width="1.05" />
+                      <path d="M36 9.5L45 12V14.3L33 12L36 9.5Z" fill="#dfebf6" stroke="#85a2be" stroke-width="1" stroke-linejoin="round" />
+                      <path d="M29.5 7.4L41.5 11.2L39.8 12.8L27.8 9.1C27 8.8 26.8 7.8 27.6 7.4C28.2 7 28.9 7 29.5 7.4Z" fill="#f3f8fc" stroke="#7b9ab8" stroke-width="1" />
+                      <rect x="12" y="11.5" width="34.5" height="18" rx="2.6" fill="#eef5fc" fill-opacity="0.92" stroke="#7b9ab8" stroke-width="1.15" />
+                      <rect x="13.5" y="12.8" width="31" height="3.6" rx="1" fill="#ffffff" fill-opacity="0.65" />
+                      <rect x="33" y="15.8" width="11.5" height="9.4" rx="1" fill="#d4e4f3" fill-opacity="0.72" />
+                      <line x1="34" y1="18.2" x2="44" y2="18.2" stroke="#4f8cc0" stroke-width="1.1" />
+                      <line x1="34" y1="20.5" x2="44" y2="20.5" stroke="#d48942" stroke-width="1.1" />
+                      <line x1="34" y1="22.8" x2="44" y2="22.8" stroke="#629ed0" stroke-width="1.1" />
+                      <path d="M12.5 14H24V26.6H12.5V14Z" fill="#dceaf7" fill-opacity="0.65" />
+                      {goldPins.map((y, idx) => (
+                        <>
+                          <rect x="13.5" y={y} width="9.5" height="1.4" rx="0.5" fill={idx % 2 === 0 ? '#c99218' : '#dca828'} />
+                          <rect x="16" y={y} width="4.8" height="1.4" rx="0.4" fill="#f3d26b" />
+                        </>
+                      ))}
+                      <line x1="26" y1="12.8" x2="26" y2="28" stroke="#96b2cd" stroke-width="1" />
+                    </g>
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </div>
+        </li>
+      </ol>
+    </div>
+
+    {showCta && (
+      <div class="approach-cta">
+        <Button href={contactHref}>Start with an initial conversation</Button>
+      </div>
+    )}
   </div>
 </section>
 
+<script>
+  const initApproachSignal = () => {
+    const sections = document.querySelectorAll<HTMLElement>('[data-approach-section]');
+    if (!sections.length) return;
+
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduceMotion) return;
+
+    if (!('IntersectionObserver' in window)) {
+      sections.forEach((section) => section.classList.add('is-animated'));
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-animated');
+            observer.unobserve(entry.target);
+          }
+        }
+      },
+      { threshold: 0.2 }
+    );
+
+    sections.forEach((section) => {
+      if (!section.classList.contains('is-animated')) {
+        observer.observe(section);
+      }
+    });
+  };
+
+  initApproachSignal();
+  document.addEventListener('astro:page-load', initApproachSignal);
+</script>
+
 <style>
-  .section-space { padding: var(--section-space) 0; }
-  .timeline-section--dark { background: var(--color-graphite); color: var(--color-white); }
-  .timeline-section--dark .section-heading p:last-child, .timeline-section--dark .timeline-item p { color: rgb(255 255 255 / 68%); }
-  .timeline { display: grid; gap: 0; grid-template-columns: repeat(4, 1fr); list-style: none; margin: 4rem 0 0; padding: 0; position: relative; }
-  .timeline--short { grid-template-columns: repeat(3, 1fr); }
-  .timeline::before { background: linear-gradient(90deg, var(--color-blue), rgb(0 109 184 / 20%)); content: ''; height: 1px; left: 0; position: absolute; right: 0; top: 1.1rem; }
-  .timeline-item { display: grid; gap: 1.25rem; grid-template-rows: 2.2rem auto; padding-right: 2rem; position: relative; }
-  .timeline-number { align-items: center; background: var(--color-white); border: 1px solid var(--color-blue); border-radius: 50%; color: var(--color-blue); display: flex; font-size: .7rem; font-weight: 700; height: 2.2rem; justify-content: center; position: relative; width: 2.2rem; z-index: 1; }
-  .timeline-section--dark .timeline-number { background: var(--color-graphite); }
-  .timeline-item h3 { font-size: 1.1rem; margin: 0 0 .5rem; }
-  .timeline-item p { color: var(--color-supporting); line-height: 1.6; margin: 0; max-width: 15rem; }
-  @media (max-width: 760px) { .timeline, .timeline--short { gap: 1.5rem; grid-template-columns: 1fr; margin-top: 3rem; } .timeline::before { bottom: 1.1rem; height: auto; left: 1.1rem; right: auto; top: 1.1rem; width: 1px; } .timeline-item { gap: 1rem; grid-template-columns: 2.2rem 1fr; grid-template-rows: auto; padding: 0; } }
+  .approach-section {
+    position: relative;
+    padding-block: var(--section-space);
+    background:
+      radial-gradient(920px 400px at 50% 0%, rgb(0 109 184 / 4.2%), transparent 75%),
+      linear-gradient(180deg, #f3f7fb 0%, #edf3f9 52%, #f4f8fc 100%);
+    border-top: 1px solid #dce6f1;
+    border-bottom: 1px solid #dce6f1;
+    overflow-x: clip;
+  }
+
+  .approach-section--compact {
+    padding-block: min(var(--section-space), 4rem);
+  }
+
+  .approach-section--dark {
+    background: linear-gradient(180deg, #16242d 0%, #192a34 100%);
+    border-top-color: rgb(255 255 255 / 8%);
+    border-bottom-color: rgb(255 255 255 / 8%);
+    color: var(--color-white);
+  }
+
+  /* Header */
+  .approach-header {
+    max-width: 40rem;
+    margin-inline: auto;
+    margin-bottom: var(--section-gap);
+    text-align: center;
+  }
+
+  .approach-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    margin: 0 0 0.85rem;
+  }
+
+  .approach-eyebrow__rule {
+    width: 1.5rem;
+    height: 1.5px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, transparent, rgb(0 109 184 / 45%), var(--color-blue));
+  }
+
+  .approach-eyebrow__rule:last-child {
+    background: linear-gradient(90deg, var(--color-blue), rgb(0 109 184 / 45%), transparent);
+  }
+
+  .approach-heading {
+    margin: 0 0 0.9rem;
+    color: var(--color-graphite);
+    font-size: clamp(1.85rem, 3.2vw, 2.55rem);
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+  }
+
+  .approach-section--dark .approach-heading {
+    color: var(--color-white);
+  }
+
+  .approach-intro {
+    margin: 0 auto;
+    max-width: 36rem;
+    color: var(--color-supporting);
+    font-size: clamp(0.975rem, 1.25vw, 1.0625rem);
+    line-height: 1.6;
+  }
+
+  .approach-section--dark .approach-intro {
+    color: rgb(255 255 255 / 78%);
+  }
+
+  /* Track Base (Mobile-first Vertical Serpentine Layout) */
+  .approach-canvas {
+    position: relative;
+    width: 100%;
+  }
+
+  .approach-track {
+    --m-port-x: 46px;
+    list-style: none;
+    margin: 0 auto;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    width: min(100%, 480px);
+  }
+
+  @media (min-width: 640px) {
+    .approach-track {
+      --m-port-x: 64px;
+      width: min(100%, 520px);
+    }
+  }
+
+  .track-lead,
+  .track-bridge,
+  .track-tail {
+    position: relative;
+    pointer-events: none;
+    user-select: none;
+    z-index: 2;
+  }
+
+  .track-lead {
+    height: 54px;
+  }
+
+  .track-bridge {
+    height: 50px;
+  }
+
+  .track-tail {
+    height: 64px;
+  }
+
+  .stage-item {
+    position: relative;
+    min-width: 0;
+    display: flex;
+    z-index: 3;
+  }
+
+  /* Elevated Module Cards — balanced depth & presence */
+  .stage-card {
+    position: relative;
+    overflow: visible;
+    width: 100%;
+    padding: 18px 20px 20px;
+    border-radius: 16px;
+    border: 1px solid #c2d4e6;
+    border-top-color: #d2e1ef;
+    border-bottom-color: #afc6dc;
+    background: linear-gradient(180deg, #ffffff 0%, #fbfdff 58%, #f3f8fd 100%);
+    box-shadow:
+      inset 0 1px 0 #ffffff,
+      inset 0 -1px 0 rgb(12 46 80 / 4%),
+      0 1px 2px rgb(15 35 54 / 6%),
+      0 8px 18px -6px rgb(15 40 66 / 9%),
+      0 20px 34px -16px rgb(12 46 80 / 12%);
+    display: flex;
+    flex-direction: column;
+    transition:
+      border-color 200ms ease,
+      box-shadow 200ms ease,
+      transform 200ms ease;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .stage-card:hover {
+      border-color: #9ab9d8;
+      border-bottom-color: #88accf;
+      box-shadow:
+        inset 0 1px 0 #ffffff,
+        inset 0 -1px 0 rgb(12 46 80 / 5%),
+        0 2px 4px rgb(15 35 54 / 7%),
+        0 12px 24px -8px rgb(15 40 66 / 12%),
+        0 24px 38px -18px rgb(0 88 150 / 16%);
+      transform: translateY(-2px);
+    }
+  }
+
+  .stage-card__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 11px;
+    margin-bottom: 13px;
+    border-bottom: 1px solid #e4eef7;
+  }
+
+  .stage-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 7px;
+    background: #eef5fc;
+    border: 1px solid #c8ddf0;
+    color: #0c4d80;
+    font-size: 0.7rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.09em;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .stage-badge::before {
+    content: '';
+    width: 5px;
+    height: 5px;
+    border-radius: 999px;
+    background: var(--color-blue);
+    box-shadow: 0 0 0 2px rgb(0 109 184 / 15%);
+  }
+
+  .stage-icon {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    border-radius: 9px;
+    background: linear-gradient(180deg, #f9fcff 0%, #ebf3fc 100%);
+    border: 1px solid #c8dcf0;
+    box-shadow:
+      inset 0 1px 0 #ffffff,
+      0 1px 2px rgb(15 40 66 / 5%);
+    color: #0b5e9c;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .stage-title {
+    margin: 0 0 8px;
+    color: #132530;
+    font-size: 1.225rem;
+    font-weight: 800;
+    line-height: 1.22;
+    letter-spacing: -0.02em;
+  }
+
+  .stage-desc {
+    margin: 0;
+    color: #475866;
+    font-size: 0.925rem;
+    line-height: 1.58;
+  }
+
+  /* Machined Chassis Bulkhead Ports (sit cleanly over cable terminations) */
+  .port {
+    position: absolute;
+    background: linear-gradient(180deg, #f4f8fc 0%, #dce7f2 55%, #c6d6e7 100%);
+    border: 1px solid #8da9c4;
+    border-radius: 3.5px;
+    box-shadow:
+      inset 0 1px 0 #ffffff,
+      0 1px 2px rgb(15 35 54 / 14%);
+    z-index: 4;
+    pointer-events: none;
+  }
+
+  .port::after {
+    content: '';
+    position: absolute;
+    border-radius: 1.5px;
+    background: rgb(13 38 59 / 24%);
+  }
+
+  /* Mobile Ports Visible (< 1180px) */
+  .port--desk-in,
+  .port--desk-out,
+  .cable-desk {
+    display: none;
+  }
+
+  .port--mob-in {
+    top: -5px;
+    width: 20px;
+    height: 9px;
+    box-shadow:
+      inset 0 1px 0 #ffffff,
+      0 -1.5px 2px rgb(10 34 56 / 22%),
+      0 1px 2px rgb(15 35 54 / 12%);
+  }
+
+  .port--mob-in::after {
+    top: 1.5px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 10px;
+    height: 1.5px;
+  }
+
+  .port--mob-in-right {
+    right: var(--m-port-x);
+    transform: translateX(50%);
+  }
+
+  .port--mob-in-left {
+    left: var(--m-port-x);
+    transform: translateX(-50%);
+  }
+
+  .port--mob-out {
+    bottom: -5px;
+    width: 20px;
+    height: 9px;
+    box-shadow:
+      inset 0 1px 0 #ffffff,
+      0 1.5px 2px rgb(10 34 56 / 24%);
+  }
+
+  .port--mob-out::after {
+    bottom: 1.5px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 10px;
+    height: 1.5px;
+  }
+
+  .port--mob-out-left {
+    left: var(--m-port-x);
+    transform: translateX(-50%);
+  }
+
+  .port--mob-out-right {
+    right: var(--m-port-x);
+    transform: translateX(50%);
+  }
+
+  /* Refined Satin-Matte Ethernet Cable */
+  .cable-svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    filter: drop-shadow(0 3px 5px rgb(15 40 68 / 12%));
+  }
+
+  .cable-casing {
+    stroke: #0c3d66;
+    stroke-width: 7.6px;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .cable-body {
+    stroke: #1363a3;
+    stroke-width: 5.8px;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .cable-mid {
+    stroke: #2879ba;
+    stroke-width: 3.1px;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .cable-sheen {
+    stroke: #72b3e8;
+    stroke-width: 1px;
+    stroke-opacity: 0.32;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .cable-pulse {
+    stroke: #d2ecff;
+    stroke-width: 2.2px;
+    stroke-linecap: round;
+    stroke-dasharray: 20 100;
+    stroke-dashoffset: 22;
+    opacity: 0;
+  }
+
+  /* Mobile Lead, Bridges & Tail */
+  .cable-mob {
+    position: relative;
+    width: 100%;
+    height: 100%;
+  }
+
+  .cable-mob-lead-wrap,
+  .cable-mob-tail-wrap {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 132px;
+  }
+
+  .cable-mob-lead-wrap,
+  .cable-mob-tail-wrap--right {
+    right: var(--m-port-x);
+  }
+
+  .cable-mob-tail-wrap--left {
+    left: var(--m-port-x);
+  }
+
+  .cable-mob-bridge-wrap {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--m-port-x);
+    right: var(--m-port-x);
+  }
+
+  /* RJ45 Vector Plug Placement */
+  .rj45-anchor {
+    position: absolute;
+    width: 0;
+    height: 0;
+  }
+
+  .rj45-plug {
+    position: absolute;
+    width: 48px;
+    height: 21px;
+    filter: drop-shadow(0 3px 5px rgb(15 38 64 / 13%));
+  }
+
+  .rj45-svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .rj45-anchor--mob-lead {
+    left: 48px;
+    top: 18px;
+  }
+
+  .rj45-plug--mob-lead {
+    right: -3px;
+    top: -10.5px;
+    transform-origin: 94% 52%;
+    transform: rotate(-6deg);
+  }
+
+  .rj45-anchor--mob-tail-right {
+    left: 48px;
+    top: 40px;
+  }
+
+  .rj45-plug--mob-tail-right {
+    right: -3px;
+    top: -10.5px;
+    transform-origin: 94% 52%;
+    transform: rotate(-7deg);
+  }
+
+  .rj45-anchor--mob-tail-left {
+    left: 84px;
+    top: 40px;
+  }
+
+  .rj45-plug--mob-tail-left {
+    left: -3px;
+    top: -10.5px;
+    transform-origin: 6% 52%;
+    transform: rotate(5deg);
+  }
+
+  /* Desktop Horizontal Architecture (>= 1180px) */
+  @media (min-width: 1180px) {
+    .approach-track {
+      flex-direction: row;
+      align-items: stretch;
+      justify-content: center;
+      width: 100%;
+    }
+
+    .port--mob-in,
+    .port--mob-out,
+    .cable-mob {
+      display: none;
+    }
+
+    .port--desk-in,
+    .port--desk-out,
+    .cable-desk {
+      display: block;
+    }
+
+    .track-lead {
+      flex: 0 0 clamp(84px, 6.6vw, 98px);
+      height: auto;
+    }
+
+    .track-bridge {
+      flex: 0 0 clamp(48px, 4.2vw, 60px);
+      height: auto;
+    }
+
+    .track-tail {
+      flex: 0 0 clamp(96px, 7.6vw, 112px);
+      height: auto;
+    }
+
+    .stage-item {
+      flex: 1 1 0;
+      min-width: 210px;
+      max-width: 256px;
+    }
+
+    .stage-card {
+      padding: 22px 24px 24px;
+    }
+
+    .port--desk-in {
+      left: -5px;
+      top: 44%;
+      transform: translateY(-50%);
+      width: 9px;
+      height: 20px;
+      box-shadow:
+        inset 0 1px 0 #ffffff,
+        -1.5px 0 2px rgb(10 34 56 / 22%),
+        0 1px 2px rgb(15 35 54 / 12%);
+    }
+
+    .port--desk-in::after {
+      left: 1.5px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 1.5px;
+      height: 10px;
+    }
+
+    .port--desk-out {
+      right: -5px;
+      top: 58%;
+      transform: translateY(-50%);
+      width: 9px;
+      height: 20px;
+      box-shadow:
+        inset 0 1px 0 #ffffff,
+        1.5px 0 2px rgb(10 34 56 / 22%),
+        0 1px 2px rgb(15 35 54 / 12%);
+    }
+
+    .port--desk-out::after {
+      right: 1.5px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 1.5px;
+      height: 10px;
+    }
+
+    .cable-desk {
+      position: relative;
+      width: 100%;
+      height: 100%;
+    }
+
+    .cable-desk-lead-wrap {
+      position: absolute;
+      left: 46px;
+      right: 0;
+      top: 0;
+      bottom: 0;
+    }
+
+    .rj45-anchor--desk-lead {
+      left: 46px;
+      top: 50%;
+    }
+
+    .rj45-plug--desk-lead {
+      width: 50px;
+      height: 22px;
+      right: -3px;
+      top: -11px;
+      transform-origin: 94% 52%;
+      transform: rotate(-6deg);
+    }
+
+    .rj45-anchor--desk-tail {
+      left: 56%;
+      top: 94%;
+    }
+
+    .rj45-plug--desk-tail {
+      width: 50px;
+      height: 22px;
+      right: -3px;
+      top: -11px;
+      transform-origin: 94% 52%;
+      transform: rotate(-6deg);
+    }
+  }
+
+  /* On tablets, pair stages instead of stacking four full-size cards. */
+  @media (min-width: 700px) and (max-width: 1179px) {
+    .approach-track {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+      width: 100%;
+    }
+    .track-lead, .track-tail, .track-bridge, .port { display: none; }
+    .approach-track--short .stage-item:nth-last-child(2) { grid-column: 1 / -1; }
+  }
+  @media (max-width: 1179px) {
+    .stage-card { padding: 1rem; }
+    .stage-card__top { margin-bottom: .5rem; padding-bottom: .5rem; }
+    .stage-icon { width: 28px; height: 28px; }
+    .stage-title { font-size: 1.1rem; margin-bottom: .3rem; }
+    .stage-desc { line-height: 1.45; }
+  }
+
+  /* CTA Section */
+  .approach-cta {
+    display: flex;
+    justify-content: center;
+    margin-top: var(--section-gap);
+  }
+
+  @media (max-width: 479px) {
+    .approach-cta :global(.button) {
+      width: 100%;
+      max-width: 480px;
+      justify-content: center;
+    }
+  }
+
+  @media (max-width: 699px) {
+    .stage-card { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .5rem .8rem; overflow-wrap: anywhere; }
+    .stage-card__top { border: 0; margin: 0; padding: 0; }
+    .stage-icon { display: none; }
+    .stage-title { margin: 0; }
+    .stage-desc { grid-column: 1 / -1; }
+  }
+
+  /* Narrow Viewports (320px - 359px) */
+  @media (max-width: 359px) {
+    .stage-card { grid-template-columns: minmax(0, 1fr); }
+    .stage-badge { white-space: normal; }
+    .approach-track {
+      --m-port-x: 36px;
+    }
+
+    .stage-card {
+      padding: 18px 16px 20px;
+    }
+
+    .stage-title {
+      font-size: 1.125rem;
+    }
+  }
+
+  /* One-Shot Connectivity Signal Pulse */
+  @media (prefers-reduced-motion: no-preference) {
+    .approach-section.is-animated .cable-pulse {
+      animation: approach-signal-travel 760ms cubic-bezier(0.35, 0, 0.25, 1) forwards;
+    }
+
+    .approach-section.is-animated .cable-pulse--0 {
+      animation-delay: 80ms;
+    }
+
+    .approach-section.is-animated .cable-pulse--1 {
+      animation-delay: 400ms;
+    }
+
+    .approach-section.is-animated .cable-pulse--2 {
+      animation-delay: 760ms;
+    }
+
+    .approach-section.is-animated .cable-pulse--3 {
+      animation-delay: 1120ms;
+    }
+
+    .approach-section.is-animated .cable-pulse--4 {
+      animation-delay: 1480ms;
+    }
+
+    .approach-section.is-animated .port {
+      animation: port-link-ack 700ms ease-out 440ms 1 both;
+    }
+  }
+
+  @keyframes approach-signal-travel {
+    0% {
+      stroke-dashoffset: 22;
+      opacity: 0;
+    }
+    20% {
+      opacity: 0.72;
+    }
+    82% {
+      opacity: 0.65;
+    }
+    100% {
+      stroke-dashoffset: -102;
+      opacity: 0;
+    }
+  }
+
+  @keyframes port-link-ack {
+    0%,
+    100% {
+      border-color: #8da9c4;
+    }
+    50% {
+      border-color: #3f88c5;
+    }
+  }
 </style>

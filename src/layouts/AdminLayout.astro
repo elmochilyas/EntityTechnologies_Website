@@ -8,10 +8,22 @@ const { title, revision, identity, active } = Astro.props;
 ---
 <!doctype html>
 <html lang="en-GB">
-  <head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width" /><meta name="robots" content="noindex, nofollow" /><title>{title} · Entity Technologies</title></head>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="preload" href="/fonts/manrope-700.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin />
+    <title>{title} · Entity Technologies</title>
+  </head>
   <body class="admin-body">
     <div class="admin-shell">
-      <aside class="admin-sidebar" data-admin-sidebar><a class="admin-brand" href="/admin"><span class="brand-mark">E</span><span>Entity<br />Technologies</span></a><p class="admin-label">CONTENT MANAGEMENT</p><nav aria-label="Admin navigation"><a class:list-active={active === 'overview'} href="/admin"><Icon name="layout-dashboard" size={16} />Overview</a><a class:list-active={active === 'pages'} href="/admin/pages"><Icon name="file-text" size={16} />Website pages</a><a class:list-active={active === 'offers'} href="/admin/offers"><Icon name="tag" size={16} />Offers</a><a class:list-active={active === 'media'} href="/admin/media"><Icon name="image" size={16} />Media</a><a class:list-active={active === 'enquiries'} href="/admin/enquiries"><Icon name="inbox" size={16} />Enquiries</a><a class:list-active={active === 'seo'} href="/admin/seo"><Icon name="search" size={16} />SEO settings</a><a class:list-active={active === 'settings'} href="/admin/settings"><Icon name="settings-2" size={16} />Company settings</a></nav><div class="admin-identity">{identity ? <><small>Signed in as</small><span>{identity.email}</span></> : <small>Administrator identity verified server-side</small>}</div><a class="back-site" href="/">View public site <Icon name="arrow-up-right" size={15} /></a><a class="back-site" href="/cdn-cgi/access/logout">Sign out</a></aside>
+      <aside class="admin-sidebar" id="admin-sidebar" data-admin-sidebar>
+        <a class="admin-brand" href="/admin">
+          <img src="/brand/entity-logo-light.webp" alt="" aria-hidden="true" width="142" height="35" />
+          <span class="sr-only">Entity Technologies</span>
+        </a>
+        <p class="admin-label">CONTENT MANAGEMENT</p><nav aria-label="Admin navigation"><a class:list-active={active === 'overview'} href="/admin"><Icon name="layout-dashboard" size={16} />Overview</a><a class:list-active={active === 'pages'} href="/admin/pages"><Icon name="file-text" size={16} />Website pages</a><a class:list-active={active === 'offers'} href="/admin/offers"><Icon name="tag" size={16} />Offers</a><a class:list-active={active === 'media'} href="/admin/media"><Icon name="image" size={16} />Media</a><a class:list-active={active === 'enquiries'} href="/admin/enquiries"><Icon name="inbox" size={16} />Enquiries</a><a class:list-active={active === 'seo'} href="/admin/seo"><Icon name="search" size={16} />SEO settings</a><a class:list-active={active === 'settings'} href="/admin/settings"><Icon name="settings-2" size={16} />Company settings</a></nav><div class="admin-identity">{identity ? <><small>Signed in as</small><span>{identity.email}</span></> : <small>Administrator identity verified server-side</small>}</div><a class="back-site" href="/">View public site <Icon name="arrow-up-right" size={15} /></a><a class="back-site" href="/cdn-cgi/access/logout">Sign out</a></aside>
       <main class="admin-main"><header class="admin-topbar"><div class="topbar-heading"><button class="menu-toggle" type="button" aria-controls="admin-sidebar" aria-expanded="false" data-menu-toggle>Menu</button><div><p class="eyebrow">Content administration</p><p class="breadcrumbs">Dashboard / {title}</p><h1>{title}</h1></div></div><div class="admin-status">{revision !== undefined && <span>Revision {revision}</span>}<a href="/">View website <Icon name="arrow-up-right" size={14} /></a></div></header><slot /></main>
     </div>
   </body>
@@ -26,12 +38,13 @@ const { title, revision, identity, active } = Astro.props;
   .admin-body { background: var(--color-neutral); }
   .admin-shell { display: grid; grid-template-columns: 250px 1fr; min-height: 100vh; }
   .admin-sidebar { background: var(--color-graphite); color: var(--color-white); display: flex; flex-direction: column; padding: 2rem 1.2rem; }
-  .admin-brand { align-items: center; display: flex; font-family: Manrope, sans-serif; font-size: .95rem; font-weight: 700; gap: .7rem; line-height: 1.1; text-decoration: none; }
-  .brand-mark { align-items: center; background: var(--color-white); color: var(--color-graphite); display: inline-flex; height: 32px; justify-content: center; width: 32px; }
+  .admin-brand { align-items: center; display: inline-flex; text-decoration: none; }
+  .admin-brand img { display: block; height: 35px; object-fit: contain; width: auto; }
   .admin-label { color: rgb(255 255 255 / 45%); font-size: .63rem; letter-spacing: .14em; margin: 2.5rem .9rem .55rem; }
   .admin-sidebar nav { display: grid; gap: .3rem; }
   .admin-sidebar nav a, .nav-disabled, .back-site { align-items: center; border-radius: var(--radius-button); color: rgb(255 255 255 / 68%); display: flex; font-size: .82rem; gap: .65rem; padding: .75rem .9rem; text-decoration: none; }
-  .admin-sidebar nav a:hover, .admin-sidebar nav a.list-active { background: rgb(255 255 255 / 9%); color: var(--color-white); }
+  .admin-sidebar nav a:hover, .admin-sidebar nav a.list-active { background: rgb(255 255 255 / 11%); color: var(--color-white); }
+  .admin-sidebar nav a.list-active { box-shadow: inset 3px 0 0 #8fc9ee; font-weight: 600; }
   .nav-disabled { color: rgb(255 255 255 / 35%); cursor: not-allowed; }
   .nav-disabled small { font-size: .62rem; margin-left: auto; }
   .admin-identity { border-top: 1px solid rgb(255 255 255 / 13%); display: grid; gap: .25rem; margin-top: auto; padding: 1rem .9rem; }

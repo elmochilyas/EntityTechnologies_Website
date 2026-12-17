@@ -1,7 +1,7 @@
 ---
 import type { ServiceHeroContent } from '../../content/schemas/contracts';
 import Button from './Button.astro';
-import ResponsiveImage from './ResponsiveImage.astro';
+import ResponsiveImage, { type SchematicVariant } from './ResponsiveImage.astro';
 
 interface Props {
   content: ServiceHeroContent;
@@ -11,39 +11,55 @@ interface Props {
   highlight: string;
   imageAlt: string;
   fallbackLabel: string;
+  variant?: SchematicVariant | undefined;
 }
 
-const { content, currentLabel, primaryHref, secondaryHref, highlight, imageAlt, fallbackLabel } = Astro.props;
-const [before, after] = content.heading.split(highlight);
+const { content, currentLabel, primaryHref, secondaryHref, highlight, imageAlt, fallbackLabel, variant } = Astro.props;
+const idx = highlight ? content.heading.indexOf(highlight) : -1;
+const before = idx >= 0 ? content.heading.slice(0, idx) : content.heading;
+const matched = idx >= 0 ? highlight : '';
+const after = idx >= 0 ? content.heading.slice(idx + highlight.length) : '';
 ---
 
 <section class="service-hero engineering-grid" aria-labelledby="service-hero-heading">
   <div class="container">
     <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li aria-current="page">{currentLabel}</li></ol></nav>
     <div class="service-hero__grid">
-      <div class="service-hero__copy"><p class="eyebrow">{content.eyebrow}</p><h1 class="font-heading" id="service-hero-heading">{before}<span>{highlight}</span>{after}</h1><p class="service-hero__description">{content.description}</p><div class="hero-actions"><Button href={primaryHref}>{content.primaryCtaLabel}</Button><Button href={secondaryHref} variant="secondary">{content.secondaryCtaLabel}</Button></div></div>
-      <div class="service-hero__visual"><ResponsiveImage image={content.image} alt={imageAlt} width={900} height={720} fallbackLabel={fallbackLabel} /><span class="annotation annotation--top">Technical visual</span><span class="annotation annotation--bottom">Conceptual fallback</span></div>
+      <div class="service-hero__copy">
+        <p class="eyebrow">{content.eyebrow}</p>
+        <h1 class="font-heading" id="service-hero-heading">{before}{matched && <span>{matched}</span>}{after}</h1>
+        <p class="service-hero__description">{content.description}</p>
+        <div class="hero-actions">
+          <Button href={primaryHref}>{content.primaryCtaLabel}</Button>
+          <Button href={secondaryHref} variant="secondary">{content.secondaryCtaLabel}</Button>
+        </div>
+      </div>
+      <div class="service-hero__visual">
+        <ResponsiveImage image={content.image} alt={imageAlt} width={900} height={640} fallbackLabel={fallbackLabel} loading="eager" variant={variant} />
+      </div>
     </div>
   </div>
 </section>
 
 <style>
-  .service-hero { background-color: var(--color-white); padding: 2rem 0 clamp(4.5rem, 8vw, 7.5rem); }
-  .breadcrumbs ol { display: flex; flex-wrap: wrap; gap: .5rem; list-style: none; margin: 0 0 2.5rem; padding: 0; }
-  .breadcrumbs li { color: var(--color-supporting); font-size: .75rem; }
+  .service-hero { background-color: var(--color-white); padding: 1.35rem 0 var(--section-space); }
+  .breadcrumbs ol { display: flex; flex-wrap: wrap; gap: .5rem; list-style: none; margin: 0 0 var(--section-gap); padding: 0; }
+  .breadcrumbs li { color: var(--color-supporting); font-size: .8rem; font-weight: 500; }
   .breadcrumbs li + li::before { color: var(--color-border); content: '/'; margin-right: .5rem; }
   .breadcrumbs a { color: var(--color-supporting); text-decoration: none; }
-  .service-hero__grid { align-items: center; display: grid; gap: clamp(2.5rem, 8vw, 8rem); grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); }
+  .breadcrumbs a:hover { color: var(--color-blue); text-decoration: underline; }
+  .service-hero__grid { align-items: center; display: grid; gap: clamp(2.5rem, 6vw, 5.5rem); grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .service-hero__grid > * { min-width: 0; }
-  .service-hero h1 { font-size: clamp(3rem, 6.5vw, 6rem); letter-spacing: -.07em; line-height: .93; margin: .75rem 0 1.4rem; max-width: 40rem; }
+  .service-hero h1 { font-size: clamp(2.35rem, 4.5vw, 3.85rem); font-weight: 700; letter-spacing: -.026em; line-height: 1.06; margin: .75rem 0 1.35rem; max-width: 36rem; }
   .service-hero h1 span { color: var(--color-blue); }
-  .service-hero__description { color: var(--color-supporting); font-size: clamp(1rem, 1.5vw, 1.15rem); line-height: 1.65; max-width: 34rem; }
-  .hero-actions { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: 2rem; }
-  .service-hero__visual { min-height: 25rem; position: relative; }
-  .service-hero__visual :global(.image-fallback) { min-height: 25rem; }
-  .annotation { background: var(--color-graphite); color: var(--color-white); font-size: .65rem; letter-spacing: .12em; padding: .55rem .7rem; position: absolute; text-transform: uppercase; }
-  .annotation--top { left: -1rem; top: 15%; }
-  .annotation--bottom { bottom: 8%; right: -1rem; }
-  @media (max-width: 800px) { .service-hero__grid { grid-template-columns: 1fr; } .service-hero__visual { order: -1; } }
-  @media (max-width: 520px) { .service-hero h1 { font-size: clamp(2.8rem, 13vw, 4.5rem); } .hero-actions .button { flex: 1; } .annotation--top { left: .5rem; } .annotation--bottom { right: .5rem; } }
+  .service-hero__description { color: var(--color-supporting); font-size: 1.0625rem; line-height: 1.65; margin: 0; max-width: 34rem; text-wrap: pretty; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2rem; }
+  .service-hero__visual { min-width: 0; }
+  .service-hero__visual :global(img) { border: 1px solid var(--color-border); border-radius: var(--radius-card); }
+  @media (max-width: 860px) { .service-hero__grid { grid-template-columns: 1fr; gap: 1.5rem; }
+    .service-hero__visual { width: min(100%, 23rem); margin-inline: auto; }
+    .service-hero__description { font-size: 1rem; line-height: 1.5; }
+    .service-hero h1 { margin-bottom: 1rem; }
+    .hero-actions { margin-top: 1.25rem; } }
+  @media (max-width: 520px) { .hero-actions { flex-direction: column; } .hero-actions :global(.button) { width: 100%; } }
 </style>

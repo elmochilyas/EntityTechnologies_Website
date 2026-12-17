@@ -7,15 +7,29 @@ const { content, id = 'commitment-section' } = Astro.props;
 const intro = 'intro' in content ? content.intro : undefined;
 ---
 
-<section class="commitment-section section-space" aria-labelledby={`${id}-heading`}><div class="container"><SectionHeading id={`${id}-heading`} eyebrow={content.eyebrow} heading={content.heading} {...(intro ? { intro } : {})} /><div class="commitment-grid">{content.items.map((item) => <article><span aria-hidden="true">+</span><h3 class="font-heading">{item.label}</h3><p>{item.description}</p></article>)}</div></div></section>
+<section class="commitment-section section-space" aria-labelledby={`${id}-heading`}>
+  <div class="container">
+    <SectionHeading id={`${id}-heading`} eyebrow={content.eyebrow} heading={content.heading} {...(intro ? { intro } : {})} />
+    <div class="commitment-grid">
+      {content.items.map((item, index) => (
+        <article>
+          <span class="commitment-num" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+          <h3 class="font-heading">{item.label}</h3>
+          <p>{item.description}</p>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
 
 <style>
   .section-space { padding: var(--section-space) 0; }
-  .commitment-section { background: var(--color-neutral); }
-  .commitment-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); margin-top: 3.5rem; }
-  article { border-top: 1px solid var(--color-border); padding-top: 1rem; }
-  article > span { color: var(--color-blue); font-size: 1.3rem; }
-  h3 { font-size: 1rem; margin: 1.2rem 0 .45rem; }
-  p { color: var(--color-supporting); line-height: 1.55; margin: 0; }
-  @media (max-width: 760px) { .commitment-grid { grid-template-columns: repeat(2, 1fr); } }
+  .commitment-section { background: var(--color-neutral); border-bottom: 1px solid var(--color-border); border-top: 1px solid var(--color-border); }
+  .commitment-grid { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); margin-top: 3.25rem; }
+  article { border-top: 2px solid var(--color-border); min-width: 0; padding-top: 1.15rem; }
+  .commitment-num { color: var(--color-blue); display: inline-block; font-size: .75rem; font-variant-numeric: tabular-nums; font-weight: 700; letter-spacing: .08em; }
+  h3 { font-size: 1.08rem; font-weight: 600; margin: .85rem 0 .45rem; }
+  p { color: var(--color-supporting); font-size: .92rem; line-height: 1.6; margin: 0; }
+  @media (max-width: 760px) { .commitment-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 520px) { .commitment-grid { grid-template-columns: 1fr; } }
 </style>

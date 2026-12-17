@@ -3,26 +3,173 @@ import SectionHeading from './SectionHeading.astro';
 import type { HomeWhyContent } from '../../content/schemas/contracts';
 
 interface Props { content: HomeWhyContent; }
+
 const { content } = Astro.props;
 ---
 
 <section class="commitments section-space" aria-labelledby="commitments-heading">
-  <div class="container"><SectionHeading id="commitments-heading" eyebrow={content.eyebrow} heading={content.heading} intro={content.intro} dark /><div class="counters">{content.counters.map((counter) => <div><strong class="font-heading">{counter.value}</strong><span>{counter.label}</span><small>{counter.description}</small></div>)}</div><div class="commitment-list">{content.commitments.map((commitment) => <div><span class="commitment-mark" aria-hidden="true">+</span><strong>{commitment.label}</strong><p>{commitment.description}</p></div>)}</div></div>
+  <div class="container">
+    <SectionHeading id="commitments-heading" eyebrow={content.eyebrow} heading={content.heading} intro={content.intro} wide dark />
+    <div class="counters">
+      {content.counters.map((counter) => (
+        <div class="counter-cell">
+          <strong class="font-heading">{counter.value}</strong>
+          <span>{counter.label}</span>
+          <small>{counter.description}</small>
+        </div>
+      ))}
+    </div>
+    <div class="commitment-list">
+      {content.commitments.map((commitment, index) => (
+        <div class="commitment-cell">
+          <span class="commitment-mark" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+          <strong>{commitment.label}</strong>
+          <p>{commitment.description}</p>
+        </div>
+      ))}
+    </div>
+  </div>
 </section>
 
 <style>
-  .section-space { background: var(--color-graphite); color: var(--color-white); padding: var(--section-space) 0; }
-  .counters { border-bottom: 1px solid rgb(255 255 255 / 18%); border-top: 1px solid rgb(255 255 255 / 18%); display: grid; gap: 1rem; grid-template-columns: repeat(3, 1fr); margin-top: 4rem; padding: 1.6rem 0 1.8rem; }
-  .counters div { display: grid; gap: .2rem; }
-  .counters strong { color: #8fc9ee; font-size: clamp(2.8rem, 6vw, 5rem); line-height: .85; }
-  .counters span { font-weight: 700; }
-  .counters small { color: #c7d0d4; line-height: 1.45; max-width: 16rem; }
-  .commitment-list { display: grid; gap: 1rem; grid-template-columns: repeat(5, minmax(0, 1fr)); margin-top: 1.3rem; }
-  .commitment-list > div { min-width: 0; }
-  .commitment-list > div { border-right: 1px solid rgb(255 255 255 / 15%); padding-right: 1rem; }
-  .commitment-list > div:last-child { border-right: 0; }
-  .commitment-mark { color: #8fc9ee; display: block; font-size: 1.2rem; margin-bottom: .8rem; }
-  .commitment-list strong { display: block; font-size: .82rem; }
-  .commitment-list p { color: #c7d0d4; font-size: .75rem; line-height: 1.5; margin: .4rem 0 0; }
-  @media (max-width: 760px) { .counters { gap: 2rem; grid-template-columns: 1fr; margin-top: 2.5rem; } .commitment-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } .commitment-list > div:nth-child(2) { border-right: 0; } }
+  .section-space {
+    background:
+      radial-gradient(760px 420px at 86% 12%, rgb(0 109 184 / 20%), transparent 70%),
+      radial-gradient(620px 360px at 12% 88%, rgb(77 178 247 / 9%), transparent 70%),
+      linear-gradient(180deg, #0e1b24 0%, #152632 100%);
+    color: var(--color-white);
+    padding: var(--section-space) 0;
+  }
+
+  .counters {
+    display: grid;
+    gap: 1.1rem;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-top: var(--section-gap);
+  }
+
+  .counter-cell {
+    background: rgb(255 255 255 / 5%);
+    border: 1px solid rgb(255 255 255 / 11%);
+    border-radius: 16px;
+    display: grid;
+    gap: 0.35rem;
+    min-width: 0;
+    padding: 1rem 1.2rem;
+  }
+
+  .counters strong {
+    color: #7cc4fa;
+    font-size: clamp(2.5rem, 4.4vw, 3.6rem);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+
+  .counters span {
+    color: var(--color-white);
+    font-size: 1rem;
+    font-weight: 600;
+    margin-top: 0.2rem;
+  }
+
+  .counters small {
+    color: #cdd8e1;
+    font-size: 0.875rem;
+    line-height: 1.55;
+    max-width: 22rem;
+  }
+
+  .commitment-list {
+    display: grid;
+    gap: 1.1rem;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    margin-top: 1.15rem;
+  }
+
+  .commitment-cell {
+    background: rgb(255 255 255 / 3.8%);
+    border: 1px solid rgb(255 255 255 / 10%);
+    border-radius: 14px;
+    grid-column: span 2;
+    min-width: 0;
+    padding: 1rem 1.2rem;
+  }
+
+  .commitment-cell:nth-child(4),
+  .commitment-cell:nth-child(5) {
+    grid-column: span 3;
+  }
+
+  .commitment-mark {
+    background: rgb(0 109 184 / 24%);
+    border-radius: 999px;
+    color: #8fd0ff;
+    display: inline-flex;
+    font-size: 0.72rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    margin-right: .5rem;
+    padding: 0.22rem 0.62rem;
+  }
+
+  .commitment-list strong {
+    color: var(--color-white);
+    display: inline;
+    font-size: 0.98rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .commitment-list p {
+    color: #cdd8e1;
+    font-size: 0.875rem;
+    line-height: 1.58;
+    margin: 0.45rem 0 0;
+  }
+
+  @media (min-width: 1160px) {
+    .commitment-list { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .commitment-list .commitment-cell { grid-column: auto; }
+    .commitment-mark { display: table; margin-bottom: .55rem; }
+  }
+
+  @media (max-width: 920px) {
+    .commitment-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .commitment-cell,
+    .commitment-cell:nth-child(4),
+    .commitment-cell:nth-child(5) {
+      grid-column: auto;
+    }
+
+    .commitment-cell:last-child {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .counters {
+      grid-template-columns: 1fr;
+      margin-top: var(--section-gap);
+      gap: .75rem;
+    }
+    .counter-cell { grid-template-columns: auto minmax(0, 1fr); column-gap: .9rem; }
+    .counter-cell strong { grid-row: span 2; align-self: center; font-size: 2rem; }
+    .commitment-list { gap: .75rem;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .commitment-list {
+      grid-template-columns: 1fr;
+    }
+
+    .commitment-cell:last-child {
+      grid-column: auto;
+    }
+  }
 </style>

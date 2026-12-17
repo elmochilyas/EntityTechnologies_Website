@@ -9,7 +9,7 @@ const { currentPath = '/' } = Astro.props;
 <header class="site-header">
   <div class="container header-inner">
     <a class="brand" href="/" aria-label="Entity Technologies Ltd. home">
-      <img src="/brand/entity-logo-original.webp" alt="Entity Technologies Ltd." width="160" height="80" />
+      <img src="/brand/entity-logo-header.webp" alt="Entity Technologies Ltd." width="156" height="39" />
     </a>
     <nav class="desktop-nav" aria-label="Primary navigation">
       {navigation.map((item) => <a class:list={{ active: currentPath === item.href }} href={item.href} aria-current={currentPath === item.href ? 'page' : undefined}>{item.label}</a>)}
@@ -17,13 +17,15 @@ const { currentPath = '/' } = Astro.props;
     <div class="header-actions">
       <Button href="/contact" icon={true} analyticsEvent="contact_cta_click" analyticsLabel="header">Get in touch</Button>
       <button class="menu-button" type="button" aria-expanded="false" aria-controls="mobile-navigation" aria-label="Open navigation menu" data-menu-button>
-        <span data-menu-icon><Icon name="menu" /></span>
+        <span data-menu-icon><Icon name="menu" size={20} /></span>
       </button>
     </div>
   </div>
   <nav class="mobile-nav" id="mobile-navigation" aria-label="Mobile navigation" data-mobile-navigation hidden>
-    {navigation.map((item) => <a class:list={{ active: currentPath === item.href }} href={item.href} aria-current={currentPath === item.href ? 'page' : undefined}>{item.label}</a>)}
-    <a class="mobile-contact" href="/contact" data-analytics-event="contact_cta_click" data-analytics-label="mobile-navigation">Get in touch <Icon name="arrow-up-right" size={16} /></a>
+    <div class="container mobile-nav__inner">
+      {navigation.map((item) => <a class:list={{ active: currentPath === item.href }} href={item.href} aria-current={currentPath === item.href ? 'page' : undefined}>{item.label}</a>)}
+      <a class="mobile-contact" href="/contact" data-analytics-event="contact_cta_click" data-analytics-label="mobile-navigation"><span>Get in touch</span><Icon name="arrow-right" size={16} /></a>
+    </div>
   </nav>
 </header>
 
@@ -31,7 +33,12 @@ const { currentPath = '/' } = Astro.props;
   const button = document.querySelector<HTMLElement>('[data-menu-button]');
   const navigation = document.querySelector<HTMLElement>('[data-mobile-navigation]');
   if (button && navigation) {
-    const close = () => { button.setAttribute('aria-expanded', 'false'); button.setAttribute('aria-label', 'Open navigation menu'); navigation.hidden = true; };
+    const close = (restoreFocus = false) => {
+      button.setAttribute('aria-expanded', 'false');
+      button.setAttribute('aria-label', 'Open navigation menu');
+      navigation.hidden = true;
+      if (restoreFocus) button.focus();
+    };
     button.addEventListener('click', () => {
       const isOpen = button.getAttribute('aria-expanded') === 'true';
       button.setAttribute('aria-expanded', String(!isOpen));
@@ -39,25 +46,29 @@ const { currentPath = '/' } = Astro.props;
       navigation.hidden = isOpen;
     });
     navigation.addEventListener('click', (event) => { if ((event.target as HTMLElement).closest('a')) close(); });
-    document.addEventListener('keydown', (event) => { if (event.key === 'Escape') close(); });
+    document.addEventListener('keydown', (event) => { if (event.key === 'Escape') close(true); });
   }
 </script>
 
 <style>
-  .site-header { background: rgb(255 255 255 / 94%); border-bottom: 1px solid var(--color-border); position: sticky; top: 0; z-index: 20; backdrop-filter: blur(14px); }
+  .site-header { background: rgb(255 255 255 / 96%); border-bottom: 1px solid var(--color-border); position: sticky; top: 0; z-index: 30; backdrop-filter: blur(12px); }
   .header-inner { align-items: center; display: flex; gap: 2rem; min-height: 74px; }
-  .brand { display: block; flex: 0 0 auto; height: 48px; width: 136px; }
-  .brand img { display: block; height: 100%; object-fit: contain; width: 100%; }
-  .desktop-nav { align-items: center; display: flex; flex: 1; gap: clamp(1rem, 2.7vw, 2.25rem); justify-content: center; }
-  .desktop-nav a, .mobile-nav a { color: var(--color-supporting); font-size: .82rem; font-weight: 600; text-decoration: none; }
-  .desktop-nav a { padding: .5rem 0; position: relative; }
-  .desktop-nav a:hover, .desktop-nav a.active, .mobile-nav a.active { color: var(--color-blue); }
+  .brand { align-items: center; display: inline-flex; flex: 0 0 auto; padding: .25rem 0; }
+  .brand img { display: block; height: 39px; object-fit: contain; width: auto; }
+  .desktop-nav { align-items: center; display: flex; flex: 1; gap: clamp(1.25rem, 2.5vw, 2.25rem); justify-content: center; }
+  .desktop-nav a { align-items: center; color: var(--color-supporting); display: inline-flex; font-size: .875rem; font-weight: 500; min-height: 44px; padding: .5rem 0; position: relative; text-decoration: none; transition: color 150ms ease; }
+  .desktop-nav a:hover { color: var(--color-graphite); }
+  .desktop-nav a.active { color: var(--color-blue); font-weight: 600; }
   .desktop-nav a.active::after { background: var(--color-blue); bottom: 0; content: ''; height: 2px; left: 0; position: absolute; width: 100%; }
   .header-actions { align-items: center; display: flex; gap: .6rem; }
-  .header-actions .button { font-size: .82rem; min-height: 40px; padding: .55rem .9rem; }
-  .menu-button { align-items: center; background: transparent; border: 1px solid var(--color-border); border-radius: var(--radius-button); color: var(--color-graphite); display: none; height: 40px; justify-content: center; width: 40px; }
-  .mobile-nav { border-top: 1px solid var(--color-border); padding: .5rem var(--mobile-gutter) 1rem; }
-  .mobile-nav a { display: block; padding: .8rem 0; }
-  .mobile-nav .mobile-contact { align-items: center; color: var(--color-blue); display: flex; gap: .45rem; }
-  @media (max-width: 800px) { .desktop-nav, :global(.header-actions > .button) { display: none; } .menu-button { display: inline-flex; } .header-inner { justify-content: space-between; } }
+  .header-actions :global(.button) { font-size: .84rem; min-height: 44px; padding: .52rem 1rem; }
+  .menu-button { align-items: center; background: var(--color-white); border: 1px solid var(--color-border); border-radius: var(--radius-button); color: var(--color-graphite); cursor: pointer; display: none; height: 44px; justify-content: center; width: 44px; }
+  .menu-button:hover { background: var(--color-neutral); }
+  .mobile-nav { background: var(--color-white); border-top: 1px solid var(--color-border); box-shadow: var(--shadow-soft); }
+  .mobile-nav__inner { display: grid; padding: .5rem 0 1.15rem; }
+  .mobile-nav a { border-bottom: 1px solid var(--color-neutral); color: var(--color-graphite); font-size: .95rem; font-weight: 500; padding: .85rem 0; text-decoration: none; }
+  .mobile-nav a:last-child { border-bottom: 0; }
+  .mobile-nav a.active { color: var(--color-blue); font-weight: 600; }
+  .mobile-nav .mobile-contact { align-items: center; color: var(--color-blue); display: flex; font-weight: 600; gap: .45rem; justify-content: space-between; margin-top: .35rem; }
+  @media (max-width: 860px) { .desktop-nav, :global(.header-actions > .button) { display: none; } .menu-button { display: inline-flex; } .header-inner { justify-content: space-between; } }
 </style>
