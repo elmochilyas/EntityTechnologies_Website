@@ -15,7 +15,9 @@
     "test:e2e": "npm run build && npm run seed:local && playwright test",
     "cf:typegen": "cf workers types",
     "seed:local": "tsx scripts/seed-local.ts",
+    "seed:production": "tsx scripts/seed-production.ts",
     "env:validate": "tsx scripts/validate-env.ts",
+    "test:hosted": "tsx scripts/hosted-acceptance.ts",
     "astro": "astro"
   },
   "overrides": {

@@ -62,11 +62,37 @@ Never prints secret values. Fails with exit code `1` (`UNSAFE`) on non-HTTPS ori
 
 ### Production initialisation (run only after client account provisioning & approval)
 ```sh
-npx --no-install cf d1 migrations apply <production-db-id> --dir migrations
-npx --no-install cf deploy --mode production --dry-run --no-provision
+npx --no-install cf d1 migrations apply 94c97ca3-96bc-4851-be4b-1ad9370ad0e5 --dir migrations   # already applied
+npm run seed:production -- --dry-run
+CLOUDFLARE_ACCOUNT_ID=0889c04a9fcad0ef9d87251dc786440b npm run seed:production -- --confirm-production
+npx --no-install cf deploy --mode prod --dry-run --no-provision
 npm run env:validate -- --mode production
 ```
-Do **not** re-run seed statements over an edited production database; seed only once onto an empty database after confirming row counts.
+`scripts/seed-production.ts` is strictly insert-only (excludes `PRAGMA`, `UPDATE page_sections`, demo enquiries, offers, and media), writes only confirmed company settings (`displayName: "Entity Technologies"`, `publicPhone: "+447999090222"`, `serviceAreas: ["United Kingdom"]`), and **aborts safely if `pages` already contains any rows**.
+
+### Remaining production provisioning commands (run after client completes R2 & Zero Trust checkouts on `0889c04a9fcad0ef9d87251dc786440b`)
+1. **Private R2 bucket:** create `entity-technologies-production-media` (public access **disabled**, bound only via Worker `MEDIA` binding).
+2. **Zero Trust Access application:** protect production admin/API routes only (`/admin`, `/admin/*`, `/api/admin`, `/api/admin/*`) — do **not** lock public pages behind Access. Allow policy for verified admin emails (`Shazad1210@googlemail.com` + approved developer identity). Record returned `ACCESS_ISSUER` and `ACCESS_AUD` in `cloudflare.config.ts` (`prod` mode).
+3. **Runtime secrets** (never commit to Git):
+   ```sh
+   CLOUDFLARE_ACCOUNT_ID=0889c04a9fcad0ef9d87251dc786440b npx --no-install cf workers secrets set RESEND_API_KEY
+   CLOUDFLARE_ACCOUNT_ID=0889c04a9fcad0ef9d87251dc786440b npx --no-install cf workers secrets set TURNSTILE_SECRET_KEY
+   CLOUDFLARE_ACCOUNT_ID=0889c04a9fcad0ef9d87251dc786440b npx --no-install cf workers secrets set RATE_LIMIT_SECRET
+   ```
+   Use a **domain-scoped sending API key** restricted to `send.entitytechnologiesltd.co.uk`.
+4. **Resend account isolation / migration to dedicated client-owned Free account:**
+   - Client creates a dedicated Free account at `https://resend.com/signup` and invites engineering (`admin`).
+   - Add `send.entitytechnologiesltd.co.uk` (`Ireland eu-west-1`) inside the client's account.
+   - Replace **only** the `resend._domainkey.send` TXT value (and verify `rsend.send`/`send.send` CNAMEs match) in GoDaddy and pending Cloudflare zone `3372fdaaec453fda1c675dd028cdaf8a`.
+   - Click **Verify DNS Records** in the client's account; only after it reaches `verified`, remove `send.entitytechnologiesltd.co.uk` from the `elmochilyas` team and rotate `RESEND_API_KEY`.
+5. **Custom domain & canonical redirects (only on final launch approval):**
+   - Bind `www.entitytechnologiesltd.co.uk` to Worker `entity-technologies-website` inside `0889c04a9fcad0ef9d87251dc786440b`.
+   - Configure Cloudflare Redirect Rules for all 7 non-canonical variants to `301 https://www.entitytechnologiesltd.co.uk${http.request.uri.path}` preserving query strings (see [`docs/INFRASTRUCTURE.md`](INFRASTRUCTURE.md)).
+   - Keep all Microsoft 365 records (`MX`, `SPF`, `MS=3968417`, `_dmarc`, `autodiscover`, `enterpriseenrollment`, `enterpriseregistration`) DNS-only (`proxied: false`).
+6. **Hosted acceptance test:**
+   ```sh
+   npm run test:hosted -- --origin https://www.entitytechnologiesltd.co.uk --mode production
+   ```
 
 ## Rollback and incident response
 - Application rollback: use Cloudflare deployment history/rollback to known-good Worker version (verify current Wrangler rollback syntax); ensure database migrations remain backwards compatible. Never roll back D1 blindly just because code reverted.
