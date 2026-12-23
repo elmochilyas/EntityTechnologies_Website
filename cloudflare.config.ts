@@ -32,6 +32,7 @@ export default defineConfig((ctx) => {
               MEDIA: bindings.r2({ name: 'entity-technologies-production-media' }),
               ENVIRONMENT: bindings.text('production'),
               SITE_ORIGIN: bindings.text('https://www.entitytechnologiesltd.co.uk'),
+              MAIL_FROM: bindings.text('Entity Technologies <enquiries@send.entitytechnologiesltd.co.uk>'),
               ENQUIRY_RECIPIENT: bindings.text('Enquiry@entitytechnologiesltd.co.uk'),
               TURNSTILE_SITE_KEY: bindings.text('0x4AAAAAAG-Gqvh0mGJJlfsW'),
               CONTACT_SUBMISSIONS_ENABLED: bindings.text('false'),
