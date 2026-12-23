@@ -1,81 +1,102 @@
 # Infrastructure inventory — Task 08
 
-Updated: 16 December 2026 (Africa/Casablanca)
+Updated: 23 December 2026 (UTC)
 
-This is the non-secret infrastructure record for Entity Technologies. The personal Cloudflare account was explicitly authorised by the owner for isolated staging work. Existing zones and the unrelated `tyebliya-web` Worker were read only. No DNS, production resource, billing-plan upgrade or public deployment was performed. The owner has now authorised the team to prepare client-owned production resources where the required client identity and provider access are available; no guessed identity or shared credential is used.
+This is the non-secret infrastructure record for Entity Technologies. The personal Cloudflare account (`92044a4372d323b58bc6578e6a308c0e`) remains strictly for temporary isolated staging. Existing zones and unrelated projects (`tyebliya-web`, `Peri Peri Grill`, `periperi.ma`, `KARTI`) were left untouched. No live DNS changes, payment submissions, billing-plan upgrades, paid commitments, email dispatches, or public deployments were performed.
 
-## Observed account state
+## Confirmed client details
 
-| Area | Observed state | Evidence |
+| Field | Confirmed value | Notes |
 |---|---|---|
-| Cloudflare CLI | Local `cf` CLI `1.1.0` authenticated as the owner through OAuth | `npx --no-install cf auth whoami`; account `92044a4372d323b58bc6578e6a308c0e` selected explicitly for every remote command |
-| Existing Workers | Only unrelated `tyebliya-web` was returned; it has the existing `tyebliya.com` and `staging.tyebliya.com` domains | `cf workers scripts search`, `cf workers get tyebliya-web`; no change made |
-| Existing D1 | No D1 database existed in the personal account before this task | `cf d1 list --per-page 100` |
-| Workers.dev | Account subdomain is `elmochilyas.workers.dev`; the Entity hostname is configured as `entity-technologies-staging.elmochilyas.workers.dev` but is not live until deployment | `cf workers get tyebliya-web` returned the account subdomain |
-| R2 | R2 is not activated for the personal account; the Dashboard reached secure billing checkout and required a payment method plus overage authorisation | `cf r2 buckets list` returned `[10042]`; no card, agreement or activation was submitted |
-| Zero Trust / Access | A Zero Trust organisation, whole-host application and owner-only reusable policy now exist, but the Free plan checkout is not activated; the Dashboard requires billing details and overage authorisation | `cf zero-trust organization get`, `cf zero-trust access applications list`, and `cf accounts subscriptions get`; no card, agreement or activation was submitted |
-| Turnstile | A dedicated managed staging widget was created for the confirmed workers.dev hostname; no secret was retrieved or stored | CLI create/get metadata and the Cloudflare Turnstile dashboard both show `Entity Technologies Staging Contact`, sitekey `0x4AAAAAAGyXcd-XNL6G3LLl`, one hostname and no pre-clearance; contact collection remains disabled |
-| DNS | No Entity domain was present in the accessible zones; no zone or record was changed | Owner-provided zone inventory and read-only checks |
-| Cloudflare MCP connection | The connected Cloudflare MCP session is scoped to the unrelated Peri Peri Grill account and cannot access the authorised personal staging account | A read-only Turnstile list returned the session-account restriction; the authenticated local CLI remains the verified path for account `92044a4372d323b58bc6578e6a308c0e` |
-| Google Analytics / Search Console | The authenticated browser context exposed unrelated Peri Peri Grill properties only; no Entity property was created or reused | Analytics showed measurement ID `G-XJ5SS9K3BR`; Search Console showed `periperi.ma`; both were left untouched and no data collection or sitemap submission occurred |
-| Resend | Registration, domain verification, team invitation and pricing workflows were inspected without creating an account, entering an identity, verifying a domain or selecting a plan | Official signup, domain, team and pricing pages; no email, API key, invitation or billing change was made |
-| GitHub / CI | Provider-onboarding configuration commit `3e336bc18223c8cbb72cdfa974b1215826950a56` passed exact-SHA Actions run `49770241913` | `.github/workflows/ci.yml`; all workflow steps passed, including isolated D1, Worker smoke and E2E |
+| Company display name | Entity Technologies | Do not invent a legal suffix or registration number |
+| Country / market | United Kingdom | Locale `en-GB`; currency `GBP`; reporting timezone `Europe/London` |
+| Client owner email | `Shazad1210@googlemail.com` | Intended owner/administrator across production services |
+| Customer enquiry recipient | `Enquiry@entitytechnologiesltd.co.uk` | Stored in server-side `ENQUIRY_RECIPIENT` config only; **not** confirmed as a public contact email |
+| Temporary telephone | `07999090222` (`+447999090222`) | Client stated this will change soon; manage via `/admin/settings` (`site_settings.public_company.publicPhone`), do not hardcode |
+| Proposed canonical domain | `https://www.entitytechnologiesltd.co.uk` | Recommendation pending owner/client approval |
+| Secondary domain | `entitytechnologiesltd.com` | Proposed 301 redirect to canonical HTTPS host preserving paths and queries |
+| Still missing | Business address, company registration number, permanent phone, public contact email confirmation, privacy/retention approval, registrar/DNS delegated access | Do not invent missing values |
 
-## Account ownership inventory
+## Infrastructure inventory
 
-This table is the central non-secret ownership record. “Client-owned” means a dedicated account or project under the client’s verified identity, not a resource created under a developer’s personal login. No invitation is sent until the recipient identity is confirmed.
+| Service | Account or resource name | Current owner | Intended owner | Developer role | Client role | Current plan | Billing status | Configuration status | Verification status | Invitation status | Remaining action |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Cloudflare (staging) | Account `92044a4372d323b58bc6578e6a308c0e` (`elmochilyas@gmail.com`) | `elmochilyas@gmail.com` | Temporary staging only | Account Owner | None (do not invite client to personal account) | Free (only unrelated `tyebliya.com` Free subscription active) | R2 and Zero Trust Free checkouts still incomplete | Staging mode configured in `cloudflare.config.ts` | Verified via `cf auth whoami` and CLI checks (23 Dec 2026) | Not applicable | Complete R2 and Zero Trust checkouts in personal account if staging hosting is desired |
+| Worker (staging) | `entity-technologies-staging` (`entity-technologies-staging.elmochilyas.workers.dev`) | `elmochilyas@gmail.com` | Temporary staging only | Deployer / Maintainer | None | Workers Free | No charge made | Configured; dry-run built | Not deployed (no live URL or version) | Not applicable | Deploy only after R2 bucket and Zero Trust plan activation |
+| D1 (staging) | `entity-technologies-staging-db` (`03d3a935-8374-4c04-a382-693f0ce11f23`) | `elmochilyas@gmail.com` | Temporary staging only | Maintainer | None | D1 Free | No charge made | 3 migrations + 45-statement baseline seed applied | Verified 23 Dec 2026: 5 pages, 47 sections, 0 offers, 0 enquiries, 0 media (`WEUR`) | Not applicable | Preserve; do not reset or recreate |
+| R2 (staging) | `entity-technologies-staging-media` (intended) | Not created | Temporary staging only | Maintainer | None | Not activated | Blocked: `[10042] Please enable R2 through the Cloudflare Dashboard` | Binding reserved in `cloudflare.config.ts` | Not created | Not applicable | Complete R2 checkout in Cloudflare Dashboard, then create private bucket |
+| Zero Trust Access (staging) | Org `Entity Technologies Staging` (`sparkling-glitter-22b1.cloudflareaccess.com`); App `332df7df-9b15-4394-8d36-e27dca80c61f`; Policy `3f71c8fa-d416-4a25-bded-643235214828` | `elmochilyas@gmail.com` | Temporary staging only | Access Admin | None | Free plan checkout incomplete | Checkout requires billing details and overage authorisation | Whole-host app + owner-only Allow policy (`elmochilyas@gmail.com`); issuer & aud in `cloudflare.config.ts` | API metadata verified 23 Dec 2026; live enforcement untested | Not applicable | Complete Zero Trust Free checkout and verify live Access enforcement after deploy |
+| Turnstile (staging) | `Entity Technologies Staging Contact` (`0x4AAAAAAGyXcd-XNL6G3LLl`) | `elmochilyas@gmail.com` | Temporary staging only | Maintainer | None | Free | No charge made | Managed mode, restricted to `entity-technologies-staging.elmochilyas.workers.dev`; sitekey in `cloudflare.config.ts`; secret not stored | API metadata verified 23 Dec 2026 | Not applicable | Store secret after Worker deploy; keep contact submissions disabled until approved |
+| Cloudflare (production) | Dedicated `Entity Technologies` account (proposed) | Not created | `Shazad1210@googlemail.com` | Administrator / Deployer | Super Administrator / Billing Owner | Free (proposed) | Not started | Production `mode` prepared in `cloudflare.config.ts` | Blocked: browser login to `dash.cloudflare.com` via `accounts.google.com` requires user sign-in | Not sent | User signs in to `dash.cloudflare.com` (or client creates account & invites `elmochilyas@gmail.com`); then provision `entity-technologies-production-db`, private R2, Access app, and Turnstile widget |
+| Resend | Dedicated Entity Technologies account/team (proposed) | Not created | `Shazad1210@googlemail.com` | Integration Maintainer | Account Owner / Billing | Free ($0/mo: 3,000 emails/mo, 100/day, 3 domains) | Not started | Recipient `Enquiry@entitytechnologiesltd.co.uk` in `cloudflare.config.ts` production mode; recommended subdomain `send.entitytechnologiesltd.co.uk` | Blocked: `resend.com` browser login via `accounts.google.com` requires user sign-in; live send disabled | Not sent | Client signs up at `https://resend.com/signup`, verifies `send.entitytechnologiesltd.co.uk` DNS, invites developer, supplies API key into Worker secrets |
+| Google Analytics 4 | Account `Entity Technologies` (`421859515`); Property `Entity Technologies` (`571461018`); Web Stream `Entity Technologies Website` (`16612719112`); Measurement ID `G-JWKG5PX0XM` | Authenticated Google session (`elmochilyas@gmail.com`) | `Shazad1210@googlemail.com` | Editor / Analyst | Administrator | Free (GA4 standard) | No charge | UK / `Europe/London` / GBP; stream URL `https://www.entitytechnologiesltd.co.uk`; ID added to `cloudflare.config.ts` production mode with `ANALYTICS_ENABLED=false` | Created and IDs captured 23 Dec 2026 (`Peri Peri Grill` `G-XJ5SS9K3BR` untouched); privacy-gated adapter ready | Blocked (HTTP 401 on `analyticssuitefrontend-pa.clients6.google.com` when opening Access Management) | Re-authenticate Google session in browser pane and invite `Shazad1210@googlemail.com` as Administrator on Account `421859515` |
+| Google Search Console (`.co.uk`) | Domain property `entitytechnologiesltd.co.uk` | Authenticated Google session (`elmochilyas@gmail.com`) | `Shazad1210@googlemail.com` | Delegated Owner / Full User | Verified Owner | Free | No charge | Added unverified; TXT record `google-site-verification=YXHAERHomsQH1tNrTQpDLXTDtXBkFPlmG9CtfCJKkbQ` captured | Unverified (live DNS untouched; `periperi.ma` untouched) | Blocked (GSC requires ownership verification before adding users) | Add TXT record at GoDaddy (or Cloudflare after DNS migration), verify property, then add `Shazad1210@googlemail.com` as Owner; submit sitemap only after launch approval |
+| Google Search Console (`.com`) | Domain property `entitytechnologiesltd.com` | Authenticated Google session (`elmochilyas@gmail.com`) | `Shazad1210@googlemail.com` | Delegated Owner / Full User | Verified Owner | Free | No charge | Added unverified; TXT record `google-site-verification=iS2tbTW6gEJO99RQl859EtQC4IK3C1YSE18J4fkcYmQ` captured | Unverified (live DNS untouched) | Blocked (GSC requires ownership verification before adding users) | Add TXT record at GoDaddy (or Cloudflare after DNS migration), verify property, then add `Shazad1210@googlemail.com` as Owner |
+| Domains & DNS | `entitytechnologiesltd.co.uk` and `entitytechnologiesltd.com` | Client (GoDaddy) | Client (GoDaddy registrar; Cloudflare DNS proposed) | Delegate DNS access | Registrar & DNS Owner | Existing GoDaddy registration (exp. 23 Aug 2029) | Active | Read-only discovery completed 23 Dec 2026; **no DNS changes made** | Authoritative DoH/RDAP/TLS verified 23 Dec 2026 | Not sent | Request GoDaddy delegate access; migrate DNS to client-owned Cloudflare account preserving all Microsoft 365 records |
+| GitHub / CI | `elmochilyas/EntityTechnologies_Website` | `elmochilyas` | Client org/repo or transferred ownership | Maintainer | Owner / Admin | Existing | Unchanged | `.github/workflows/ci.yml` active (no auto-deploy) | Prior tip `122adb6` passed run `49771186307` | Not sent | Confirm target repository ownership and invite verified client GitHub account |
 
-| Service / project | Current owner | Intended production owner | Developer access role | Required invitation | Current plan / billing | Configuration status | Remaining client action |
-|---|---|---|---|---|---|---|---|
-| Cloudflare Entity staging account resources | Personal Cloudflare account authorised for temporary isolated staging | Client-owned Cloudflare account/project | Deployment and maintenance access remains with the engineering owner for staging | No production ownership transfer yet; client identity is not supplied | Account subscription inventory shows only the unrelated Tyebliya Free zone; Entity R2 and Zero Trust activation are incomplete | Staging D1, Access organisation/app/policy prepared; Worker and R2 pending | Complete secure billing checkout for R2 and Zero Trust if the owner approves the displayed usage-based overage terms |
-| Worker `entity-technologies-staging` | Not deployed; reserved in the authorised personal account | Client-owned production Worker | Maintainer/deployer after client invitation or scoped token | Client Cloudflare administrator invitation once production account exists | No Worker subscription or charge made | Explicit staging mode and dry-run pass; no hosted version | Confirm R2 and Access activation, then allow the protected deployment workflow |
-| D1 `entity-technologies-staging-db` | Authorised personal Cloudflare account | Dedicated client-owned production D1 | Database migration/deployment maintainer | Client account/team invitation pending | D1 account/product pricing not activated separately in this inventory | Three migrations and approved baseline seed applied; 5 pages, 47 sections, 0 offers, 0 enquiries, 0 media | Accept staging data review; create separate production D1 only after staging acceptance |
-| R2 `entity-technologies-staging-media` | Not created; bucket name reserved only | Dedicated client-owned production R2 bucket | Private-bucket maintainer with least-privilege deployment access | Client account/team invitation pending | R2 activation requires payment method and overage authorisation; no payment submitted | Binding reserved; no objects or public endpoint | Owner completes secure checkout; then create private bucket and verify controlled media routes |
-| Cloudflare Access / Zero Trust | Personal Cloudflare account; organisation `Entity Technologies Staging` | Client-owned Zero Trust organisation | Access administrator/deployment maintainer | Client team invitation after production account creation | Free plan checkout not activated; no charge submitted | Whole-host app and owner-only reusable policy configured; issuer and audience captured | Complete secure checkout if approved, then verify real login and negative access behaviour |
-| Turnstile | Personal Cloudflare account authorised for temporary staging only; widget `0x4AAAAAAGyXcd-XNL6G3LLl` is restricted to `entity-technologies-staging.elmochilyas.workers.dev` | Client-owned Cloudflare account for production | Sitekey/configuration maintainer with least privilege | Client Cloudflare administrator invitation pending for production | Turnstile widget creation has no separate charge; no billing change | Managed staging widget metadata verified; secret deliberately not retrieved because no Worker is deployed; contact collection remains disabled | Client supplies the verified production domain and privacy/collection approval; then create a separate production widget and store its secret in the Worker secret store |
-| Resend | No verified Entity provider account connected; no signup was submitted | Client-owned Resend account/team | Domain/integration maintainer | Verified client mail administrator invitation after account creation | Free: $0/month, 3,000 emails/month, 100/day and 3 domains; Pro observed at $20/month for 50,000/month; Scale at $90/month for 100,000/month; no paid plan selected | Official signup, team, domain and pricing workflows inspected; domain verification is required before sending and new teams require a paid plan | Client creates/owns the account, verifies sender domain/DKIM/SPF/DMARC, chooses any plan, invites the verified engineering identity and supplies approved From, Reply-To, recipient and test mailbox |
-| Google Analytics 4 | No Entity property; the authenticated browser showed unrelated Peri Peri Grill property context and it was not reused | Client-owned Google property | Analyst/developer access after invitation | Invite a verified engineering Google identity with the least property role needed | No Entity collection or billing change | Consent-gated adapter is disabled by default and staging remains off | Client creates or authorises the Entity property, confirms approved production origin and privacy/consent basis, then shares the measurement ID/access |
-| Google Search Console | No Entity property; the authenticated browser showed unrelated `periperi.ma` and it was not touched | Client-owned Search Console property | Owner/full user or delegated verification access | Client verifies the approved production domain/property and invites the engineering identity | Free service; no Entity property action taken | No sitemap submitted | Client supplies the exact production domain and completes DNS/HTML/Google Analytics verification after domain approval |
-| GitHub repository / CI | Existing repository and authorised engineering push access | Client-owned organisation/repository | Maintainer/deployer with least privilege | Invite verified client GitHub identity or team; do not create a guessed account | GitHub plan and billing not changed | `main` synchronised; exact-SHA CI passed; deployment workflow remains separate | Client confirms repository ownership/team and approves deployment environment permissions |
-| Entity domain / DNS | No Entity zone is present in accessible Cloudflare accounts | Client-owned registrar and DNS account | DNS maintainer only during approved cutover | Client grants delegated DNS access after domain identity is verified | Unknown; no DNS or nameserver changes | No custom domain, DNS record or mail record changed | Client supplies exact domain and current DNS/mail snapshot, then separately approves cutover |
+## Phase B — Read-only domain and DNS discovery (23 December 2026)
 
-## Provider onboarding workflow prepared
+Both domains are registered at **GoDaddy.com, LLC** and use **Microsoft 365** for email. Do **not** alter existing MX, SPF, DMARC, autodiscover, Microsoft verification, or Entra/Intune CNAME records during any migration.
 
-The remaining provider work is prepared around client ownership, not shared credentials. The exact production owner email, company/domain identity and legal/billing details were not supplied, so no account creation or invitation that would bind ownership to a guessed identity was submitted.
+### `entitytechnologiesltd.co.uk`
+- **Registrar:** GoDaddy.com, LLC (`GODADDY`) via Nominet RDAP
+- **Dates:** Registered `2026-08-23T22:42:36Z` · Expires `2029-08-23T22:42:36Z`
+- **Status:** `client renew prohibited`, `client delete prohibited`, `client transfer prohibited`, `client update prohibited`
+- **Nameservers:** `ns49.domaincontrol.com`, `ns50.domaincontrol.com` (GoDaddy DNS)
+- **DNSSEC:** Unsigned (`delegationSigned: false`, `DS: NONE`)
+- **Current web hosting:** GoDaddy Website Builder (`DPS/2.0.0+sha-6bd5096`, `eu-central-1`), HSTS preload (`max-age=63072000; includeSubDomains; preload`)
+- **Current redirects:** `http://` -> 308 `https://entitytechnologiesltd.co.uk/`; `http(s)://www.entitytechnologiesltd.co.uk/<path>?<query>` -> 301 `https://entitytechnologiesltd.co.uk/<path>?<query>` (currently redirects **www to apex**, opposite of proposed canonical `www`)
+- **TLS certificate:** `CN=entitytechnologiesltd.co.uk`, Issuer `GoDaddy TLS Intermediate CA DV - R1v1`, valid `2026-08-23` to `2027-03-09`
+- **Key DNS records:**
+  - `A`: `76.223.105.230`, `13.248.243.5` (TTL 3600)
+  - `AAAA`: `2c0f:fa18:0:10::4cdf:69e6`, `2c0f:fa18:0:10::df8:f305`
+  - `www` `CNAME`: `entitytechnologiesltd.co.uk.` (TTL 3600)
+  - `MX`: `0 entitytechnologiesltd-co-uk.mail.protection.outlook.com.` (TTL 3600) — **Microsoft 365**
+  - `TXT`: `"v=verifydomain MS=3968417"` and `"v=spf1 include:spf.protection.outlook.com -all"` (TTL 3600)
+  - `_dmarc` `TXT`: `"v=DMARC1; p=quarantine; adkim=r; aspf=r; rua=mailto:dmarc_rua@onsecureserver.net;"` (TTL 3600)
+  - `autodiscover` `CNAME`: `autodiscover.outlook.com.` (TTL 3600)
+  - DKIM (`selector1`, `selector2`, `default`, `google`, `s1`, `s2`, `k1`, `dkim`): none publicly discoverable
 
-| Provider | Prepared workflow | Minimum client action |
-|---|---|---|
-| Cloudflare | Create/sign in to the client-owned Cloudflare account with the client’s verified identity; add the engineering identity through Members with scoped roles (Workers/D1/R2/Turnstile/Zero Trust as required), then create production resources inside that account. The current personal account remains staging-only. | Confirm the exact client owner email, complete identity/email verification, accept the invitation or create the account, and enter payment details only in Cloudflare’s own checkout if R2/Zero Trust activation requires it. |
-| Resend | Create the client-owned account; the default team is created on signup. Existing team invitations are sent from Team Settings → Invite with a role; a new team is a paid feature. Add and verify the sending domain before any send. | Complete signup/email verification, verify the exact sending domain’s DNS records, choose an approved plan if the free allowance is insufficient, invite the verified engineering identity, and approve the sender/recipient/test mailbox. |
-| Google Analytics | Create a dedicated Entity property and web data stream under the client’s Google identity; provide the measurement ID only after privacy/consent approval. | Confirm the client Google identity, approved production origin and privacy basis; create/authorise the property and invite engineering access. |
-| Search Console | Create a Domain or URL-prefix property for the exact approved production host and use the client-controlled verification method. Submit the sitemap only after production host approval. | Supply the exact domain and complete DNS, HTML or Google Analytics verification; invite engineering access. |
-| GitHub | Keep the existing repository and CI; invite a verified client GitHub identity or organisation team with the minimum repository/environment permissions. | Confirm the client repository owner/team and accept the invitation; no new guessed account is created. |
+### `entitytechnologiesltd.com`
+- **Registrar:** GoDaddy.com, LLC (IANA ID 146) via Verisign RDAP
+- **Dates:** Registered `2026-08-23T22:42:39Z` · Expires `2029-08-23T22:42:39Z`
+- **Nameservers:** `ns77.domaincontrol.com`, `ns78.domaincontrol.com` (GoDaddy DNS)
+- **DNSSEC:** Unsigned (`delegationSigned: false`, `DS: NONE`)
+- **Current web hosting:** GoDaddy parking/lander stub (114 bytes: `window.location.href="/lander"`) on apex and `www` (both HTTP and HTTPS return 200)
+- **TLS certificate:** `CN=entitytechnologiesltd.com`, Issuer `GoDaddy TLS Intermediate CA DV - R1v1`, valid `2026-08-24` to `2027-03-09`
+- **Key DNS records:**
+  - `A`: `3.33.130.190`, `15.197.148.33` (TTL 600)
+  - `AAAA`: `2c0f:fa18:0:10::fc5:9421`, `2c0f:fa18:0:10::321:82be`
+  - `www` `CNAME`: `entitytechnologiesltd.com.` (TTL 3600)
+  - `MX`: `0 entitytechnologiesltd-com.mail.protection.outlook.com.` (TTL 3600) — **Microsoft 365**
+  - `TXT`: `"v=spf1 include:spf.protection.outlook.com -all"` (TTL 3600)
+  - `_dmarc` `TXT`: `"v=DMARC1; p=quarantine; adkim=r; aspf=r; rua=mailto:dmarc_rua@onsecureserver.net;"` (TTL 3600)
+  - `autodiscover` `CNAME`: `autodiscover.outlook.com.` (TTL 3600)
+  - `enterpriseenrollment` `CNAME`: `enterpriseenrollment-s.manage.microsoft.com.` (TTL 3600)
+  - `enterpriseregistration` `CNAME`: `enterpriseregistration.windows.net.` (TTL 3600)
+  - DKIM (`selector1`, `selector2`, `default`, `google`, `s1`, `s2`, `k1`, `dkim`): none publicly discoverable
 
-No passwords, API keys, payment details, client exports or session credentials are recorded here.
+### Recommended zero-downtime migration strategy
+1. **Access:** Client grants GoDaddy **Delegate Access** (Products & Domains) to the engineering account — no password sharing required.
+2. **Zone import (pre-cutover):** Inside the dedicated **client-owned** Cloudflare account, add both `entitytechnologiesltd.co.uk` and `entitytechnologiesltd.com` (Free plan). Export the complete GoDaddy zone files first and verify **every** Microsoft 365 record (`MX`, `TXT` SPF & `MS=3968417`, `_dmarc`, `autodiscover`, `enterpriseenrollment`, `enterpriseregistration`) is replicated identically as **DNS-only** (grey cloud).
+3. **Resend subdomain:** Add Resend DNS records on a dedicated subdomain `send.entitytechnologiesltd.co.uk` (MX/SPF/DKIM scoped to `send.` only) so the root Microsoft 365 `MX` and `SPF` records remain completely untouched.
+4. **Search Console TXT verification:** Add both captured `google-site-verification=...` TXT records to the respective root domains.
+5. **Nameserver switch:** Only after approval, update nameservers in GoDaddy from `domaincontrol.com` to Cloudflare's assigned nameservers. Verify email delivery (`Enquiry@entitytechnologiesltd.co.uk`) immediately before switching web traffic.
+6. **Web cutover & canonical redirects:** Bind `www.entitytechnologiesltd.co.uk` to the production Worker (`entity-technologies-website`). Add Cloudflare Redirect Rules to 301-redirect `entitytechnologiesltd.co.uk`, `entitytechnologiesltd.com`, and `www.entitytechnologiesltd.com` to `https://www.entitytechnologiesltd.co.uk${http.request.uri.path}` preserving query strings.
 
-## Dedicated staging resources
+## Phase D — Resend configuration plan
 
-| Resource | Actual state | Identifier / URL |
-|---|---|---|
-| Worker | Configuration and dry-run verified; not deployed because the R2 binding is absent and the Access plan is not active | `entity-technologies-staging`; intended URL `https://entity-technologies-staging.elmochilyas.workers.dev` |
-| D1 | Created in the personal account, production version, `WEUR`, read replication disabled | `entity-technologies-staging-db`; `03d3a935-8374-4c04-a382-693f0ce11f23` |
-| R2 | Not created; creation is blocked by account-level R2 enablement | `entity-technologies-staging-media` remains reserved in `cloudflare.config.ts` only |
-| Access organisation | Created in the personal account; plan activation remains pending | `Entity Technologies Staging`; auth domain `sparkling-glitter-22b1.cloudflareaccess.com` |
-| Access application | Created and configured for the entire workers.dev hostname; not live until a Worker is deployed and the Zero Trust plan is active | App ID `332df7df-9b15-4394-8d36-e27dca80c61f`; audience `5c904d3e6b856689c5d039247495d33da44110a235165e73e4f8ca997fea62cc` |
-| Access policy | Reusable Allow policy attached at precedence 1; only the owner-approved administrator email is included | Policy ID `3f71c8fa-d416-4a25-bded-643235214828`; email `elmochilyas@gmail.com` |
-| Turnstile widget | Dedicated managed widget for the exact staging workers.dev hostname; dashboard metadata shows one hostname and no pre-clearance | Sitekey `0x4AAAAAAGyXcd-XNL6G3LLl`; secret not stored or printed; backend siteverify remains pending until a Worker exists |
+- **Official signup URL:** `https://resend.com/signup`
+- **Observed pricing (`https://resend.com/pricing`):** Free `$0/month` (3,000 emails/month, 100/day, 3 domains); Pro `$20/month` (50,000/month); Scale `$90/month` (100,000/month).
+- **Recommended sending subdomain:** `send.entitytechnologiesltd.co.uk` (sender e.g. `Entity Technologies Website <enquiries@send.entitytechnologiesltd.co.uk>`), avoiding any conflict with root Microsoft 365 MX/SPF records.
+- **Recipient:** `Enquiry@entitytechnologiesltd.co.uk` (configured in `cloudflare.config.ts` production mode as `ENQUIRY_RECIPIENT`; server-side only).
+- **Team invite:** After client signup, invite developer via `Team Settings -> Invite` (`https://resend.com/docs/dashboard/settings/team`). Note: additional teams require a paid plan, so use the default team created on signup.
+- **Current status:** No Resend account, API key, domain verification, or test email was created. Real contact collection remains disabled (`CONTACT_SUBMISSIONS_ENABLED=false`, `CONTACT_PRIVACY_APPROVED=false`).
 
-## D1 migration and seed evidence
+## Staging D1 baseline (verified 23 December 2026)
 
-Remote migrations were applied to database `03d3a935-8374-4c04-a382-693f0ce11f23` in order:
-
-1. `0001_initial.sql` — applied successfully.
-2. `0002_admin_cas.sql` — applied successfully.
-3. `0003_task05.sql` — applied successfully.
-
-The approved baseline seed was then applied idempotently as 45 remote `cf d1 raw` statements. The local-only `PRAGMA foreign_keys` statement was intentionally omitted; no content was changed beyond the reviewed seed file.
-
-Read-only verification returned:
+Remote D1 `03d3a935-8374-4c04-a382-693f0ce11f23` (`WEUR`) retains all 3 migrations and 45 seed statements:
 
 | Table | Rows |
 |---|---:|
@@ -85,56 +106,19 @@ Read-only verification returned:
 | `enquiries` | 0 |
 | `media` | 0 |
 
-The remote `d1_migrations` table contains all three migration names. No fake enquiries, media objects or commercial offers were inserted.
-
-## Application configuration
-
-`cloudflare.config.ts` now evaluates an explicit `staging` mode. It binds the dedicated D1, the reserved private R2 bucket name, the staging environment and the confirmed workers.dev origin. Staging also keeps contact submissions and analytics disabled, includes the owner-approved administrator allowlist, records the issuer and audience returned by the actual Access application, and contains the host-restricted staging Turnstile sitekey. The sitekey and Access values are public configuration identifiers, not credentials; the Turnstile secret is not stored, and the application JWT verifier still fails closed when either Access value is absent and validates issuer, audience, signature, expiry and the server-side email allowlist.
-
-The command below built the complete staging bundle and confirmed its intended bindings without deployment or provisioning:
-
-```text
-npx --no-install cf deploy --mode staging --dry-run --no-provision
-```
-
-## INF tracker
-
-| ID | Status | Evidence / actual state | Remaining action |
-|---|---|---|---|
-| INF-01 | Complete for Cloudflare scope | OAuth identity, personal account, existing Worker inventory, D1 inventory and workers.dev subdomain recorded | Continue provider/domain/Google identity checks separately |
-| INF-02 | Partial | Dedicated D1 exists; Access organisation/app/policy are configured; staging Worker is not deployed and R2/Zero Trust plan activation is incomplete | Complete owner billing checkout if approved, enable R2, then deploy the protected Worker |
-| INF-03 | Complete | Three migrations and 45-statement approved baseline seed applied; schema and counts verified | Repeat only if migration files change |
-| INF-04 | Blocked | R2 bucket list/create cannot run while R2 is disabled; secure checkout requires payment method and overage authorisation | Owner completes the R2 checkout in the preserved Cloudflare screen if approved; then create the named private bucket and test controlled media paths |
-| INF-05 | Partial / billing blocked | Zero Trust organisation, whole-host application, owner-only reusable policy and exact issuer/audience exist; Free plan checkout still requires billing details and overage authorisation | Owner completes the preserved Zero Trust Free checkout if approved; then verify enforcement after deployment |
-| INF-06 | Blocked | No live URL or Worker version; staging dry-run passed; deployment would fail safely while the R2 binding is absent | Create R2, complete Access plan activation, then deploy the exact accepted Git SHA |
-| INF-07 | Blocked | No live Access session; local negative auth checks remain valid | Verify owner login, admin JWT issuer/audience, CMS preview/publish and unauthorised rejection |
-| INF-08 | Blocked | Entity domain absent; no DNS was changed | Owner supplies and separately approves any future custom-domain cutover |
-| INF-09 | Partial | Dedicated managed staging widget `0x4AAAAAAGyXcd-XNL6G3LLl` is verified for the exact staging hostname; no secret was retrieved and contact gate remains disabled | Deploy a Worker, store the secret in the Worker secret store, run only an approved synthetic siteverify test, and create a separate production widget after the client domain is verified |
-| INF-10 | Blocked | Resend signup, pricing, team invitation and domain-verification requirements were inspected; no account, sender, recipient, API key, email or billing plan exists | Client creates/owns the account, verifies the sending domain, selects an approved plan if needed, invites the verified engineering identity and approves one synthetic receipt target |
-| INF-11 | Partial | GA4 remains production-only, consent-gated and disabled; the visible Google property/measurement ID belonged to unrelated Peri Peri Grill context and was not reused | Client creates or authorises the Entity property and privacy/consent basis, then supplies the approved measurement ID/access |
-| INF-12 | Blocked | Only unrelated `periperi.ma` Search Console context was visible; no Entity property or sitemap action exists | Client supplies and verifies the exact production domain, then grants the least required Search Console access |
-| INF-13 | Blocked | No verified client owner identity, client domain or client-owned production project scope is available; Cloudflare member/invite UI was inspected but no invitation was sent | Client supplies the verified owner identity/domain, creates or accepts the dedicated account invitations, and authorises any required billing; then create separate production resources |
-| INF-14 | Blocked | No production candidate | Deploy only after production approvals |
-| INF-15 | Partial | Exact-SHA CI exists; staging dry-run and local observability config verified | Add a manual deployment step only after provider secrets and Access are ready |
-| INF-16 | Blocked | No R2 and no remote recovery exercise | Exercise disposable D1/R2 backup and restoration after R2 enablement |
-| INF-GATE | Blocked | D1 and Access configuration are ready, but a public Worker cannot safely be exposed without the R2 binding and active Access plan | Keep staging and production gates closed until R2/Access activation and live verification pass |
-
 ## Cost and billing status
 
-No paid plan was upgraded and no payment method, checkout agreement or charge was submitted. The authenticated CLI subscription inventory returned only the unrelated `tyebliya.com` Free subscription; it did not show Entity R2 or Zero Trust subscriptions. The R2 and Zero Trust dashboards both displayed $0 base pricing/free allowances but required a payment method and authorisation for usage above those allowances before activation. The billing-history endpoint is not readable with the available OAuth session, so no actual spend is claimed.
+No paid plan, payment method, checkout agreement, or overage charge was submitted.
+- **Personal Cloudflare account (staging):** R2 (`[10042]`) and Zero Trust Free both still require payment details and overage authorisation in Cloudflare Dashboard checkout (`dash.cloudflare.com`) before activation.
+- **Dedicated production Cloudflare account:** Not yet created due to protected `accounts.google.com` login gate in the browser pane. Free allowances cover Workers (100k req/day), D1 (10 DBs, 5 GB, 5M reads/day), R2 (10 GB-mo, 1M Class A, 10M Class B), and Zero Trust Access (<50 users); R2/Zero Trust activation may still require client payment details on file for usage above free tier.
+- **Resend:** Free tier ($0/mo, 3,000 emails/mo) is sufficient for initial launch.
+- **GA4 & Search Console:** Free.
 
-Current official reference limits/prices to confirm in the Dashboard are: Workers Free includes 100,000 requests/day and Workers Paid starts at $5/month; D1 Free includes 10 databases, 5 million rows read/day, 100,000 rows written/day and 5 GB storage; R2 includes 10 GB-month, 1 million Class A and 10 million Class B operations per month, with usage pricing beyond that; Cloudflare Zero Trust Access has a free plan for teams under 50 users. The Resend pricing page observed Free at $0/month (3,000 emails/month, 100/day, 3 domains), Pro at $20/month (50,000/month) and Scale at $90/month (100,000/month); no Resend account or paid plan was created. See the [Workers pricing](https://developers.cloudflare.com/workers/platform/pricing/), [D1 pricing](https://developers.cloudflare.com/d1/platform/pricing/), [R2 pricing](https://developers.cloudflare.com/r2/pricing/), [Zero Trust pricing](https://www.cloudflare.com/plans/zero-trust-services/) and [Resend pricing](https://resend.com/pricing) pages. R2 and Zero Trust account enablement may still require the owner to complete account enrolment or billing details even when usage remains within free allowances.
+## Exact remaining actions
 
-## Exact owner actions to unblock deployment
-
-1. In the preserved R2 checkout, enter payment details and authorise overage billing only if the account owner approves the displayed usage-based terms. No card details should be shared in chat. After activation, create `entity-technologies-staging-media` and verify it is private.
-2. In the preserved Zero Trust Free checkout, enter payment details and authorise overage billing only if the account owner approves the displayed terms. The organisation already exists; the plan is not claimed active until the checkout completes.
-3. The whole-host application and owner-only policy already exist. Keep the captured issuer `https://sparkling-glitter-22b1.cloudflareaccess.com` and audience `5c904d3e6b856689c5d039247495d33da44110a235165e73e4f8ca997fea62cc`; do not replace them with guessed values.
-4. Deploy the accepted SHA only after R2 exists and Access plan enforcement is active. Keep the existing application JWT verification and admin allowlist active.
-5. Perform the positive/negative Access checks, D1 query, R2 upload/read/publication check, noindex check and alternate-host rejection before any custom-domain discussion.
-6. For production, verify the client’s legal owner identity and send the official team invitations to that verified identity. Create separate production Worker/D1/R2/Access resources only under the client-owned account; do not promote or rename staging resources.
-7. For Turnstile, no client action is needed for the disposable staging sitekey itself. The next technical action is Worker deployment plus secret storage and an approved synthetic verification; production requires the exact client domain first.
-8. For Google, do not use the visible Peri Peri Grill Analytics or `periperi.ma` Search Console properties. The client must provide a verified Google identity and exact production domain before dedicated Entity properties can be created or verified.
-9. For Resend, the client must own the account and sending domain. The provider’s observed free allowance is available without a paid plan, but signup/email verification and domain DNS verification remain unavoidable; paid plan selection and overage billing remain client decisions.
-
-No production domain, existing zone, unrelated Worker, Peri Peri resource, KARTI resource, analytics property or contact recipient was changed.
+1. **Developer / browser auth unblock:** Sign in via Google directly in the browser pane for:
+   - Cloudflare (`https://dash.cloudflare.com/login`) to inspect/create dedicated `Entity Technologies` account and invite `Shazad1210@googlemail.com`.
+   - Resend (`https://resend.com/login`) if proceeding with a team-managed setup, or let the client sign up at `https://resend.com/signup`.
+   - Google Analytics 4 (`https://analytics.google.com/analytics/web/#/a421859515p571461018/admin`) to refresh the session (clearing HTTP 401) and invite `Shazad1210@googlemail.com` as Administrator.
+2. **Staging billing (if hosted staging is needed on personal account):** Owner completes R2 and Zero Trust Free checkouts in the personal Cloudflare Dashboard, then developer creates `entity-technologies-staging-media` and deploys `entity-technologies-staging`.
+3. **Client actions:** See [`docs/12-CLIENT-HANDOVER.md`](12-CLIENT-HANDOVER.md) for GoDaddy Delegate Access, DNS/verification TXT records, Resend account creation, Cloudflare production account acceptance & billing, and missing business details (address, company registration number, permanent phone, public email confirmation, privacy/retention approval).

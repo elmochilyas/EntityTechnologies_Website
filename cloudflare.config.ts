@@ -2,6 +2,7 @@ import { bindings, defineConfig } from 'cf/config';
 
 export default defineConfig((ctx) => {
   const staging = ctx.mode === 'staging';
+  const production = ctx.mode === 'production';
 
   return {
     worker: {
@@ -25,13 +26,25 @@ export default defineConfig((ctx) => {
             GA_MEASUREMENT_ID: bindings.text(''),
             TURNSTILE_SITE_KEY: bindings.text('0x4AAAAAAGyXcd-XNL6G3LLl'),
           }
-        : {
-            DB: bindings.d1({ name: 'entity-local', id: '11111111-1111-4111-8111-111111111111' }),
-            MEDIA: bindings.r2({ name: 'entity-local-media' }),
-            ENVIRONMENT: bindings.text('local'),
-            SITE_ORIGIN: bindings.text('http://localhost:8787'),
-            TURNSTILE_SITE_KEY: bindings.text('1x00000000000000000000AA'),
-          },
+        : production
+          ? {
+              DB: bindings.d1({ name: 'entity-technologies-production-db' }),
+              MEDIA: bindings.r2({ name: 'entity-technologies-production-media' }),
+              ENVIRONMENT: bindings.text('production'),
+              SITE_ORIGIN: bindings.text('https://www.entitytechnologiesltd.co.uk'),
+              ENQUIRY_RECIPIENT: bindings.text('Enquiry@entitytechnologiesltd.co.uk'),
+              CONTACT_SUBMISSIONS_ENABLED: bindings.text('false'),
+              CONTACT_PRIVACY_APPROVED: bindings.text('false'),
+              ANALYTICS_ENABLED: bindings.text('false'),
+              GA_MEASUREMENT_ID: bindings.text('G-JWKG5PX0XM'),
+            }
+          : {
+              DB: bindings.d1({ name: 'entity-local', id: '11111111-1111-4111-8111-111111111111' }),
+              MEDIA: bindings.r2({ name: 'entity-local-media' }),
+              ENVIRONMENT: bindings.text('local'),
+              SITE_ORIGIN: bindings.text('http://localhost:8787'),
+              TURNSTILE_SITE_KEY: bindings.text('1x00000000000000000000AA'),
+            },
     },
   };
 });

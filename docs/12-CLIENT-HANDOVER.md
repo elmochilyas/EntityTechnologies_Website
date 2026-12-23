@@ -37,24 +37,43 @@
 
 This is the single consolidated checklist for the remaining release dependencies. It records the owner action, affected gate and current evidence without putting credentials or unverified business facts in the repository.
 
-## Task 08 infrastructure checkpoint
+## Task 08 infrastructure checkpoint (updated 23 December 2026)
 
-The full non-secret resource and integration inventory is [`docs/INFRASTRUCTURE.md`](INFRASTRUCTURE.md). The current status is **Access configuration, D1, GitHub exact-SHA CI and local staging configuration verified; protected hosting blocked by R2 and plan activation**. The owner-authorised personal Cloudflare account is authenticated. Dedicated staging D1 `entity-technologies-staging-db` is migrated and seeded; the whole-host Access application and owner-only policy are configured, but R2 and Zero Trust billing checkout remain incomplete, so no Worker has been deployed and no staging URL is live. No DNS, payment submission, provider, production, analytics collection or public-launch action was taken.
+The full 12-column non-secret resource, DNS discovery, GA4, GSC, and integration inventory is [`docs/INFRASTRUCTURE.md`](INFRASTRUCTURE.md). Current confirmed client facts:
 
-The repository now contains a disabled-by-default GA4 consent adapter. It cannot load on local, staging, admin or preview pages; production requires `ANALYTICS_ENABLED=true`, a valid approved `GA_MEASUREMENT_ID` and visitor acceptance. This is implementation readiness, not privacy approval or evidence of an Entity Analytics property.
+- **Display name:** Entity Technologies (no legal suffix or company registration number confirmed yet)
+- **Market / locale / currency / timezone:** United Kingdom / `en-GB` / `GBP` / `Europe/London`
+- **Account owner email:** `Shazad1210@googlemail.com`
+- **Server-side enquiry recipient:** `Enquiry@entitytechnologiesltd.co.uk` (not confirmed as a public contact email)
+- **Temporary telephone:** `07999090222` (`+447999090222`, editable centrally via `/admin/settings` when replaced)
+- **Domains discovered (GoDaddy + Microsoft 365 email):** `entitytechnologiesltd.co.uk` (proposed canonical `https://www.entitytechnologiesltd.co.uk`) and `entitytechnologiesltd.com` (proposed 301 redirect)
+- **Missing client inputs:** business address, company registration number, permanent telephone number, confirmation of whether to display a public email, privacy/retention approval, and GoDaddy Delegate Access.
+
+Created and prepared on 23 December 2026:
+- **GA4:** Account `Entity Technologies` (`421859515`), Property `571461018` (UK / `Europe/London` / GBP), Web Stream `16612719112`, Measurement ID `G-JWKG5PX0XM` (wired into `cloudflare.config.ts` production mode with `ANALYTICS_ENABLED=false`). Admin invite to `Shazad1210@googlemail.com` awaits Google session refresh in the browser pane.
+- **Google Search Console (unverified Domain properties):**
+  - `entitytechnologiesltd.co.uk`: `google-site-verification=YXHAERHomsQH1tNrTQpDLXTDtXBkFPlmG9CtfCJKkbQ`
+  - `entitytechnologiesltd.com`: `google-site-verification=iS2tbTW6gEJO99RQl859EtQC4IK3C1YSE18J4fkcYmQ`
+- **Resend:** Recommended dedicated sending subdomain `send.entitytechnologiesltd.co.uk` to protect root Microsoft 365 MX/SPF records. Client signup URL: `https://resend.com/signup`.
+- **Cloudflare staging:** D1 `entity-technologies-staging-db` (`03d3a935-8374-4c04-a382-693f0ce11f23`), whole-host Access app/policy, and staging Turnstile widget (`0x4AAAAAAGyXcd-XNL6G3LLl`) are verified intact; R2 (`[10042]`) and Zero Trust Free checkouts still block deployment.
+- **Cloudflare production:** `production` mode is configured in `cloudflare.config.ts`; dedicated account creation awaits interactive sign-in at `https://dash.cloudflare.com/login` (protected `accounts.google.com` origin).
+
+The repository contains a disabled-by-default GA4 consent adapter. It cannot load on local, staging, admin or preview pages; production requires `ANALYTICS_ENABLED=true`, a valid approved `GA_MEASUREMENT_ID` and visitor acceptance.
 
 | Item | Status | Responsible owner | Required action | Gate impact |
 |---|---|---|---|---|
-| Exact release candidate | Ready and exact-SHA CI-verified | Engineering | Use committed configuration SHA `d9eb3addacac3a420155b5260588c0c9cbd43ef3`; Actions run `49766818226` passed all workflow steps. Do not deploy an uncommitted tree. | D6-GATE / D7-01 |
-| GitHub synchronisation and CI | Verified for Task 08 | Repository owner/admin | Configuration commit `d9eb3addacac3a420155b5260588c0c9cbd43ef3` passed exact-SHA run `49766818226`; tracker refreshes remain CI-gated. Keep Cloudflare deployment separately owner-gated. | D7-01 / D7-GATE |
-| Legal company identity and public business details | Blocked | Client owner | Confirm legal name, domain, country/service area, public contacts, address/hours if applicable and approved company description. | D7-01 / G4 |
-| Cloudflare account, DNS and budget | Partial / secure checkout required | Cloudflare account owner | R2 and Zero Trust Free both reached secure checkout requiring payment details and overage authorisation. No details were entered; no DNS change is requested. | D6-04 / D7-02 |
-| Administrator identity and recovery owner | Configured / activation pending | Cloudflare account owner | The owner-supplied administrator is in the whole-host staging allowlist; complete the preserved Zero Trust checkout, then review recovery/MFA and real sign-in. | D4-GATE / D6-05 / D7-03 |
-| Isolated staging resources | Partial | Cloudflare account owner + engineering | D1, Access app and policy exist; complete R2 activation, create the private bucket, activate Access enforcement, then deploy. | D6-04 / D6-05 |
-| Turnstile and contact privacy approval | Blocked | Client/privacy owner | Approve privacy notice/controller/retention/deletion position and provide a staging site/secret pair for the protected hostname. | D6-05 / D7-01 / D7-03 |
-| Resend sender, recipient and test mailbox | Blocked | Client/mail owner | Verify sending domain and From address, approve staging and production recipients, and authorise one synthetic enquiry receipt test. | D6-05 / D7-03 |
+| Exact release candidate | Verified baseline `122adb6` (CI run `49771186307`) | Engineering | Verify exact-SHA CI after infrastructure config/doc push. Do not deploy an uncommitted tree. | D6-GATE / D7-01 |
+| Confirmed business details | Partial | Client owner | Supply missing business address, company registration number, permanent phone, and confirm public contact email (do not expose `Enquiry@entitytechnologiesltd.co.uk` publicly without approval). | D7-01 / G4 |
+| GoDaddy domain & DNS migration | Discovery complete / access needed | Client owner | Grant GoDaddy Delegate Access (Products & Domains) for `entitytechnologiesltd.co.uk` and `entitytechnologiesltd.com`; confirm proposed canonical `https://www.entitytechnologiesltd.co.uk`. Existing Microsoft 365 MX/SPF/DMARC records will be preserved unchanged. | D7-02 / INF-08 |
+| Cloudflare staging account & billing | Partial / secure checkout required | Cloudflare account owner | Complete R2 and Zero Trust Free checkouts in personal account `92044a4372d323b58bc6578e6a308c0e` if hosted staging is approved. | D6-04 / D6-05 |
+| Cloudflare production account | Blocked on interactive sign-in | Engineering + client owner | Sign in via Google in browser pane to create dedicated `Entity Technologies` account and invite `Shazad1210@googlemail.com` (or client creates account & invites engineering). Client completes any R2/Zero Trust billing confirmation. | D7-02 / INF-13 |
+| Administrator identity and recovery owner | Staging configured; production pending | Client owner | Confirm MFA/recovery owner for `Shazad1210@googlemail.com` and approve production Access policy. | D4-GATE / D6-05 / D7-03 |
+| Turnstile and contact privacy approval | Blocked | Client/privacy owner | Approve privacy notice/controller/retention/deletion position and production Turnstile creation inside client-owned Cloudflare account. | D6-05 / D7-01 / D7-03 |
+| Resend sender, recipient and test mailbox | Plan prepared / signup pending | Client/mail owner | Sign up at `https://resend.com/signup`, verify `send.entitytechnologiesltd.co.uk` DNS records (preserving root Microsoft 365 email), invite engineering, and approve one synthetic enquiry test to `Enquiry@entitytechnologiesltd.co.uk`. | D6-05 / D7-03 |
+| GA4 property & admin access | Created (`G-JWKG5PX0XM`) / invite pending | Engineering + client owner | Refresh Google session in browser pane to send Administrator invite to `Shazad1210@googlemail.com` on Account `421859515`. Keep `ANALYTICS_ENABLED=false` until privacy/consent sign-off. | INF-11 / P1-04 |
+| Search Console verification | Properties added / DNS TXT pending | Client owner + engineering | Add both captured `google-site-verification=...` TXT records to GoDaddy (or Cloudflare after DNS migration), verify ownership, then add `Shazad1210@googlemail.com` as Owner. Do not submit sitemaps before launch. | D7-04 / INF-12 |
 | Public copy, claims, media rights and offers | Blocked | Client/content owner | Approve copy, FAQs, claims, photographs/rights/alt text and commercial terms, or explicitly acknowledge omitted optional sections. | D7-01 / G4 |
-| D1/R2 backup and restoration | D1 ready; R2 pending | Client/Cloudflare owner | Confirm D1 backup/Time Travel capability, secure backup location/retention, R2 object recovery strategy and a disposable restoration exercise. Local seed/migrations are not a production backup. | D6-05 / D7-01 / D7-02 |
+| D1/R2 backup and restoration | Staging D1 ready; R2 pending | Client/Cloudflare owner | Confirm D1 backup/Time Travel capability, R2 object recovery strategy and a disposable restoration exercise after R2 enablement. | D6-05 / D7-01 / D7-02 |
 | Production deployment and DNS approval | Blocked | Client/Cloudflare owner | Approve exact SHA, migration window, Worker deployment, canonical HTTPS host and alternate-origin protections. | D7-02 / D7-03 |
 | Client walkthrough and operational ownership | Pending production | Client owner + engineering | Complete the Pages, Media, Offers, Enquiries, SEO and Company settings walkthrough; confirm support, billing, renewals, retention and incident ownership. | D7-05 / G7 |
 
