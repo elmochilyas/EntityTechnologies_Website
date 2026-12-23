@@ -10,15 +10,17 @@ const { content } = Astro.props;
 <section class="commitments section-space" aria-labelledby="commitments-heading">
   <div class="container">
     <SectionHeading id="commitments-heading" eyebrow={content.eyebrow} heading={content.heading} intro={content.intro} wide dark />
-    <div class="counters">
-      {content.counters.map((counter) => (
-        <div class="counter-cell">
-          <strong class="font-heading">{counter.value}</strong>
-          <span>{counter.label}</span>
-          <small>{counter.description}</small>
-        </div>
-      ))}
-    </div>
+    {content.counters.length > 0 && (
+      <div class="counters">
+        {content.counters.map((counter) => (
+          <div class="counter-cell">
+            <strong class="font-heading">{counter.value}</strong>
+            <span>{counter.label}</span>
+            <small>{counter.description}</small>
+          </div>
+        ))}
+      </div>
+    )}
     <div class="commitment-list">
       {content.commitments.map((commitment, index) => (
         <div class="commitment-cell">

@@ -7,8 +7,11 @@ interface Props {
   primaryHref?: string;
   secondaryHref?: string;
   imageSrc?: string | undefined;
+  imageSrcset?: string | undefined;
+  imageSizes?: string | undefined;
   imageAlt?: string | undefined;
   variant?: 'default' | 'access-vector' | undefined;
+  imageFit?: 'cover' | 'contain' | undefined;
 }
 
 const {
@@ -16,14 +19,17 @@ const {
   primaryHref = '/contact',
   secondaryHref = '/#services',
   imageSrc = '/images/home/photo-modern-premises.webp',
+  imageSrcset,
+  imageSizes,
   imageAlt = 'Contemporary commercial glass office building architecture',
   variant = 'default',
+  imageFit = 'cover',
 } = Astro.props;
 ---
 
 <section class="editorial-cta" aria-labelledby="editorial-cta-heading">
   <div class="container">
-    <div class:list={['editorial-cta__card', variant === 'access-vector' && 'editorial-cta__card--access-vector']}>
+    <div class:list={['editorial-cta__card', variant === 'access-vector' && 'editorial-cta__card--access-vector', imageFit === 'contain' && 'editorial-cta__card--contain']}>
       <div class="editorial-cta__copy">
         <p class="eyebrow"><span class="eyebrow-bar" aria-hidden="true"></span><span>{content.eyebrow}</span></p>
         <h2 class="font-heading" id="editorial-cta-heading">{content.heading}</h2>
@@ -34,7 +40,7 @@ const {
         </div>
       </div>
       <div class="editorial-cta__media">
-        <img src={imageSrc} alt={imageAlt} width="1200" height="900" loading="lazy" decoding="async" />
+        <img src={imageSrc} srcset={imageSrcset} sizes={imageSizes} alt={imageAlt} width="1200" height="900" loading="lazy" decoding="async" />
       </div>
     </div>
   </div>
@@ -136,6 +142,19 @@ const {
     border-radius: 0;
   }
 
+  .editorial-cta__card--contain .editorial-cta__media {
+    align-items: center;
+    justify-content: center;
+    padding: clamp(0.75rem, 2vw, 1.5rem);
+  }
+
+  .editorial-cta__card--contain .editorial-cta__media img {
+    height: auto;
+    max-height: 100%;
+    object-fit: contain;
+    width: 100%;
+  }
+
   @media (max-width: 860px) {
     .editorial-cta__card {
       grid-template-columns: 1fr;
@@ -149,6 +168,16 @@ const {
     .editorial-cta__card--access-vector .editorial-cta__media {
       height: clamp(12rem, 30svh, 20rem);
       padding: 0;
+    }
+
+    .editorial-cta__card--contain .editorial-cta__media {
+      aspect-ratio: 4 / 3;
+      height: auto;
+      margin-inline: auto;
+      max-height: clamp(15rem, 44svh, 25rem);
+      max-width: 100%;
+      padding: 0 1rem 1.25rem;
+      width: 100%;
     }
   }
 

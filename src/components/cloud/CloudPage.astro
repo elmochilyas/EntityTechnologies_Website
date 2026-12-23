@@ -27,7 +27,7 @@ const contactHref = '/contact?service=cloud-solutions';
 <CloudCapabilities content={content.capabilities} />
 <CloudEcosystem content={content.ecosystem} />
 <CloudProjectSelector content={content.offer} offers={offers} id="cloud-offer" />
-<Timeline content={content.process} id="approach" compact contactHref={contactHref} />
+<Timeline content={content.process} id="approach" compact contactHref={contactHref} connectorStyle="cable" />
 {content.commitments.enabled && <CloudCommitments content={content.commitments} id="cloud-commitments" />}
 <Faq content={content.faq} />
 <EditorialCta
@@ -35,6 +35,9 @@ const contactHref = '/contact?service=cloud-solutions';
   primaryHref={contactHref}
   secondaryHref="#approach"
   variant="access-vector"
+  imageFit="contain"
   imageSrc="/images/cloud-solutions/cloud-solutions-final-cta.webp"
-  imageAlt="Flat-vector illustration of a connected laptop, mobile device, organised documents and cloud workspace on a deep navy background."
+  imageSrcset="/images/cloud-solutions/cloud-solutions-final-cta-480w.webp 480w, /images/cloud-solutions/cloud-solutions-final-cta-640w.webp 640w, /images/cloud-solutions/cloud-solutions-final-cta-800w.webp 800w, /images/cloud-solutions/cloud-solutions-final-cta.webp 1200w"
+  imageSizes="(max-width: 860px) min(90vw, 520px), min(46vw, 560px)"
+  imageAlt="Connected business environment illustration showing a laptop, smartphone, shared documents, folder, email, calendar and chat tools linked to a central cloud infrastructure hub on a deep navy background."
 />

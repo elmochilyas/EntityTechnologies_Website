@@ -16,7 +16,7 @@ const summaries: Record<string, string> = {
 };
 ---
 
-<section aria-label="Access control benefits">
+<section class="access-benefits" aria-label="Access control benefits">
   <ul class="container">
     {content.items.map(item => (
       <li>
@@ -31,15 +31,15 @@ const summaries: Record<string, string> = {
 </section>
 
 <style>
-  section { background: #122b3d; color: white; padding: clamp(2.25rem, 3.4vw, 3.25rem) 0; }
+  section { background: #122b3d; color: white; padding: clamp(1rem, 1.8svh, 1.45rem) 0; }
   ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  li { padding: 0 clamp(1.2rem, 2.25vw, 2.25rem); }
+  li { padding: 0 clamp(1rem, 2vw, 2rem); }
   li + li { border-left: 1px solid #365165; }
   li:first-child { padding-left: 0; }
   li:last-child { padding-right: 0; }
-  li :global(svg) { color: #78caff; margin-bottom: 1rem; }
-  h2 { font-size: clamp(1rem, 1.32vw, 1.15rem); font-weight: 700; line-height: 1.35; letter-spacing: -.018em; }
-  p { color: #c3d5e2; font-size: .9rem; line-height: 1.55; margin-top: .5rem; max-width: 31ch; }
+  li :global(svg) { color: #78caff; height: 22px; margin-bottom: 0.45rem; width: 22px; }
+  h2 { font-size: clamp(0.95rem, 1.15vw, 1.05rem); font-weight: 700; line-height: 1.28; letter-spacing: -.015em; }
+  p { color: #c3d5e2; font-size: .83rem; line-height: 1.42; margin-top: .25rem; max-width: 31ch; }
   @media (max-width: 1023px) {
     ul { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 2rem; }
     li:nth-child(odd) { padding-left: 0; border: none; }

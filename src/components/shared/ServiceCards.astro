@@ -69,14 +69,14 @@ const illustrations: Record<keyof typeof destinations, string> = {
     background:
       radial-gradient(760px 320px at 50% 0%, rgb(0 109 184 / 4.5%), transparent 72%),
       var(--color-white);
-    padding: var(--section-space) 0;
+    padding: clamp(1.5rem, min(4vw, 4svh), 3.75rem) 0;
   }
 
   .service-grid {
     display: grid;
-    gap: 1.5rem;
+    gap: 1.35rem;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    margin-top: var(--section-gap);
+    margin-top: clamp(0.85rem, 1.8svh, 1.6rem);
   }
 
   .service-card {
@@ -98,7 +98,7 @@ const illustrations: Record<keyof typeof destinations, string> = {
   }
 
   .service-card__media {
-    height: clamp(8rem, min(17vw, 20svh), 14rem);
+    height: clamp(6rem, min(12vw, 13.5svh), 10.5rem);
     background: #f2f7fc;
     border: 1px solid #e5eef7;
     border-radius: 12px;
@@ -123,7 +123,7 @@ const illustrations: Record<keyof typeof destinations, string> = {
     display: flex;
     flex: 1 1 auto;
     flex-direction: column;
-    padding: .85rem .8rem .5rem;
+    padding: .65rem .7rem .35rem;
   }
 
   .service-card__tag {
@@ -141,18 +141,18 @@ const illustrations: Record<keyof typeof destinations, string> = {
   }
 
   .service-card h3 {
-    font-size: clamp(1.22rem, 1.7vw, 1.48rem);
+    font-size: clamp(1.18rem, 1.55vw, 1.4rem);
     font-weight: 700;
     letter-spacing: -0.02em;
-    line-height: 1.22;
-    margin: .6rem 0 .5rem;
+    line-height: 1.2;
+    margin: .45rem 0 .35rem;
   }
 
   .service-card p:not(.service-card__tag) {
     color: var(--color-supporting);
-    font-size: 0.95rem;
-    line-height: 1.62;
-    margin: 0 0 .95rem;
+    font-size: 0.92rem;
+    line-height: 1.52;
+    margin: 0 0 .65rem;
   }
 
   .service-card__link {

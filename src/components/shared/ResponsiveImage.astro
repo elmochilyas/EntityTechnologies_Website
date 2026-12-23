@@ -20,11 +20,14 @@ export type SchematicVariant =
 
 interface Props {
   src?: string;
+  srcset?: string | undefined;
+  sizes?: string | undefined;
   image?: ImageReference | null;
   alt: string;
   width: number;
   height: number;
   loading?: 'eager' | 'lazy';
+  fetchpriority?: 'high' | 'low' | 'auto' | undefined;
   class?: string;
   fallbackLabel: string;
   focalPosition?: string | undefined;
@@ -32,10 +35,12 @@ interface Props {
   fallbackSrc?: string | undefined;
 }
 
-const { src, image, alt, width, height, loading = 'lazy', class: className = '', fallbackLabel, focalPosition = '50% 50%', variant, fallbackSrc } = Astro.props;
+const { src, srcset, sizes, image, alt, width, height, loading = 'lazy', fetchpriority, class: className = '', fallbackLabel, focalPosition = '50% 50%', variant, fallbackSrc } = Astro.props;
 const imageAlt = image?.decorative ? '' : (image?.altOverride ?? alt);
 const cmsSrc = image ? `${Astro.url.pathname.startsWith('/admin/preview') ? '/api/admin/media' : '/media'}/${image.mediaId}${Astro.url.pathname.startsWith('/admin/preview') ? '/file' : ''}` : undefined;
 const imageSrc = src ?? cmsSrc ?? fallbackSrc;
+const imageSrcset = !cmsSrc ? srcset : undefined;
+const imageSizes = imageSrcset ? sizes : undefined;
 
 function inferVariant(text: string): SchematicVariant {
   const lower = text.toLowerCase();
@@ -77,7 +82,7 @@ const plateMeta = captions[activeVariant];
 ---
 
 {imageSrc ? (
-  <img class={className} src={imageSrc} alt={imageAlt} width={width} height={height} loading={loading} decoding="async" style={`object-position: ${focalPosition}`} />
+  <img class={className} src={imageSrc} srcset={imageSrcset} sizes={imageSizes} alt={imageAlt} width={width} height={height} loading={loading} fetchpriority={fetchpriority} decoding="async" style={`object-position: ${focalPosition}`} />
 ) : (
   <div class:list={['schematic-plate', { 'schematic-plate--dark': darkPlate }, className]} role={image?.decorative ? undefined : 'img'} aria-label={image?.decorative ? undefined : fallbackLabel} style={`aspect-ratio: ${width} / ${height}`}>
     <svg class="schematic-plate__svg" viewBox="0 0 480 320" aria-hidden="true" preserveAspectRatio="xMidYMid meet">

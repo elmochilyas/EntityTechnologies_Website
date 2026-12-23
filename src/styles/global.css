@@ -66,8 +66,13 @@
   --gutter: 32px;
   --mobile-gutter: 20px;
   --font-heading: Manrope, "Avenir Next", "Segoe UI", sans-serif;
-  --section-space: clamp(2rem, min(5vw, 14svh - 4.5rem), 5rem);
-  --section-gap: clamp(1.25rem, min(3vw, 5svh - 1rem), 2.5rem);
+  --header-height: 75px;
+  --section-viewport: min(calc(100svh - 76px), 54rem);
+  --benefits-dock-height: 148px;
+  --capability-dock-height: 92px;
+  --section-space: clamp(3rem, min(5.5vw, 7svh), 5.25rem);
+  --section-space-compact: clamp(2.25rem, min(4vw, 5svh), 4rem);
+  --section-gap: clamp(1.5rem, min(2.8vw, 3.6svh), 2.5rem);
   --radius-button: 6px;
   --radius-card: 8px;
   --shadow-soft: 0 10px 28px rgb(25 42 52 / 6%);
@@ -86,6 +91,45 @@ button, a { touch-action: manipulation; -webkit-tap-highlight-color: transparent
 img, svg, video { max-width: 100%; }
 [id], main > section { scroll-margin-top: calc(75px + env(safe-area-inset-top)); }
 #main-content { overflow-wrap: anywhere; }
+@media (min-width: 960px) {
+  main#main-content > section:not(.capability-strip, .access-benefits, .cloud-benefits, .infra-benefits, .services-section, .access-hero, .cloud-hero, .infra-hero) {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: var(--section-viewport);
+  }
+
+  main#main-content > section.services-section {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: calc(var(--section-viewport) - var(--capability-dock-height));
+  }
+
+  main#main-content > section.capability-strip {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: var(--capability-dock-height);
+  }
+
+  main#main-content > section.access-hero,
+  main#main-content > section.cloud-hero,
+  main#main-content > section.infra-hero {
+    display: flex;
+    flex-direction: column;
+    min-height: calc(var(--section-viewport) - var(--benefits-dock-height));
+  }
+
+  main#main-content > section.access-benefits,
+  main#main-content > section.cloud-benefits,
+  main#main-content > section.infra-benefits {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: var(--benefits-dock-height);
+  }
+}
 :focus-visible { outline: 3px solid var(--color-blue); outline-offset: 3px; }
 
 .container { width: min(100% - (var(--mobile-gutter) * 2), var(--content-width)); margin-inline: auto; }

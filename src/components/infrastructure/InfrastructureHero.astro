@@ -106,7 +106,7 @@ const highlights = [
         />
 
         {!content.image && (
-          <div class="infra-annotations" role="group" aria-label="Explore infrastructure elements" data-infra-annotations hidden>
+            <div class="infra-annotations" role="group" aria-label="Explore infrastructure elements" data-infra-annotations hidden>
             <svg viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
               {highlights.map(({ path, x, y }) => (
                 <g>
@@ -128,9 +128,9 @@ const highlights = [
                 <span aria-hidden="true">+</span>{name}
               </button>
             ))}
-            <div id="infra-hero-hotspot-readout" aria-live="polite" aria-atomic="true"></div>
           </div>
         )}
+        <div id="infra-hero-hotspot-readout" aria-live="polite" aria-atomic="true"></div>
       </div>
     </div>
   </div>
@@ -166,6 +166,11 @@ const highlights = [
       annotations.addEventListener('focusout', (event) => {
         if (!annotations.contains(event.relatedTarget as Node | null)) select(null);
       });
+      document.addEventListener('click', (event) => {
+        if (current && !annotations.contains(event.target as Node) && !readout.contains(event.target as Node)) {
+          select(null);
+        }
+      });
       annotations.hidden = false;
     }
   };
@@ -187,7 +192,7 @@ const highlights = [
     display: flex;
     font-size: 0.8rem;
     gap: 0.75rem;
-    padding-top: 1.3rem;
+    padding-top: 1.1rem;
     position: relative;
     z-index: 1;
   }
@@ -207,17 +212,19 @@ const highlights = [
   }
 
   .infra-hero__grid {
+    align-content: center;
     align-items: center;
     display: grid;
+    flex: 1 0 auto;
     gap: clamp(1.4rem, 2.8vw, 2.5rem);
     grid-template-columns: minmax(0, 0.44fr) minmax(0, 0.56fr);
-    padding-bottom: clamp(1.35rem, 2.4vw, 2.35rem);
+    padding-bottom: clamp(1rem, 2svh, 1.85rem);
   }
 
   .infra-hero__copy {
     min-width: 0;
     overflow-wrap: anywhere;
-    padding-block: clamp(1.4rem, 2.8vw, 2.75rem);
+    padding-block: clamp(1.25rem, 2.4svh, 2.25rem);
     position: relative;
     z-index: 1;
   }
@@ -241,11 +248,11 @@ const highlights = [
   }
 
   h1 {
-    font-size: clamp(2.05rem, 3.65vw, 3.35rem);
+    font-size: clamp(2rem, 3.5vw, 3.3rem);
     font-weight: 800;
     letter-spacing: -0.042em;
-    line-height: 1.07;
-    margin: 0.95rem 0 1rem;
+    line-height: 1.06;
+    margin: 0.75rem 0 0.8rem;
   }
 
   .headline-line,
@@ -270,7 +277,7 @@ const highlights = [
     display: flex;
     flex-wrap: wrap;
     gap: 0.85rem;
-    margin-top: 1.6rem;
+    margin-top: 1.25rem;
   }
 
   .infra-hero__actions :global(.button) {
@@ -281,7 +288,7 @@ const highlights = [
     aspect-ratio: 5 / 4;
     container-type: inline-size;
     justify-self: center;
-    max-height: min(55svh, 27.5rem);
+    max-height: min(41svh, 23.5rem);
     max-width: 100%;
     position: relative;
     width: min(100%, 39rem);
@@ -393,17 +400,14 @@ const highlights = [
     background: #142630;
     border: 1px solid rgb(128 196 236 / 35%);
     border-radius: 10px;
-    bottom: 0.25rem;
-    box-shadow: 0 12px 24px rgb(20 38 48 / 22%);
+    box-shadow: 0 12px 24px rgb(20 38 48 / 18%);
     color: var(--color-white);
     font-size: 0.85rem;
-    left: 50%;
     line-height: 1.48;
+    margin-top: 0.75rem;
     padding: 0.72rem 0.95rem;
-    pointer-events: auto;
-    position: absolute;
-    transform: translateX(-50%);
-    width: min(96%, 26rem);
+    position: relative;
+    width: 100%;
     z-index: 2;
   }
 

@@ -1,14 +1,6 @@
 ---
 import { env } from 'cloudflare:workers';
-import CapabilityStrip from '../components/shared/CapabilityStrip.astro';
-import Commitments from '../components/shared/Commitments.astro';
-import EditorialCta from '../components/shared/EditorialCta.astro';
-import EditorialSplit from '../components/shared/EditorialSplit.astro';
-import OfferGrid from '../components/shared/OfferGrid.astro';
-import OptionalGallery from '../components/shared/OptionalGallery.astro';
-import ServiceCards from '../components/shared/ServiceCards.astro';
-import Timeline from '../components/shared/Timeline.astro';
-import HomeHero from '../components/website/HomeHero.astro';
+import HomePage from '../components/website/HomePage.astro';
 import PublicLayout from '../layouts/PublicLayout.astro';
 import { ContentError, getPublishedHome } from '../server/content/repository';
 import { buildStructuredData } from '../server/seo';
@@ -26,16 +18,6 @@ try {
   Astro.response.status = 503;
   Astro.response.headers.set('Cache-Control', 'no-store');
 }
-const homeCapabilityLinks: Record<string, string> = {
-  'access-control': '/access-control',
-  'cloud-solutions': '/cloud-solutions',
-  'microsoft-365': '/cloud-solutions#capabilities',
-  networking: '/it-infrastructure#networking',
-  'structured-cabling': '/it-infrastructure#structured-cabling',
-  'business-wifi': '/it-infrastructure#wifi',
-  cctv: '/it-infrastructure#cctv',
-  'identity-management': '/cloud-solutions#capabilities',
-};
 ---
 
 {unavailable ? (
@@ -44,15 +26,7 @@ const homeCapabilityLinks: Record<string, string> = {
   </PublicLayout>
 ) : home ? (
   <PublicLayout seo={home.page.publishedSeo} title={home.page.publishedSeo.title} description={home.page.publishedSeo.description} currentPath="/" structuredData={buildStructuredData({ env: appEnv, slug: 'home', seo: home.page.publishedSeo, heroDescription: home.content.hero.description })}>
-    <HomeHero content={home.content.hero} />
-    <CapabilityStrip content={home.content.capabilities} links={homeCapabilityLinks} />
-    <EditorialSplit id="about" eyebrow={home.content.about.eyebrow} heading={home.content.about.heading} paragraphs={home.content.about.paragraphs} attributes={home.content.about.attributes} image={home.content.about.image} imageAlt="Contemporary commercial workplace interior" imageFallback="Contemporary commercial workplace interior" fallbackSrc="/images/home/photo-about-workplace.webp" ctaLabel={home.content.about.ctaLabel} ctaHref="/#approach" variant="editorial" />
-    <ServiceCards content={home.content.services} />
-    <OfferGrid content={home.content.offers} offers={home.offers} id="solutions" />
-    <Commitments content={home.content.why} />
-    <Timeline content={home.content.process} />
-    {home.content.industries.enabled && <OptionalGallery content={home.content.industries} />}
-    <EditorialCta content={home.content.cta} primaryHref="/contact" secondaryHref="/#services" />
+    <HomePage content={home.content} offers={home.offers} />
   </PublicLayout>
 ) : null}
 

@@ -9,9 +9,10 @@ interface Props {
   compact?: boolean | undefined;
   contactHref?: string;
   id?: string | undefined;
+  connectorStyle?: 'neutral' | 'cable' | undefined;
 }
 
-const { content, dark = false, compact = false, id = 'approach', contactHref = '/contact' } = Astro.props;
+const { content, dark = false, compact = false, id = 'approach', contactHref = '/contact', connectorStyle = 'neutral' } = Astro.props;
 const stages = content.stages;
 
 const getMobileEntrySide = (index: number): 'left' | 'right' => (index === 2 ? 'left' : 'right');
@@ -39,6 +40,7 @@ const goldPins = [14.3, 16.9, 19.5, 22.1, 24.7];
     'timeline-section',
     dark && 'approach-section--dark',
     compact && 'approach-section--compact',
+    connectorStyle === 'neutral' && 'approach-section--neutral',
   ]}
   data-approach-section
 >
@@ -1089,5 +1091,17 @@ const goldPins = [14.3, 16.9, 19.5, 22.1, 24.7];
     50% {
       border-color: #3f88c5;
     }
+  }
+
+  .approach-section--neutral .track-lead,
+  .approach-section--neutral .track-tail,
+  .approach-section--neutral .rj45-anchor,
+  .approach-section--neutral .cable-desk,
+  .approach-section--neutral .cable-mob {
+    display: none;
+  }
+
+  .approach-section--neutral .approach-track {
+    gap: 1.1rem;
   }
 </style>

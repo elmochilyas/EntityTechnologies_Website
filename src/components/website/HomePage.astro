@@ -1,0 +1,54 @@
+---
+import CapabilityStrip from '../shared/CapabilityStrip.astro';
+import Commitments from '../shared/Commitments.astro';
+import EditorialCta from '../shared/EditorialCta.astro';
+import EditorialSplit from '../shared/EditorialSplit.astro';
+import OfferGrid from '../shared/OfferGrid.astro';
+import OptionalGallery from '../shared/OptionalGallery.astro';
+import ServiceCards from '../shared/ServiceCards.astro';
+import Timeline from '../shared/Timeline.astro';
+import HomeHero from './HomeHero.astro';
+import type { HomePageContent } from '../../content/schemas/contracts';
+import type { PublishedOffer } from '../../server/db/types';
+
+interface Props {
+  content: HomePageContent;
+  offers: PublishedOffer[];
+}
+
+const { content, offers } = Astro.props;
+
+const homeCapabilityLinks: Record<string, string> = {
+  'access-control': '/access-control',
+  'cloud-solutions': '/cloud-solutions',
+  'microsoft-365': '/cloud-solutions#capabilities',
+  networking: '/it-infrastructure#networking',
+  'structured-cabling': '/it-infrastructure#structured-cabling',
+  'business-wifi': '/it-infrastructure#wifi',
+  cctv: '/it-infrastructure#cctv',
+  'identity-management': '/cloud-solutions#capabilities',
+};
+---
+
+<HomeHero content={content.hero} />
+<ServiceCards content={content.services} />
+<CapabilityStrip content={content.capabilities} links={homeCapabilityLinks} />
+<OfferGrid content={content.offers} offers={offers} id="solutions" />
+<EditorialSplit
+  id="about"
+  eyebrow={content.about.eyebrow}
+  heading={content.about.heading}
+  paragraphs={content.about.paragraphs}
+  attributes={content.about.attributes}
+  image={content.about.image}
+  imageAlt="Contemporary commercial workplace interior"
+  imageFallback="Contemporary commercial workplace interior"
+  fallbackSrc="/images/home/photo-about-workplace.webp"
+  ctaLabel={content.about.ctaLabel}
+  ctaHref="/#approach"
+  variant="editorial"
+/>
+<Commitments content={content.why} />
+<Timeline content={content.process} connectorStyle="neutral" />
+{content.industries.enabled === true && <OptionalGallery content={content.industries} />}
+<EditorialCta content={content.cta} primaryHref="/contact" secondaryHref="/#services" />

@@ -103,6 +103,8 @@ const contactHref = (type: string) => `/contact?service=cloud-solutions&type=${t
           <img
             class="selector-image"
             src="/images/cloud-solutions/cloud-project-planning.webp"
+            srcset="/images/cloud-solutions/cloud-project-planning-480w.webp 480w, /images/cloud-solutions/cloud-project-planning-640w.webp 640w, /images/cloud-solutions/cloud-project-planning-800w.webp 800w, /images/cloud-solutions/cloud-project-planning.webp 1200w"
+            sizes="(max-width: 900px) min(92vw, 448px), min(44vw, 500px)"
             alt="A technical consultant and business representative reviewing cloud service architecture plans together at a desk."
             width="1200"
             height="900"
@@ -151,7 +153,7 @@ const contactHref = (type: string) => `/contact?service=cloud-solutions&type=${t
     border-top: 1px solid var(--color-border);
     color: var(--color-graphite);
     overflow-wrap: anywhere;
-    padding-block: clamp(2.25rem, min(4vw, 5svh), 3.75rem);
+    padding-block: var(--section-space-compact);
   }
 
   .cloud-selector-panel {
@@ -163,23 +165,21 @@ const contactHref = (type: string) => `/contact?service=cloud-solutions&type=${t
 
   .cloud-selector-media {
     aspect-ratio: 4 / 3;
-    max-height: min(46svh, 24rem);
+    max-height: min(42svh, 22.5rem);
     overflow: hidden;
     width: 100%;
   }
 
   .selector-image {
-    border-radius: 16px;
     display: block;
     height: 100%;
-    mix-blend-mode: multiply;
     object-fit: contain;
     width: 100%;
   }
 
   .selector-controls,
   .selector-nojs-links {
-    margin-top: 1rem;
+    margin-top: 0.75rem;
   }
 
   fieldset {
@@ -202,7 +202,7 @@ const contactHref = (type: string) => `/contact?service=cloud-solutions&type=${t
     border-top: 1px solid #c5dbe9;
     cursor: pointer;
     display: block;
-    padding: 0.6rem 0.85rem;
+    padding: 0.5rem 0.8rem;
     text-decoration: none;
   }
 
@@ -254,14 +254,14 @@ const contactHref = (type: string) => `/contact?service=cloud-solutions&type=${t
   }
 
   .selector-action-row {
-    margin-top: 1.1rem;
+    margin-top: 0.85rem;
   }
 
   .selector-note {
     color: var(--color-supporting);
     font-size: 0.84rem;
     line-height: 1.5;
-    margin: 0.85rem 0 0;
+    margin: 0.6rem 0 0;
     max-width: 50ch;
   }
 

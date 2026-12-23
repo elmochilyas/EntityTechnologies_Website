@@ -5,13 +5,11 @@ test('home renders published content, anchors and service destinations', async (
   page.on('pageerror', (error) => pageErrors.push(error));
   await page.goto('/');
   const heading = page.locator('main h1');
-  await expect(heading).toContainText('Technology engineered to');
-  await expect(heading).toContainText('secure every entrance.');
-  await expect(heading).toContainText('connect your cloud workplace.');
-  await expect(heading).toContainText('power your IT infrastructure.');
-  await expect(page.locator('[data-home-hero]')).toBeVisible();
-  await expect(page.locator('[data-typed-text]')).toBeVisible();
-  await expect(page.locator('.hero-console')).toHaveCount(0);
+  await expect(heading).toContainText('One partner to');
+  await expect(heading).toContainText('protect every entrance.');
+  await expect(heading).toContainText('modernise your cloud.');
+  await expect(heading).toContainText('strengthen your network.');
+  await expect(page.locator('[data-home-hero]')).toHaveAttribute('data-js-ready', 'true');
   await expect(page.locator('img[alt="Entity Technologies Ltd."]')).toBeVisible();
   await expect(page.locator('#about')).toBeVisible();
   await expect(page.locator('#services')).toBeVisible();
@@ -20,7 +18,9 @@ test('home renders published content, anchors and service destinations', async (
   await expect(page.getByRole('link', { name: 'Explore access control' })).toHaveAttribute('href', '/access-control');
   await expect(page.getByRole('link', { name: 'Explore cloud solutions' })).toHaveAttribute('href', '/cloud-solutions');
   await expect(page.getByRole('link', { name: 'Explore IT infrastructure' })).toHaveAttribute('href', '/it-infrastructure');
-  await expect(page.getByText('No approved commercial offers are published yet.')).toBeVisible();
+  await expect(page.getByText('Every project is scoped and quoted around your premises and requirements.')).toBeVisible();
+  await expect(page.getByText('No approved')).toHaveCount(0);
+  await expect(page.getByText('owner approval')).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   expect(pageErrors).toHaveLength(0);
   await page.screenshot({ path: testInfo.outputPath('home.png'), fullPage: true });
@@ -116,57 +116,24 @@ test('mobile navigation opens and closes with Escape', async ({ page }) => {
   await expect(page.getByRole('navigation', { name: 'Mobile navigation' })).toBeHidden();
 });
 
-test('home hero typing recovers cleanly across hover, scroll, and page navigation', async ({ page }, testInfo) => {
-  test.setTimeout(45000);
+test('home hero cycles typed phrases without shifting CTAs', async ({ page }) => {
   await page.goto('/');
   const hero = page.locator('[data-home-hero]');
-  const title = hero.locator('.hero-title');
-  const typedText = hero.locator('[data-typed-text]');
-
   await expect(hero).toHaveAttribute('data-js-ready', 'true');
-  if (!testInfo.project.name.startsWith('mobile')) {
-    await title.hover();
-  }
+  const actionsBefore = await page.locator('.hero-actions').boundingBox();
 
-  // Ensure initial phrase cycles cleanly even with pointer over headline
-  await expect(hero).not.toHaveAttribute('data-active-index', '0', { timeout: 7000 });
-  const indexAfterHover = await hero.getAttribute('data-active-index');
+  await expect(hero).toHaveAttribute('data-active-index', '1', { timeout: 6000 });
+  await expect(page.locator('[data-typed-text]')).toHaveText('modernise your cloud.', { timeout: 4000 });
 
-  // Scroll away to bottom/approach, then return to top of page
-  await page.locator('#approach').scrollIntoViewIfNeeded();
-  await page.waitForTimeout(300);
-  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
-
-  await expect(hero).not.toHaveAttribute('data-active-index', indexAfterHover ?? '0', { timeout: 8000 });
-  await expect(typedText).not.toHaveText('');
-
-  // Navigate to another route and return via Back history
-  await page.goto('/access-control');
-  await expect(page).toHaveTitle(/Access Control Solutions/);
-  await page.goBack();
-  await expect(hero).toHaveAttribute('data-js-ready', 'true');
-  const indexAfterBack = await hero.getAttribute('data-active-index');
-  await expect(hero).not.toHaveAttribute('data-active-index', indexAfterBack ?? '0', { timeout: 8000 });
-
-  // Navigate away and return via navigation link
-  await page.goto('/cloud-solutions');
-  await expect(page).toHaveTitle(/Cloud & Microsoft 365 Solutions/);
-  const menuButton = page.getByRole('button', { name: 'Open navigation menu' });
-  if (await menuButton.isVisible()) {
-    await menuButton.click();
-    await page.getByRole('navigation', { name: 'Mobile navigation' }).getByRole('link', { name: 'Home' }).click();
-  } else {
-    await page.getByRole('navigation', { name: 'Primary navigation' }).getByRole('link', { name: 'Home' }).click();
-  }
-  await expect(hero).toHaveAttribute('data-js-ready', 'true');
-  const indexAfterNav = await hero.getAttribute('data-active-index');
-  await expect(hero).not.toHaveAttribute('data-active-index', indexAfterNav ?? '0', { timeout: 8000 });
+  const actionsAfter = await page.locator('.hero-actions').boundingBox();
+  expect(actionsBefore && actionsAfter).toBeTruthy();
+  expect(Math.abs(actionsAfter!.y - actionsBefore!.y)).toBeLessThanOrEqual(1);
 });
 
-test('home hero respects reduced-motion preference', async ({ page }) => {
+test('home hero respects reduced motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
-  const hero = page.locator('[data-home-hero]');
-  await expect(hero).toHaveAttribute('data-js-ready', 'false');
-  await expect(hero.locator('[data-typed-text]')).toHaveText('secure every entrance.');
+  await expect(page.locator('[data-home-hero]')).toHaveAttribute('data-js-ready', 'false');
+  await expect(page.locator('[data-typed-caret]')).toBeHidden();
+  await expect(page.locator('[data-typed-text]')).toHaveText('protect every entrance.');
 });

@@ -4,6 +4,12 @@ import { heroSchema, homeHeroDefaults, validateSectionData } from '../src/conten
 describe('homepage hero contract', () => {
   it('accepts the approved initial content', () => {
     expect(heroSchema.safeParse(homeHeroDefaults).success).toBe(true);
+    expect(homeHeroDefaults.headingPrefix).toBe('One partner to');
+    expect(homeHeroDefaults.lines).toEqual([
+      'protect every entrance.',
+      'modernise your cloud.',
+      'strengthen your network.',
+    ]);
   });
 
   it('remains backwards compatible when optional headingPrefix is omitted and rejects unsafe prefixes', () => {

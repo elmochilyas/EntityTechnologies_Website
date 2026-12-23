@@ -16,6 +16,7 @@ const metaById: Record<
     icon: IconName;
     sublabel: string;
     imageSrc: string;
+    imageSrcset: string;
     imageAlt: string;
   }
 > = {
@@ -23,33 +24,40 @@ const metaById: Record<
     icon: 'layers',
     sublabel: 'Productivity & teamwork',
     imageSrc: '/images/cloud-solutions/microsoft-365.webp',
+    imageSrcset: '/images/cloud-solutions/microsoft-365-480w.webp 480w, /images/cloud-solutions/microsoft-365-640w.webp 640w, /images/cloud-solutions/microsoft-365-800w.webp 800w, /images/cloud-solutions/microsoft-365.webp 1200w',
     imageAlt: 'Flat-vector illustration of a connected Microsoft 365 productivity workspace showing abstract documents, spreadsheets, and collaborative meetings.',
   },
   'cloud-migrations': {
     icon: 'cloud',
     sublabel: 'Planned environment move',
     imageSrc: '/images/cloud-solutions/cloud-migration.webp',
+    imageSrcset: '/images/cloud-solutions/cloud-migration-480w.webp 480w, /images/cloud-solutions/cloud-migration-640w.webp 640w, /images/cloud-solutions/cloud-migration-800w.webp 800w, /images/cloud-solutions/cloud-migration.webp 1200w',
     imageAlt: 'Flat-vector illustration showing a staged, considered migration path from an existing server rack into a cloud workspace.',
   },
   'business-email': {
     icon: 'mail',
     sublabel: 'Dependable communication',
     imageSrc: '/images/cloud-solutions/business-email.webp',
+    imageSrcset: '/images/cloud-solutions/business-email-480w.webp 480w, /images/cloud-solutions/business-email-640w.webp 640w, /images/cloud-solutions/business-email-800w.webp 800w, /images/cloud-solutions/business-email.webp 1200w',
     imageAlt: 'Flat-vector illustration of business email synchronised cleanly across a laptop inbox and mobile device.',
   },
   sharepoint: {
     icon: 'file-text',
     sublabel: 'Structured shared files',
     imageSrc: '/images/cloud-solutions/sharepoint.webp',
+    imageSrcset: '/images/cloud-solutions/sharepoint-480w.webp 480w, /images/cloud-solutions/sharepoint-640w.webp 640w, /images/cloud-solutions/sharepoint-800w.webp 800w, /images/cloud-solutions/sharepoint.webp 1200w',
     imageAlt: 'Flat-vector illustration of a central SharePoint document library connected to surrounding team workstations.',
   },
   'identity-management': {
     icon: 'key-round',
     sublabel: 'Accounts & permissions',
     imageSrc: '/images/cloud-solutions/identity-management.webp',
+    imageSrcset: '/images/cloud-solutions/identity-management-480w.webp 480w, /images/cloud-solutions/identity-management-640w.webp 640w, /images/cloud-solutions/identity-management-800w.webp 800w, /images/cloud-solutions/identity-management.webp 1200w',
     imageAlt: 'Flat-vector illustration showing an employee identity credential passing through a central key-governance hub to connected applications.',
   },
 };
+
+const capabilitySizes = '(max-width: 680px) min(84vw, 360px), (max-width: 1023px) min(46vw, 420px), min(32vw, 440px)';
 ---
 
 <section class="cloud-capabilities" id="capabilities" aria-labelledby="cloud-capabilities-heading" data-cloud-capabilities>
@@ -104,14 +112,43 @@ const metaById: Record<
               data-capability-panel={item.id}
             >
               <div class="capability-panel__media">
-                <img
-                  src={meta.imageSrc}
-                  alt={meta.imageAlt}
-                  width="1200"
-                  height="900"
-                  loading={index === 0 ? 'eager' : 'lazy'}
-                  decoding="async"
-                />
+                {index === 0 ? (
+                  <img
+                    src={meta.imageSrc}
+                    srcset={meta.imageSrcset}
+                    sizes={capabilitySizes}
+                    alt={meta.imageAlt}
+                    width="1200"
+                    height="900"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                ) : (
+                  <>
+                    <img
+                      class="is-deferred"
+                      data-deferred-src={meta.imageSrc}
+                      data-deferred-srcset={meta.imageSrcset}
+                      sizes={capabilitySizes}
+                      alt={meta.imageAlt}
+                      width="1200"
+                      height="900"
+                      decoding="async"
+                    />
+                    <noscript>
+                      <img
+                        src={meta.imageSrc}
+                        srcset={meta.imageSrcset}
+                        sizes={capabilitySizes}
+                        alt={meta.imageAlt}
+                        width="1200"
+                        height="900"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </noscript>
+                  </>
+                )}
               </div>
 
               <div class="capability-panel__copy">
@@ -150,7 +187,21 @@ const metaById: Record<
       syncOrientation();
       window.matchMedia('(max-width: 1023px)').addEventListener('change', syncOrientation);
 
+      const hydratePanelImage = (id: string) => {
+        const panel = panels.find((p) => p.dataset.capabilityPanel === id);
+        if (!panel) return;
+        const img = panel.querySelector<HTMLImageElement>('img[data-deferred-src]');
+        if (!img || img.dataset.loaded === 'true') return;
+        img.dataset.loaded = 'true';
+        const markReady = () => img.classList.add('is-loaded');
+        img.addEventListener('load', markReady, { once: true });
+        if (img.dataset.deferredSrcset) img.srcset = img.dataset.deferredSrcset;
+        if (img.dataset.deferredSrc) img.src = img.dataset.deferredSrc;
+        if (img.complete && img.naturalWidth > 0) markReady();
+      };
+
       const activate = (id: string, moveFocus = false) => {
+        hydratePanelImage(id);
         tabs.forEach((tab) => {
           const active = tab.dataset.capabilityTab === id;
           tab.classList.toggle('is-active', active);
@@ -166,7 +217,10 @@ const metaById: Record<
       };
 
       tabs.forEach((tab, index) => {
-        tab.addEventListener('click', () => activate(tab.dataset.capabilityTab ?? ''));
+        const id = tab.dataset.capabilityTab ?? '';
+        tab.addEventListener('pointerenter', () => hydratePanelImage(id), { once: true });
+        tab.addEventListener('focus', () => hydratePanelImage(id), { once: true });
+        tab.addEventListener('click', () => activate(id));
         tab.addEventListener('keydown', (event) => {
           if (!['ArrowDown', 'ArrowRight', 'ArrowUp', 'ArrowLeft', 'Home', 'End'].includes(event.key)) return;
           event.preventDefault();
@@ -195,7 +249,7 @@ const metaById: Record<
   .cloud-capabilities {
     background: var(--color-white);
     overflow-wrap: anywhere;
-    padding-block: clamp(2.25rem, min(4vw, 5svh), 3.6rem);
+    padding-block: var(--section-space-compact);
   }
 
   .capabilities-explorer {
@@ -272,6 +326,7 @@ const metaById: Record<
   .capability-tab.is-active {
     background: #f4f8fb;
     border-left-color: var(--color-blue);
+    box-shadow: inset 0 1px 0 #d5e4ef, inset 0 -1px 0 #d5e4ef;
   }
 
   .capability-tab.is-active .capability-tab__icon {
@@ -295,14 +350,15 @@ const metaById: Record<
 
   .capability-panel {
     align-items: center;
-    background: #f7fafd;
-    border: 1px solid #d9e6f0;
+    background: linear-gradient(180deg, #f9fcff 0%, #f3f8fd 100%);
+    border: 1px solid #d5e4ef;
     border-radius: var(--radius-card);
+    box-shadow: 0 12px 28px -18px rgb(15 40 66 / 16%);
     display: grid;
-    gap: clamp(1.25rem, 2.5vw, 2.2rem);
-    grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+    gap: clamp(1.25rem, 2.5vw, 2.25rem);
+    grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
     min-width: 0;
-    padding: clamp(1.15rem, 2.4vw, 1.85rem);
+    padding: clamp(1.2rem, 2.5vw, 2rem);
   }
 
   [data-cloud-capabilities]:not([data-enhanced="true"]) .capability-panel + .capability-panel {
@@ -315,9 +371,8 @@ const metaById: Record<
 
   .capability-panel__media {
     aspect-ratio: 4 / 3;
-    background: #f4f8fb;
-    border-radius: 12px;
-    max-height: min(39svh, 20rem);
+    background: transparent;
+    max-height: min(41svh, 21.5rem);
     overflow: hidden;
     width: 100%;
   }
@@ -327,6 +382,15 @@ const metaById: Record<
     height: 100%;
     object-fit: contain;
     width: 100%;
+  }
+
+  .capability-panel__media img.is-deferred {
+    opacity: 0;
+    transition: opacity 180ms ease;
+  }
+
+  .capability-panel__media img.is-deferred.is-loaded {
+    opacity: 1;
   }
 
   .capability-panel__copy {
@@ -443,7 +507,8 @@ const metaById: Record<
 
   @media (prefers-reduced-motion: reduce) {
     .capability-tab,
-    .capability-tab__arrow {
+    .capability-tab__arrow,
+    .capability-panel__media img.is-deferred {
       transition: none;
     }
   }

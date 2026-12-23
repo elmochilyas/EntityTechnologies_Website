@@ -5,7 +5,7 @@ import type { HeroContent } from '../../content/schemas/contracts';
 interface Props { content: HeroContent; }
 
 const { content } = Astro.props;
-const prefix = content.headingPrefix ?? 'Technology engineered to';
+const prefix = content.headingPrefix ?? 'One partner to';
 const phrases = content.lines;
 const accessibleHeadline = `${prefix} ${phrases.join(' ')}`;
 ---
@@ -262,9 +262,9 @@ const accessibleHeadline = `${prefix} ${phrases.join(' ')}`;
     background:
       radial-gradient(820px 420px at 50% 36%, rgb(0 109 184 / 6.2%), transparent 72%),
       linear-gradient(180deg, #ffffff 0%, #f9fbfd 100%);
-    border-bottom: 0;
+    border-bottom: 1px solid #eef3f7;
     overflow: hidden;
-    padding: clamp(3rem, 5vw, 4.5rem) 0 clamp(2.4rem, 4vw, 3.5rem);
+    padding: clamp(2.5rem, 5svh, 4.5rem) 0;
     position: relative;
   }
 

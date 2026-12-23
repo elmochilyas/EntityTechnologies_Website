@@ -20,78 +20,63 @@ const nodeMeta: Record<
     rx: number;
     ry: number;
     role: string;
-    paths: string[];
   }
 > = {
   users: {
     icon: 'layout-dashboard',
-    cx: 220,
-    cy: 230,
-    rx: 88,
-    ry: 78,
+    cx: 222,
+    cy: 220,
+    rx: 120,
+    ry: 102,
     role: 'People & access',
-    paths: ['M298 230 L420 230 L508 352', 'M298 205 H420 V155 H545'],
   },
   devices: {
     icon: 'settings-2',
-    cx: 220,
-    cy: 580,
-    rx: 88,
-    ry: 78,
+    cx: 262,
+    cy: 615,
+    rx: 148,
+    ry: 122,
     role: 'Workplace endpoints',
-    paths: ['M298 580 L420 580 L508 475', 'M220 502 V320 L548 184'],
   },
   'identity-management': {
     icon: 'key-round',
-    cx: 640,
-    cy: 155,
-    rx: 102,
-    ry: 68,
+    cx: 622,
+    cy: 148,
+    rx: 122,
+    ry: 105,
     role: 'Permissions hub',
-    paths: ['M640 223 V320', 'M298 205 H420 V155 H545', 'M220 502 V320 L548 184'],
   },
   'cloud-environment': {
     icon: 'cloud',
-    cx: 640,
-    cy: 415,
-    rx: 146,
-    ry: 106,
+    cx: 622,
+    cy: 465,
+    rx: 185,
+    ry: 122,
     role: 'Connected core',
-    paths: [
-      'M298 230 L420 230 L508 352',
-      'M298 580 L420 580 L508 475',
-      'M640 223 V320',
-      'M775 365 L895 210 H962',
-      'M775 420 H980',
-      'M775 465 L895 625 H952',
-    ],
   },
   'microsoft-365': {
     icon: 'layers',
-    cx: 1050,
-    cy: 210,
-    rx: 98,
-    ry: 78,
+    cx: 976,
+    cy: 212,
+    rx: 126,
+    ry: 112,
     role: 'Productivity suite',
-    paths: ['M775 365 L895 210 H962'],
   },
   'business-email': {
     icon: 'mail',
-    cx: 1070,
-    cy: 420,
-    rx: 98,
-    ry: 74,
+    cx: 1074,
+    cy: 458,
+    rx: 122,
+    ry: 96,
     role: 'Messaging',
-    paths: ['M775 420 H980'],
   },
   sharepoint: {
     icon: 'file-text',
-    cx: 1040,
-    cy: 625,
-    rx: 98,
-    ry: 74,
+    cx: 932,
+    cy: 655,
+    rx: 120,
+    ry: 100,
     role: 'Shared information',
-    paths: ['M775 465 L895 625 H952'],
   },
 };
 
@@ -121,6 +106,8 @@ const defaultItem = content.items[0]!;
         <div class="ecosystem-canvas">
           <img
             src="/images/cloud-solutions/cloud-ecosystem.webp"
+            srcset="/images/cloud-solutions/cloud-ecosystem-480w.webp 480w, /images/cloud-solutions/cloud-ecosystem-640w.webp 640w, /images/cloud-solutions/cloud-ecosystem-800w.webp 800w, /images/cloud-solutions/cloud-ecosystem-960w.webp 960w, /images/cloud-solutions/cloud-ecosystem.webp 1280w"
+            sizes="(max-width: 960px) min(92vw, 544px), min(56vw, 720px)"
             alt="Conceptual flat-vector cloud workplace architecture showing users and devices connected through identity management to a central cloud environment, Microsoft 365, business email, and SharePoint."
             width="1280"
             height="800"
@@ -133,18 +120,11 @@ const defaultItem = content.items[0]!;
               const meta = nodeMeta[item.id];
               return (
                 <g class:list={['eco-layer', { 'is-active': index === 0 }]} data-eco-layer={item.id}>
-                  {meta.paths.map((d) => (
-                    <>
-                      <path d={d} class="eco-beam" />
-                      <path d={d} class="eco-pulse" pathLength="100" />
-                    </>
-                  ))}
-                  <rect
-                    x={meta.cx - meta.rx}
-                    y={meta.cy - meta.ry}
-                    width={meta.rx * 2}
-                    height={meta.ry * 2}
-                    rx="20"
+                  <ellipse
+                    cx={meta.cx}
+                    cy={meta.cy}
+                    rx={meta.rx}
+                    ry={meta.ry}
                     class="eco-ring"
                   />
                   <circle cx={meta.cx} cy={meta.cy - meta.ry} r="5.5" class="eco-pin" />
@@ -217,7 +197,7 @@ const defaultItem = content.items[0]!;
         </ol>
 
         <p class="eco-note">
-          Conceptual service overview — every organisation’s cloud setup is tailored around its people, systems and security requirements.
+          Example layout — every organisation’s cloud setup is tailored around its people, systems and security requirements.
         </p>
       </div>
     </div>
@@ -304,7 +284,7 @@ const defaultItem = content.items[0]!;
     background: #142630;
     color: var(--color-white);
     overflow-wrap: anywhere;
-    padding-block: clamp(2.25rem, min(4vw, 5svh), 3.6rem);
+    padding-block: var(--section-space-compact);
   }
 
   @media (min-width: 56rem) {
@@ -343,10 +323,9 @@ const defaultItem = content.items[0]!;
   .ecosystem-canvas {
     aspect-ratio: 16 / 10;
     background: #142630;
-    border: 1px solid rgb(128 196 236 / 18%);
     border-radius: 14px;
     margin-inline: auto;
-    max-height: min(44svh, 22.5rem);
+    max-height: min(50svh, 27rem);
     overflow: hidden;
     position: relative;
     width: 100%;
@@ -376,38 +355,18 @@ const defaultItem = content.items[0]!;
     opacity: 1;
   }
 
-  .eco-beam {
-    fill: none;
-    stroke: #80c4ec;
-    stroke-opacity: 0.45;
-    stroke-width: 4.5;
-  }
-
-  .eco-pulse {
-    animation: ecoSignal 1.4s ease-out infinite;
-    fill: none;
-    stroke: #ffffff;
-    stroke-dasharray: 24 76;
-    stroke-linecap: round;
-    stroke-opacity: 0.9;
-    stroke-width: 3.5;
-  }
-
   .eco-ring {
-    fill: rgb(0 108 181 / 12%);
+    fill: rgb(128 196 236 / 7%);
     stroke: #80c4ec;
-    stroke-width: 3.5;
+    stroke-dasharray: 6 6;
+    stroke-opacity: 0.78;
+    stroke-width: 2.5;
   }
 
   .eco-pin {
     fill: #1f9d6b;
     stroke: #142630;
     stroke-width: 2;
-  }
-
-  @keyframes ecoSignal {
-    from { stroke-dashoffset: 100; }
-    to { stroke-dashoffset: -100; }
   }
 
   .ecosystem-hotspots {
@@ -525,9 +484,9 @@ const defaultItem = content.items[0]!;
   }
 
   .eco-readout__desc {
-    color: #d6e3ee;
-    font-size: 0.9rem;
-    line-height: 1.55;
+    color: #e2ecf4;
+    font-size: 0.92rem;
+    line-height: 1.58;
     margin: 0;
   }
 
@@ -590,11 +549,6 @@ const defaultItem = content.items[0]!;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .eco-pulse {
-      animation: none;
-      display: none;
-    }
-
     .eco-layer,
     .eco-pill {
       transition: none;

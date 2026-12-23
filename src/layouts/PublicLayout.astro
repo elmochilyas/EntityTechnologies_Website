@@ -44,6 +44,7 @@ Astro.response.headers.set('Cache-Control', draftPreview || staging ? 'private, 
     <meta name="theme-color" content="#ffffff" />
     <link rel="preload" href="/fonts/manrope-700.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin />
+    <slot name="head" />
     <meta name="description" content={pageDescription} />
     <meta name="robots" content={effectiveIndexable ? 'index, follow' : 'noindex, nofollow'} />
     <link rel="canonical" href={canonical} />

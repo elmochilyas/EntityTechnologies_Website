@@ -177,7 +177,7 @@ export const homeWhySchema = z.object({
   eyebrow: plainText('Eyebrow', 60),
   heading: plainText('Heading', 120),
   intro: plainText('Introduction', 600),
-  counters: z.array(counterSchema).length(3),
+  counters: z.array(counterSchema).max(3).default([]),
   commitments: z.array(commitmentSchema).length(5),
 }).strict();
 export type HomeWhyContent = z.infer<typeof homeWhySchema>;
@@ -652,13 +652,13 @@ export function validateSectionData(page: PageSlug, key: string, data: unknown) 
 
 export const homeHeroDefaults: HeroContent = {
   eyebrow: 'ENGINEERED FOR MODERN ORGANISATIONS',
-  headingPrefix: 'Technology engineered to',
+  headingPrefix: 'One partner to',
   lines: [
-    'secure every entrance.',
-    'connect your cloud workplace.',
-    'power your IT infrastructure.',
+    'protect every entrance.',
+    'modernise your cloud.',
+    'strengthen your network.',
   ],
-  description: 'From intelligent access control to cloud solutions and reliable IT infrastructure, we deliver technology designed around your business.',
+  description: 'From intelligent access control to cloud workspaces and core infrastructure, delivered through one considered conversation.',
   primaryCtaLabel: 'Discuss your project',
   secondaryCtaLabel: 'Explore our services',
 };

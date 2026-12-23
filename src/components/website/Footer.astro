@@ -17,9 +17,9 @@ const { company } = Astro.props;
     </div>
     <div><h2>Services</h2><nav aria-label="Footer services">{navigation.slice(1).map((item) => <a href={item.href}>{item.label}</a>)}</nav></div>
     <div><h2>Company</h2><nav aria-label="Footer company"><a href="/#about">About us</a><a href="/#solutions">Solutions</a><a href="/#approach">Our approach</a><a href="/contact">Contact</a></nav></div>
-    <div><h2>Legal</h2><nav aria-label="Footer legal"><a href="/privacy-policy">Privacy policy</a>{company?.publicEmail && <a href={`mailto:${company.publicEmail}`}>{company.publicEmail}</a>}{company?.socialLinks?.map((link) => <a href={link.url} rel="noreferrer">{link.label}</a>)}</nav>{!company && <p class="unconfirmed">Public contact details will be added after owner approval.</p>}</div>
+    <div><h2>Legal</h2><nav aria-label="Footer legal"><a href="/privacy-policy">Privacy policy</a>{company?.publicEmail && <a href={`mailto:${company.publicEmail}`}>{company.publicEmail}</a>}{company?.socialLinks?.map((link) => <a href={link.url} rel="noreferrer">{link.label}</a>)}</nav></div>
   </div>
-  <div class="container footer-meta"><span>© {new Date().getFullYear()} Entity Technologies Ltd.</span><span>Built for clear, dependable technology decisions.</span></div>
+  <div class="container footer-meta"><span>© {new Date().getFullYear()} Entity Technologies Ltd.</span><span>Access Control · Cloud Solutions · IT Infrastructure</span></div>
 </footer>
 <style>
   .site-footer { background: var(--color-graphite); color: var(--color-white); padding: 4.25rem 0 1.75rem; }

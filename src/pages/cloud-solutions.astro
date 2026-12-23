@@ -21,6 +21,17 @@ try {
 ---
 
 {unavailable || !cloud ? <PublicLayout title="Cloud Solutions unavailable" description="Cloud Solutions content is not available." currentPath="/cloud-solutions"><section class="unavailable container"><p class="eyebrow">CLOUD SOLUTIONS</p><h1 class="font-heading">This page is temporarily unavailable.</h1><p>Published page content could not be loaded. Please return to the homepage or try again later.</p></section></PublicLayout> : <PublicLayout seo={cloud.page.publishedSeo} title={cloud.page.publishedSeo.title} description={cloud.page.publishedSeo.description} currentPath="/cloud-solutions" structuredData={buildStructuredData({ env: appEnv, slug: 'cloud-solutions', seo: cloud.page.publishedSeo, heroDescription: cloud.content.hero.description })}>
+  {!cloud.content.hero.image && (
+    <link
+      slot="head"
+      rel="preload"
+      as="image"
+      href="/images/cloud-solutions/cloud-solutions-hero.webp"
+      imagesrcset="/images/cloud-solutions/cloud-solutions-hero-480w.webp 480w, /images/cloud-solutions/cloud-solutions-hero-640w.webp 640w, /images/cloud-solutions/cloud-solutions-hero-800w.webp 800w, /images/cloud-solutions/cloud-solutions-hero.webp 1200w"
+      imagesizes="(max-width: 960px) min(92vw, 480px), min(52vw, 640px)"
+      fetchpriority="high"
+    />
+  )}
   <CloudPage content={cloud.content} offers={cloud.offers} />
 </PublicLayout>}
 

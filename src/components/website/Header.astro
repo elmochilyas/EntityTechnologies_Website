@@ -56,7 +56,7 @@ const { currentPath = '/' } = Astro.props;
   .brand { align-items: center; display: inline-flex; flex: 0 0 auto; padding: .25rem 0; }
   .brand img { display: block; height: 39px; object-fit: contain; width: auto; }
   .desktop-nav { align-items: center; display: flex; flex: 1; gap: clamp(1.25rem, 2.5vw, 2.25rem); justify-content: center; }
-  .desktop-nav a { align-items: center; color: var(--color-supporting); display: inline-flex; font-size: .875rem; font-weight: 500; min-height: 44px; padding: .5rem 0; position: relative; text-decoration: none; transition: color 150ms ease; }
+  .desktop-nav a { align-items: center; color: var(--color-supporting); display: inline-flex; font-size: .875rem; font-weight: 500; min-height: 44px; padding: .5rem 0; position: relative; text-decoration: none; transition: color 150ms ease; white-space: nowrap; }
   .desktop-nav a:hover { color: var(--color-graphite); }
   .desktop-nav a.active { color: var(--color-blue); font-weight: 600; }
   .desktop-nav a.active::after { background: var(--color-blue); bottom: 0; content: ''; height: 2px; left: 0; position: absolute; width: 100%; }
@@ -70,5 +70,5 @@ const { currentPath = '/' } = Astro.props;
   .mobile-nav a:last-child { border-bottom: 0; }
   .mobile-nav a.active { color: var(--color-blue); font-weight: 600; }
   .mobile-nav .mobile-contact { align-items: center; color: var(--color-blue); display: flex; font-weight: 600; gap: .45rem; justify-content: space-between; margin-top: .35rem; }
-  @media (max-width: 860px) { .desktop-nav, :global(.header-actions > .button) { display: none; } .menu-button { display: inline-flex; } .header-inner { justify-content: space-between; } }
+  @media (max-width: 960px) { .desktop-nav, :global(.header-actions > .button) { display: none; } .menu-button { display: inline-flex; } .header-inner { justify-content: space-between; } }
 </style>

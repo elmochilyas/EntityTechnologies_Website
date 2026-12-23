@@ -1,16 +1,8 @@
 ---
-import CapabilityStrip from '../shared/CapabilityStrip.astro';
-import Commitments from '../shared/Commitments.astro';
-import EditorialCta from '../shared/EditorialCta.astro';
-import EditorialSplit from '../shared/EditorialSplit.astro';
-import OfferGrid from '../shared/OfferGrid.astro';
-import OptionalGallery from '../shared/OptionalGallery.astro';
-import ServiceCards from '../shared/ServiceCards.astro';
+import HomePage from '../website/HomePage.astro';
 import AccessPage from '../access/AccessPage.astro';
 import CloudPage from '../cloud/CloudPage.astro';
 import InfrastructurePage from '../infrastructure/InfrastructurePage.astro';
-import Timeline from '../shared/Timeline.astro';
-import HomeHero from '../website/HomeHero.astro';
 import ContactPage from '../contact/ContactPage.astro';
 import PublicLayout from '../../layouts/PublicLayout.astro';
 import type { CompanySettings, ContactPageContent, CloudSolutionsPageContent, HomePageContent, AccessControlPageContent, InfrastructurePageContent } from '../../content/schemas/contracts';
@@ -26,23 +18,12 @@ const sections = Object.fromEntries(page.sections.map((section) => [section.sect
 const path = slug === 'home' ? '/' : `/${slug}`;
 const title = page.page.draftSeo.title;
 const description = page.page.draftSeo.description;
-const homeIndustries = sections.industries as HomePageContent['industries'];
 const contactContext = resolveContactContext(new URLSearchParams(), offers);
 const appEnv = env as unknown as AppEnv;
-const homeCapabilityLinks: Record<string, string> = {
-  'access-control': '/access-control',
-  'cloud-solutions': '/cloud-solutions',
-  'microsoft-365': '/cloud-solutions#capabilities',
-  networking: '/it-infrastructure#networking',
-  'structured-cabling': '/it-infrastructure#structured-cabling',
-  'business-wifi': '/it-infrastructure#wifi',
-  cctv: '/it-infrastructure#cctv',
-  'identity-management': '/cloud-solutions#capabilities',
-};
 ---
 <PublicLayout seo={page.page.draftSeo} title={title} description={description} currentPath={path} draftPreview draftReturnPath={`/admin/pages/${slug}`} indexable={false} company={company} structuredData={buildStructuredData({ env: appEnv, slug: page.page.slug, seo: page.page.draftSeo, heroDescription: description, company })}>
   <div class="preview-note container"><strong>Saved draft preview</strong><span>Public offers and company settings remain on their current published records. Unsaved form changes are not shown.</span></div>
-  {slug === 'home' && <><HomeHero content={sections.hero as HomePageContent['hero']} /><CapabilityStrip content={sections.capabilities as HomePageContent['capabilities']} links={homeCapabilityLinks} /><EditorialSplit id="about" eyebrow={(sections.about as HomePageContent['about']).eyebrow} heading={(sections.about as HomePageContent['about']).heading} paragraphs={(sections.about as HomePageContent['about']).paragraphs} attributes={(sections.about as HomePageContent['about']).attributes} image={(sections.about as HomePageContent['about']).image} imageAlt="Contemporary commercial workplace interior" imageFallback="Contemporary commercial workplace interior" fallbackSrc="/images/home/photo-about-workplace.webp" ctaLabel={(sections.about as HomePageContent['about']).ctaLabel} ctaHref="/#approach" variant="editorial" /><ServiceCards content={sections.services as HomePageContent['services']} /><OfferGrid content={sections.offers as HomePageContent['offers']} offers={offers} id="solutions" /><Commitments content={sections.why as HomePageContent['why']} /><Timeline content={sections.process as HomePageContent['process']} />{homeIndustries.enabled === true && <OptionalGallery content={homeIndustries as Extract<HomePageContent['industries'], { enabled: true }>} />}<EditorialCta content={sections.cta as HomePageContent['cta']} primaryHref="/contact" secondaryHref="/#services" /></>}
+  {slug === 'home' && <HomePage content={sections as HomePageContent} offers={offers} />}
   {slug === 'access-control' && <AccessPage content={sections as AccessControlPageContent} offers={offers} />}
   {slug === 'cloud-solutions' && <CloudPage content={sections as CloudSolutionsPageContent} offers={offers} />}
   {slug === 'it-infrastructure' && <InfrastructurePage content={sections as InfrastructurePageContent} offers={offers} />}
