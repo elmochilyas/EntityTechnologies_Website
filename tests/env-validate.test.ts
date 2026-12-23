@@ -15,7 +15,8 @@ describe('validate-env script', () => {
     expect(staging.readiness).toBe('READY');
     expect(production.readiness).toBe('BLOCKED');
     expect(production.findings.some((f) => f.level === 'error')).toBe(false);
-    expect(production.findings.some((f) => f.code === 'MISSING_DB_ID')).toBe(true);
+    expect(production.findings.some((f) => f.code === 'MISSING_DB_ID')).toBe(false);
+    expect(production.findings.some((f) => f.code === 'MISSING_TURNSTILE_SITE_KEY')).toBe(false);
     expect(production.findings.some((f) => f.code === 'MISSING_ACCESS_ISSUER')).toBe(true);
   });
 

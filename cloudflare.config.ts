@@ -2,7 +2,7 @@ import { bindings, defineConfig } from 'cf/config';
 
 export default defineConfig((ctx) => {
   const staging = ctx.mode === 'staging';
-  const production = ctx.mode === 'production';
+  const production = ctx.mode === 'prod';
 
   return {
     worker: {
@@ -28,11 +28,12 @@ export default defineConfig((ctx) => {
           }
         : production
           ? {
-              DB: bindings.d1({ name: 'entity-technologies-production-db' }),
+              DB: bindings.d1({ name: 'entity-technologies-production-db', id: '94c97ca3-96bc-4851-be4b-1ad9370ad0e5' }),
               MEDIA: bindings.r2({ name: 'entity-technologies-production-media' }),
               ENVIRONMENT: bindings.text('production'),
               SITE_ORIGIN: bindings.text('https://www.entitytechnologiesltd.co.uk'),
               ENQUIRY_RECIPIENT: bindings.text('Enquiry@entitytechnologiesltd.co.uk'),
+              TURNSTILE_SITE_KEY: bindings.text('0x4AAAAAAG-Gqvh0mGJJlfsW'),
               CONTACT_SUBMISSIONS_ENABLED: bindings.text('false'),
               CONTACT_PRIVACY_APPROVED: bindings.text('false'),
               ANALYTICS_ENABLED: bindings.text('false'),
