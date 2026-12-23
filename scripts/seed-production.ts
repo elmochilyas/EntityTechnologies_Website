@@ -45,16 +45,16 @@ export function buildProductionSeedStatements(localSeedSql: string): string[] {
     const upper = stmt.toUpperCase();
     if (upper.startsWith('PRAGMA ')) return false;
     if (upper.includes('INTO ENQUIRIES') || upper.includes('INTO OFFERS') || upper.includes('INTO MEDIA')) return false;
-    if (upper.startsWith('UPDATE PAGE_SECTIONS')) return false;
     if (upper.startsWith('DELETE ') || upper.startsWith('DROP ') || upper.startsWith('TRUNCATE ')) return false;
     return upper.startsWith('INSERT OR IGNORE INTO PAGES')
       || upper.startsWith('INSERT OR IGNORE INTO PAGE_SECTIONS')
-      || upper.startsWith('UPDATE PAGES SET REVISION = 1');
+      || upper.startsWith('UPDATE PAGES SET REVISION = 1')
+      || upper.startsWith('UPDATE PAGE_SECTIONS');
   });
 
   const companyJson = JSON.stringify(CONFIRMED_COMPANY_SETTINGS).replace(/'/g, "''");
   safeStatements.push(
-    `INSERT OR IGNORE INTO site_settings (key, data, revision, updated_at, updated_by) VALUES ('public_company', '${companyJson}', 1, datetime('now'), 'production-init')`,
+    `INSERT OR IGNORE INTO site_settings (key, value, revision, updated_at, updated_by) VALUES ('public_company', '${companyJson}', 1, datetime('now'), 'production-init')`,
   );
 
   return safeStatements;
@@ -76,7 +76,7 @@ function main() {
   console.log(`Target account: ${PRODUCTION_ACCOUNT_ID}`);
   console.log(`Target D1 database: ${PRODUCTION_DATABASE_ID}`);
   console.log(`Confirmed company settings: ${JSON.stringify(CONFIRMED_COMPANY_SETTINGS)}`);
-  console.log('Excluded: PRAGMA statements, UPDATE page_sections, demo enquiries, offers, media.');
+  console.log('Excluded: PRAGMA statements, DELETE/DROP/TRUNCATE, demo enquiries, offers, media.');
 
   if (dryRun) {
     console.log('\n[DRY-RUN] No remote database writes executed.');
