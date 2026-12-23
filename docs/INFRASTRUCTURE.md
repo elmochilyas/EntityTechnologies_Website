@@ -114,6 +114,72 @@ No paid plan, payment method, checkout agreement, or overage charge was submitte
 - **Resend:** Free tier ($0/mo, 3,000 emails/mo) is sufficient for initial launch.
 - **GA4 & Search Console:** Free.
 
+## Integration matrix
+
+| Service | Account created | Configured | Application connected | Locally tested | Live verified | Client action |
+|---|---|---|---|---|---|---|
+| Cloudflare Workers (staging) | Yes (personal account) | Yes (`staging` mode) | Yes | Yes (dry-run & build) | No (blocked by R2/Access) | Complete personal R2/Zero Trust checkout if hosted staging desired |
+| Cloudflare D1 (staging) | Yes (`03d3a935-8374-4c04-a382-693f0ce11f23`) | Yes (3 migrations + seed) | Yes | Yes (migrations, CAS, seed) | Remote row counts verified (`5/47/0/0/0`) | Preserve |
+| Cloudflare R2 (staging) | No (`[10042]`) | Binding reserved | Yes | Yes (local R2 + mock unit tests) | No | Enable R2 in Cloudflare Dashboard |
+| Cloudflare Zero Trust Access (staging) | Org/app/policy created | Yes (issuer & aud set) | Yes | Yes (`auth.test.ts` negative/positive) | API metadata only (plan checkout pending) | Complete Zero Trust Free checkout |
+| Cloudflare Turnstile (staging) | Yes (`0x4AAAAAAGyXcd-XNL6G3LLl`) | Sitekey in config; secret unset | Yes | Yes (hostname/action/network edge tests) | Widget metadata verified | None for staging |
+| Cloudflare (production) | No (auth blocked on `accounts.google.com`) | `production` mode in `cloudflare.config.ts` | Yes | Yes (`env:validate` + config tests) | No | Sign in / create client-owned account & confirm R2/Zero Trust billing |
+| Resend | No (auth blocked on `accounts.google.com`) | Recipient `Enquiry@entitytechnologiesltd.co.uk` prepared | Yes (`resend.ts` adapter) | Yes (mock persist/retry/fail/unknown) | No | Sign up at `https://resend.com/signup`, verify `send.entitytechnologiesltd.co.uk`, invite developer |
+| Google Analytics 4 | Yes (`421859515` / `571461018` / `G-JWKG5PX0XM`) | Wired with `ANALYTICS_ENABLED=false` | Yes (`AnalyticsConsent.astro`) | Yes (consent-gate & no-PII checks) | Created (invite blocked by HTTP 401) | Refresh Google session to invite `Shazad1210@googlemail.com`; approve privacy basis |
+| Google Search Console | Yes (2 unverified Domain properties) | TXT records captured | Yes (SSR sitemap/robots/JSON-LD) | Yes (SEO/metadata E2E) | No (DNS untouched) | Add TXT records, verify ownership, add `Shazad1210@googlemail.com` as Owner |
+| Domains & DNS (GoDaddy) | Existing client domains | Read-only discovery complete | Production origin configured | Redirect spec prepared | Live DNS read-only verified | Grant GoDaddy Delegate Access; approve cutover |
+| GitHub / CI | Yes (`elmochilyas/EntityTechnologies_Website`) | `.github/workflows/ci.yml` | N/A | Yes | Exact-SHA CI verified (updated in Task 09) | Confirm target repo ownership |
+
+## GA4 event catalog (consent-gated, disabled in production until approved)
+
+| Event name | Trigger / source | Reporting purpose | PII sent? |
+|---|---|---|---|
+| `page_view` | Standard GA4 config on consent acceptance | Public page traffic (never fires on `/admin`, previews, or staging) | No (`anonymize_ip: true`, Google signals disabled) |
+| `contact_page_viewed` | `entity:contact-viewed` | Funnel top on `/contact` | No |
+| `enquiry_started` | `entity:enquiry-started` | First interaction with contact form | No |
+| `enquiry_service_selected` | `entity:service-selected` | Service interest breakdown (`services`, `service_count`) | No |
+| `enquiry_step_1_completed` | `entity:step1-completed` | Step 1 funnel progression | No |
+| `enquiry_step_2_reached` | `entity:step2-reached` | Step 2 funnel progression | No |
+| `enquiry_submission_attempted` | `entity:enquiry-attempted` | Form submit clicks | No |
+| `enquiry_created` | `entity:enquiry-success` | Successful durable D1 enquiry (`notification_pending` flag only) | No |
+| `enquiry_submission_failed` | `entity:enquiry-failed` | Validation/network failures (`error_code` only) | No |
+
+## Consolidated DNS change manifest (NOT applied — pending approval)
+
+### Records to PRESERVE unchanged (DNS-only / grey cloud)
+| Domain | Type | Name | Value | Purpose |
+|---|---|---|---|---|
+| `entitytechnologiesltd.co.uk` | MX | `@` | `0 entitytechnologiesltd-co-uk.mail.protection.outlook.com.` | Microsoft 365 inbound email |
+| `entitytechnologiesltd.co.uk` | TXT | `@` | `"v=spf1 include:spf.protection.outlook.com -all"` | Microsoft 365 SPF |
+| `entitytechnologiesltd.co.uk` | TXT | `@` | `"v=verifydomain MS=3968417"` | Microsoft 365 domain verification |
+| `entitytechnologiesltd.co.uk` | TXT | `_dmarc` | `"v=DMARC1; p=quarantine; adkim=r; aspf=r; rua=mailto:dmarc_rua@onsecureserver.net;"` | Existing DMARC policy |
+| `entitytechnologiesltd.co.uk` | CNAME | `autodiscover` | `autodiscover.outlook.com.` | Microsoft 365 Autodiscover |
+| `entitytechnologiesltd.com` | MX | `@` | `0 entitytechnologiesltd-com.mail.protection.outlook.com.` | Microsoft 365 inbound email |
+| `entitytechnologiesltd.com` | TXT | `@` | `"v=spf1 include:spf.protection.outlook.com -all"` | Microsoft 365 SPF |
+| `entitytechnologiesltd.com` | TXT | `_dmarc` | `"v=DMARC1; p=quarantine; adkim=r; aspf=r; rua=mailto:dmarc_rua@onsecureserver.net;"` | Existing DMARC policy |
+| `entitytechnologiesltd.com` | CNAME | `autodiscover` | `autodiscover.outlook.com.` | Microsoft 365 Autodiscover |
+| `entitytechnologiesltd.com` | CNAME | `enterpriseenrollment` | `enterpriseenrollment-s.manage.microsoft.com.` | Microsoft Intune MDM |
+| `entitytechnologiesltd.com` | CNAME | `enterpriseregistration` | `enterpriseregistration.windows.net.` | Microsoft Entra ID device registration |
+
+### Proposed records to ADD / UPDATE at cutover
+| Domain | Type | Name | Proposed value | Provider | Purpose | Rollback |
+|---|---|---|---|---|---|---|
+| `entitytechnologiesltd.co.uk` | TXT | `@` | `google-site-verification=YXHAERHomsQH1tNrTQpDLXTDtXBkFPlmG9CtfCJKkbQ` | GoDaddy / Cloudflare | GSC domain ownership verification | Delete TXT record |
+| `entitytechnologiesltd.com` | TXT | `@` | `google-site-verification=iS2tbTW6gEJO99RQl859EtQC4IK3C1YSE18J4fkcYmQ` | GoDaddy / Cloudflare | GSC domain ownership verification | Delete TXT record |
+| `entitytechnologiesltd.co.uk` | MX/TXT/CNAME | `send` (subdomain) | Exact records issued by Resend after domain creation | Cloudflare DNS | Resend outbound email (isolated from root M365) | Remove `send.` records |
+| `entitytechnologiesltd.co.uk` | Custom Domain | `www` | Worker `entity-technologies-website` (proxied) | Cloudflare Workers | Canonical production website host | Restore GoDaddy A/AAAA (`76.223.105.230`, `13.248.243.5`) & `www` CNAME |
+| `entitytechnologiesltd.co.uk` | Redirect Rule | `@` | 301 → `https://www.entitytechnologiesltd.co.uk${http.request.uri.path}` (preserve query string) | Cloudflare Rules | Apex to canonical HTTPS `www` | Restore GoDaddy nameservers (`ns49/ns50.domaincontrol.com`) |
+| `entitytechnologiesltd.com` | Redirect Rule | `@`, `www` | 301 → `https://www.entitytechnologiesltd.co.uk${http.request.uri.path}` (preserve query string) | Cloudflare Rules | Secondary domain to canonical HTTPS `www` | Restore GoDaddy nameservers (`ns77/ns78.domaincontrol.com`) |
+
+### Canonical redirect variants (7 source variants → `https://www.entitytechnologiesltd.co.uk`, preserving paths & queries)
+1. `http://entitytechnologiesltd.co.uk/*` → `301 https://www.entitytechnologiesltd.co.uk/*`
+2. `https://entitytechnologiesltd.co.uk/*` → `301 https://www.entitytechnologiesltd.co.uk/*`
+3. `http://www.entitytechnologiesltd.co.uk/*` → `301 https://www.entitytechnologiesltd.co.uk/*`
+4. `http://entitytechnologiesltd.com/*` → `301 https://www.entitytechnologiesltd.co.uk/*`
+5. `https://entitytechnologiesltd.com/*` → `301 https://www.entitytechnologiesltd.co.uk/*`
+6. `http://www.entitytechnologiesltd.com/*` → `301 https://www.entitytechnologiesltd.co.uk/*`
+7. `https://www.entitytechnologiesltd.com/*` → `301 https://www.entitytechnologiesltd.co.uk/*`
+
 ## Exact remaining actions
 
 1. **Developer / browser auth unblock:** Sign in via Google directly in the browser pane for:

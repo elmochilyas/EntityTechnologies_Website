@@ -113,5 +113,16 @@ The same mobile-only text-zoom test is declared once and intentionally skipped i
 | Production | Not configured or deployed | No production Worker version, migration state, D1/R2 identifiers or backup evidence available | No production Access, Turnstile, Resend, privacy release or canonical domain verified. |
 | GitHub / CI | Synchronised and exact-SHA CI verified | Task 08 configuration commit `d9eb3addacac3a420155b5260588c0c9cbd43ef3` passed run `49766818226`; the current documentation tracker refresh has its own push-triggered CI run. Workflow is `.github/workflows/ci.yml` and contains no deployment step. | GitHub is complete for the configuration baseline. Cloudflare staging/production, provider and owner-approval gates remain separate and pending. |
 
+## UK privacy & data collection inventory (draft — pending owner / legal approval)
+
+> Do **not** publish this wording as approved legal advice. The client/controller must review retention periods, lawful basis, controller address/company number, and UK GDPR obligations before setting `CONTACT_PRIVACY_APPROVED=true`.
+
+| Data category | Source / purpose | Storage location | Access | External processor | Proposed retention / deletion |
+|---|---|---|---|---|---|
+| Contact enquiries (name, company, email, optional phone, location, selected services/offer, message) | Responding to B2B enquiries submitted via `/contact` | Cloudflare D1 `enquiries` table | Authenticated admins via `/admin/enquiries` (Cloudflare Access JWT + allowlist) | Resend (email delivery to `Enquiry@entitytechnologiesltd.co.uk`); Cloudflare Turnstile (spam check) | Pending owner approval (delete manually via `/admin/enquiries/[id]`) |
+| Rate-limit hash buckets | Preventing form abuse (`HMAC-SHA256` with server secret; no raw IP stored) | Cloudflare D1 `contact_rate_limits` | Server runtime only | Cloudflare | Short automatic expiry |
+| Optional analytics (aggregate page views & non-PII funnel flags) | Understanding page & CTA usefulness (`ANALYTICS_ENABLED=false` until approved) | Google Analytics 4 (`G-JWKG5PX0XM`) | Authorised GA4 admins only | Google (`anonymize_ip: true`, Google signals disabled, explicit consent required) | Governed by GA4 property retention setting after approval |
+| CMS audit history (actor email, action, entity ID, revision, timestamp) | Operational traceability of page/offer/media/settings changes | Cloudflare D1 `audit_logs` | Authenticated admins via `/admin` | Cloudflare | Operational lifecycle (no enquiry PII stored in audit logs) |
+
 ## Release approval
 Current release decision: **D1 and Access configuration prepared; GitHub exact-SHA CI verified; protected staging deployment blocked by R2 and Zero Trust billing activation.** Owner signs off on public content, real contact/notification, access security, domain changes, analytics/privacy and budget. Developer confirms G1–G7 and INF-GATE. If missing actual contact recipient, domain approval, privacy notice or verified client-owned production identity, production release is blocked, but local/staging preparation continues. Optional unapproved stats/offers/industries can be omitted with explicit owner acknowledgement; do not claim a live staging deployment, analytics activation or client approval.

@@ -39,6 +39,35 @@ GitHub main protected if available; PR checks: install, lint, typecheck, unit/in
 5. Smoke five public URLs, privacy, sitemap/robots, 404, media, mobile, auth negative/positive and real form to approved inbox. Check D1 record, Resend accepted and recipient actually confirms receipt separately. Confirm test record cleanup/label. Publish test edit only with owner-approved reversible content; restore previous content afterward. Check private cache headers and noindex.
 6. Verify Search Console property with owner, submit sitemap after production approved; optional Bing. Record deployment version, git SHA, migration IDs, domain, actual checks, owner sign-off. Handover guide and support ownership.
 
+## Task 09 operational procedures (environment validation, backup, monitoring & rollback)
+
+### Environment validation (run before every deploy)
+```sh
+npm run env:validate -- --all
+npm run env:validate -- --mode staging
+npm run env:validate -- --mode production
+```
+Never prints secret values. Fails with exit code `1` (`UNSAFE`) on non-HTTPS origins, contact collection enabled without `CONTACT_PRIVACY_APPROVED=true`, missing required secrets, test Turnstile keys in production, cross-environment database/bucket reuse, or analytics enabled on non-production modes. Reports `BLOCKED` while remote production IDs/secrets remain unprovisioned.
+
+### Backup & restoration
+- **Verified locally (23 December 2026):** disposable snapshot backup & restore of local D1 (`1d86945724128759ebd10400e22d0254fbaa8faa130296b866e732c3fac26237.sqlite`) via `better-sqlite3` `serialize()` produced a `221,184`-byte snapshot passing `PRAGMA integrity_check = ok` with matching row counts (`pages=5`, `page_sections=47`, `offers=0`, `media=0`, `enquiries=0`).
+- **Remote D1 (`cf` 1.1.0):** `cf d1 export` is not available in `cf` 1.1.0; use `npx --no-install cf d1 time-travel <database-id>` for point-in-time recovery metadata/restore (test only against a disposable DB first, never overwrite live enquiries blindly).
+- **R2 media objects:** application keys are immutable (`media/<uuid>.<ext>`); maintain an inventory of active object keys from the `media` table before any cleanup or migration.
+
+### Free-tier operational monitoring
+- **Worker errors & CPU:** Cloudflare Workers Observability (`observability: { enabled: true }` in `cloudflare.config.ts`).
+- **Contact & email failures:** `/admin/enquiries` tracks `email_status` (`pending` / `accepted` / `failed` / `unknown`) and `email_error_code` with safe manual retry.
+- **Database & storage usage:** Monitor free-tier thresholds in the Cloudflare Dashboard (Workers 100k req/day, D1 5M reads/day & 5 GB, R2 10 GB-mo & 1M Class A ops/mo, Resend 3,000 emails/mo / 100/day).
+- **Secret rotation:** Rotate `TURNSTILE_SECRET_KEY`, `RESEND_API_KEY`, or `RATE_LIMIT_SECRET` via `npx --no-install cf workers secrets`; rotate one secret at a time and re-run a synthetic check. Note that rotating `RATE_LIMIT_SECRET` resets active rate-limit hash buckets cleanly.
+
+### Production initialisation (run only after client account provisioning & approval)
+```sh
+npx --no-install cf d1 migrations apply <production-db-id> --dir migrations
+npx --no-install cf deploy --mode production --dry-run --no-provision
+npm run env:validate -- --mode production
+```
+Do **not** re-run seed statements over an edited production database; seed only once onto an empty database after confirming row counts.
+
 ## Rollback and incident response
 - Application rollback: use Cloudflare deployment history/rollback to known-good Worker version (verify current Wrangler rollback syntax); ensure database migrations remain backwards compatible. Never roll back D1 blindly just because code reverted.
 - Content regression: stop further publishing, restore approved previous field values from secure backup/known content using guarded editor; for database restore, first export current data and preserve all newer enquiries. Recover on separate disposable DB, compare and reconcile; owner approval before switching. R2 immutable versions retain prior assets. Time Travel retention/restore capabilities depend on plan; verify.

@@ -1,0 +1,53 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { parseCloudflareConfigMode, validateEnvConfig } from '../scripts/validate-env';
+
+const source = readFileSync(resolve('cloudflare.config.ts'), 'utf8');
+
+describe('validate-env script', () => {
+  it('validates the repository cloudflare.config.ts with no unsafe settings', () => {
+    const local = validateEnvConfig('local', parseCloudflareConfigMode(source, 'local'));
+    const staging = validateEnvConfig('staging', parseCloudflareConfigMode(source, 'staging'));
+    const production = validateEnvConfig('production', parseCloudflareConfigMode(source, 'production'));
+
+    expect(local.readiness).toBe('READY');
+    expect(staging.readiness).toBe('READY');
+    expect(production.readiness).toBe('BLOCKED');
+    expect(production.findings.some((f) => f.level === 'error')).toBe(false);
+    expect(production.findings.some((f) => f.code === 'MISSING_DB_ID')).toBe(true);
+    expect(production.findings.some((f) => f.code === 'MISSING_ACCESS_ISSUER')).toBe(true);
+  });
+
+  it('flags unsafe production settings without leaking secret values', () => {
+    const prodConfig = parseCloudflareConfigMode(source, 'production');
+    const result = validateEnvConfig('production', prodConfig, {
+      SITE_ORIGIN: 'http://www.entitytechnologiesltd.co.uk',
+      CONTACT_SUBMISSIONS_ENABLED: 'true',
+      CONTACT_PRIVACY_APPROVED: 'false',
+      TURNSTILE_SITE_KEY: '1x00000000000000000000AA',
+      ANALYTICS_ENABLED: 'true',
+      GA_MEASUREMENT_ID: 'UA-INVALID',
+      RESEND_API_KEY: 're_super_secret_should_never_appear',
+    });
+
+    expect(result.readiness).toBe('UNSAFE');
+    const serialized = JSON.stringify(result);
+    expect(serialized).not.toContain('re_super_secret_should_never_appear');
+    const codes = new Set(result.findings.map((f) => f.code));
+    expect(codes.has('NON_HTTPS_ORIGIN')).toBe(true);
+    expect(codes.has('UNSAFE_CONTACT_GATE')).toBe(true);
+    expect(codes.has('UNSAFE_TEST_TURNSTILE')).toBe(true);
+    expect(codes.has('INVALID_GA_MEASUREMENT_ID')).toBe(true);
+  });
+
+  it('blocks cross-environment database reuse in production', () => {
+    const prodConfig = {
+      ...parseCloudflareConfigMode(source, 'production'),
+      dbId: '03d3a935-8374-4c04-a382-693f0ce11f23',
+    };
+    const result = validateEnvConfig('production', prodConfig);
+    expect(result.readiness).toBe('UNSAFE');
+    expect(result.findings.some((f) => f.code === 'CROSS_ENV_DB')).toBe(true);
+  });
+});
