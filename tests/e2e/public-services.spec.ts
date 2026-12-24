@@ -8,14 +8,48 @@ test('seeded sections fit below the sticky header on a laptop', async ({ page },
   for (const route of routes) {
     await page.goto(route);
     await expect(page.locator('main h1')).toBeVisible();
-    const oversized = await page.evaluate(async () => {
+    const oversized = await page.evaluate(async (currentRoute) => {
       await document.fonts.ready;
       const available = innerHeight - document.querySelector('header.site-header')!.getBoundingClientRect().height;
       return Array.from(document.querySelectorAll<HTMLElement>('main > section, main > article'))
+        // IT Infrastructure #capabilities is intentionally a multi-row editorial storytelling section.
+        .filter(section => !(currentRoute === '/it-infrastructure' && section.id === 'capabilities'))
         .filter(section => section.offsetHeight > available)
         .map(section => ({ section: section.id || section.className, height: section.offsetHeight, available }));
-    });
+    }, route);
     expect(oversized, route).toEqual([]);
+  }
+});
+
+test('it-infrastructure editorial capabilities have balanced proportions and spacing', async ({ page }) => {
+  await page.goto('/it-infrastructure');
+  const ids = ['networking', 'wifi', 'structured-cabling', 'cctv'] as const;
+  for (const id of ids) {
+    await expect(page.locator(`#capabilities #${id}`)).toBeVisible();
+  }
+  const metrics = await page.evaluate(async (rowIds) => {
+    await document.fonts.ready;
+    const headerH = document.querySelector('header.site-header')?.getBoundingClientRect().height ?? 0;
+    const available = innerHeight - headerH;
+    const isDesktop = innerWidth >= 960;
+    const rows = rowIds.map((id) => {
+      const el = document.getElementById(id)!;
+      const r = el.getBoundingClientRect();
+      return { id, height: Math.round(r.height), width: Math.round(r.width) };
+    });
+    return {
+      available,
+      isDesktop,
+      overflow: document.documentElement.scrollWidth - window.innerWidth,
+      rows,
+    };
+  }, ids);
+  expect(metrics.overflow).toBeLessThanOrEqual(0);
+  if (metrics.isDesktop) {
+    for (const row of metrics.rows) {
+      expect(row.height, `${row.id} editorial row should stay compact`).toBeLessThanOrEqual(metrics.available);
+      expect(row.height, `${row.id} editorial row should not collapse`).toBeGreaterThanOrEqual(260);
+    }
   }
 });
 
@@ -50,8 +84,8 @@ test('cloud solutions renders all five capabilities and supports the selector ke
 test('infrastructure page exposes the four capability anchors, floor plan and scenario contexts', async ({ page }, testInfo) => {
   await page.goto('/it-infrastructure');
   for (const id of ['networking', 'wifi', 'structured-cabling', 'cctv']) await expect(page.locator(`#${id}`)).toHaveCount(1);
-  await expect(page.locator('#floorplan')).toContainText('Conceptual workplace infrastructure floor plan');
-  await expect(page.locator('.floorplan-list li')).toHaveCount(8);
+  await expect(page.locator('#floorplan')).toContainText('See your infrastructure in action.');
+  await expect(page.locator('[data-layer-trigger]')).toHaveCount(4);
   await expect(page.getByRole('link', { name: 'Discuss a new installation' })).toHaveAttribute('href', '/contact?service=it-infrastructure&type=new-installation');
   await expect(page.getByRole('link', { name: 'Discuss an upgrade' })).toHaveAttribute('href', '/contact?service=it-infrastructure&type=upgrade');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);

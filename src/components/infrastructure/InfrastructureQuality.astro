@@ -61,22 +61,29 @@ const iconsById: Record<string, IconName> = {
 </section>
 
 <style>
+  :global(main#main-content) > .infra-quality {
+    display: block;
+    min-height: 0;
+  }
+
   .infra-quality {
     background: #f4f8fb;
     border-bottom: 1px solid var(--color-border);
-    padding-block: var(--section-space);
+    padding-block: clamp(3.25rem, 5.5vw, 5.25rem);
   }
 
   .infra-quality__layout {
     align-items: center;
     display: grid;
-    gap: clamp(1.75rem, 4.5vw, 4.25rem);
+    gap: clamp(2rem, 4.5vw, 4.25rem);
     grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
   }
 
   .infra-quality__media {
     aspect-ratio: 4 / 3;
-    max-height: min(41svh, 22rem);
+    justify-self: center;
+    max-height: min(42svh, 23rem);
+    max-width: 30rem;
     overflow: hidden;
     width: 100%;
   }

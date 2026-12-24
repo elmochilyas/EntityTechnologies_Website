@@ -57,7 +57,7 @@ test('access control renders the redesigned creative experience and interactive 
   await expect(page.locator('#access-system')).toContainText('Control the entrance');
   await page.locator('[data-demo-step="2"]').click();
   await expect(page.locator('[data-entry-demo]')).toHaveAttribute('data-active-step', '2');
-  await expect(page.locator('[data-demo-status-label]')).toContainText('Access authorised');
+  await expect(page.locator('[data-demo-status-label].is-active')).toContainText('Access authorised');
   await page.getByRole('button', { name: 'Next sequence step' }).click();
   await expect(page.locator('[data-demo-step="3"]')).toHaveAttribute('aria-pressed', 'true');
 

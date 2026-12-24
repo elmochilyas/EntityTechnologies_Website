@@ -248,11 +248,12 @@ const highlights = [
   }
 
   h1 {
-    font-size: clamp(2rem, 3.5vw, 3.3rem);
+    font-size: clamp(2.05rem, 3.45vw, 3.25rem);
     font-weight: 800;
-    letter-spacing: -0.042em;
-    line-height: 1.06;
-    margin: 0.75rem 0 0.8rem;
+    letter-spacing: -0.04em;
+    line-height: 1.07;
+    margin: 0.7rem 0 0.8rem;
+    text-wrap: balance;
   }
 
   .headline-line,
@@ -288,10 +289,10 @@ const highlights = [
     aspect-ratio: 5 / 4;
     container-type: inline-size;
     justify-self: center;
-    max-height: min(41svh, 23.5rem);
+    max-height: min(45svh, 25.5rem);
     max-width: 100%;
     position: relative;
-    width: min(100%, 39rem);
+    width: min(100%, 42rem);
   }
 
   .infra-hero__visual :global(img) {
@@ -403,10 +404,13 @@ const highlights = [
     box-shadow: 0 12px 24px rgb(20 38 48 / 18%);
     color: var(--color-white);
     font-size: 0.85rem;
+    left: 0;
     line-height: 1.48;
-    margin-top: 0.75rem;
+    margin-top: 0;
     padding: 0.72rem 0.95rem;
-    position: relative;
+    position: absolute;
+    right: 0;
+    top: calc(100% + 0.65rem);
     width: 100%;
     z-index: 2;
   }
@@ -480,19 +484,19 @@ const highlights = [
       display: none;
     }
 
-    .infra-marker,
-    #infra-hero-hotspot-readout {
-      position: static;
-      transform: none;
-    }
-
     .infra-marker {
       flex: 1 1 auto;
       justify-content: flex-start;
       min-height: 44px;
+      position: static;
+      transform: none;
     }
 
     #infra-hero-hotspot-readout {
+      left: 0;
+      right: 0;
+      top: 0;
+      transform: none;
       width: 100%;
     }
   }

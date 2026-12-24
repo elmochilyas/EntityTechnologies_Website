@@ -1,7 +1,7 @@
 ---
 import type { FloorplanContent } from '../../content/schemas/contracts';
+import Button from '../shared/Button.astro';
 import Icon, { type IconName } from '../shared/Icon.astro';
-import SectionHeading from '../shared/SectionHeading.astro';
 
 interface Props {
   content: FloorplanContent;
@@ -9,132 +9,99 @@ interface Props {
 
 const { content } = Astro.props;
 
-type BuildingId = FloorplanContent['items'][number]['id'];
+type LayerId = 'networking' | 'wifi' | 'structured-cabling' | 'cctv';
 
-// Exact geometry calibrated to connected-building.webp (1280x800, 16:10 isometric cutaway).
-const nodeMeta: Record<
-  BuildingId,
+/**
+ * Swap in the 4 coordinated solid isometric workplace cutaway images (and optional
+ * responsive srcset strings) here once generated. Zero structural or logic changes
+ * are required.
+ */
+const layerMedia: Record<
+  LayerId,
   {
-    icon: IconName;
-    role: string;
-    cx: number;
-    cy: number;
-    bx: number;
-    by: number;
-    rx: number;
-    ry: number;
-    paths: string[];
+    src: string;
+    srcset?: string | undefined;
+    alt: string;
   }
 > = {
-  reception: {
-    icon: 'door-open',
-    role: 'Premises entry & front desk',
-    cx: 441.2,
-    cy: 325.9,
-    bx: 425,
-    by: 342,
-    rx: 92,
-    ry: 70,
-    paths: ['M663.1 383 L541.8 321.3 L470.9 330.8'],
+  networking: {
+    src: '/images/it-infrastructure/connected-building-networking.webp',
+    srcset:
+      '/images/it-infrastructure/connected-building-networking-480w.webp 480w, /images/it-infrastructure/connected-building-networking-640w.webp 640w, /images/it-infrastructure/connected-building-networking-800w.webp 800w, /images/it-infrastructure/connected-building-networking-960w.webp 960w, /images/it-infrastructure/connected-building-networking.webp 1280w',
+    alt: 'Solid isometric workplace cutaway illustrating how a central network cabinet connects reception, office desk bays and the meeting room display.',
   },
-  workspaces: {
-    icon: 'layout-dashboard',
-    role: 'Desk bays & fixed points',
-    cx: 598.2,
-    cy: 227.9,
-    bx: 540,
-    by: 235,
-    rx: 120,
-    ry: 72,
-    paths: [
-      'M663.1 383 L722.5 348.7 L601.2 278.7 L772.2 179.9 L707.7 142.7 L676.7 209.6',
-      'M707.7 142.7 L629.2 97.4 L598.2 164.3',
-    ],
+  wifi: {
+    src: '/images/it-infrastructure/connected-building-wifi.webp',
+    srcset:
+      '/images/it-infrastructure/connected-building-wifi-480w.webp 480w, /images/it-infrastructure/connected-building-wifi-640w.webp 640w, /images/it-infrastructure/connected-building-wifi-800w.webp 800w, /images/it-infrastructure/connected-building-wifi-960w.webp 960w, /images/it-infrastructure/connected-building-wifi.webp 1280w',
+    alt: 'Solid isometric workplace cutaway showing wireless coverage waves radiating from two ceiling-mounted access points over open desks and the meeting room.',
   },
-  'meeting-room': {
-    icon: 'layers',
-    role: 'Shared collaboration space',
-    cx: 804,
-    cy: 361.5,
-    bx: 816,
-    by: 374,
-    rx: 108,
-    ry: 70,
-    paths: ['M663.1 383 L722.5 348.7 L802.3 281.6 L802.3 288'],
-  },
-  'equipment-room': {
-    icon: 'settings-2',
-    role: 'Dedicated core room',
-    cx: 628,
-    cy: 433.7,
-    bx: 562,
-    by: 446,
-    rx: 112,
-    ry: 70,
-    paths: [
-      'M663.1 383 L722.5 348.7 L601.2 278.7 L772.2 179.9 L707.7 142.7 L676.7 209.6',
-      'M663.1 383 L722.5 348.7 L802.3 281.6 L802.3 288',
-      'M663.1 383 L541.8 321.3 L470.9 330.8',
-    ],
-  },
-  devices: {
-    icon: 'search',
-    role: 'Connected endpoints',
-    cx: 668.2,
-    cy: 224.3,
-    bx: 702,
-    by: 204,
-    rx: 84,
-    ry: 56,
-    paths: [
-      'M663.1 383 L722.5 348.7 L601.2 278.7 L772.2 179.9 L707.7 142.7 L676.7 209.6',
-      'M707.7 142.7 L629.2 97.4 L598.2 164.3',
-    ],
-  },
-  'network-cabinet': {
-    icon: 'network',
-    role: 'Central switching & patch rack',
-    cx: 666.1,
-    cy: 431.3,
-    bx: 678,
-    by: 424,
-    rx: 64,
-    ry: 68,
-    paths: [
-      'M663.1 383 L722.5 348.7 L601.2 278.7 L772.2 179.9 L707.7 142.7 L676.7 209.6',
-      'M663.1 383 L722.5 348.7 L802.3 281.6 L802.3 288',
-      'M663.1 383 L541.8 321.3 L470.9 330.8',
-      'M541.8 321.3 L618.1 273.8 L406 151.3 L376.3 168.4 L394.5 185.3',
-    ],
-  },
-  wireless: {
-    icon: 'wifi',
-    role: 'Ceiling access points',
-    cx: 802.3,
-    cy: 288,
-    bx: 816,
-    by: 274,
-    rx: 68,
-    ry: 56,
-    paths: [
-      'M663.1 383 L722.5 348.7 L802.3 281.6 L802.3 288',
-      'M696.6 223.5 L593.9 163.3',
-    ],
+  'structured-cabling': {
+    src: '/images/it-infrastructure/connected-building-structured-cabling.webp',
+    srcset:
+      '/images/it-infrastructure/connected-building-structured-cabling-480w.webp 480w, /images/it-infrastructure/connected-building-structured-cabling-640w.webp 640w, /images/it-infrastructure/connected-building-structured-cabling-800w.webp 800w, /images/it-infrastructure/connected-building-structured-cabling-960w.webp 960w, /images/it-infrastructure/connected-building-structured-cabling.webp 1280w',
+    alt: 'Solid isometric workplace cutaway showing organised blue Ethernet bundles routed through overhead rear-wall cable trays and vertical trunking drops to wall outlets.',
   },
   cctv: {
-    icon: 'camera',
-    role: 'Entrance visibility',
-    cx: 394.5,
-    cy: 185.3,
-    bx: 388,
-    by: 176,
-    rx: 62,
-    ry: 52,
-    paths: ['M541.8 321.3 L618.1 273.8 L406 151.3 L376.3 168.4 L394.5 185.3'],
+    src: '/images/it-infrastructure/connected-building-cctv.webp',
+    srcset:
+      '/images/it-infrastructure/connected-building-cctv-480w.webp 480w, /images/it-infrastructure/connected-building-cctv-640w.webp 640w, /images/it-infrastructure/connected-building-cctv-800w.webp 800w, /images/it-infrastructure/connected-building-cctv-960w.webp 960w, /images/it-infrastructure/connected-building-cctv.webp 1280w',
+    alt: 'Solid isometric workplace cutaway showing an entrance CCTV camera monitoring the glass double-doors and reception, wired back to the server room monitoring screen.',
   },
 };
 
-const defaultItem = content.items[0]!;
+const imageSizes = '(max-width: 960px) min(92vw, 576px), min(58vw, 760px)';
+
+const layers: Array<{
+  id: LayerId;
+  label: string;
+  icon: IconName;
+  heading: string;
+  description: string;
+  ctaLabel: string;
+  ctaHref: string;
+}> = [
+  {
+    id: 'networking',
+    label: 'Networking',
+    icon: 'network',
+    heading: 'Every device connected through one dependable core.',
+    description:
+      'A central network cabinet links workstations, meeting rooms and office systems onto a reliable foundation that supports everyday operations.',
+    ctaLabel: 'Ask about networking',
+    ctaHref: '/contact?service=it-infrastructure&capability=networking',
+  },
+  {
+    id: 'wifi',
+    label: 'Business Wi-Fi',
+    icon: 'wifi',
+    heading: 'Planned wireless coverage where people actually work.',
+    description:
+      'Positioned ceiling access points support consistent connectivity across open desk bays and shared meeting rooms without relying on guesswork.',
+    ctaLabel: 'Ask about business Wi-Fi',
+    ctaHref: '/contact?service=it-infrastructure&capability=wifi',
+  },
+  {
+    id: 'structured-cabling',
+    label: 'Structured cabling',
+    icon: 'cable',
+    heading: 'Organised physical pathways built to last.',
+    description:
+      'Planned cable routes run cleanly along architectural walls and ceilings from the cabinet to each outlet, keeping the installation clear to maintain.',
+    ctaLabel: 'Ask about structured cabling',
+    ctaHref: '/contact?service=it-infrastructure&capability=structured-cabling',
+  },
+  {
+    id: 'cctv',
+    label: 'CCTV',
+    icon: 'camera',
+    heading: 'Connected visibility across key premises areas.',
+    description:
+      'Entrance and corridor cameras connect back to central monitoring infrastructure alongside the wider building network for simpler long-term management.',
+    ctaLabel: 'Ask about CCTV',
+    ctaHref: '/contact?service=it-infrastructure&capability=cctv',
+  },
+];
 ---
 
 <section
@@ -144,123 +111,127 @@ const defaultItem = content.items[0]!;
   data-connected-building
 >
   <div class="container">
-    <div class="building-header">
-      <SectionHeading
-        id="floorplan-heading"
-        eyebrow={content.eyebrow}
-        heading={content.heading}
-        intro={content.intro}
-        dark
-        wide
-      />
+    <div class="building-intro">
+      <div class="building-intro__title">
+        <p class="eyebrow building-eyebrow">
+          <span class="eyebrow-rule" aria-hidden="true"></span>
+          <span>{content.eyebrow}</span>
+        </p>
+        <h2 class="font-heading building-heading" id="floorplan-heading">
+          See your infrastructure in action.
+        </h2>
+      </div>
+      <p class="building-lead">
+        Explore how networking, Wi-Fi, structured cabling and CCTV work together inside one connected workplace.
+      </p>
     </div>
 
-    <div class="building-layout">
-      <div class="building-stage">
-        <div class="building-canvas">
-          <img
-            src="/images/it-infrastructure/connected-building.webp"
-            alt="Conceptual workplace infrastructure floor plan — isometric flat-vector cutaway showing reception, workspaces, meeting room, equipment room, workplace devices, network cabinet, ceiling wireless access points and CCTV connected by blue structured cabling pathways."
-            width="1280"
-            height="800"
-            loading="lazy"
-            decoding="async"
-          />
-
-          <svg class="building-overlay" viewBox="0 0 1280 800" aria-hidden="true">
-            {content.items.map((item, index) => {
-              const meta = nodeMeta[item.id];
-              return (
-                <g class:list={['building-layer', { 'is-active': index === 0 }]} data-building-layer={item.id}>
-                  {meta.paths.map((d) => (
-                    <>
-                      <path d={d} class="building-beam" />
-                      <path d={d} class="building-pulse" pathLength="100" />
-                    </>
-                  ))}
-                  <rect
-                    x={meta.cx - meta.rx}
-                    y={meta.cy - meta.ry}
-                    width={meta.rx * 2}
-                    height={meta.ry * 2}
-                    rx="18"
-                    class="building-ring"
-                  />
-                  <circle cx={meta.cx} cy={meta.cy} r="6.5" class="building-pin" />
-                </g>
-              );
-            })}
-          </svg>
-
-          <div class="building-hotspots" hidden>
-            {content.items.map((item, index) => {
-              const meta = nodeMeta[item.id];
-              const leftPct = (meta.bx / 1280) * 100;
-              const topPct = (meta.by / 800) * 100;
-              return (
-                <button
-                  type="button"
-                  class:list={['building-hotspot', { 'is-active': index === 0 }]}
-                  style={`left:${leftPct.toFixed(1)}%;top:${topPct.toFixed(1)}%;`}
-                  aria-label={`Inspect ${item.title}`}
-                  aria-pressed={index === 0 ? 'true' : 'false'}
-                  data-building-trigger={item.id}
-                >
-                  <span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      </div>
-
-      <div class="building-inspector">
-        <ol class="floorplan-list">
-          {content.items.map((item, index) => {
-            const meta = nodeMeta[item.id];
+    <div class="building-grid">
+      <div class="building-visual">
+        <div class="building-stage-stack">
+          {layers.map((layer, index) => {
+            const media = layerMedia[layer.id];
+            const isInitial = index === 0;
             return (
-              <li class="floorplan-list__item">
-                <button
-                  type="button"
-                  class:list={['building-pill', { 'is-active': index === 0 }]}
-                  aria-pressed={index === 0 ? 'true' : 'false'}
-                  data-building-trigger={item.id}
-                  data-building-num={String(index + 1).padStart(2, '0')}
-                  data-building-role={meta.role}
-                  data-building-title={item.title}
-                  data-building-desc={item.description}
-                  hidden
-                >
-                  <span class="building-pill__num" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
-                  <span class="building-pill__label">{item.title}</span>
-                </button>
-                <div class="building-nojs-item">
-                  <span class="building-nojs-num" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
-                  <div>
-                    <h3 class="font-heading">{item.title}</h3>
-                    <p>{item.description}</p>
-                  </div>
-                </div>
-              </li>
+              <div
+                class:list={['building-state', { 'is-active': isInitial }]}
+                data-layer-state={layer.id}
+                aria-hidden={isInitial ? undefined : 'true'}
+              >
+                {isInitial ? (
+                  <img
+                    src={media.src}
+                    srcset={media.srcset}
+                    sizes={media.srcset ? imageSizes : undefined}
+                    alt={media.alt}
+                    width="1280"
+                    height="800"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                ) : (
+                  <img
+                    class="is-deferred"
+                    data-deferred-src={media.src}
+                    data-deferred-srcset={media.srcset}
+                    sizes={media.srcset ? imageSizes : undefined}
+                    alt={media.alt}
+                    width="1280"
+                    height="800"
+                    decoding="async"
+                  />
+                )}
+              </div>
             );
           })}
-        </ol>
-
-        <div class="building-readout" role="region" aria-live="polite" aria-atomic="true" hidden>
-          <div class="building-readout__meta">
-            <span class="building-readout__badge" data-building-active-num>01</span>
-            <span class="building-readout__role" data-building-active-role>{nodeMeta[defaultItem.id].role}</span>
-          </div>
-          <h3 class="font-heading" data-building-active-title>{defaultItem.title}</h3>
-          <p class="building-readout__desc" data-building-active-desc>{defaultItem.description}</p>
-          <a class="building-readout__link" href="/contact?service=it-infrastructure">
-            <span>Discuss infrastructure requirements</span>
-            <Icon name="arrow-right" size={15} />
-          </a>
         </div>
 
-        <p class="building-note">
-          Example layout — tailored around your premises and requirements.
+        <p class="building-disclaimer building-disclaimer--desktop">
+          Illustrative infrastructure concept. Actual layouts and coverage depend on site assessment and project requirements.
+        </p>
+      </div>
+
+      <div class="building-panel">
+        <div class="layer-controls" role="group" aria-label="Infrastructure visualisation states" hidden>
+          {layers.map((layer, index) => (
+            <button
+              type="button"
+              class:list={['layer-btn', { 'is-active': index === 0 }]}
+              aria-pressed={index === 0 ? 'true' : 'false'}
+              data-layer-trigger={layer.id}
+              data-layer-heading={layer.heading}
+              data-layer-desc={layer.description}
+              data-layer-cta-label={layer.ctaLabel}
+              data-layer-cta-href={layer.ctaHref}
+            >
+              <span class="layer-btn__icon" aria-hidden="true">
+                <Icon name={layer.icon} size={18} strokeWidth={1.8} />
+              </span>
+              <span class="layer-btn__label">{layer.label}</span>
+            </button>
+          ))}
+        </div>
+
+        <div class="layer-explanation stable-stack" role="region" aria-label="Selected infrastructure layer" hidden>
+          <span class="sr-only" role="status" aria-live="polite" aria-atomic="true" data-layer-live></span>
+          {layers.map((layer, index) => (
+            <div
+              class:list={['layer-explanation__item', 'stable-stack__item', { 'is-active': index === 0 }]}
+              data-layer-explanation-item={layer.id}
+              inert={index !== 0 || undefined}
+              aria-hidden={index === 0 ? undefined : 'true'}
+            >
+              <h3 class="font-heading layer-explanation__heading">
+                {layer.heading}
+              </h3>
+              <p class="layer-explanation__desc">
+                {layer.description}
+              </p>
+              <div class="layer-explanation__cta">
+                <Button href={layer.ctaHref} class="layer-cta">
+                  <span class="layer-cta-stack">
+                    <span class="layer-cta-stack__label">{layer.ctaLabel}</span>
+                    {layers.map((opt) => (
+                      <span class="layer-cta-stack__sizer" aria-hidden="true">{opt.ctaLabel}</span>
+                    ))}
+                  </span>
+                </Button>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <ul class="layer-nojs-list">
+          {layers.map((layer) => (
+            <li>
+              <h3 class="font-heading">{layer.label} — {layer.heading}</h3>
+              <p>{layer.description}</p>
+            </li>
+          ))}
+        </ul>
+
+        <p class="building-disclaimer building-disclaimer--mobile">
+          Illustrative infrastructure concept. Actual layouts and coverage depend on site assessment and project requirements.
         </p>
       </div>
     </div>
@@ -271,44 +242,68 @@ const defaultItem = content.items[0]!;
   const initConnectedBuilding = () => {
     for (const root of document.querySelectorAll<HTMLElement>('[data-connected-building]')) {
       if (root.dataset.enhanced === 'true') continue;
-      const hotspots = root.querySelector<HTMLElement>('.building-hotspots');
-      const readout = root.querySelector<HTMLElement>('.building-readout');
-      const pillButtons = Array.from(root.querySelectorAll<HTMLButtonElement>('.building-pill'));
-      const triggers = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-building-trigger]'));
-      const layers = Array.from(root.querySelectorAll<SVGGElement>('[data-building-layer]'));
-      const activeNum = root.querySelector<HTMLElement>('[data-building-active-num]');
-      const activeRole = root.querySelector<HTMLElement>('[data-building-active-role]');
-      const activeTitle = root.querySelector<HTMLElement>('[data-building-active-title]');
-      const activeDesc = root.querySelector<HTMLElement>('[data-building-active-desc]');
+      const controls = root.querySelector<HTMLElement>('.layer-controls');
+      const explanation = root.querySelector<HTMLElement>('.layer-explanation');
+      const nojs = root.querySelector<HTMLElement>('.layer-nojs-list');
+      const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-layer-trigger]'));
+      const states = Array.from(root.querySelectorAll<HTMLElement>('[data-layer-state]'));
+      const explanationItems = Array.from(root.querySelectorAll<HTMLElement>('[data-layer-explanation-item]'));
+      const live = root.querySelector<HTMLElement>('[data-layer-live]');
 
-      if (!readout || !pillButtons.length || !activeNum || !activeRole || !activeTitle || !activeDesc) continue;
+      if (!controls || !explanation || !buttons.length || !explanationItems.length) {
+        continue;
+      }
+
+      const hydrateStateImage = (id: string) => {
+        const state = states.find((s) => s.dataset.layerState === id);
+        if (!state) return;
+        const img = state.querySelector<HTMLImageElement>('img[data-deferred-src]');
+        if (!img || img.dataset.loaded === 'true') return;
+        img.dataset.loaded = 'true';
+        const markReady = () => img.classList.add('is-loaded');
+        img.addEventListener('load', markReady, { once: true });
+        if (img.dataset.deferredSrcset) img.srcset = img.dataset.deferredSrcset;
+        if (img.dataset.deferredSrc) img.src = img.dataset.deferredSrc;
+        if (img.complete && img.naturalWidth > 0) markReady();
+      };
 
       const select = (id: string) => {
-        const source = pillButtons.find((btn) => btn.dataset.buildingTrigger === id);
+        const source = buttons.find((b) => b.dataset.layerTrigger === id);
         if (!source) return;
 
-        triggers.forEach((btn) => {
-          const active = btn.dataset.buildingTrigger === id;
+        hydrateStateImage(id);
+
+        buttons.forEach((btn) => {
+          const active = btn.dataset.layerTrigger === id;
           btn.classList.toggle('is-active', active);
           btn.setAttribute('aria-pressed', String(active));
         });
 
-        layers.forEach((layer) => {
-          layer.classList.toggle('is-active', layer.dataset.buildingLayer === id);
+        states.forEach((state) => {
+          const active = state.dataset.layerState === id;
+          state.classList.toggle('is-active', active);
+          if (active) state.removeAttribute('aria-hidden');
+          else state.setAttribute('aria-hidden', 'true');
         });
 
-        activeNum.textContent = source.dataset.buildingNum ?? '01';
-        activeRole.textContent = source.dataset.buildingRole ?? '';
-        activeTitle.textContent = source.dataset.buildingTitle ?? '';
-        activeDesc.textContent = source.dataset.buildingDesc ?? '';
+        explanationItems.forEach((item) => {
+          const active = item.dataset.layerExplanationItem === id;
+          item.classList.toggle('is-active', active);
+          item.inert = !active;
+          if (active) item.removeAttribute('aria-hidden');
+          else item.setAttribute('aria-hidden', 'true');
+        });
+
+        if (live) {
+          live.textContent = `${source.dataset.layerHeading ?? ''}. ${source.dataset.layerDesc ?? ''}`;
+        }
       };
 
-      triggers.forEach((btn) => {
-        btn.addEventListener('click', () => select(btn.dataset.buildingTrigger ?? 'reception'));
-      });
-
-      pillButtons.forEach((btn, index) => {
-        btn.hidden = false;
+      buttons.forEach((btn, index) => {
+        const id = btn.dataset.layerTrigger ?? 'networking';
+        btn.addEventListener('pointerenter', () => hydrateStateImage(id), { once: true });
+        btn.addEventListener('focus', () => hydrateStateImage(id), { once: true });
+        btn.addEventListener('click', () => select(id));
         btn.addEventListener('keydown', (event) => {
           if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) return;
           event.preventDefault();
@@ -316,20 +311,21 @@ const defaultItem = content.items[0]!;
             event.key === 'Home'
               ? 0
               : event.key === 'End'
-                ? pillButtons.length - 1
+                ? buttons.length - 1
                 : event.key === 'ArrowRight' || event.key === 'ArrowDown'
-                  ? (index + 1) % pillButtons.length
-                  : (index - 1 + pillButtons.length) % pillButtons.length;
-          const target = pillButtons[next];
+                  ? (index + 1) % buttons.length
+                  : (index - 1 + buttons.length) % buttons.length;
+          const target = buttons[next];
           if (target) {
-            select(target.dataset.buildingTrigger ?? 'reception');
+            select(target.dataset.layerTrigger ?? 'networking');
             target.focus();
           }
         });
       });
 
-      if (hotspots) hotspots.hidden = false;
-      readout.hidden = false;
+      controls.hidden = false;
+      explanation.hidden = false;
+      if (nojs) nojs.hidden = true;
       root.dataset.enhanced = 'true';
     }
   };
@@ -339,364 +335,340 @@ const defaultItem = content.items[0]!;
 </script>
 
 <style>
+  :global(main#main-content) > .connected-building {
+    display: block;
+    min-height: 0;
+  }
+
   .connected-building {
     background: #142630;
     color: var(--color-white);
-    overflow-wrap: anywhere;
-    padding-block: var(--section-space-compact);
+    overflow-wrap: break-word;
+    padding-block: clamp(2.5rem, 4.2vw, 3.65rem);
   }
 
-  @media (min-width: 56rem) {
-    .building-header :global(.section-heading) {
-      align-items: start;
-      column-gap: clamp(1.75rem, 4vw, 4rem);
-      display: grid;
-      grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
-      grid-template-rows: auto 1fr;
-      max-width: none;
-    }
-
-    .building-header :global(.section-intro) {
-      align-self: center;
-      grid-area: 1 / 2 / 3 / 3;
-      max-width: 44ch;
-    }
-
-    .building-header :global(#floorplan-heading) {
-      margin-bottom: 0;
-    }
-  }
-
-  .building-layout {
-    align-items: center;
+  .building-intro {
     display: grid;
-    gap: clamp(1.25rem, 2.8vw, 2.4rem);
-    grid-template-columns: minmax(0, 1.38fr) minmax(18.5rem, 0.86fr);
-    margin-top: clamp(1.2rem, 2.2vw, 1.75rem);
+    gap: 0.7rem;
+    margin-bottom: clamp(1rem, 1.8vw, 1.5rem);
+    max-width: 42rem;
   }
 
-  .building-stage {
+  .building-intro__title {
     min-width: 0;
   }
 
-  .building-canvas {
+  @media (min-width: 56rem) {
+    .building-intro {
+      align-items: end;
+      column-gap: clamp(1.75rem, 4vw, 3.75rem);
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      max-width: none;
+    }
+
+    .building-lead {
+      justify-self: start;
+      padding-bottom: 0.25rem;
+    }
+  }
+
+  .building-eyebrow {
+    align-items: center;
+    color: #8fd0ff;
+    display: flex;
+    gap: 0.55rem;
+    margin: 0 0 0.5rem;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .building-eyebrow > span:last-child {
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
+
+  .eyebrow-rule {
+    background: #8fd0ff;
+    display: inline-block;
+    flex: 0 0 auto;
+    height: 2px;
+    width: 1.5rem;
+  }
+
+  .building-heading {
+    color: var(--color-white);
+    font-size: clamp(1.85rem, 3.1vw, 2.6rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.08;
+    margin: 0;
+    text-wrap: balance;
+  }
+
+  .building-lead {
+    color: #cfe0ec;
+    font-size: clamp(0.95rem, 1.15vw, 1.02rem);
+    line-height: 1.58;
+    margin: 0;
+    max-width: 46ch;
+    text-wrap: pretty;
+  }
+
+  .building-grid {
+    align-items: center;
+    display: grid;
+    gap: clamp(1.75rem, 3.6vw, 3.5rem);
+    grid-template-columns: minmax(0, 1.48fr) minmax(20rem, 1fr);
+  }
+
+  .building-visual {
+    min-width: 0;
+  }
+
+  .building-stage-stack {
     aspect-ratio: 16 / 10;
     background: #142630;
-    border: 1px solid rgb(128 196 236 / 20%);
-    border-radius: 14px;
+    border-radius: 12px;
     margin-inline: auto;
-    max-height: min(40svh, 22rem);
+    max-height: min(54svh, 30rem);
     overflow: hidden;
     position: relative;
     width: 100%;
   }
 
-  .building-canvas img {
+  .building-state {
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+    position: absolute;
+    transition: opacity 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .building-state.is-active {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .building-state img {
     display: block;
     height: 100%;
     object-fit: contain;
     width: 100%;
   }
 
-  .building-overlay {
-    height: 100%;
-    inset: 0;
-    pointer-events: none;
-    position: absolute;
-    width: 100%;
-  }
-
-  .building-layer {
+  .building-state img.is-deferred {
     opacity: 0;
-    transition: opacity 200ms ease;
+    transition: opacity 180ms ease;
   }
 
-  .building-layer.is-active {
+  .building-state img.is-deferred.is-loaded {
     opacity: 1;
   }
 
-  .building-beam {
-    fill: none;
-    stroke: #80c4ec;
-    stroke-opacity: 0.55;
-    stroke-width: 4.5;
+  /* Controls & directly integrated explanation (no dashboard card) */
+  .building-panel {
+    align-self: center;
+    display: grid;
+    gap: 1.25rem;
+    min-width: 0;
   }
 
-  .building-pulse {
-    animation: buildingSignal 1.6s ease-out infinite;
-    fill: none;
-    stroke: #ffffff;
-    stroke-dasharray: 22 78;
-    stroke-linecap: round;
-    stroke-opacity: 0.92;
-    stroke-width: 3.2;
+  .layer-controls {
+    display: grid;
+    gap: 0.6rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .building-ring {
-    fill: rgb(0 108 181 / 12%);
-    stroke: #80c4ec;
-    stroke-width: 3;
-  }
-
-  .building-pin {
-    fill: #1f9d6b;
-    stroke: #142630;
-    stroke-width: 2;
-  }
-
-  @keyframes buildingSignal {
-    from {
-      stroke-dashoffset: 100;
-    }
-    to {
-      stroke-dashoffset: -100;
-    }
-  }
-
-  .building-hotspots {
-    inset: 0;
-    position: absolute;
-  }
-
-  .building-hotspot {
+  .layer-btn {
     align-items: center;
-    background: rgb(20 38 48 / 92%);
-    border: 1.5px solid #80c4ec;
-    border-radius: 999px;
-    box-shadow: 0 4px 12px rgb(0 0 0 / 35%);
-    color: var(--color-white);
+    background: rgb(255 255 255 / 4%);
+    border: 1px solid rgb(128 196 236 / 26%);
+    border-radius: 10px;
+    color: #dbe8f2;
     cursor: pointer;
+    display: flex;
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    gap: 0.6rem;
+    min-height: 52px;
+    padding: 0.65rem 0.85rem;
+    text-align: left;
+    transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+  }
+
+  .layer-btn__icon {
+    align-items: center;
+    background: rgb(128 196 236 / 12%);
+    border-radius: 7px;
+    color: #8fd0ff;
     display: inline-flex;
-    font-size: 0.68rem;
-    font-variant-numeric: tabular-nums;
-    font-weight: 700;
-    height: 28px;
+    flex: 0 0 auto;
+    height: 2rem;
     justify-content: center;
-    padding: 0;
-    position: absolute;
-    transform: translate(-50%, -50%);
-    transition: background-color 150ms ease, border-color 150ms ease, transform 150ms ease;
-    width: 28px;
+    width: 2rem;
   }
 
-  .building-hotspot:hover {
-    background: #006cb5;
-    border-color: var(--color-white);
+  .layer-btn__label {
+    line-height: 1.2;
   }
 
-  .building-hotspot.is-active {
+  .layer-btn:hover {
+    background: rgb(128 196 236 / 12%);
+    border-color: rgb(128 196 236 / 52%);
+    color: var(--color-white);
+  }
+
+  .layer-btn.is-active {
     background: var(--color-blue);
-    border-color: var(--color-white);
-    box-shadow: 0 0 0 4px rgb(128 196 236 / 32%);
-    transform: translate(-50%, -50%) scale(1.1);
+    border-color: #8fd0ff;
+    color: var(--color-white);
   }
 
-  .building-hotspot:focus-visible {
+  .layer-btn.is-active .layer-btn__icon {
+    background: rgb(255 255 255 / 20%);
+    color: var(--color-white);
+  }
+
+  .layer-btn:focus-visible {
     outline: 2px solid #ffffff;
     outline-offset: 2px;
   }
 
-  .building-inspector {
-    display: grid;
-    gap: 0.8rem;
-    min-width: 0;
+  .layer-explanation {
+    border-top: 1px solid rgb(128 196 236 / 22%);
+    padding-top: 1.15rem;
   }
 
-  .floorplan-list {
+  .layer-explanation__item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  .layer-explanation__heading {
+    color: var(--color-white);
+    font-size: clamp(1.25rem, 1.85vw, 1.52rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    margin: 0;
+    text-wrap: balance;
+  }
+
+  .layer-explanation__desc {
+    color: #d6e4ee;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    margin: 0;
+    max-width: 44ch;
+    text-wrap: pretty;
+  }
+
+  .layer-explanation__cta {
+    margin-top: auto;
+    padding-top: 0.3rem;
+  }
+
+  .layer-cta-stack {
+    align-items: center;
+    display: inline-grid;
+    text-align: center;
+  }
+
+  .layer-cta-stack__label,
+  .layer-cta-stack__sizer {
+    grid-area: 1 / 1;
+  }
+
+  .layer-cta-stack__sizer {
+    pointer-events: none;
+    visibility: hidden;
+  }
+
+  .building-disclaimer {
+    color: #9bb5c7;
+    font-size: 0.78rem;
+    line-height: 1.45;
+    margin: 0.55rem 0 0;
+  }
+
+  .building-disclaimer--mobile {
+    display: none;
+  }
+
+  .layer-nojs-list {
     display: grid;
-    gap: 0.45rem;
+    gap: 0.9rem;
     list-style: none;
     margin: 0;
     padding: 0;
   }
 
-  [data-connected-building][data-enhanced='true'] .floorplan-list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  [data-connected-building][data-enhanced='true'] .building-nojs-item {
-    display: none;
-  }
-
-  .floorplan-list__item {
-    min-width: 0;
-  }
-
-  .building-pill {
-    align-items: center;
-    background: rgb(255 255 255 / 5%);
-    border: 1px solid rgb(128 196 236 / 24%);
-    border-radius: 9px;
-    color: #d6e4ef;
-    cursor: pointer;
-    display: flex;
-    font: inherit;
-    font-size: 0.82rem;
-    font-weight: 600;
-    gap: 0.48rem;
-    min-height: 44px;
-    padding: 0.4rem 0.62rem;
-    text-align: left;
-    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
-    width: 100%;
-  }
-
-  .building-pill__num {
-    color: #80c4ec;
-    flex: 0 0 auto;
-    font-size: 0.72rem;
-    font-variant-numeric: tabular-nums;
-    font-weight: 700;
-  }
-
-  .building-pill__label {
-    overflow-wrap: anywhere;
-  }
-
-  .building-pill:hover {
-    background: rgb(128 196 236 / 14%);
+  .layer-nojs-list h3 {
     color: var(--color-white);
+    font-size: 0.96rem;
+    margin: 0 0 0.25rem;
   }
 
-  .building-pill.is-active {
-    background: var(--color-blue);
-    border-color: #80c4ec;
-    color: var(--color-white);
-  }
-
-  .building-pill.is-active .building-pill__num {
-    color: var(--color-white);
-  }
-
-  .building-readout {
-    background: #1c3645;
-    border: 1px solid rgb(128 196 236 / 28%);
-    border-radius: 12px;
-    padding: 0.9rem 1.05rem;
-  }
-
-  .building-readout__meta {
-    align-items: center;
-    display: flex;
-    gap: 0.55rem;
-    margin-bottom: 0.4rem;
-  }
-
-  .building-readout__badge {
-    background: var(--color-blue);
-    border-radius: 5px;
-    color: var(--color-white);
-    flex: 0 0 auto;
-    font-size: 0.72rem;
-    font-variant-numeric: tabular-nums;
-    font-weight: 700;
-    padding: 0.14rem 0.45rem;
-    white-space: nowrap;
-  }
-
-  .building-readout__role {
-    color: #80c4ec;
-    font-size: 0.72rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
-
-  .building-readout h3 {
-    color: var(--color-white);
-    font-size: 1.08rem;
-    font-weight: 700;
-    margin: 0 0 0.28rem;
-  }
-
-  .building-readout__desc {
-    color: #d6e3ee;
+  .layer-nojs-list p {
+    color: #cfe0ec;
     font-size: 0.88rem;
-    line-height: 1.52;
+    line-height: 1.5;
     margin: 0;
-  }
-
-  .building-readout__link {
-    align-items: center;
-    color: #8fd0ff;
-    display: inline-flex;
-    font-size: 0.84rem;
-    font-weight: 600;
-    gap: 0.4rem;
-    margin-top: 0.55rem;
-    min-height: 34px;
-    text-decoration: none;
-  }
-
-  .building-readout__link:hover {
-    color: var(--color-white);
-    text-decoration: underline;
-    text-underline-offset: 0.24em;
-  }
-
-  .building-note {
-    color: #9bb5c7;
-    font-size: 0.77rem;
-    line-height: 1.46;
-    margin: 0;
-  }
-
-  .building-nojs-item {
-    align-items: start;
-    border-top: 1px solid rgb(128 196 236 / 20%);
-    display: flex;
-    gap: 0.65rem;
-    padding-top: 0.55rem;
-  }
-
-  .building-nojs-num {
-    color: #80c4ec;
-    font-size: 0.74rem;
-    font-weight: 700;
-  }
-
-  .building-nojs-item h3 {
-    color: var(--color-white);
-    font-size: 0.92rem;
-    margin: 0;
-  }
-
-  .building-nojs-item p {
-    color: #c3d5e2;
-    font-size: 0.82rem;
-    margin: 0.15rem 0 0;
   }
 
   @media (max-width: 960px) {
-    .building-layout {
+    .connected-building {
+      padding-block: 3rem;
+    }
+
+    .building-grid {
+      gap: 1.4rem;
       grid-template-columns: 1fr;
     }
 
-    .building-canvas {
-      max-height: none;
-      max-width: 36rem;
+    .building-stage-stack {
+      max-height: min(46svh, 24rem);
+      max-width: 34rem;
     }
 
-    .building-hotspots {
+    .building-disclaimer--desktop {
       display: none;
+    }
+
+    .building-disclaimer--mobile {
+      display: block;
+      margin-top: 0;
     }
   }
 
   @media (max-width: 440px) {
-    [data-connected-building][data-enhanced='true'] .floorplan-list {
-      grid-template-columns: 1fr;
+    .layer-controls {
+      gap: 0.5rem;
+    }
+
+    .layer-btn {
+      font-size: 0.84rem;
+      gap: 0.45rem;
+      min-height: 48px;
+      padding: 0.55rem 0.65rem;
+    }
+
+    .layer-btn__icon {
+      height: 1.75rem;
+      width: 1.75rem;
+    }
+
+    .layer-explanation__cta :global(.button) {
+      width: 100%;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .building-pulse {
-      animation: none;
-      display: none;
-    }
-
-    .building-layer,
-    .building-pill,
-    .building-hotspot {
+    .building-state,
+    .building-state img.is-deferred,
+    .layer-btn {
       transition: none;
     }
   }

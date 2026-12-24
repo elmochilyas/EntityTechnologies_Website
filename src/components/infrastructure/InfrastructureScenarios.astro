@@ -69,17 +69,22 @@ const mediaById: Record<ScenariosContent['items'][number]['id'], { src: string; 
 </section>
 
 <style>
+  :global(main#main-content) > .infra-scenarios {
+    display: block;
+    min-height: 0;
+  }
+
   .infra-scenarios {
     background: var(--color-white);
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
     padding-block: var(--section-space-compact);
   }
 
   .scenario-grid {
     display: grid;
-    gap: clamp(1.1rem, 2.2vw, 1.75rem);
+    gap: clamp(1.1rem, 2vw, 1.75rem);
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    margin-top: clamp(1.05rem, 2vw, 1.55rem);
+    margin-top: clamp(1.15rem, 2vw, 1.6rem);
   }
 
   .scenario-panel {
@@ -96,9 +101,9 @@ const mediaById: Record<ScenariosContent['items'][number]['id'], { src: string; 
     aspect-ratio: 4 / 3;
     background: #f4f8fb;
     border-bottom: 1px solid #d9e6f0;
-    max-height: min(17svh, 10.5rem);
+    max-height: min(20svh, 11.75rem);
     overflow: hidden;
-    padding: 0.35rem 0.6rem;
+    padding: 0.5rem 0.75rem;
     width: 100%;
   }
 
@@ -114,7 +119,7 @@ const mediaById: Record<ScenariosContent['items'][number]['id'], { src: string; 
     display: flex;
     flex: 1 1 auto;
     flex-direction: column;
-    padding: clamp(0.95rem, 1.7vw, 1.35rem);
+    padding: clamp(1rem, 1.7vw, 1.35rem);
   }
 
   .scenario-body .eyebrow {
@@ -139,9 +144,9 @@ const mediaById: Record<ScenariosContent['items'][number]['id'], { src: string; 
 
   .scenario-bullets {
     display: grid;
-    gap: 0.38rem;
+    gap: 0.3rem;
     list-style: none;
-    margin: 0.72rem 0 1rem;
+    margin: 0.55rem 0 0.8rem;
     padding: 0;
   }
 

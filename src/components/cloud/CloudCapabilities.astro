@@ -100,12 +100,12 @@ const capabilitySizes = '(max-width: 680px) min(84vw, 360px), (max-width: 1023px
         })}
       </div>
 
-      <div class="capability-panels">
+      <div class="capability-panels stable-stack">
         {content.items.map((item, index) => {
           const meta = metaById[item.id];
           return (
             <div
-              class:list={{ 'capability-panel': true, 'is-active': index === 0 }}
+              class:list={{ 'capability-panel': true, 'stable-stack__item': true, 'is-active': index === 0 }}
               id={`capability-panel-${item.id}`}
               role="tabpanel"
               aria-labelledby={`capability-tab-${item.id}`}
@@ -158,8 +158,13 @@ const capabilitySizes = '(max-width: 680px) min(84vw, 360px), (max-width: 1023px
                 </p>
                 <h3 class="font-heading">{item.benefit}</h3>
                 <p class="capability-panel__desc">{item.description}</p>
-                <Button href={`/contact?service=cloud-solutions&capability=${item.id}`}>
-                  {item.ctaLabel}
+                <Button href={`/contact?service=cloud-solutions&capability=${item.id}`} class="capability-panel__cta">
+                  <span class="capability-cta-stack">
+                    <span class="capability-cta-stack__label">{item.ctaLabel}</span>
+                    {content.items.map((opt) => (
+                      <span class="capability-cta-stack__sizer" aria-hidden="true">{opt.ctaLabel}</span>
+                    ))}
+                  </span>
                 </Button>
               </div>
             </div>
@@ -212,7 +217,9 @@ const capabilitySizes = '(max-width: 680px) min(84vw, 360px), (max-width: 1023px
         panels.forEach((panel) => {
           const active = panel.dataset.capabilityPanel === id;
           panel.classList.toggle('is-active', active);
-          panel.hidden = !active;
+          panel.inert = !active;
+          if (active) panel.removeAttribute('aria-hidden');
+          else panel.setAttribute('aria-hidden', 'true');
         });
       };
 
@@ -365,10 +372,6 @@ const capabilitySizes = '(max-width: 680px) min(84vw, 360px), (max-width: 1023px
     margin-top: 1.25rem;
   }
 
-  [data-cloud-capabilities][data-enhanced="true"] .capability-panel:not(.is-active) {
-    display: none;
-  }
-
   .capability-panel__media {
     aspect-ratio: 4 / 3;
     background: transparent;
@@ -394,7 +397,31 @@ const capabilitySizes = '(max-width: 680px) min(84vw, 360px), (max-width: 1023px
   }
 
   .capability-panel__copy {
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
     min-width: 0;
+  }
+
+  .capability-panel__copy :global(.button) {
+    align-self: flex-start;
+    margin-top: auto;
+  }
+
+  .capability-cta-stack {
+    align-items: center;
+    display: inline-grid;
+    text-align: center;
+  }
+
+  .capability-cta-stack__label,
+  .capability-cta-stack__sizer {
+    grid-area: 1 / 1;
+  }
+
+  .capability-cta-stack__sizer {
+    pointer-events: none;
+    visibility: hidden;
   }
 
   .capability-panel__copy .eyebrow {

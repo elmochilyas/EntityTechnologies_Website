@@ -189,3 +189,40 @@ img, svg, video { max-width: 100%; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
+
+/* Shared CSS Grid overlapping-panel layout stability */
+[data-enhanced="true"] .stable-stack,
+[data-bound="true"] .stable-stack,
+.stable-stack--always {
+  display: grid;
+}
+
+[data-enhanced="true"] .stable-stack > .stable-stack__item,
+[data-bound="true"] .stable-stack > .stable-stack__item,
+.stable-stack--always > .stable-stack__item {
+  grid-area: 1 / 1;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 200ms ease, visibility 0ms linear 200ms;
+}
+
+[data-enhanced="true"] .stable-stack > .stable-stack__item.is-active,
+[data-bound="true"] .stable-stack > .stable-stack__item.is-active,
+.stable-stack--always > .stable-stack__item.is-active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 200ms ease, visibility 0ms linear 0ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-enhanced="true"] .stable-stack > .stable-stack__item,
+  [data-bound="true"] .stable-stack > .stable-stack__item,
+  .stable-stack--always > .stable-stack__item,
+  [data-enhanced="true"] .stable-stack > .stable-stack__item.is-active,
+  [data-bound="true"] .stable-stack > .stable-stack__item.is-active,
+  .stable-stack--always > .stable-stack__item.is-active {
+    transition: none;
+  }
+}

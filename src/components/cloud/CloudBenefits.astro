@@ -17,19 +17,21 @@ const summaries: Record<string, string> = {
 ---
 
 <section class="cloud-benefits" aria-label="Cloud workplace benefits">
-  <ul class="container cloud-benefits__grid">
-    {content.items.map((item) => (
-      <li class="cloud-benefits__item">
-        <span class="cloud-benefits__icon" aria-hidden="true">
-          <Icon name={item.icon} size={22} strokeWidth={1.7} />
-        </span>
-        <div class="cloud-benefits__copy">
-          <h2 class="font-heading">{item.label}</h2>
-          {summaries[item.id] && <p>{summaries[item.id]}</p>}
-        </div>
-      </li>
-    ))}
-  </ul>
+  <div class="container">
+    <ul class="cloud-benefits__grid">
+      {content.items.map((item) => (
+        <li class="cloud-benefits__item">
+          <span class="cloud-benefits__icon" aria-hidden="true">
+            <Icon name={item.icon} size={22} strokeWidth={1.7} />
+          </span>
+          <div class="cloud-benefits__copy">
+            <h2 class="font-heading">{item.label}</h2>
+            {summaries[item.id] && <p>{summaries[item.id]}</p>}
+          </div>
+        </li>
+      ))}
+    </ul>
+  </div>
 </section>
 
 <style>

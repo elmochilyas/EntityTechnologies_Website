@@ -283,3 +283,40 @@ WHERE page_slug = 'contact'
   AND section_key = 'faq'
   AND draft_data = '{"eyebrow":"CONTACT QUESTIONS","heading":"Questions before you get in touch.","intro":"A short, useful conversation starts with the information you already have.","items":[{"id":"what-to-include","question":"What should I include in an enquiry?","answer":"Tell us what you are trying to improve, the type of environment involved and any timing or technical context you already know."},{"id":"multiple-services","question":"Can I ask about more than one service?","answer":"Yes. You can select more than one service when your requirements cross access control, cloud solutions and IT infrastructure."},{"id":"not-sure","question":"What if I am not sure which service I need?","answer":"Choose the unsure option and describe the outcome you are trying to achieve. The service selection can be clarified in the next conversation."},{"id":"quotation","question":"Can I request a quotation?","answer":"You can describe the project and request a quotation conversation. Commercial terms are confirmed only after the requirements are understood."},{"id":"submission","question":"Has the enquiry form been connected yet?","answer":"Not yet. The form currently validates the information in your browser and explains that no details are sent or stored until the approved submission service is implemented."},{"id":"privacy","question":"How are my details handled?","answer":"The live submission and retention rules will be confirmed with the contact security implementation. Review the privacy policy for the current site position."}]}'
   AND published_data = '{"eyebrow":"CONTACT QUESTIONS","heading":"Questions before you get in touch.","intro":"A short, useful conversation starts with the information you already have.","items":[{"id":"what-to-include","question":"What should I include in an enquiry?","answer":"Tell us what you are trying to improve, the type of environment involved and any timing or technical context you already know."},{"id":"multiple-services","question":"Can I ask about more than one service?","answer":"Yes. You can select more than one service when your requirements cross access control, cloud solutions and IT infrastructure."},{"id":"not-sure","question":"What if I am not sure which service I need?","answer":"Choose the unsure option and describe the outcome you are trying to achieve. The service selection can be clarified in the next conversation."},{"id":"quotation","question":"Can I request a quotation?","answer":"You can describe the project and request a quotation conversation. Commercial terms are confirmed only after the requirements are understood."},{"id":"submission","question":"Has the enquiry form been connected yet?","answer":"Not yet. The form currently validates the information in your browser and explains that no details are sent or stored until the approved submission service is implemented."},{"id":"privacy","question":"How are my details handled?","answer":"The live submission and retention rules will be confirmed with the contact security implementation. Review the privacy policy for the current site position."}]}';
+
+-- Upgrade untouched local offer/offers rows that still contain old placeholder copy.
+UPDATE page_sections
+SET
+  draft_data = '{"eyebrow":"TAILORED SOLUTIONS","heading":"Find the right solution for your business.","intro":"Every organisation has a different starting point. Tell us what you are trying to improve and we can explore the right direction together.","emptyState":"Every project is scoped and quoted around your premises and requirements.","emptyStateCtaLabel":"Discuss your requirements"}',
+  published_data = '{"eyebrow":"TAILORED SOLUTIONS","heading":"Find the right solution for your business.","intro":"Every organisation has a different starting point. Tell us what you are trying to improve and we can explore the right direction together.","emptyState":"Every project is scoped and quoted around your premises and requirements.","emptyStateCtaLabel":"Discuss your requirements"}'
+WHERE page_slug = 'home'
+  AND section_key = 'offers'
+  AND draft_data = published_data
+  AND instr(published_data, 'No approved commercial offers are published yet') > 0;
+
+UPDATE page_sections
+SET
+  draft_data = '{"eyebrow":"TAILORED ACCESS CONTROL","heading":"A clear route to the right conversation.","intro":"Access control depends on the building, the people and the way access needs to be managed. Start with the questions that matter to you.","emptyState":"Every access control project is scoped and quoted around your building and requirements.","emptyStateCtaLabel":"Discuss access control"}',
+  published_data = '{"eyebrow":"TAILORED ACCESS CONTROL","heading":"A clear route to the right conversation.","intro":"Access control depends on the building, the people and the way access needs to be managed. Start with the questions that matter to you.","emptyState":"Every access control project is scoped and quoted around your building and requirements.","emptyStateCtaLabel":"Discuss access control"}'
+WHERE page_slug = 'access-control'
+  AND section_key = 'offer'
+  AND draft_data = published_data
+  AND instr(published_data, 'No approved access-control offers are published yet') > 0;
+
+UPDATE page_sections
+SET
+  draft_data = '{"eyebrow":"TAILORED CLOUD SOLUTIONS","heading":"Find the right starting point for your cloud journey.","intro":"Every organisation has a different environment. We can start with the question that matters most to you and shape the next step from there.","emptyState":"Every cloud project is scoped and quoted around your team and requirements.","emptyStateCtaLabel":"Discuss cloud solutions"}',
+  published_data = '{"eyebrow":"TAILORED CLOUD SOLUTIONS","heading":"Find the right starting point for your cloud journey.","intro":"Every organisation has a different environment. We can start with the question that matters most to you and shape the next step from there.","emptyState":"Every cloud project is scoped and quoted around your team and requirements.","emptyStateCtaLabel":"Discuss cloud solutions"}'
+WHERE page_slug = 'cloud-solutions'
+  AND section_key = 'offer'
+  AND draft_data = published_data
+  AND instr(published_data, 'No approved commercial offers are published yet') > 0;
+
+UPDATE page_sections
+SET
+  draft_data = '{"eyebrow":"TAILORED INFRASTRUCTURE","heading":"Find the right starting point for your technical foundation.","intro":"Every workplace has a different environment. We can start with the network, Wi-Fi, cabling or infrastructure question that matters most to you.","emptyState":"Every infrastructure project is scoped and quoted around your premises and requirements.","emptyStateCtaLabel":"Discuss infrastructure"}',
+  published_data = '{"eyebrow":"TAILORED INFRASTRUCTURE","heading":"Find the right starting point for your technical foundation.","intro":"Every workplace has a different environment. We can start with the network, Wi-Fi, cabling or infrastructure question that matters most to you.","emptyState":"Every infrastructure project is scoped and quoted around your premises and requirements.","emptyStateCtaLabel":"Discuss infrastructure"}'
+WHERE page_slug = 'it-infrastructure'
+  AND section_key = 'offer'
+  AND draft_data = published_data
+  AND instr(published_data, 'No approved commercial offers are published yet') > 0;

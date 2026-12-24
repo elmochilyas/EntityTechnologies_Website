@@ -79,8 +79,6 @@ const nodeMeta: Record<
     role: 'Shared information',
   },
 };
-
-const defaultItem = content.items[0]!;
 ---
 
 <section
@@ -175,13 +173,26 @@ const defaultItem = content.items[0]!;
           })}
         </div>
 
-        <div class="eco-readout" role="region" aria-live="polite" aria-atomic="true" hidden>
-          <div class="eco-readout__meta">
-            <span class="eco-readout__badge" data-eco-active-num>01</span>
-            <span class="eco-readout__role" data-eco-active-role>{nodeMeta[defaultItem.id].role}</span>
-          </div>
-          <h3 class="font-heading" data-eco-active-title>{defaultItem.label}</h3>
-          <p class="eco-readout__desc" data-eco-active-desc>{defaultItem.description}</p>
+        <div class="eco-readout stable-stack" role="region" aria-label="Selected ecosystem component" hidden>
+          <span class="sr-only" role="status" aria-live="polite" aria-atomic="true" data-eco-live></span>
+          {content.items.map((item, index) => {
+            const meta = nodeMeta[item.id];
+            return (
+              <div
+                class:list={['eco-readout__item', 'stable-stack__item', { 'is-active': index === 0 }]}
+                data-eco-readout-item={item.id}
+                inert={index !== 0 || undefined}
+                aria-hidden={index === 0 ? undefined : 'true'}
+              >
+                <div class="eco-readout__meta">
+                  <span class="eco-readout__badge">{String(index + 1).padStart(2, '0')}</span>
+                  <span class="eco-readout__role">{meta.role}</span>
+                </div>
+                <h3 class="font-heading">{item.label}</h3>
+                <p class="eco-readout__desc">{item.description}</p>
+              </div>
+            );
+          })}
         </div>
 
         <ol class="ecosystem-list eco-nojs-list">
@@ -214,12 +225,10 @@ const defaultItem = content.items[0]!;
       const nojs = root.querySelector<HTMLElement>('.eco-nojs-list');
       const triggers = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-eco-trigger]'));
       const layers = Array.from(root.querySelectorAll<SVGGElement>('[data-eco-layer]'));
-      const activeNum = root.querySelector<HTMLElement>('[data-eco-active-num]');
-      const activeRole = root.querySelector<HTMLElement>('[data-eco-active-role]');
-      const activeTitle = root.querySelector<HTMLElement>('[data-eco-active-title]');
-      const activeDesc = root.querySelector<HTMLElement>('[data-eco-active-desc]');
+      const readoutItems = Array.from(root.querySelectorAll<HTMLElement>('[data-eco-readout-item]'));
+      const live = root.querySelector<HTMLElement>('[data-eco-live]');
 
-      if (!controls || !readout || !triggers.length || !activeNum || !activeRole || !activeTitle || !activeDesc) continue;
+      if (!controls || !readout || !triggers.length || !readoutItems.length) continue;
 
       const pillButtons = Array.from(controls.querySelectorAll<HTMLButtonElement>('[data-eco-trigger]'));
 
@@ -237,10 +246,17 @@ const defaultItem = content.items[0]!;
           layer.classList.toggle('is-active', layer.dataset.ecoLayer === id);
         });
 
-        activeNum.textContent = source.dataset.ecoNum ?? '01';
-        activeRole.textContent = source.dataset.ecoRole ?? '';
-        activeTitle.textContent = source.dataset.ecoTitle ?? '';
-        activeDesc.textContent = source.dataset.ecoDesc ?? '';
+        readoutItems.forEach((item) => {
+          const active = item.dataset.ecoReadoutItem === id;
+          item.classList.toggle('is-active', active);
+          item.inert = !active;
+          if (active) item.removeAttribute('aria-hidden');
+          else item.setAttribute('aria-hidden', 'true');
+        });
+
+        if (live) {
+          live.textContent = `${source.dataset.ecoTitle ?? ''}. ${source.dataset.ecoDesc ?? ''}`;
+        }
       };
 
       triggers.forEach((btn) => {

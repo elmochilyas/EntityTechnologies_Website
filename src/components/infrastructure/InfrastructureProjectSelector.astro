@@ -145,13 +145,18 @@ const contactHref = (type: string) => `/contact?service=it-infrastructure&type=$
 </script>
 
 <style>
+  :global(main#main-content) > .infra-selector-section {
+    display: block;
+    min-height: 0;
+  }
+
   .infra-selector-section {
     background: #f4f8fb;
     border-bottom: 1px solid var(--color-border);
     border-top: 1px solid var(--color-border);
     color: var(--color-graphite);
-    overflow-wrap: anywhere;
-    padding-block: clamp(1.5rem, 2.8svh, 3.5rem);
+    overflow-wrap: break-word;
+    padding-block: var(--section-space-compact);
   }
 
   .infra-selector-panel {
@@ -179,7 +184,7 @@ const contactHref = (type: string) => `/contact?service=it-infrastructure&type=$
 
   .selector-controls,
   .selector-nojs-links {
-    margin-top: 0.8rem;
+    margin-top: 0.6rem;
   }
 
   fieldset {
@@ -202,8 +207,10 @@ const contactHref = (type: string) => `/contact?service=it-infrastructure&type=$
     border-top: 1px solid #c5dbe9;
     cursor: pointer;
     display: block;
-    padding: 0.42rem 0.78rem;
+    min-height: 44px;
+    padding: 0.5rem 0.85rem;
     text-decoration: none;
+    transition: background-color 140ms ease, box-shadow 140ms ease;
   }
 
   .selector-choice:last-child,
@@ -254,14 +261,14 @@ const contactHref = (type: string) => `/contact?service=it-infrastructure&type=$
   }
 
   .selector-action-row {
-    margin-top: 0.85rem;
+    margin-top: 0.65rem;
   }
 
   .selector-note {
     color: var(--color-supporting);
     font-size: 0.84rem;
-    line-height: 1.48;
-    margin: 0.65rem 0 0;
+    line-height: 1.44;
+    margin: 0.5rem 0 0;
     max-width: 50ch;
   }
 

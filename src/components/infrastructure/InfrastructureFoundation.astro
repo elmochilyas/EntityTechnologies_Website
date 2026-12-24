@@ -64,22 +64,29 @@ const {
 </section>
 
 <style>
+  :global(main#main-content) > .infra-foundation {
+    display: block;
+    min-height: 0;
+  }
+
   .infra-foundation {
     background: #f4f8fb;
     border-bottom: 1px solid var(--color-border);
-    padding-block: var(--section-space);
+    padding-block: clamp(3.25rem, 5.5vw, 5.25rem);
   }
 
   .infra-foundation__grid {
     align-items: center;
     display: grid;
-    gap: clamp(1.75rem, 4.5vw, 4.25rem);
-    grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
+    gap: clamp(2rem, 4.5vw, 4.25rem);
+    grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
   }
 
   .infra-foundation__media {
     aspect-ratio: 4 / 3;
-    max-height: min(42svh, 23rem);
+    justify-self: center;
+    max-height: min(42svh, 23.5rem);
+    max-width: 32rem;
     overflow: hidden;
     width: 100%;
   }
