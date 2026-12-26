@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-export type EnvMode = 'local' | 'staging' | 'production';
+export type EnvMode = 'local' | 'staging' | 'preview' | 'production';
 export type EnvReadiness = 'READY' | 'BLOCKED' | 'UNSAFE';
 
 export interface EnvFinding {
@@ -36,15 +36,25 @@ export function parseCloudflareConfigMode(source: string, mode: EnvMode): Extrac
   const workerName =
     mode === 'staging'
       ? (source.match(/name:\s*staging\s*\?\s*'([^']+)'/)?.[1] ?? null)
-      : (source.match(/name:\s*staging\s*\?\s*'[^']+'\s*:\s*'([^']+)'/)?.[1] ?? null);
+      : mode === 'preview'
+        ? (source.match(/:\s*preview\s*\?\s*'([^']+)'/)?.[1] ?? null)
+        : (source.match(/:\s*preview\s*\?\s*'[^']+'\s*:\s*'([^']+)'/)?.[1]
+          ?? source.match(/name:\s*staging\s*\?\s*'[^']+'\s*:\s*'([^']+)'/)?.[1]
+          ?? null);
 
   let block = '';
-  if (mode === 'staging') {
-    const start = source.indexOf('env: staging');
+  const envStart = source.indexOf('env: staging');
+  if (mode === 'staging' && envStart !== -1) {
+    const previewIdx = source.indexOf(': preview', envStart);
+    const prodIdx = source.indexOf(': production', envStart);
+    const end = previewIdx !== -1 ? previewIdx : prodIdx;
+    if (end !== -1) block = source.slice(envStart, end);
+  } else if (mode === 'preview' && envStart !== -1) {
+    const start = source.indexOf(': preview', envStart);
     const end = source.indexOf(': production', start);
     if (start !== -1 && end !== -1) block = source.slice(start, end);
-  } else if (mode === 'production') {
-    const start = source.indexOf(': production');
+  } else if (mode === 'production' && envStart !== -1) {
+    const start = source.indexOf(': production', envStart);
     const end = source.indexOf('\n          : {', start);
     if (start !== -1 && end !== -1) block = source.slice(start, end);
   } else {
@@ -81,9 +91,10 @@ export function validateEnvConfig(
   if (!config.dbName) findings.push({ level: 'error', code: 'MISSING_DB_BINDING', message: 'D1 database binding (DB) is missing.' });
   if (!config.mediaBucket) findings.push({ level: 'error', code: 'MISSING_MEDIA_BINDING', message: 'R2 media binding (MEDIA) is missing.' });
 
+  const expectedEnv = mode === 'preview' ? 'staging' : mode;
   const envValue = val('ENVIRONMENT');
-  if (envValue !== mode) {
-    findings.push({ level: 'error', code: 'ENV_MISMATCH', message: `ENVIRONMENT is "${envValue ?? ''}", expected "${mode}".` });
+  if (envValue !== expectedEnv) {
+    findings.push({ level: 'error', code: 'ENV_MISMATCH', message: `ENVIRONMENT is "${envValue ?? ''}", expected "${expectedEnv}".` });
   }
 
   const siteOrigin = val('SITE_ORIGIN') ?? '';
@@ -103,7 +114,7 @@ export function validateEnvConfig(
     }
   }
 
-  if (mode === 'staging' || mode === 'production') {
+  if (mode === 'staging' || mode === 'preview' || mode === 'production') {
     if (parsedOrigin && parsedOrigin.protocol !== 'https:') {
       findings.push({ level: 'error', code: 'NON_HTTPS_ORIGIN', message: `${mode} SITE_ORIGIN must use HTTPS.` });
     }
@@ -177,11 +188,20 @@ export function validateEnvConfig(
     findings.push({ level: 'info', code: 'ANALYTICS_DISABLED', message: 'Analytics collection is safely disabled.' });
   }
 
-  if (mode === 'staging' && config.mediaBucket === 'entity-technologies-production-media') {
-    findings.push({ level: 'error', code: 'CROSS_ENV_MEDIA', message: 'Staging must not bind the production media bucket.' });
+  if ((mode === 'staging' || mode === 'preview') && config.mediaBucket === 'entity-technologies-production-media') {
+    findings.push({ level: 'error', code: 'CROSS_ENV_MEDIA', message: `${mode} must not bind the production media bucket.` });
   }
-  if (mode === 'production' && config.dbId === '03d3a935-8374-4c04-a382-693f0ce11f23') {
-    findings.push({ level: 'error', code: 'CROSS_ENV_DB', message: 'Production must not bind the staging D1 database.' });
+  if (mode === 'preview' && (config.dbId === '94c97ca3-96bc-4851-be4b-1ad9370ad0e5' || config.dbId === '03d3a935-8374-4c04-a382-693f0ce11f23')) {
+    findings.push({ level: 'error', code: 'CROSS_ENV_DB', message: 'Preview must not bind the production or personal staging D1 database.' });
+  }
+  if (mode === 'preview' && config.mediaBucket === 'entity-technologies-staging-media') {
+    findings.push({ level: 'error', code: 'CROSS_ENV_MEDIA', message: 'Preview must not bind the personal staging media bucket.' });
+  }
+  if (mode === 'production' && (config.dbId === '03d3a935-8374-4c04-a382-693f0ce11f23' || config.dbId === '5e17f3c9-ba13-43bf-813c-62f2c1c415fc')) {
+    findings.push({ level: 'error', code: 'CROSS_ENV_DB', message: 'Production must not bind the staging or preview D1 database.' });
+  }
+  if (mode === 'production' && (config.mediaBucket === 'entity-technologies-staging-media' || config.mediaBucket === 'entity-technologies-preview-media')) {
+    findings.push({ level: 'error', code: 'CROSS_ENV_MEDIA', message: 'Production must not bind the staging or preview media bucket.' });
   }
 
   const hasError = findings.some((f) => f.level === 'error');
@@ -194,11 +214,12 @@ function main() {
   const args = process.argv.slice(2);
   const all = args.includes('--all') || args.length === 0;
   const modeArgIndex = args.indexOf('--mode');
+  const allModes: EnvMode[] = ['local', 'staging', 'preview', 'production'];
   const requestedModes: EnvMode[] = all
-    ? ['local', 'staging', 'production']
-    : modeArgIndex !== -1 && ['local', 'staging', 'production'].includes(args[modeArgIndex + 1] ?? '')
+    ? allModes
+    : modeArgIndex !== -1 && allModes.includes(args[modeArgIndex + 1] as EnvMode)
       ? [args[modeArgIndex + 1] as EnvMode]
-      : ['local', 'staging', 'production'];
+      : allModes;
 
   const configPath = resolve('cloudflare.config.ts');
   const source = readFileSync(configPath, 'utf8');

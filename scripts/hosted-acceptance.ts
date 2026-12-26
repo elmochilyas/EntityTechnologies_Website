@@ -9,14 +9,41 @@ interface CheckResult {
 }
 
 const PUBLIC_ROUTES = ['/', '/access-control', '/cloud-solutions', '/it-infrastructure', '/contact', '/privacy-policy'];
-const PROTECTED_ROUTES = ['/admin', '/api/admin/offers', '/api/admin/enquiries'];
+const PROTECTED_ROUTES = ['/admin', '/api/admin/offers', '/api/admin/enquiries', '/api/admin/media'];
 
-async function checkHttp(origin: string, mode: 'local' | 'staging' | 'production'): Promise<CheckResult[]> {
+type AcceptanceMode = 'local' | 'staging' | 'preview' | 'production';
+
+async function checkHttp(origin: string, mode: AcceptanceMode): Promise<CheckResult[]> {
   const results: CheckResult[] = [];
   const base = origin.replace(/\/$/, '');
+  const wholeHostProtected = mode === 'staging' || mode === 'preview';
+  const authHeaders: Record<string, string> = {};
+  if (process.env.CF_ACCESS_COOKIE) authHeaders.Cookie = process.env.CF_ACCESS_COOKIE;
+  if (process.env.CF_ACCESS_JWT) authHeaders['Cf-Access-Jwt-Assertion'] = process.env.CF_ACCESS_JWT;
+  const hasAuth = Object.keys(authHeaders).length > 0;
+
+  // Always verify unauthenticated protection first (no auth headers).
+  if (wholeHostProtected) {
+    for (const route of ['/', ...PROTECTED_ROUTES]) {
+      const res = await fetch(`${base}${route}`, { redirect: 'manual' });
+      const blocked = res.status === 401 || res.status === 403 || res.status === 302;
+      const loc = res.headers.get('location') ?? '';
+      const isAccessRedirect = res.status === 302 && loc.includes('cloudflareaccess.com');
+      results.push({
+        category: 'auth',
+        name: `Unauth ${route}`,
+        passed: blocked,
+        detail: `status=${res.status}${isAccessRedirect ? ' access-redirect=true' : ''}`,
+      });
+    }
+    if (!hasAuth) return results;
+  }
+
+  const authInit: RequestInit = hasAuth ? { redirect: 'manual', headers: authHeaders } : { redirect: 'manual' };
+  const authOnlyInit: RequestInit = hasAuth ? { headers: authHeaders } : {};
 
   for (const route of PUBLIC_ROUTES) {
-    const res = await fetch(`${base}${route}`, { redirect: 'manual' });
+    const res = await fetch(`${base}${route}`, authInit);
     const body = await res.text();
     const ok = res.status === 200;
     results.push({ category: 'public', name: `GET ${route}`, passed: ok, detail: `status=${res.status}` });
@@ -24,7 +51,7 @@ async function checkHttp(origin: string, mode: 'local' | 'staging' | 'production
       const hasCanonical = body.includes('<link rel="canonical"');
       const hasH1 = /<h1[\s>]/i.test(body);
       const hasNoindex = body.includes('noindex');
-      const noindexOk = mode === 'staging' ? hasNoindex : mode === 'production' ? !hasNoindex : true;
+      const noindexOk = wholeHostProtected ? hasNoindex : mode === 'production' ? !hasNoindex : true;
       results.push({
         category: 'seo',
         name: `SEO ${route}`,
@@ -45,19 +72,27 @@ async function checkHttp(origin: string, mode: 'local' | 'staging' | 'production
     }
   }
 
-  const robots = await fetch(`${base}/robots.txt`);
-  results.push({ category: 'seo', name: 'GET /robots.txt', passed: robots.status === 200, detail: `status=${robots.status}` });
+  const robots = await fetch(`${base}/robots.txt`, authOnlyInit);
+  const robotsBody = await robots.text();
+  const robotsOk = robots.status === 200 && (!wholeHostProtected || robotsBody.includes('Disallow: /'));
+  results.push({ category: 'seo', name: 'GET /robots.txt', passed: robotsOk, detail: `status=${robots.status}` });
 
-  const sitemap = await fetch(`${base}/sitemap.xml`);
-  results.push({ category: 'seo', name: 'GET /sitemap.xml', passed: sitemap.status === 200, detail: `status=${sitemap.status}` });
+  const sitemap = await fetch(`${base}/sitemap.xml`, authOnlyInit);
+  const expectedSitemap = wholeHostProtected ? 404 : 200;
+  results.push({ category: 'seo', name: 'GET /sitemap.xml', passed: sitemap.status === expectedSitemap, detail: `status=${sitemap.status} expected=${expectedSitemap}` });
 
-  const notFound = await fetch(`${base}/does-not-exist-acceptance-check`);
+  const notFound = await fetch(`${base}/does-not-exist-acceptance-check`, authOnlyInit);
   results.push({ category: 'public', name: 'GET /404', passed: notFound.status === 404, detail: `status=${notFound.status}` });
 
-  for (const route of PROTECTED_ROUTES) {
-    const res = await fetch(`${base}${route}`, { redirect: 'manual' });
-    const blocked = res.status === 401 || res.status === 403 || res.status === 302;
-    results.push({ category: 'auth', name: `Unauth ${route}`, passed: blocked, detail: `status=${res.status}` });
+  if (!wholeHostProtected) {
+    for (const route of PROTECTED_ROUTES) {
+      const res = await fetch(`${base}${route}`, { redirect: 'manual' });
+      const blocked = res.status === 401 || res.status === 403 || res.status === 302;
+      results.push({ category: 'auth', name: `Unauth ${route}`, passed: blocked, detail: `status=${res.status}` });
+    }
+  } else if (hasAuth) {
+    const adminRes = await fetch(`${base}/admin`, { redirect: 'manual', headers: authHeaders });
+    results.push({ category: 'auth', name: 'Auth GET /admin', passed: adminRes.status === 200, detail: `status=${adminRes.status}` });
   }
 
   return results;
@@ -106,7 +141,7 @@ async function main() {
   const originIdx = args.indexOf('--origin');
   const origin = originIdx !== -1 ? args[originIdx + 1] : null;
   const modeIdx = args.indexOf('--mode');
-  const mode = (modeIdx !== -1 ? args[modeIdx + 1] : 'local') as 'local' | 'staging' | 'production';
+  const mode = (modeIdx !== -1 ? args[modeIdx + 1] : 'local') as AcceptanceMode;
   const dnsOnly = args.includes('--dns-only');
 
   const results: CheckResult[] = [];

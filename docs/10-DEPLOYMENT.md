@@ -60,19 +60,35 @@ Never prints secret values. Fails with exit code `1` (`UNSAFE`) on non-HTTPS ori
 - **Database & storage usage:** Monitor free-tier thresholds in the Cloudflare Dashboard (Workers 100k req/day, D1 5M reads/day & 5 GB, R2 10 GB-mo & 1M Class A ops/mo, Resend 3,000 emails/mo / 100/day).
 - **Secret rotation:** Rotate `TURNSTILE_SECRET_KEY`, `RESEND_API_KEY`, or `RATE_LIMIT_SECRET` via `npx --no-install cf workers secrets`; rotate one secret at a time and re-run a synthetic check. Note that rotating `RATE_LIMIT_SECRET` resets active rate-limit hash buckets cleanly.
 
-### Production initialisation (run only after client account provisioning & approval)
-```sh
-npx --no-install cf d1 migrations apply 94c97ca3-96bc-4851-be4b-1ad9370ad0e5 --dir migrations   # already applied
-npm run seed:production -- --dry-run
-CLOUDFLARE_ACCOUNT_ID=0889c04a9fcad0ef9d87251dc786440b npm run seed:production -- --confirm-production
-npx --no-install cf deploy --mode prod --dry-run --no-provision
-npm run env:validate -- --mode production
-```
-`scripts/seed-production.ts` is strictly insert-only (excludes `PRAGMA`, `UPDATE page_sections`, demo enquiries, offers, and media), writes only confirmed company settings (`displayName: "Entity Technologies"`, `publicPhone: "+447999090222"`, `serviceAreas: ["United Kingdom"]`), and **aborts safely if `pages` already contains any rows**.
+### Preview & Production D1 status (verified 26 December 2026)
+- Both `entity-technologies-preview-db` (`5e17f3c9-ba13-43bf-813c-62f2c1c415fc`) and `entity-technologies-production-db` (`94c97ca3-96bc-4851-be4b-1ad9370ad0e5`) are migrated (`0001_initial`, `0002_admin_cas`, `0003_task05`) and seeded identically (`5` pages, `47` sections / `43` populated / `4` disabled, `1` `public_company` setting, `0` offers, `0` media, `0` enquiries).
+- **Time Travel bookmarks (for recovery via `cf d1 time-travel` or API — always test on a disposable DB first):**
+  - Preview pre-seed: `00000000-00000010-0000514d-94fb3fa0123cca552c5d12232ef014d4`
+  - Preview post-seed: `00000001-00000000-0000514d-2c8a6e7a7c182f00a274f0c2f11a60fa`
+  - Production pre-seed: `00000003-00000000-0000514d-2072bed657251f700f10d5d7518c4191`
+  - Production post-seed: `00000004-0000005c-0000514d-e4552cc7bda5705bae06d6ac1678f048`
 
-### Remaining production provisioning commands (run after client completes R2 & Zero Trust checkouts on `0889c04a9fcad0ef9d87251dc786440b`)
-1. **Private R2 bucket:** create `entity-technologies-production-media` (public access **disabled**, bound only via Worker `MEDIA` binding).
-2. **Zero Trust Access application:** protect production admin/API routes only (`/admin`, `/admin/*`, `/api/admin`, `/api/admin/*`) — do **not** lock public pages behind Access. Allow policy for verified admin emails (`Shazad1210@googlemail.com` + approved developer identity). Record returned `ACCESS_ISSUER` and `ACCESS_AUD` in `cloudflare.config.ts` (`prod` mode).
+### Private preview deployment & verification commands (live on `0889c04a9fcad0ef9d87251dc786440b`)
+```sh
+CLOUDFLARE_ACCOUNT_ID=0889c04a9fcad0ef9d87251dc786440b npx --no-install cf deploy --mode preview
+npm run env:validate -- --all
+npm run test:hosted -- --origin https://entity-technologies-preview.entity-technologies.workers.dev --mode preview
+```
+`preview` runs with `ENVIRONMENT=staging`, `noindex, nofollow`, `X-Robots-Tag: noindex, nofollow`, strict CSP (all 25 hoisted scripts emitted as external `/_astro/*.js` bundles via `vite.build.assetsInlineLimit: 0`), `previews_enabled: false`, `CONTACT_SUBMISSIONS_ENABLED=false`, `ANALYTICS_ENABLED=false`, and secrets `TURNSTILE_SECRET_KEY` + `RATE_LIMIT_SECRET`. Note: `cf deploy` warns that `previewUrls` defaults to enabled on `workers.dev`; keep `previews_enabled: false` verified after every deploy (or add `previewUrls: false` to `cloudflare.config.ts`).
+
+### Production initialisation & remaining launch steps (NO NS cutover yet)
+```sh
+# Already applied & verified 26 Dec 2026:
+#   - 3 migrations applied to 94c97ca3-96bc-4851-be4b-1ad9370ad0e5
+#   - Insert-only baseline seeded (5/47/1/0/0/0)
+#   - Private R2 bucket entity-technologies-production-media created (WEUR, r2.dev disabled)
+npx --no-install cf deploy --mode prod --dry-run --no-provision
+npm run env:validate -- --mode production   # BLOCKED solely on MISSING_ACCESS_AUD until NS cutover
+```
+`scripts/seed-production.ts` is strictly insert-only (excludes `PRAGMA`, `UPDATE page_sections`, demo enquiries, offers, and media), supports `--confirm-preview` and `--confirm-production`, writes only confirmed company settings (`displayName: "Entity Technologies"`, `publicPhone: "+447999090222"`, `serviceAreas: ["United Kingdom"]`), and **aborts safely if `pages` already contains any rows**.
+
+### Remaining production provisioning commands (run ONLY after launch & NS cutover approval)
+1. **Zero Trust Access application (post-NS cutover):** blocked by `[12130] domain does not belong to zone` while `entitytechnologiesltd.co.uk` is `pending`. Once delegated, create the production self-hosted app covering `/admin`, `/admin/*`, `/api/admin`, and `/api/admin/*` on `www.entitytechnologiesltd.co.uk` (do **not** lock public pages), attach reusable policy `fa64b6f3-2335-49c7-967b-a938d735186f`, and set returned `ACCESS_AUD` in `cloudflare.config.ts` (`prod` mode).
 3. **Runtime secrets** (never commit to Git):
    ```sh
    CLOUDFLARE_ACCOUNT_ID=0889c04a9fcad0ef9d87251dc786440b npx --no-install cf workers secrets set RESEND_API_KEY

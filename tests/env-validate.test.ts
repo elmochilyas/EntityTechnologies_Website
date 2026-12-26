@@ -9,15 +9,30 @@ describe('validate-env script', () => {
   it('validates the repository cloudflare.config.ts with no unsafe settings', () => {
     const local = validateEnvConfig('local', parseCloudflareConfigMode(source, 'local'));
     const staging = validateEnvConfig('staging', parseCloudflareConfigMode(source, 'staging'));
+    const preview = validateEnvConfig('preview', parseCloudflareConfigMode(source, 'preview'));
     const production = validateEnvConfig('production', parseCloudflareConfigMode(source, 'production'));
 
     expect(local.readiness).toBe('READY');
     expect(staging.readiness).toBe('READY');
+    expect(preview.readiness).toBe('READY');
     expect(production.readiness).toBe('BLOCKED');
     expect(production.findings.some((f) => f.level === 'error')).toBe(false);
     expect(production.findings.some((f) => f.code === 'MISSING_DB_ID')).toBe(false);
     expect(production.findings.some((f) => f.code === 'MISSING_TURNSTILE_SITE_KEY')).toBe(false);
-    expect(production.findings.some((f) => f.code === 'MISSING_ACCESS_ISSUER')).toBe(true);
+    expect(production.findings.some((f) => f.code === 'MISSING_ACCESS_ISSUER')).toBe(false);
+    expect(production.findings.some((f) => f.code === 'MISSING_ACCESS_AUD')).toBe(true);
+  });
+
+  it('blocks cross-environment database and bucket reuse in preview and production', () => {
+    const previewConfig = {
+      ...parseCloudflareConfigMode(source, 'preview'),
+      dbId: '94c97ca3-96bc-4851-be4b-1ad9370ad0e5',
+      mediaBucket: 'entity-technologies-production-media',
+    };
+    const previewResult = validateEnvConfig('preview', previewConfig);
+    expect(previewResult.readiness).toBe('UNSAFE');
+    expect(previewResult.findings.some((f) => f.code === 'CROSS_ENV_DB')).toBe(true);
+    expect(previewResult.findings.some((f) => f.code === 'CROSS_ENV_MEDIA')).toBe(true);
   });
 
   it('flags unsafe production settings without leaking secret values', () => {

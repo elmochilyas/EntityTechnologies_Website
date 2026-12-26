@@ -37,7 +37,29 @@
 
 This is the single consolidated checklist for the remaining release dependencies. It records the owner action, affected gate and current evidence without putting credentials or unverified business facts in the repository.
 
-## Task 08 infrastructure checkpoint (updated 23 December 2026)
+## Task 11 live private preview & handover checkpoint (updated 26 December 2026)
+
+### Live verified private preview URLs (Cloudflare Access protected)
+- **Homepage:** `https://entity-technologies-preview.entity-technologies.workers.dev/`
+- **Access Control:** `https://entity-technologies-preview.entity-technologies.workers.dev/access-control`
+- **Cloud Solutions:** `https://entity-technologies-preview.entity-technologies.workers.dev/cloud-solutions`
+- **IT Infrastructure:** `https://entity-technologies-preview.entity-technologies.workers.dev/it-infrastructure`
+- **Contact:** `https://entity-technologies-preview.entity-technologies.workers.dev/contact`
+- **Administration Dashboard:** `https://entity-technologies-preview.entity-technologies.workers.dev/admin`
+- **Cloudflare Access Login:** `https://proud-pond-c695.cloudflareaccess.com/cdn-cgi/access/login/entity-technologies-preview.entity-technologies.workers.dev` (Cloudflare SSO or Email One-Time PIN; allowed: `elmochilyas@gmail.com`, `Shazad1210@googlemail.com`)
+- **Active Preview Version:** `c3e34172-fd88-4617-8bed-d9372d8b708d` (strict CSP, `noindex, nofollow`, contact submissions & analytics disabled, `previews_enabled: false`)
+
+### Security & operational notes
+- **2FA recommended immediately:** Both Cloudflare Super Administrator accounts (`elmochilyas@gmail.com` and `shazad1210@googlemail.com`) currently have 2FA disabled. Enable 2FA before production launch.
+- **No paid fixed subscriptions:** `teams_free` ($0/mo, up to 50 users) and `r2_paid` ($0/mo base + PAYGO only above free allowances: 10 GB-mo, 1M Class A, 10M Class B) are active on `0889c04a9fcad0ef9d87251dc786440b`.
+- **Minor CMS UX note:** After clicking **Save draft** in `/admin/pages/[slug]`, reload the page before immediately clicking **Publish page** or **Discard draft** so the client revision counter refreshes (CAS safely rejects stale revisions with HTTP `409`).
+- **Remaining launch blockers (production NOT launched, DNS/NS NOT changed):**
+  1. Dedicated client Free Resend account signup & `send.entitytechnologiesltd.co.uk` migration (Tyebliya key NOT reused).
+  2. GA4 Administrator invite to `Shazad1210@googlemail.com` on Account `421859515` (session refresh in regular browser).
+  3. Confirmed business address, company registration number, permanent phone, public email confirmation, privacy/retention approval, and GoDaddy Delegate Access.
+  4. Final client approval to switch nameservers to Cloudflare (`harvey/natasha.ns.cloudflare.com` for `.co.uk`, `gail/max.ns.cloudflare.com` for `.com`), then create the production Access app on `www.entitytechnologiesltd.co.uk/admin*`, store production secrets, deploy production Worker, and submit GSC sitemap.
+
+## Task 08 infrastructure checkpoint (historical baseline, updated 23 December 2026)
 
 The full 12-column non-secret resource, DNS discovery, GA4, GSC, and integration inventory is [`docs/INFRASTRUCTURE.md`](INFRASTRUCTURE.md). Current confirmed client facts:
 

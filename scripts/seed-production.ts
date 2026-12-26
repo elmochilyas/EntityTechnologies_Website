@@ -5,6 +5,7 @@ import { pathToFileURL } from 'node:url';
 
 export const PRODUCTION_ACCOUNT_ID = '0889c04a9fcad0ef9d87251dc786440b';
 export const PRODUCTION_DATABASE_ID = '94c97ca3-96bc-4851-be4b-1ad9370ad0e5';
+export const PREVIEW_DATABASE_ID = '5e17f3c9-ba13-43bf-813c-62f2c1c415fc';
 
 export const CONFIRMED_COMPANY_SETTINGS = {
   displayName: 'Entity Technologies',
@@ -67,21 +68,36 @@ export function shouldAbortOnExistingRows(existingPageCount: number): boolean {
 function main() {
   const args = process.argv.slice(2);
   const confirmProduction = args.includes('--confirm-production');
-  const dryRun = args.includes('--dry-run') || !confirmProduction;
+  const confirmPreview = args.includes('--confirm-preview');
+  const dbArgIdx = args.indexOf('--database-id');
+  const targetDbId = confirmPreview
+    ? PREVIEW_DATABASE_ID
+    : dbArgIdx !== -1 && args[dbArgIdx + 1]
+      ? args[dbArgIdx + 1]!
+      : PRODUCTION_DATABASE_ID;
+  const targetLabel = targetDbId === PREVIEW_DATABASE_ID ? 'preview' : 'production';
+  const confirmed = confirmProduction || confirmPreview;
+  const dryRun = args.includes('--dry-run') || !confirmed;
+
+  if (confirmProduction && targetDbId !== PRODUCTION_DATABASE_ID) {
+    console.error('Refusing to run: --confirm-production only permits the production database ID.');
+    process.exitCode = 1;
+    return;
+  }
 
   const sql = readFileSync(resolve('scripts/seed-local.sql'), 'utf8');
   const statements = buildProductionSeedStatements(sql);
 
-  console.log(`Prepared ${statements.length} insert-only production initialisation statements.`);
+  console.log(`Prepared ${statements.length} insert-only ${targetLabel} initialisation statements.`);
   console.log(`Target account: ${PRODUCTION_ACCOUNT_ID}`);
-  console.log(`Target D1 database: ${PRODUCTION_DATABASE_ID}`);
+  console.log(`Target D1 database: ${targetDbId}`);
   console.log(`Confirmed company settings: ${JSON.stringify(CONFIRMED_COMPANY_SETTINGS)}`);
   console.log('Excluded: PRAGMA statements, DELETE/DROP/TRUNCATE, demo enquiries, offers, media.');
 
   if (dryRun) {
     console.log('\n[DRY-RUN] No remote database writes executed.');
-    console.log('To apply once to the empty production database:');
-    console.log(`  CLOUDFLARE_ACCOUNT_ID=${PRODUCTION_ACCOUNT_ID} npm run seed:production -- --confirm-production`);
+    console.log(`To apply once to the empty ${targetLabel} database:`);
+    console.log(`  CLOUDFLARE_ACCOUNT_ID=${PRODUCTION_ACCOUNT_ID} npm run seed:production -- --confirm-${targetLabel}`);
     return;
   }
 
@@ -95,7 +111,7 @@ function main() {
   const env = { ...process.env, CLOUDFLARE_ACCOUNT_ID: PRODUCTION_ACCOUNT_ID };
   const countRaw = execFileSync(
     process.execPath,
-    [cfEntry, 'd1', 'raw', PRODUCTION_DATABASE_ID, '--sql', 'SELECT COUNT(*) AS count FROM pages;'],
+    [cfEntry, 'd1', 'raw', targetDbId, '--sql', 'SELECT COUNT(*) AS count FROM pages;'],
     { env, encoding: 'utf8' },
   );
   const parsed = JSON.parse(countRaw);
@@ -106,7 +122,7 @@ function main() {
     return;
   }
   if (shouldAbortOnExistingRows(existingPages)) {
-    console.error(`Aborting safely: production database already contains ${existingPages} page row(s). Never overwrite existing production content.`);
+    console.error(`Aborting safely: ${targetLabel} database already contains ${existingPages} page row(s). Never overwrite existing content.`);
     process.exitCode = 1;
     return;
   }
@@ -114,11 +130,11 @@ function main() {
   for (const statement of statements) {
     execFileSync(
       process.execPath,
-      [cfEntry, 'd1', 'raw', PRODUCTION_DATABASE_ID, '--sql', statement],
+      [cfEntry, 'd1', 'raw', targetDbId, '--sql', statement],
       { env, stdio: 'inherit', maxBuffer: 1024 * 1024 },
     );
   }
-  console.log('\nProduction baseline initialisation complete.');
+  console.log(`\n${targetLabel[0]!.toUpperCase()}${targetLabel.slice(1)} baseline initialisation complete.`);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {

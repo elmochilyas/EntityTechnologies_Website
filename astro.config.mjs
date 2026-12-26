@@ -8,5 +8,8 @@ export default defineConfig({
   adapter: cloudflare({ imageService: 'passthrough' }),
   vite: {
     plugins: [tailwindcss()],
+    build: {
+      assetsInlineLimit: 0,
+    },
   },
 });

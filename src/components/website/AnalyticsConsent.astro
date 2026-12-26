@@ -8,7 +8,7 @@ const { enabled, measurementId } = Astro.props;
 ---
 
 {enabled && measurementId && <>
-  <aside class="analytics-consent" data-analytics-consent hidden aria-labelledby="analytics-consent-heading">
+  <aside class="analytics-consent" data-analytics-consent data-measurement-id={measurementId} hidden aria-labelledby="analytics-consent-heading">
     <div>
       <p class="eyebrow">Privacy choices</p>
       <h2 id="analytics-consent-heading">Help us improve this website</h2>
@@ -20,13 +20,20 @@ const { enabled, measurementId } = Astro.props;
     </div>
   </aside>
   <button class="analytics-preferences" type="button" data-analytics-preferences hidden>Privacy choices</button>
-  <script define:vars={{ measurementId }}>
+  <script>
     const consentKey = 'entity-analytics-consent-v1';
-    const banner = document.querySelector('[data-analytics-consent]');
-    const preferences = document.querySelector('[data-analytics-preferences]');
-    const choices = Array.from(document.querySelectorAll('[data-analytics-choice]'));
+    const banner = document.querySelector<HTMLElement>('[data-analytics-consent]');
+    const measurementId = banner?.dataset.measurementId ?? '';
+    const preferences = document.querySelector<HTMLButtonElement>('[data-analytics-preferences]');
+    const choices = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-analytics-choice]'));
     let accepted = false;
     let loaded = false;
+
+    type AnalyticsWindow = Window & {
+      dataLayer?: unknown[][];
+      gtag?: (...args: unknown[]) => void;
+    };
+    const w = window as AnalyticsWindow;
 
     const getStoredConsent = () => {
       try {
@@ -36,22 +43,22 @@ const { enabled, measurementId } = Astro.props;
         return null;
       }
     };
-    const storeConsent = (value) => {
+    const storeConsent = (value: 'accepted' | 'rejected') => {
       try { window.localStorage.setItem(consentKey, value); } catch { /* Continue without persistence. */ }
     };
-    const gtag = (...args) => {
-      const dataLayer = window.dataLayer ?? [];
+    const gtag = (...args: unknown[]) => {
+      const dataLayer = w.dataLayer ?? [];
       dataLayer.push(args);
-      window.dataLayer = dataLayer;
+      w.dataLayer = dataLayer;
     };
-    const track = (name, params = {}) => {
+    const track = (name: string, params: Record<string, unknown> = {}) => {
       if (!accepted || !loaded) return;
-      window.gtag?.('event', name, params);
+      w.gtag?.('event', name, params);
     };
     const loadAnalytics = () => {
-      if (loaded) return;
+      if (loaded || !measurementId) return;
       loaded = true;
-      window.gtag = gtag;
+      w.gtag = gtag;
       gtag('js', new Date());
       gtag('config', measurementId, { anonymize_ip: true, allow_google_signals: false, allow_ad_personalization_signals: false });
       const script = document.createElement('script');
@@ -59,11 +66,11 @@ const { enabled, measurementId } = Astro.props;
       script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(measurementId)}`;
       document.head.appendChild(script);
     };
-    const updateVisibility = (showBanner) => {
+    const updateVisibility = (showBanner: boolean) => {
       if (banner) banner.hidden = !showBanner;
       if (preferences) preferences.hidden = showBanner;
     };
-    const setConsent = (value) => {
+    const setConsent = (value: 'accepted' | 'rejected') => {
       accepted = value === 'accepted';
       storeConsent(value);
       if (accepted) loadAnalytics();
@@ -82,31 +89,32 @@ const { enabled, measurementId } = Astro.props;
     choices.forEach((choice) => choice.addEventListener('click', () => setConsent(choice.dataset.analyticsChoice === 'accept' ? 'accepted' : 'rejected')));
     preferences?.addEventListener('click', () => updateVisibility(true));
     document.addEventListener('click', (event) => {
-      const target = event.target?.closest('[data-analytics-event]');
+      const target = (event.target as Element | null)?.closest<HTMLElement>('[data-analytics-event]');
       if (!target) return;
       const eventName = target.dataset.analyticsEvent;
       if (eventName) track(eventName, { link_location: target.dataset.analyticsLabel ?? 'unspecified' });
     });
-    const sanitizeFunnelParams = (detail) => {
+    const sanitizeFunnelParams = (detail: unknown) => {
       if (!detail || typeof detail !== 'object' || Array.isArray(detail)) return {};
-      const allowed = {};
-      if (Array.isArray(detail.services)) {
-        allowed.services = detail.services.filter((s) => typeof s === 'string').slice(0, 4).join(',');
+      const record = detail as Record<string, unknown>;
+      const allowed: Record<string, unknown> = {};
+      if (Array.isArray(record.services)) {
+        allowed.services = record.services.filter((s): s is string => typeof s === 'string').slice(0, 4).join(',');
       }
-      if (typeof detail.serviceCount === 'number') allowed.service_count = detail.serviceCount;
-      if (typeof detail.hasType === 'boolean') allowed.has_type = detail.hasType;
-      if (typeof detail.hasContext === 'boolean') allowed.has_context = detail.hasContext;
-      if (typeof detail.hasCapability === 'boolean') allowed.has_capability = detail.hasCapability;
-      if (typeof detail.hasOffer === 'boolean') allowed.has_offer = detail.hasOffer;
-      if (typeof detail.hasMessage === 'boolean') allowed.has_message = detail.hasMessage;
-      if (typeof detail.hasCompany === 'boolean') allowed.has_company = detail.hasCompany;
-      if (typeof detail.hasPhone === 'boolean') allowed.has_phone = detail.hasPhone;
-      if (typeof detail.errorCode === 'string') allowed.error_code = detail.errorCode.slice(0, 64);
-      if (typeof detail.notificationPending === 'boolean') allowed.notification_pending = detail.notificationPending;
+      if (typeof record.serviceCount === 'number') allowed.service_count = record.serviceCount;
+      if (typeof record.hasType === 'boolean') allowed.has_type = record.hasType;
+      if (typeof record.hasContext === 'boolean') allowed.has_context = record.hasContext;
+      if (typeof record.hasCapability === 'boolean') allowed.has_capability = record.hasCapability;
+      if (typeof record.hasOffer === 'boolean') allowed.has_offer = record.hasOffer;
+      if (typeof record.hasMessage === 'boolean') allowed.has_message = record.hasMessage;
+      if (typeof record.hasCompany === 'boolean') allowed.has_company = record.hasCompany;
+      if (typeof record.hasPhone === 'boolean') allowed.has_phone = record.hasPhone;
+      if (typeof record.errorCode === 'string') allowed.error_code = record.errorCode.slice(0, 64);
+      if (typeof record.notificationPending === 'boolean') allowed.notification_pending = record.notificationPending;
       return allowed;
     };
 
-    const funnelEvents = [
+    const funnelEvents: ReadonlyArray<readonly [string, string]> = [
       ['entity:contact-viewed', 'contact_page_viewed'],
       ['entity:enquiry-started', 'enquiry_started'],
       ['entity:service-selected', 'enquiry_service_selected'],

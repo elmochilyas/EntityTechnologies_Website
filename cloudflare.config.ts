@@ -2,11 +2,16 @@ import { bindings, defineConfig } from 'cf/config';
 
 export default defineConfig((ctx) => {
   const staging = ctx.mode === 'staging';
+  const preview = ctx.mode === 'preview';
   const production = ctx.mode === 'prod';
 
   return {
     worker: {
-      name: staging ? 'entity-technologies-staging' : 'entity-technologies-website',
+      name: staging
+        ? 'entity-technologies-staging'
+        : preview
+          ? 'entity-technologies-preview'
+          : 'entity-technologies-website',
       compatibilityDate: '2026-12-14',
       compatibilityFlags: ['nodejs_compat'],
       assets: { notFoundHandling: '404-page' },
@@ -26,12 +31,29 @@ export default defineConfig((ctx) => {
             GA_MEASUREMENT_ID: bindings.text(''),
             TURNSTILE_SITE_KEY: bindings.text('0x4AAAAAAGyXcd-XNL6G3LLl'),
           }
+        : preview
+          ? {
+              DB: bindings.d1({ name: 'entity-technologies-preview-db', id: '5e17f3c9-ba13-43bf-813c-62f2c1c415fc' }),
+              MEDIA: bindings.r2({ name: 'entity-technologies-preview-media' }),
+              ENVIRONMENT: bindings.text('staging'),
+              SITE_ORIGIN: bindings.text('https://entity-technologies-preview.entity-technologies.workers.dev'),
+              ACCESS_ISSUER: bindings.text('https://proud-pond-c695.cloudflareaccess.com'),
+              ACCESS_AUD: bindings.text('48879331d089abdd15d50f5ce9d1434fc33d43358d0121ed4ca941ef22c8e122'),
+              ADMIN_EMAILS: bindings.text('elmochilyas@gmail.com,Shazad1210@googlemail.com'),
+              CONTACT_SUBMISSIONS_ENABLED: bindings.text('false'),
+              CONTACT_PRIVACY_APPROVED: bindings.text('false'),
+              ANALYTICS_ENABLED: bindings.text('false'),
+              GA_MEASUREMENT_ID: bindings.text(''),
+              TURNSTILE_SITE_KEY: bindings.text('0x4AAAAAAHCbGa7JcdVp_m6c'),
+            }
         : production
           ? {
               DB: bindings.d1({ name: 'entity-technologies-production-db', id: '94c97ca3-96bc-4851-be4b-1ad9370ad0e5' }),
               MEDIA: bindings.r2({ name: 'entity-technologies-production-media' }),
               ENVIRONMENT: bindings.text('production'),
               SITE_ORIGIN: bindings.text('https://www.entitytechnologiesltd.co.uk'),
+              ACCESS_ISSUER: bindings.text('https://proud-pond-c695.cloudflareaccess.com'),
+              ADMIN_EMAILS: bindings.text('elmochilyas@gmail.com,Shazad1210@googlemail.com'),
               MAIL_FROM: bindings.text('Entity Technologies <enquiries@send.entitytechnologiesltd.co.uk>'),
               ENQUIRY_RECIPIENT: bindings.text('Enquiry@entitytechnologiesltd.co.uk'),
               TURNSTILE_SITE_KEY: bindings.text('0x4AAAAAAG-Gqvh0mGJJlfsW'),

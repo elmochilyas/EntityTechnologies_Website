@@ -10,12 +10,14 @@ const applySecurityHeaders = (response: Response, request: Request, env: AppEnv)
   headers.set('X-Content-Type-Options', 'nosniff');
   headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
   headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()');
-  let inlineScriptPolicy = '';
-  try { const environment = readConfig(env).ENVIRONMENT; inlineScriptPolicy = environment === 'local' || environment === 'test' ? " 'unsafe-inline'" : ''; } catch { /* keep the strict production policy when configuration cannot be read */ }
+  let environment: string | null = null;
+  try { environment = readConfig(env).ENVIRONMENT; } catch { /* keep strict production policy when configuration cannot be read */ }
+  const inlineScriptPolicy = environment === 'local' || environment === 'test' ? " 'unsafe-inline'" : '';
   headers.set('Content-Security-Policy', `default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' https://challenges.cloudflare.com${inlineScriptPolicy}; connect-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; img-src 'self' data:; font-src 'self'; style-src 'self' 'unsafe-inline'`);
   const pathname = new URL(request.url).pathname;
   if (isAdminPath(pathname) || pathname.startsWith('/admin/preview')) { headers.set('Cache-Control', 'no-store'); headers.set('X-Robots-Tag', 'noindex, nofollow'); }
-  try { if (readConfig(env).ENVIRONMENT === 'production') headers.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains'); } catch { /* The route-specific config check remains fail-closed. */ }
+  if (environment === 'staging') headers.set('X-Robots-Tag', 'noindex, nofollow');
+  if (environment === 'production') headers.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
 };
 
