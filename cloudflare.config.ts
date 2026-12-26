@@ -14,6 +14,7 @@ export default defineConfig((ctx) => {
           : 'entity-technologies-website',
       compatibilityDate: '2026-12-14',
       compatibilityFlags: ['nodejs_compat'],
+      previewUrls: false,
       assets: { notFoundHandling: '404-page' },
       observability: { enabled: true },
       env: staging
