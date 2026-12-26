@@ -15,22 +15,25 @@ const entrances = [
     title: 'Main entrances',
     description: 'Give staff a direct route in while visitors check in at reception.',
     image: content.image,
-    src: '/images/access-control/workplace-access.webp',
-    alt: 'Staff entering a glass-fronted office through a door with an electronic reader.',
+    src: '/images/access-control/premises-main-entrance.webp',
+    srcset: '/images/access-control/premises-main-entrance-480w.webp 480w, /images/access-control/premises-main-entrance-640w.webp 640w, /images/access-control/premises-main-entrance-960w.webp 960w, /images/access-control/premises-main-entrance.webp 1280w',
+    alt: 'Modern commercial revolving glass entrance with an adjacent wall-mounted access reader.',
   },
   {
     title: 'Restricted areas',
     description: 'Limit access to private offices, plant rooms and stores to the people who need it.',
     image: null,
-    src: '/images/access-control/restricted-area-access.webp',
-    alt: 'A wall-mounted reader beside an internal door in an office corridor.',
+    src: '/images/access-control/premises-restricted-area.webp',
+    srcset: '/images/access-control/premises-restricted-area-480w.webp 480w, /images/access-control/premises-restricted-area-640w.webp 640w, /images/access-control/premises-restricted-area-960w.webp 960w, /images/access-control/premises-restricted-area.webp 1280w',
+    alt: 'Wall-mounted card reader installed beside a secure internal door in a commercial corridor.',
   },
   {
     title: 'Multiple entrances',
     description: 'Manage front doors, side entrances and internal routes together.',
     image: null,
-    src: '/images/access-control/multi-entrance-access.webp',
-    alt: 'Cutaway of a building showing readers at several entrances.',
+    src: '/images/access-control/premises-multi-entrance.webp',
+    srcset: '/images/access-control/premises-multi-entrance-480w.webp 480w, /images/access-control/premises-multi-entrance-640w.webp 640w, /images/access-control/premises-multi-entrance-960w.webp 960w, /images/access-control/premises-multi-entrance.webp 1280w',
+    alt: 'Authorised person presenting an access card to a Paxton PaxLock Pro wireless door handle.',
   },
 ];
 ---
@@ -54,10 +57,12 @@ const entrances = [
           <ResponsiveImage
             image={entrance.image}
             fallbackSrc={entrance.src}
+            srcset={entrance.srcset}
+            sizes="(min-width: 768px) 33vw, calc(100vw - 40px)"
             fallbackLabel={entrance.title}
             alt={entrance.alt}
-            width={1200}
-            height={900}
+            width={1280}
+            height={960}
             variant="access-reader"
           />
           <figcaption>

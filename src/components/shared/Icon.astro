@@ -1,10 +1,10 @@
 ---
-import { ArrowDown, ArrowRight, ArrowUpRight, Cable, Camera, Check, Cloud, DoorOpen, FileText, Image, Inbox, KeyRound, Layers, LayoutDashboard, Mail, Menu, Network, Search, Settings2, ShieldCheck, Tag, Wifi, X } from 'lucide';
+import { ArrowDown, ArrowRight, ArrowUp, ArrowUpRight, Cable, Camera, Check, Cloud, DoorOpen, FileText, Image, Inbox, KeyRound, Layers, LayoutDashboard, LifeBuoy, Mail, Menu, Network, Search, Settings2, ShieldCheck, Tag, Wifi, X } from 'lucide';
 
-export type IconName = 'arrow-right' | 'arrow-down' | 'arrow-up-right' | 'check' | 'menu' | 'x' | 'door-open' | 'cloud' | 'mail' | 'network' | 'cable' | 'wifi' | 'camera' | 'key-round' | 'shield-check' | 'layers' | 'settings-2' | 'layout-dashboard' | 'file-text' | 'tag' | 'image' | 'inbox' | 'search';
+export type IconName = 'arrow-right' | 'arrow-down' | 'arrow-up' | 'arrow-up-right' | 'check' | 'menu' | 'x' | 'door-open' | 'cloud' | 'mail' | 'network' | 'cable' | 'wifi' | 'camera' | 'key-round' | 'shield-check' | 'layers' | 'settings-2' | 'layout-dashboard' | 'life-buoy' | 'file-text' | 'tag' | 'image' | 'inbox' | 'search';
 interface Props { name: IconName; size?: number; strokeWidth?: number; label?: string; }
 const { name, size = 18, strokeWidth = 1.75, label } = Astro.props;
-const icons = { 'arrow-right': ArrowRight, 'arrow-down': ArrowDown, 'arrow-up-right': ArrowUpRight, check: Check, menu: Menu, x: X, 'door-open': DoorOpen, cloud: Cloud, mail: Mail, network: Network, cable: Cable, wifi: Wifi, camera: Camera, 'key-round': KeyRound, 'shield-check': ShieldCheck, layers: Layers, 'settings-2': Settings2, 'layout-dashboard': LayoutDashboard, 'file-text': FileText, tag: Tag, image: Image, inbox: Inbox, search: Search } as const;
+const icons = { 'arrow-right': ArrowRight, 'arrow-down': ArrowDown, 'arrow-up': ArrowUp, 'arrow-up-right': ArrowUpRight, check: Check, menu: Menu, x: X, 'door-open': DoorOpen, cloud: Cloud, mail: Mail, network: Network, cable: Cable, wifi: Wifi, camera: Camera, 'key-round': KeyRound, 'shield-check': ShieldCheck, layers: Layers, 'settings-2': Settings2, 'layout-dashboard': LayoutDashboard, 'life-buoy': LifeBuoy, 'file-text': FileText, tag: Tag, image: Image, inbox: Inbox, search: Search } as const;
 const icon = icons[name] as ReadonlyArray<readonly [string, Record<string, string>]>;
 ---
 

@@ -40,6 +40,15 @@ const pages = { home: 'Home', 'access-control': 'Access Control', 'cloud-solutio
     };
     pageEditor.querySelector<HTMLButtonElement>('[data-page-action="publish"]')?.addEventListener('click', () => void callPageAction('publish'));
     pageEditor.querySelector<HTMLButtonElement>('[data-page-action="discard"]')?.addEventListener('click', () => void callPageAction('discard'));
+    window.addEventListener('entity:page-revision-updated', (event) => {
+      const detail = event instanceof CustomEvent ? event.detail as { slug?: string; revision?: number } : null;
+      if (!detail || detail.slug !== pageEditor.dataset.slug || typeof detail.revision !== 'number') return;
+      pageEditor.dataset.revision = String(detail.revision);
+      const navRevision = pageEditor.querySelector('.section-nav-heading span');
+      if (navRevision) navRevision.textContent = `Revision ${detail.revision}`;
+      const topRevision = document.querySelector('[data-admin-revision]');
+      if (topRevision) topRevision.textContent = `Revision ${detail.revision}`;
+    });
   }
 </script>
 <style>

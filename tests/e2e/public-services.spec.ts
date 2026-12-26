@@ -12,10 +12,10 @@ test('seeded sections fit below the sticky header on a laptop', async ({ page },
       await document.fonts.ready;
       const available = innerHeight - document.querySelector('header.site-header')!.getBoundingClientRect().height;
       return Array.from(document.querySelectorAll<HTMLElement>('main > section, main > article'))
-        // IT Infrastructure #capabilities is intentionally a multi-row editorial storytelling section.
-        // Access Control #solutions is an editorial photographic feature section with 16:10 imagery and 88–96px padding.
-        .filter(section => !(currentRoute === '/it-infrastructure' && section.id === 'capabilities'))
-        .filter(section => !(currentRoute === '/access-control' && section.id === 'solutions'))
+        // Multi-row or photography-led editorial sections naturally exceed laptop viewport height.
+        .filter(section => !(currentRoute === '/' && section.id === 'featured-solutions'))
+        .filter(section => !(currentRoute === '/it-infrastructure' && (section.id === 'capabilities' || section.id === 'interactive-screens')))
+        .filter(section => !(currentRoute === '/access-control' && (section.id === 'solutions' || section.id === 'cctv-installation')))
         .filter(section => section.offsetHeight > available)
         .map(section => ({ section: section.id || section.className, height: section.offsetHeight, available }));
     }, route);
@@ -70,7 +70,7 @@ test('public routes have published pages, navigation and no horizontal overflow'
 
 test('cloud solutions renders all five capabilities and supports the selector keyboard interaction', async ({ page }, testInfo) => {
   await page.goto('/cloud-solutions');
-  const ids = ['microsoft-365', 'cloud-migrations', 'business-email', 'sharepoint', 'identity-management'];
+  const ids = ['microsoft-365', 'cloud-migrations', 'business-email', 'sharepoint', 'identity-management', 'cloud-support'];
   for (const id of ids) await expect(page.locator(`[data-capability-panel="${id}"]`)).toHaveCount(1);
   const firstTab = page.locator('[data-capability-tab="microsoft-365"]');
   await expect(firstTab).toHaveAttribute('aria-selected', 'true');

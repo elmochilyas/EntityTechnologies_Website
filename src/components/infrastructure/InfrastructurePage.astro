@@ -12,6 +12,7 @@ import InfrastructureHero from './InfrastructureHero.astro';
 import InfrastructureProjectSelector from './InfrastructureProjectSelector.astro';
 import InfrastructureQuality from './InfrastructureQuality.astro';
 import InfrastructureScenarios from './InfrastructureScenarios.astro';
+import InfrastructureScreens from './InfrastructureScreens.astro';
 
 interface Props {
   content: InfrastructurePageContent;
@@ -26,6 +27,7 @@ const contactHref = '/contact?service=it-infrastructure';
 <InfrastructureBenefits content={content['capabilities-strip']} />
 <InfrastructureFoundation content={content.introduction} id="infrastructure-introduction" ctaHref={contactHref} />
 <InfrastructureCapabilities content={content.capabilities} />
+<InfrastructureScreens content={content.screens} />
 <InfrastructureFloorplan content={content.floorplan} />
 <InfrastructureQuality content={content.quality} />
 <InfrastructureScenarios content={content.scenarios} />

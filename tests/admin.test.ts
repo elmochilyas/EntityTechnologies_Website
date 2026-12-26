@@ -72,4 +72,32 @@ describe('Task 04 administration services', () => {
     await expect(saveSeoDraft(adapter, { slug: 'home', expectedRevision: 99, actor: 'owner@example.test', data: { title: 'No', description: 'No', indexable: true } })).rejects.toMatchObject({ code: 'CONFLICT' });
     expect((await getPageView(adapter, 'home')).page.publishedSeo.title).toBe('Test homepage');
   });
+
+  it('supports sequential save-then-publish using returned revision and inserts newly registered sections on save', async () => {
+    const { adapter, database } = createSqliteD1();
+    database.exec(readFileSync(fileURLToPath(new URL('../scripts/seed-local.sql', import.meta.url)), 'utf8'));
+    database.prepare("DELETE FROM page_sections WHERE page_slug = 'access-control' AND section_key = 'cctv'").run();
+    const before = await getPageView(adapter, 'access-control');
+    const saved = await saveSectionDraft(adapter, {
+      slug: 'access-control',
+      sectionKey: 'cctv',
+      data: {
+        eyebrow: 'CCTV INSTALLATION',
+        heading: 'Updated CCTV heading',
+        intro: 'Updated intro copy for CCTV coverage.',
+        items: [
+          { id: 'indoor-monitoring', title: 'Indoor monitoring', description: 'Indoor desc', image: null },
+          { id: 'outdoor-perimeter', title: 'Outdoor perimeter', description: 'Outdoor desc', image: null },
+          { id: 'recording-viewing', title: 'Recording and viewing', description: 'Recording desc', image: null },
+        ],
+        bullets: ['Survey site', 'Route cabling', 'Test playback'],
+        ctaLabel: 'Discuss CCTV',
+      },
+      expectedRevision: before.page.revision,
+      actor: 'owner@example.test',
+    });
+    expect(saved.revision).toBe(before.page.revision + 1);
+    const published = await publishPage(adapter, { slug: 'access-control', expectedRevision: saved.revision, actor: 'owner@example.test' });
+    expect(published.publishedRevision).toBe(saved.revision);
+  });
 });

@@ -1,0 +1,239 @@
+---
+import type { AccessCctvContent } from '../../content/schemas/contracts';
+import Button from '../shared/Button.astro';
+import Icon from '../shared/Icon.astro';
+import ResponsiveImage from '../shared/ResponsiveImage.astro';
+
+interface Props {
+  content: AccessCctvContent;
+}
+
+const { content } = Astro.props;
+
+const metaById: Record<
+  AccessCctvContent['items'][number]['id'],
+  {
+    fallbackSrc: string;
+    srcset: string;
+    alt: string;
+    focalPosition: string;
+  }
+> = {
+  'indoor-monitoring': {
+    fallbackSrc: '/images/access-control/cctv-indoor-dome.webp',
+    srcset:
+      '/images/access-control/cctv-indoor-dome-480w.webp 480w, /images/access-control/cctv-indoor-dome-640w.webp 640w, /images/access-control/cctv-indoor-dome-960w.webp 960w, /images/access-control/cctv-indoor-dome.webp 1280w',
+    alt: 'Ceiling-mounted indoor dome CCTV camera positioned on a clean commercial interior soffit.',
+    focalPosition: '50% 48%',
+  },
+  'outdoor-perimeter': {
+    fallbackSrc: '/images/access-control/cctv-outdoor-perimeter.webp',
+    srcset:
+      '/images/access-control/cctv-outdoor-perimeter-480w.webp 480w, /images/access-control/cctv-outdoor-perimeter-640w.webp 640w, /images/access-control/cctv-outdoor-perimeter-960w.webp 960w, /images/access-control/cctv-outdoor-perimeter.webp 1280w',
+    alt: 'Two exterior bullet CCTV cameras mounted on a commercial concrete facade covering perimeter approaches.',
+    focalPosition: '50% 35%',
+  },
+  'recording-viewing': {
+    fallbackSrc: '/images/access-control/cctv-recording-monitoring.webp',
+    srcset:
+      '/images/access-control/cctv-recording-monitoring-480w.webp 480w, /images/access-control/cctv-recording-monitoring-640w.webp 640w, /images/access-control/cctv-recording-monitoring-960w.webp 960w, /images/access-control/cctv-recording-monitoring.webp 1280w',
+    alt: 'Multi-screen CCTV monitoring workstation displaying several camera feeds for authorised review.',
+    focalPosition: '50% 38%',
+  },
+};
+---
+
+<section class="access-cctv" id="cctv-installation" aria-labelledby="access-cctv-heading">
+  <div class="container cctv-inner">
+    <div class="cctv-header">
+      <p class="eyebrow">{content.eyebrow}</p>
+      <h2 class="font-heading" id="access-cctv-heading">{content.heading}</h2>
+      <p class="cctv-intro">{content.intro}</p>
+    </div>
+
+    <div class="cctv-grid">
+      {content.items.map((item) => {
+        const meta = metaById[item.id];
+        return (
+          <article class="cctv-pillar" data-cctv-pillar={item.id}>
+            <div class="cctv-pillar__media">
+              <ResponsiveImage
+                image={item.image}
+                fallbackSrc={meta.fallbackSrc}
+                srcset={meta.srcset}
+                sizes="(min-width: 1024px) 380px, (min-width: 640px) calc(50vw - 36px), calc(100vw - 40px)"
+                fallbackLabel={item.title}
+                alt={meta.alt}
+                width={1280}
+                height={800}
+                loading="lazy"
+                focalPosition={meta.focalPosition}
+              />
+            </div>
+            <h3 class="font-heading">{item.title}</h3>
+            <p>{item.description}</p>
+          </article>
+        );
+      })}
+    </div>
+
+    <div class="cctv-footer">
+      <ul class="cctv-bullets" aria-label="CCTV installation considerations">
+        {content.bullets.map((bullet) => (
+          <li>
+            <Icon name="check" size={18} />
+            <span>{bullet}</span>
+          </li>
+        ))}
+      </ul>
+      <Button href="/contact?service=access-control&capability=cctv">{content.ctaLabel}</Button>
+    </div>
+  </div>
+</section>
+
+<style>
+  .access-cctv {
+    background: #f7fafc;
+    border-top: 1px solid #e4edf5;
+    color: var(--color-graphite);
+    min-height: auto !important;
+    padding-block: clamp(3.5rem, 5.5vw, 5.5rem);
+  }
+
+  .cctv-inner {
+    max-width: 1200px;
+  }
+
+  .cctv-header {
+    margin-bottom: clamp(2rem, 3vw, 2.75rem);
+    max-width: 48rem;
+  }
+
+  .eyebrow {
+    color: var(--color-blue);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    line-height: 1.3;
+    margin: 0;
+    text-transform: uppercase;
+  }
+
+  h2 {
+    color: var(--color-graphite);
+    font-size: clamp(1.9rem, 2.7vw + 0.3rem, 2.6rem);
+    font-weight: 800;
+    letter-spacing: -0.028em;
+    line-height: 1.12;
+    margin: 0.65rem 0 0;
+  }
+
+  .cctv-intro {
+    color: var(--color-supporting);
+    font-size: clamp(1rem, 0.2vw + 0.94rem, 1.08rem);
+    line-height: 1.62;
+    margin: 0.9rem 0 0;
+    max-width: 60ch;
+  }
+
+  .cctv-grid {
+    display: grid;
+    gap: clamp(1.5rem, 2.4vw, 2rem);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .cctv-pillar {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .cctv-pillar__media {
+    aspect-ratio: 16 / 10;
+    background: #e9eff3;
+    border-radius: 16px;
+    overflow: hidden;
+    width: 100%;
+  }
+
+  .cctv-pillar__media :global(img) {
+    display: block;
+    height: 100%;
+    object-fit: cover;
+    width: 100%;
+  }
+
+  h3 {
+    color: var(--color-graphite);
+    font-size: clamp(1.22rem, 0.35vw + 1.1rem, 1.4rem);
+    font-weight: 700;
+    letter-spacing: -0.018em;
+    line-height: 1.25;
+    margin: 1.2rem 0 0;
+  }
+
+  .cctv-pillar p {
+    color: var(--color-supporting);
+    font-size: 0.96rem;
+    line-height: 1.58;
+    margin: 0.5rem 0 0;
+    text-wrap: pretty;
+  }
+
+  .cctv-footer {
+    align-items: center;
+    border-top: 1px solid #dbe5ef;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.75rem 3rem;
+    justify-content: space-between;
+    margin-top: clamp(2rem, 3.5vw, 3rem);
+    padding-top: clamp(1.5rem, 2.5vw, 2rem);
+  }
+
+  .cctv-bullets {
+    display: grid;
+    flex: 1 1 28rem;
+    gap: 0.7rem 2rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .cctv-bullets li {
+    align-items: flex-start;
+    color: var(--color-graphite);
+    display: flex;
+    font-size: 0.94rem;
+    gap: 0.55rem;
+    line-height: 1.45;
+  }
+
+  .cctv-bullets :global(svg) {
+    color: var(--color-blue);
+    flex: 0 0 auto;
+    margin-top: 0.12rem;
+  }
+
+  @media (max-width: 959px) {
+    .cctv-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .cctv-bullets {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 639px) {
+    .cctv-grid {
+      gap: 2rem;
+      grid-template-columns: 1fr;
+    }
+
+    .cctv-footer :global(.button) {
+      width: 100%;
+    }
+  }
+</style>

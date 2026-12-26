@@ -14,33 +14,50 @@ const metaById: Record<
   string,
   {
     fallbackSrc: string;
+    srcset: string;
     variant: SchematicVariant;
     alt: string;
   }
 > = {
   'door-entry-systems': {
-    fallbackSrc: '/images/access-control/door-entry-systems.webp',
+    fallbackSrc: '/images/access-control/equip-door-entry.webp',
+    srcset: '/images/access-control/equip-door-entry-480w.webp 480w, /images/access-control/equip-door-entry-640w.webp 640w, /images/access-control/equip-door-entry-960w.webp 960w, /images/access-control/equip-door-entry.webp 1280w',
     variant: 'access-door',
-    alt: 'Flat-vector architectural illustration of a commercial glass entrance door connected to a wall-mounted entry intercom unit',
+    alt: 'Paxton Net2 Entry Touch surface-mounted video door entry panel with rain hood.',
   },
   'magnetic-locks': {
-    fallbackSrc: '/images/access-control/magnetic-locks.webp',
+    fallbackSrc: '/images/access-control/equip-magnetic-lock.webp',
+    srcset: '/images/access-control/equip-magnetic-lock-480w.webp 480w, /images/access-control/equip-magnetic-lock-640w.webp 640w, /images/access-control/equip-magnetic-lock-960w.webp 960w, /images/access-control/equip-magnetic-lock.webp 1280w',
     variant: 'access-lock',
-    alt: 'Close-up architectural illustration of an electromagnetic lock mounted on a commercial door header above a door-leaf armature plate',
+    alt: 'Electromagnetic door lock fitted to the header of a commercial glass entrance door.',
   },
   'access-cards-and-fobs': {
-    fallbackSrc: '/images/access-control/access-cards-fobs.webp',
+    fallbackSrc: '/images/access-control/equip-cards-fobs.webp',
+    srcset: '/images/access-control/equip-cards-fobs-480w.webp 480w, /images/access-control/equip-cards-fobs-640w.webp 640w, /images/access-control/equip-cards-fobs-960w.webp 960w, /images/access-control/equip-cards-fobs.webp 1280w',
     variant: 'access-card',
-    alt: 'Flat-vector product illustration of white and pale-blue contactless access cards with two key fobs beside a proximity reader',
+    alt: 'Paxton Net2 proximity key fobs used for everyday authorised building access.',
   },
   'readers-and-controllers': {
-    fallbackSrc: '/images/access-control/readers-controllers.webp',
+    fallbackSrc: '/images/access-control/equip-readers-controllers.webp',
+    srcset: '/images/access-control/equip-readers-controllers-480w.webp 480w, /images/access-control/equip-readers-controllers-640w.webp 640w, /images/access-control/equip-readers-controllers-960w.webp 960w, /images/access-control/equip-readers-controllers.webp 1280w',
     variant: 'access-reader',
-    alt: 'Architectural vector illustration linking a wall-mounted access reader through a controller enclosure to a controlled doorway',
+    alt: 'Paxton Net2 Plus single-door access control unit in a plastic cabinet with power supply.',
+  },
+  'wireless-door-handles': {
+    fallbackSrc: '/images/access-control/equip-wireless-handles.webp',
+    srcset: '/images/access-control/equip-wireless-handles-480w.webp 480w, /images/access-control/equip-wireless-handles-640w.webp 640w, /images/access-control/equip-wireless-handles-960w.webp 960w, /images/access-control/equip-wireless-handles.webp 1280w',
+    variant: 'access-door',
+    alt: 'Paxton PaxLock Pro wireless electronic door handle in matte black finish.',
+  },
+  'entry-panels-and-monitors': {
+    fallbackSrc: '/images/access-control/equip-entry-monitors.webp',
+    srcset: '/images/access-control/equip-entry-monitors-480w.webp 480w, /images/access-control/equip-entry-monitors-640w.webp 640w, /images/access-control/equip-entry-monitors-960w.webp 960w, /images/access-control/equip-entry-monitors.webp 1280w',
+    variant: 'access-door',
+    alt: 'Paxton Net2 Entry Premium touchscreen video entry monitor for reception and internal offices.',
   },
 };
 
-const defaultFallback = '/images/access-control/door-entry-systems.webp';
+const defaultFallback = '/images/access-control/equip-door-entry.webp';
 ---
 
 <section class="access-explorer" id="access-control-equipment" aria-labelledby="access-capabilities-heading" data-access-explorer>
@@ -86,10 +103,12 @@ const defaultFallback = '/images/access-control/door-entry-systems.webp';
               <ResponsiveImage
                 image={item.image}
                 fallbackSrc={meta?.fallbackSrc ?? defaultFallback}
-                fallbackLabel={`${item.title} architectural illustration`}
+                srcset={meta?.srcset}
+                sizes="(min-width: 768px) 50vw, calc(100vw - 40px)"
+                fallbackLabel={item.title}
                 alt={meta?.alt ?? item.title}
-                width={1200}
-                height={900}
+                width={1280}
+                height={960}
                 loading="lazy"
                 variant={meta?.variant ?? 'access-door'}
               />
@@ -257,7 +276,7 @@ const defaultFallback = '/images/access-control/door-entry-systems.webp';
     aspect-ratio: 4 / 3;
     width: 100%;
     max-height: min(40svh, 22rem);
-    background: #f3f8fb;
+    background: #f8fafc;
     border-radius: var(--radius-card);
     overflow: hidden;
   }

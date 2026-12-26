@@ -1,0 +1,236 @@
+---
+import type { InfrastructureScreensContent } from '../../content/schemas/contracts';
+import Button from '../shared/Button.astro';
+import Icon from '../shared/Icon.astro';
+import ResponsiveImage from '../shared/ResponsiveImage.astro';
+
+interface Props {
+  content: InfrastructureScreensContent;
+}
+
+const { content } = Astro.props;
+
+const envMeta: Record<
+  InfrastructureScreensContent['environments'][number]['id'],
+  {
+    fallbackSrc: string;
+    srcset: string;
+    alt: string;
+    focalPosition: string;
+  }
+> = {
+  'meeting-rooms': {
+    fallbackSrc: '/images/it-infrastructure/screens-touch-detail.webp',
+    srcset:
+      '/images/it-infrastructure/screens-touch-detail-480w.webp 480w, /images/it-infrastructure/screens-touch-detail-640w.webp 640w, /images/it-infrastructure/screens-touch-detail-960w.webp 960w, /images/it-infrastructure/screens-touch-detail.webp 1280w',
+    alt: 'Close-up of a hand operating a wall-mounted commercial touchscreen display.',
+    focalPosition: '50% 48%',
+  },
+  classrooms: {
+    fallbackSrc: '/images/it-infrastructure/screens-classroom.webp',
+    srcset:
+      '/images/it-infrastructure/screens-classroom-480w.webp 480w, /images/it-infrastructure/screens-classroom-640w.webp 640w, /images/it-infrastructure/screens-classroom-960w.webp 960w, /images/it-infrastructure/screens-classroom.webp 1280w',
+    alt: 'Students collaborating with styluses on a large wall-mounted interactive classroom display.',
+    focalPosition: '50% 40%',
+  },
+};
+---
+
+<section class="infra-screens" id="interactive-screens" aria-labelledby="infra-screens-heading">
+  <div class="container screens-inner">
+    <div class="screens-hero">
+      <div class="screens-hero__copy">
+        <p class="eyebrow">{content.eyebrow}</p>
+        <h2 class="font-heading" id="infra-screens-heading">{content.heading}</h2>
+        <p class="screens-intro">{content.intro}</p>
+        <ul class="screens-bullets" aria-label="Interactive screen installation details">
+          {content.bullets.map((bullet) => (
+            <li>
+              <Icon name="check" size={18} />
+              <span>{bullet}</span>
+            </li>
+          ))}
+        </ul>
+        <div class="screens-action">
+          <Button href="/contact?service=it-infrastructure&capability=interactive-screens">{content.ctaLabel}</Button>
+        </div>
+      </div>
+
+      <div class="screens-hero__media">
+        <ResponsiveImage
+          image={content.heroImage}
+          fallbackSrc="/images/it-infrastructure/screens-boardroom.webp"
+          srcset="/images/it-infrastructure/screens-boardroom-480w.webp 480w, /images/it-infrastructure/screens-boardroom-640w.webp 640w, /images/it-infrastructure/screens-boardroom-960w.webp 960w, /images/it-infrastructure/screens-boardroom.webp 1280w"
+          sizes="(min-width: 960px) 584px, calc(100vw - 40px)"
+          fallbackLabel="Wall-mounted meeting room display"
+          alt="Large-format wall-mounted interactive display installed cleanly with concealed cabling in a contemporary meeting room."
+          width={1280}
+          height={800}
+          loading="lazy"
+          focalPosition="50% 45%"
+        />
+      </div>
+    </div>
+
+    <div class="screens-environments">
+      {content.environments.map((envItem) => {
+        const meta = envMeta[envItem.id];
+        return (
+          <article class="screen-env" data-screen-env={envItem.id}>
+            <div class="screen-env__media">
+              <ResponsiveImage
+                image={envItem.image}
+                fallbackSrc={meta.fallbackSrc}
+                srcset={meta.srcset}
+                sizes="(min-width: 768px) 584px, calc(100vw - 40px)"
+                fallbackLabel={envItem.title}
+                alt={meta.alt}
+                width={1280}
+                height={800}
+                loading="lazy"
+                focalPosition={meta.focalPosition}
+              />
+            </div>
+            <h3 class="font-heading">{envItem.title}</h3>
+            <p>{envItem.description}</p>
+          </article>
+        );
+      })}
+    </div>
+  </div>
+</section>
+
+<style>
+  .infra-screens {
+    background: #f7fafc;
+    border-top: 1px solid #e4edf5;
+    color: var(--color-graphite);
+    min-height: auto !important;
+    padding-block: clamp(3.5rem, 5.5vw, 5.5rem);
+  }
+
+  .screens-inner {
+    max-width: 1200px;
+  }
+
+  .screens-hero {
+    align-items: center;
+    display: grid;
+    gap: clamp(2rem, 4vw, 3.5rem);
+    grid-template-columns: minmax(0, 48fr) minmax(0, 52fr);
+  }
+
+  .eyebrow {
+    color: var(--color-blue);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    line-height: 1.3;
+    margin: 0;
+    text-transform: uppercase;
+  }
+
+  h2 {
+    color: var(--color-graphite);
+    font-size: clamp(1.9rem, 2.7vw + 0.3rem, 2.55rem);
+    font-weight: 800;
+    letter-spacing: -0.028em;
+    line-height: 1.12;
+    margin: 0.65rem 0 0;
+  }
+
+  .screens-intro {
+    color: var(--color-supporting);
+    font-size: clamp(1rem, 0.2vw + 0.94rem, 1.08rem);
+    line-height: 1.62;
+    margin: 0.95rem 0 0;
+    max-width: 52ch;
+  }
+
+  .screens-bullets {
+    display: grid;
+    gap: 0.65rem;
+    list-style: none;
+    margin: 1.35rem 0 0;
+    padding: 0;
+  }
+
+  .screens-bullets li {
+    align-items: flex-start;
+    color: var(--color-graphite);
+    display: flex;
+    font-size: 0.95rem;
+    gap: 0.55rem;
+    line-height: 1.48;
+  }
+
+  .screens-bullets :global(svg) {
+    color: var(--color-blue);
+    flex: 0 0 auto;
+    margin-top: 0.14rem;
+  }
+
+  .screens-action {
+    margin-top: 1.75rem;
+  }
+
+  .screens-hero__media,
+  .screen-env__media {
+    aspect-ratio: 16 / 10;
+    background: #e9eff3;
+    border-radius: 16px;
+    overflow: hidden;
+    width: 100%;
+  }
+
+  .screens-hero__media :global(img),
+  .screen-env__media :global(img) {
+    display: block;
+    height: 100%;
+    object-fit: cover;
+    width: 100%;
+  }
+
+  .screens-environments {
+    border-top: 1px solid #dbe5ef;
+    display: grid;
+    gap: clamp(1.5rem, 2.6vw, 2rem);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: clamp(2.5rem, 4vw, 3.5rem);
+    padding-top: clamp(2rem, 3vw, 2.75rem);
+  }
+
+  .screen-env h3 {
+    color: var(--color-graphite);
+    font-size: clamp(1.25rem, 0.35vw + 1.12rem, 1.5rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+    margin: 1.25rem 0 0;
+  }
+
+  .screen-env p {
+    color: var(--color-supporting);
+    font-size: 0.97rem;
+    line-height: 1.58;
+    margin: 0.5rem 0 0;
+    max-width: 52ch;
+  }
+
+  @media (max-width: 959px) {
+    .screens-hero {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 639px) {
+    .screens-environments {
+      gap: 2.25rem;
+      grid-template-columns: 1fr;
+    }
+
+    .screens-action :global(.button) {
+      width: 100%;
+    }
+  }
+</style>

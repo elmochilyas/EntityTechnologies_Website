@@ -1,0 +1,249 @@
+---
+import type { HomeFeaturedContent } from '../../content/schemas/contracts';
+import Icon from '../shared/Icon.astro';
+import ResponsiveImage from '../shared/ResponsiveImage.astro';
+
+interface Props {
+  content: HomeFeaturedContent;
+}
+
+const { content } = Astro.props;
+
+const metaById: Record<
+  HomeFeaturedContent['items'][number]['id'],
+  {
+    href: string;
+    fallbackSrc: string;
+    srcset: string;
+    alt: string;
+    focalPosition: string;
+  }
+> = {
+  'access-control': {
+    href: '/access-control',
+    fallbackSrc: '/images/access-control/solutions-access-control.webp',
+    srcset:
+      '/images/access-control/solutions-access-control-480w.webp 480w, /images/access-control/solutions-access-control-640w.webp 640w, /images/access-control/solutions-access-control-960w.webp 960w, /images/access-control/solutions-access-control.webp 1280w',
+    alt: 'Paxton PaxLock Pro electronic access control handle installed on an oak and glass office door.',
+    focalPosition: '56% 48%',
+  },
+  cctv: {
+    href: '/access-control#cctv-installation',
+    fallbackSrc: '/images/access-control/solutions-cctv.webp',
+    srcset:
+      '/images/access-control/solutions-cctv-480w.webp 480w, /images/access-control/solutions-cctv-640w.webp 640w, /images/access-control/solutions-cctv-960w.webp 960w, /images/access-control/solutions-cctv.webp 1280w',
+    alt: 'Three exterior dome CCTV cameras mounted on the corner of a modern commercial building.',
+    focalPosition: '50% 48%',
+  },
+  'interactive-screens': {
+    href: '/it-infrastructure#interactive-screens',
+    fallbackSrc: '/images/it-infrastructure/screens-boardroom.webp',
+    srcset:
+      '/images/it-infrastructure/screens-boardroom-480w.webp 480w, /images/it-infrastructure/screens-boardroom-640w.webp 640w, /images/it-infrastructure/screens-boardroom-960w.webp 960w, /images/it-infrastructure/screens-boardroom.webp 1280w',
+    alt: 'Wall-mounted large-format display installed cleanly in a contemporary commercial meeting room.',
+    focalPosition: '50% 45%',
+  },
+};
+---
+
+<section class="home-featured" id="featured-solutions" aria-labelledby="home-featured-heading">
+  <div class="container featured-inner">
+    <div class="featured-header">
+      <p class="eyebrow">{content.eyebrow}</p>
+      <h2 class="font-heading" id="home-featured-heading">{content.heading}</h2>
+      <p class="featured-intro">{content.intro}</p>
+    </div>
+
+    <div class="featured-grid">
+      {content.items.map((item) => {
+        const meta = metaById[item.id];
+        return (
+          <article class="featured-item" data-featured-id={item.id}>
+            <a class="featured-item__media" href={meta.href} aria-hidden="true" tabindex="-1">
+              <ResponsiveImage
+                image={item.image}
+                fallbackSrc={meta.fallbackSrc}
+                srcset={meta.srcset}
+                sizes="(min-width: 1024px) 380px, (min-width: 640px) calc(50vw - 36px), calc(100vw - 40px)"
+                fallbackLabel={item.title}
+                alt={meta.alt}
+                width={1280}
+                height={800}
+                loading="lazy"
+                focalPosition={meta.focalPosition}
+              />
+            </a>
+            <div class="featured-item__body">
+              <h3 class="font-heading">{item.title}</h3>
+              <p>{item.description}</p>
+              <a class="featured-item__cta" href={meta.href}>
+                <span>{item.ctaLabel}</span>
+                <Icon name="arrow-right" size={16} strokeWidth={1.9} />
+              </a>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+  </div>
+</section>
+
+<style>
+  .home-featured {
+    background: #f7fafc;
+    border-bottom: 1px solid #e4edf5;
+    border-top: 1px solid #e4edf5;
+    color: var(--color-graphite);
+    min-height: auto !important;
+    padding-block: clamp(3.5rem, 5.5vw, 5.25rem);
+  }
+
+  .featured-inner {
+    max-width: 1200px;
+  }
+
+  .featured-header {
+    margin-bottom: clamp(2rem, 3vw, 2.75rem);
+    max-width: 46rem;
+  }
+
+  .eyebrow {
+    color: var(--color-blue);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    line-height: 1.3;
+    margin: 0;
+    text-transform: uppercase;
+  }
+
+  h2 {
+    color: var(--color-graphite);
+    font-size: clamp(1.85rem, 2.6vw + 0.3rem, 2.5rem);
+    font-weight: 800;
+    letter-spacing: -0.028em;
+    line-height: 1.12;
+    margin: 0.65rem 0 0;
+  }
+
+  .featured-intro {
+    color: var(--color-supporting);
+    font-size: clamp(1rem, 0.2vw + 0.94rem, 1.08rem);
+    line-height: 1.6;
+    margin: 0.9rem 0 0;
+    max-width: 58ch;
+  }
+
+  .featured-grid {
+    display: grid;
+    gap: clamp(1.5rem, 2.4vw, 2rem);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .featured-item {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .featured-item__media {
+    aspect-ratio: 16 / 10;
+    background: #e9eff3;
+    border-radius: 16px;
+    display: block;
+    overflow: hidden;
+    width: 100%;
+  }
+
+  .featured-item__media :global(img) {
+    display: block;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 280ms ease;
+    width: 100%;
+  }
+
+  @media (hover: hover) {
+    .featured-item__media:hover :global(img) {
+      transform: scale(1.022);
+    }
+  }
+
+  .featured-item__body {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    padding-top: 1.25rem;
+  }
+
+  h3 {
+    color: var(--color-graphite);
+    font-size: clamp(1.25rem, 0.4vw + 1.12rem, 1.45rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+    margin: 0;
+  }
+
+  .featured-item__body p {
+    color: var(--color-supporting);
+    font-size: 0.97rem;
+    line-height: 1.58;
+    margin: 0.55rem 0 0;
+    text-wrap: pretty;
+  }
+
+  .featured-item__cta {
+    align-items: center;
+    align-self: flex-start;
+    border-radius: 4px;
+    color: var(--color-blue);
+    display: inline-flex;
+    font-size: 0.95rem;
+    font-weight: 600;
+    gap: 0.4rem;
+    margin-top: auto;
+    min-height: 44px;
+    padding-top: 0.9rem;
+    text-decoration: none;
+    transition: color 150ms ease;
+  }
+
+  .featured-item__cta :global(svg) {
+    transition: transform 160ms ease;
+  }
+
+  .featured-item__cta:hover {
+    color: var(--color-blue-dark);
+  }
+
+  .featured-item__cta:hover :global(svg) {
+    transform: translateX(3px);
+  }
+
+  @media (max-width: 959px) {
+    .featured-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 639px) {
+    .featured-grid {
+      gap: 2.25rem;
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .featured-item__media :global(img),
+    .featured-item__cta,
+    .featured-item__cta :global(svg) {
+      transition: none;
+    }
+
+    .featured-item__media:hover :global(img),
+    .featured-item__cta:hover :global(svg) {
+      transform: none;
+    }
+  }
+</style>

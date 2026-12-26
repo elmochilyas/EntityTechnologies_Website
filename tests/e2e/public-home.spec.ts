@@ -13,9 +13,10 @@ test('home renders published content, anchors and service destinations', async (
   await expect(page.locator('img[alt="Entity Technologies Ltd."]')).toBeVisible();
   await expect(page.locator('#about')).toBeVisible();
   await expect(page.locator('#services')).toBeVisible();
+  await expect(page.locator('#featured-solutions')).toBeVisible();
   await expect(page.locator('#solutions')).toBeVisible();
   await expect(page.locator('#approach')).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Explore access control' })).toHaveAttribute('href', '/access-control');
+  await expect(page.getByRole('link', { name: 'Explore access control' }).first()).toHaveAttribute('href', '/access-control');
   await expect(page.getByRole('link', { name: 'Explore cloud solutions' })).toHaveAttribute('href', '/cloud-solutions');
   await expect(page.getByRole('link', { name: 'Explore IT infrastructure' })).toHaveAttribute('href', '/it-infrastructure');
   await expect(page.getByText('Every project is scoped and quoted around your premises and requirements.')).toBeVisible();
@@ -96,15 +97,16 @@ test('access control renders the redesigned hero, benefits strip and interactive
     expect(firstBox).toEqual(secondBox);
   }
   await expect(page.getByRole('link', { name: 'Explore access control' })).toHaveAttribute('href', '#access-control-equipment');
-  await expect(page.getByRole('link', { name: 'Discuss CCTV installation' })).toHaveAttribute('href', '/contact?service=it-infrastructure&capability=cctv');
+  await expect(page.getByRole('link', { name: 'Explore CCTV' })).toHaveAttribute('href', '#cctv-installation');
 
   await expect(page.locator('#access-control-equipment')).toBeVisible();
+  await expect(page.locator('#cctv-installation')).toBeVisible();
   await page.locator('[data-explorer-tab="magnetic-locks"]').click();
   await expect(page.locator('[data-explorer-tab="magnetic-locks"]')).toHaveAttribute('aria-selected', 'true');
   await expect(page.locator('[data-explorer-panel="magnetic-locks"]')).toBeVisible();
   await page.locator('[data-explorer-tab="magnetic-locks"]').press('End');
-  await expect(page.locator('[data-explorer-tab="readers-and-controllers"]')).toBeFocused();
-  await expect(page.locator('[data-explorer-panel="readers-and-controllers"]')).toBeVisible();
+  await expect(page.locator('[data-explorer-tab="entry-panels-and-monitors"]')).toBeFocused();
+  await expect(page.locator('[data-explorer-panel="entry-panels-and-monitors"]')).toBeVisible();
 
   await expect(page.locator('#access-system')).toContainText('Present credential');
   await expect(page.locator('#access-system')).toContainText('Verify permissions');
@@ -151,11 +153,13 @@ test('access-control project choice follows the visitor into the enquiry form', 
   await expect(page.locator('[data-service-choice="access-control"]')).toBeChecked();
   const upgrade = page.locator('input[name="type"][value="upgrade"]');
   await expect(upgrade).toBeChecked();
-  const selectedColour = await upgrade.locator('..').evaluate(el => getComputedStyle(el).backgroundColor);
+  const upgradeChip = upgrade.locator('..');
+  await expect(upgradeChip).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await expect(upgradeChip).not.toHaveCSS('background-color', 'rgb(255, 255, 255)');
   const consultation = page.locator('input[name="type"][value="consultation"]');
   await consultation.check();
-  await expect(consultation.locator('..')).toHaveCSS('background-color', selectedColour);
-  await expect(upgrade.locator('..')).not.toHaveCSS('background-color', selectedColour);
+  await expect(consultation.locator('..')).toHaveCSS('background-color', 'rgb(235, 245, 252)');
+  await expect(upgradeChip).not.toHaveCSS('background-color', 'rgb(235, 245, 252)');
 });
 
 test('mobile navigation opens and closes with Escape', async ({ page }) => {

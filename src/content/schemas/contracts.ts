@@ -28,14 +28,18 @@ export const capabilitySlugSchema = z.enum([
   'magnetic-locks',
   'access-cards-and-fobs',
   'readers-and-controllers',
+  'wireless-door-handles',
+  'entry-panels-and-monitors',
   'microsoft-365',
   'cloud-migrations',
   'business-email',
   'sharepoint',
   'identity-management',
+  'cloud-support',
   'networking',
   'wifi',
   'structured-cabling',
+  'interactive-screens',
   'cctv',
 ]);
 export type CapabilitySlug = z.infer<typeof capabilitySlugSchema>;
@@ -146,6 +150,57 @@ const faqItemSchema = z.object({
 
 export const homeCapabilitiesSchema = z.object({ items: z.array(capabilityItemSchema).length(8) }).strict();
 export type HomeCapabilitiesContent = z.infer<typeof homeCapabilitiesSchema>;
+
+const homeFeaturedItemSchema = z.object({
+  id: z.enum(['access-control', 'cctv', 'interactive-screens']),
+  title: plainText('Featured title', 80),
+  description: plainText('Featured description', 300),
+  image: nullableImageRefSchema,
+  ctaLabel: plainText('CTA label', 40),
+}).strict();
+
+export const homeFeaturedSchema = z.object({
+  eyebrow: plainText('Eyebrow', 60),
+  heading: plainText('Heading', 120),
+  intro: plainText('Introduction', 600),
+  items: z
+    .array(homeFeaturedItemSchema)
+    .length(3)
+    .refine(
+      (items) => new Set(items.map((item) => item.id)).size === 3,
+      'Access Control, CCTV and Interactive Screens must each appear once',
+    ),
+}).strict();
+export type HomeFeaturedContent = z.infer<typeof homeFeaturedSchema>;
+
+export const homeFeaturedDefaults: HomeFeaturedContent = {
+  eyebrow: 'PRIORITY SOLUTIONS',
+  heading: 'Security and workplace installations built around your premises.',
+  intro: 'Our core installation services bring physical security and modern display technology together under one reliable partner.',
+  items: [
+    {
+      id: 'access-control',
+      title: 'Paxton Access Control',
+      description: 'Control who enters doors, offices and restricted areas with professionally installed Paxton readers, controllers, handles and credentials.',
+      image: null,
+      ctaLabel: 'Explore access control',
+    },
+    {
+      id: 'cctv',
+      title: 'CCTV Installation',
+      description: 'Improve visibility across entrances, working areas and external spaces with indoor and outdoor CCTV coverage designed around your site.',
+      image: null,
+      ctaLabel: 'Explore CCTV installation',
+    },
+    {
+      id: 'interactive-screens',
+      title: 'Interactive Screens',
+      description: 'Equip meeting rooms, boardrooms and classrooms with wall-mounted interactive displays installed cleanly with concealed cabling.',
+      image: null,
+      ctaLabel: 'Explore interactive screens',
+    },
+  ],
+};
 
 export const homeAboutSchema = z.object({
   eyebrow: plainText('Eyebrow', 60),
@@ -295,9 +350,65 @@ export const accessCapabilitiesSchema = z.object({
   eyebrow: plainText('Eyebrow', 60),
   heading: plainText('Heading', 120),
   intro: plainText('Introduction', 600),
-  items: z.array(accessCapabilitySchema).length(4),
+  items: z.array(accessCapabilitySchema).min(4).max(6),
 }).strict();
 export type AccessCapabilitiesContent = z.infer<typeof accessCapabilitiesSchema>;
+
+const accessCctvItemSchema = z.object({
+  id: z.enum(['indoor-monitoring', 'outdoor-perimeter', 'recording-viewing']),
+  title: plainText('CCTV pillar title', 80),
+  description: plainText('CCTV pillar description', 300),
+  image: nullableImageRefSchema,
+}).strict();
+
+export const accessCctvSchema = z.object({
+  eyebrow: plainText('Eyebrow', 60),
+  heading: plainText('Heading', 120),
+  intro: plainText('Introduction', 600),
+  items: z
+    .array(accessCctvItemSchema)
+    .length(3)
+    .refine(
+      (items) => new Set(items.map((item) => item.id)).size === 3,
+      'Indoor, outdoor and recording CCTV pillars must each appear once',
+    ),
+  bullets: z.array(plainText('CCTV detail', 180)).min(3).max(5),
+  ctaLabel: plainText('CTA label', 40),
+}).strict();
+export type AccessCctvContent = z.infer<typeof accessCctvSchema>;
+
+export const accessCctvDefaults: AccessCctvContent = {
+  eyebrow: 'CCTV INSTALLATION',
+  heading: 'Clear visibility across entrances, interiors and outdoor spaces.',
+  intro: 'CCTV works alongside access control to give your organisation dependable visibility over key areas. We plan camera positioning, cabling and recording around your actual building layout.',
+  items: [
+    {
+      id: 'indoor-monitoring',
+      title: 'Indoor monitoring',
+      description: 'Discrete ceiling and wall-mounted cameras positioned to monitor reception desks, corridors, shared areas and internal access points.',
+      image: null,
+    },
+    {
+      id: 'outdoor-perimeter',
+      title: 'Outdoor perimeter coverage',
+      description: 'Weather-ready exterior camera placements covering main entrances, walkways, loading areas and building boundaries.',
+      image: null,
+    },
+    {
+      id: 'recording-viewing',
+      title: 'Recording and viewing',
+      description: 'Local recording and practical viewing arrangements configured around the people authorised to review footage when needed.',
+      image: null,
+    },
+  ],
+  bullets: [
+    'Site walk-through to identify blind spots, entrances and lighting conditions.',
+    'Neatly routed structured cabling integrated alongside your building infrastructure.',
+    'Coverage planned for practical daily viewing and straightforward playback.',
+    'Coordinated with Paxton access control so entry points remain clearly monitored.',
+  ],
+  ctaLabel: 'Discuss CCTV installation',
+};
 
 const systemStageSchema = z.object({
   id: stableId('System stage id'),
@@ -368,7 +479,7 @@ export const serviceIntroductionSchema = z.object(serviceIntroductionBaseSchema)
 export type ServiceIntroductionContent = z.infer<typeof serviceIntroductionSchema>;
 
 const cloudCapabilitySchema = z.object({
-  id: z.enum(['microsoft-365', 'cloud-migrations', 'business-email', 'sharepoint', 'identity-management']),
+  id: z.enum(['microsoft-365', 'cloud-migrations', 'business-email', 'sharepoint', 'identity-management', 'cloud-support']),
   label: plainText('Capability label', 80),
   benefit: plainText('Capability benefit', 160),
   description: plainText('Capability description', 360),
@@ -379,7 +490,7 @@ export const cloudCapabilitiesSchema = z.object({
   eyebrow: plainText('Eyebrow', 60),
   heading: plainText('Heading', 120),
   intro: plainText('Introduction', 600),
-  items: z.array(cloudCapabilitySchema).length(5),
+  items: z.array(cloudCapabilitySchema).min(5).max(6),
 }).strict();
 export type CloudCapabilitiesContent = z.infer<typeof cloudCapabilitiesSchema>;
 
@@ -413,6 +524,58 @@ export const infrastructureCapabilitiesSchema = z.object({
   items: z.array(infrastructureCapabilitySchema).length(4),
 }).strict();
 export type InfrastructureCapabilitiesContent = z.infer<typeof infrastructureCapabilitiesSchema>;
+
+const screenEnvironmentSchema = z.object({
+  id: z.enum(['meeting-rooms', 'classrooms']),
+  title: plainText('Environment title', 80),
+  description: plainText('Environment description', 300),
+  image: nullableImageRefSchema,
+}).strict();
+
+export const infrastructureScreensSchema = z.object({
+  eyebrow: plainText('Eyebrow', 60),
+  heading: plainText('Heading', 120),
+  intro: plainText('Introduction', 600),
+  heroImage: nullableImageRefSchema,
+  environments: z
+    .array(screenEnvironmentSchema)
+    .length(2)
+    .refine(
+      (items) => new Set(items.map((item) => item.id)).size === 2,
+      'Meeting rooms and classrooms must each appear once',
+    ),
+  bullets: z.array(plainText('Screen installation detail', 180)).min(3).max(5),
+  ctaLabel: plainText('CTA label', 40),
+}).strict();
+export type InfrastructureScreensContent = z.infer<typeof infrastructureScreensSchema>;
+
+export const infrastructureScreensDefaults: InfrastructureScreensContent = {
+  eyebrow: 'INTERACTIVE SCREENS',
+  heading: 'Interactive displays installed cleanly for collaboration.',
+  intro: 'From corporate boardrooms to teaching spaces, we install wall-mounted interactive screens with dependable connectivity, tidy power and concealed cabling.',
+  heroImage: null,
+  environments: [
+    {
+      id: 'meeting-rooms',
+      title: 'Meeting rooms and boardrooms',
+      description: 'Present, annotate and share content clearly on large-format displays integrated neatly into your meeting spaces.',
+      image: null,
+    },
+    {
+      id: 'classrooms',
+      title: 'Classrooms and training spaces',
+      description: 'Responsive touchscreens mounted at the right height for group learning, everyday teaching and reliable classroom use.',
+      image: null,
+    },
+  ],
+  bullets: [
+    'Secure wall mounting assessed for your room layout, viewing angles and wall construction.',
+    'Concealed power, HDMI, USB touch and network cabling back to your core infrastructure.',
+    'Paired with reliable business Wi-Fi and wired switching for smooth screen sharing.',
+    'Practical handover so staff can start using displays confidently from day one.',
+  ],
+  ctaLabel: 'Discuss interactive screens',
+};
 
 const floorplanItemSchema = z.object({
   id: z.enum(['reception', 'workspaces', 'meeting-room', 'equipment-room', 'devices', 'network-cabinet', 'wireless', 'cctv']),
@@ -568,6 +731,7 @@ export const adminMutationResponseSchema = z.object({ ok: z.literal(true), data:
 export const sectionRegistry = {
   home: [
     { key: 'hero', schemaVersion: 1, implemented: true, schema: heroSchema },
+    { key: 'featured', schemaVersion: 1, implemented: true, schema: homeFeaturedSchema },
     { key: 'capabilities', schemaVersion: 1, implemented: true, schema: homeCapabilitiesSchema },
     { key: 'about', schemaVersion: 1, implemented: true, schema: homeAboutSchema },
     { key: 'services', schemaVersion: 1, implemented: true, schema: homeServicesSchema },
@@ -583,6 +747,7 @@ export const sectionRegistry = {
     { key: 'solutions', schemaVersion: 1, implemented: true, schema: accessSolutionsSchema },
     { key: 'introduction', schemaVersion: 1, implemented: true, schema: accessIntroductionSchema },
     { key: 'capabilities', schemaVersion: 1, implemented: true, schema: accessCapabilitiesSchema },
+    { key: 'cctv', schemaVersion: 1, implemented: true, schema: accessCctvSchema },
     { key: 'system', schemaVersion: 1, implemented: true, schema: accessSystemSchema },
     { key: 'environments', schemaVersion: 1, implemented: true, schema: environmentsSchema },
     { key: 'offer', schemaVersion: 1, implemented: true, schema: offerHeaderSchema },
@@ -608,6 +773,7 @@ export const sectionRegistry = {
     { key: 'capabilities-strip', schemaVersion: 1, implemented: true, schema: accessBenefitsSchema },
     { key: 'introduction', schemaVersion: 1, implemented: true, schema: serviceIntroductionSchema },
     { key: 'capabilities', schemaVersion: 1, implemented: true, schema: infrastructureCapabilitiesSchema },
+    { key: 'screens', schemaVersion: 1, implemented: true, schema: infrastructureScreensSchema },
     { key: 'floorplan', schemaVersion: 1, implemented: true, schema: floorplanSchema },
     { key: 'quality', schemaVersion: 1, implemented: true, schema: qualitySchema },
     { key: 'scenarios', schemaVersion: 1, implemented: true, schema: scenariosSchema },
@@ -630,6 +796,7 @@ export type SectionKey = (typeof sectionRegistry)[PageSlug][number]['key'];
 
 export type HomePageContent = {
   hero: HeroContent;
+  featured: HomeFeaturedContent;
   capabilities: HomeCapabilitiesContent;
   about: HomeAboutContent;
   services: HomeServicesContent;
@@ -646,6 +813,7 @@ export type AccessControlPageContent = {
   solutions: AccessSolutionsContent;
   introduction: AccessIntroductionContent;
   capabilities: AccessCapabilitiesContent;
+  cctv: AccessCctvContent;
   system: AccessSystemContent;
   environments: EnvironmentsContent;
   offer: OfferHeaderContent;
@@ -673,6 +841,7 @@ export type InfrastructurePageContent = {
   'capabilities-strip': AccessBenefitsContent;
   introduction: ServiceIntroductionContent;
   capabilities: InfrastructureCapabilitiesContent;
+  screens: InfrastructureScreensContent;
   floorplan: FloorplanContent;
   quality: QualityContent;
   scenarios: ScenariosContent;

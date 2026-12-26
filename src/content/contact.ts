@@ -19,15 +19,19 @@ export const CAPABILITY_CATALOG: Record<CapabilitySlug, CapabilityOptionMeta> = 
   'magnetic-locks': { id: 'magnetic-locks', label: 'Magnetic locks', service: 'access-control' },
   'access-cards-and-fobs': { id: 'access-cards-and-fobs', label: 'Access cards and fobs', service: 'access-control' },
   'readers-and-controllers': { id: 'readers-and-controllers', label: 'Readers and controllers', service: 'access-control' },
+  'wireless-door-handles': { id: 'wireless-door-handles', label: 'Wireless door handles', service: 'access-control' },
+  'entry-panels-and-monitors': { id: 'entry-panels-and-monitors', label: 'Entry panels and monitors', service: 'access-control' },
   'microsoft-365': { id: 'microsoft-365', label: 'Microsoft 365', service: 'cloud-solutions' },
   'cloud-migrations': { id: 'cloud-migrations', label: 'Cloud migrations', service: 'cloud-solutions' },
   'business-email': { id: 'business-email', label: 'Business email', service: 'cloud-solutions' },
   sharepoint: { id: 'sharepoint', label: 'SharePoint', service: 'cloud-solutions' },
   'identity-management': { id: 'identity-management', label: 'Identity management', service: 'cloud-solutions' },
+  'cloud-support': { id: 'cloud-support', label: 'Cloud support', service: 'cloud-solutions' },
   networking: { id: 'networking', label: 'Networking', service: 'it-infrastructure' },
   wifi: { id: 'wifi', label: 'Business Wi-Fi', service: 'it-infrastructure' },
   'structured-cabling': { id: 'structured-cabling', label: 'Structured cabling', service: 'it-infrastructure' },
-  cctv: { id: 'cctv', label: 'CCTV infrastructure', service: 'it-infrastructure' },
+  'interactive-screens': { id: 'interactive-screens', label: 'Interactive screens', service: 'it-infrastructure' },
+  cctv: { id: 'cctv', label: 'CCTV installation', service: 'access-control' },
 };
 
 export interface ContactContext {

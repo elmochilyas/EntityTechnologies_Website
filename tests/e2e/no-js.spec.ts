@@ -19,7 +19,7 @@ for (const route of routes) {
 
 test('access-control exposes every solution, step and project link without JavaScript', async ({ page }) => {
   await page.goto('/access-control');
-  await expect(page.locator('[data-explorer-panel]:visible')).toHaveCount(4);
+  await expect(page.locator('[data-explorer-panel]:visible')).toHaveCount(6);
   await expect(page.locator('#access-system li p:visible')).toHaveCount(4);
   await expect(page.locator('[data-hotspot-id]:visible, [data-demo-step]:visible, [data-explorer-tab]:visible')).toHaveCount(0);
   for (const type of ['new-installation', 'upgrade', 'consultation']) {

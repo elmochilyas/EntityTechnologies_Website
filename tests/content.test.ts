@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { accessBenefitsSchema, accessSolutionsDefaults, accessSolutionsSchema, heroSchema, homeHeroDefaults, serviceHeroSchema, validateSectionData } from '../src/content/schemas/contracts';
+import { accessBenefitsSchema, accessCapabilitiesSchema, accessCctvDefaults, accessCctvSchema, accessSolutionsDefaults, accessSolutionsSchema, cloudCapabilitiesSchema, heroSchema, homeFeaturedDefaults, homeFeaturedSchema, homeHeroDefaults, infrastructureScreensDefaults, infrastructureScreensSchema, serviceHeroSchema, validateSectionData } from '../src/content/schemas/contracts';
 
 describe('homepage hero contract', () => {
   it('accepts the approved initial content', () => {
@@ -96,5 +96,50 @@ describe('access control & CCTV hero and benefits contracts', () => {
         heading: '<script>alert(1)</script>',
       }).success,
     ).toBe(false);
+  });
+
+  it('validates Task 14 featured, CCTV, interactive screens and expanded capability schemas', () => {
+    expect(homeFeaturedSchema.safeParse(homeFeaturedDefaults).success).toBe(true);
+    expect(validateSectionData('home', 'featured', homeFeaturedDefaults).success).toBe(true);
+    expect(accessCctvSchema.safeParse(accessCctvDefaults).success).toBe(true);
+    expect(validateSectionData('access-control', 'cctv', accessCctvDefaults).success).toBe(true);
+    expect(infrastructureScreensSchema.safeParse(infrastructureScreensDefaults).success).toBe(true);
+    expect(validateSectionData('it-infrastructure', 'screens', infrastructureScreensDefaults).success).toBe(true);
+    expect(
+      homeFeaturedSchema.safeParse({
+        ...homeFeaturedDefaults,
+        items: [homeFeaturedDefaults.items[0], homeFeaturedDefaults.items[0], homeFeaturedDefaults.items[2]],
+      }).success,
+    ).toBe(false);
+    expect(
+      accessCapabilitiesSchema.safeParse({
+        eyebrow: 'EQUIPMENT',
+        heading: 'Hardware',
+        intro: 'Six Paxton items.',
+        items: [
+          { id: 'door-entry-systems', title: 'Door entry', description: 'Entry', image: null, ctaLabel: 'Ask' },
+          { id: 'magnetic-locks', title: 'Maglocks', description: 'Locks', image: null, ctaLabel: 'Ask' },
+          { id: 'access-cards-and-fobs', title: 'Fobs', description: 'Fobs', image: null, ctaLabel: 'Ask' },
+          { id: 'readers-and-controllers', title: 'Readers', description: 'Readers', image: null, ctaLabel: 'Ask' },
+          { id: 'wireless-door-handles', title: 'Handles', description: 'Handles', image: null, ctaLabel: 'Ask' },
+          { id: 'entry-panels-and-monitors', title: 'Monitors', description: 'Monitors', image: null, ctaLabel: 'Ask' },
+        ],
+      }).success,
+    ).toBe(true);
+    expect(
+      cloudCapabilitiesSchema.safeParse({
+        eyebrow: 'CLOUD',
+        heading: 'Cloud',
+        intro: 'Six cloud services.',
+        items: [
+          { id: 'microsoft-365', label: 'M365', benefit: 'Work', description: 'Desc', ctaLabel: 'Ask' },
+          { id: 'cloud-migrations', label: 'Migrations', benefit: 'Move', description: 'Desc', ctaLabel: 'Ask' },
+          { id: 'business-email', label: 'Email', benefit: 'Mail', description: 'Desc', ctaLabel: 'Ask' },
+          { id: 'sharepoint', label: 'SharePoint', benefit: 'Files', description: 'Desc', ctaLabel: 'Ask' },
+          { id: 'identity-management', label: 'Identity', benefit: 'Access', description: 'Desc', ctaLabel: 'Ask' },
+          { id: 'cloud-support', label: 'Support', benefit: 'Help', description: 'Desc', ctaLabel: 'Ask' },
+        ],
+      }).success,
+    ).toBe(true);
   });
 });

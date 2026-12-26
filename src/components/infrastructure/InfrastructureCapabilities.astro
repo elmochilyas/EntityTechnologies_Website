@@ -81,9 +81,9 @@ const mediaById: Record<
               <p class="capability-desc">{item.description}</p>
               <a
                 class="capability-link"
-                href={`/contact?service=it-infrastructure&capability=${item.id}`}
+                href={item.id === 'cctv' ? '/access-control#cctv-installation' : `/contact?service=it-infrastructure&capability=${item.id}`}
               >
-                <span>{item.ctaLabel}</span>
+                <span>{item.id === 'cctv' ? 'Explore dedicated CCTV installation' : item.ctaLabel}</span>
                 <Icon name="arrow-right" size={16} />
               </a>
             </div>

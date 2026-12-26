@@ -2,6 +2,7 @@
 import type { AccessControlPageContent } from '../../content/schemas/contracts';
 import type { PublishedOffer } from '../../server/db/types';
 import AccessBenefits from './AccessBenefits.astro';
+import AccessCctv from './AccessCctv.astro';
 import AccessEntryDemo from './AccessEntryDemo.astro';
 import AccessExplorer from './AccessExplorer.astro';
 import AccessHero from './AccessHero.astro';
@@ -27,6 +28,7 @@ const contactHref = '/contact?service=access-control';
 <AccessBenefits content={content.benefits} />
 <AccessSolutions content={content.solutions} />
 <AccessExplorer content={content.capabilities} />
+<AccessCctv content={content.cctv} />
 <AccessEntryDemo content={content.system} />
 <AccessPremises content={content.introduction} />
 {content.environments.enabled && <OptionalGallery content={content.environments} />}

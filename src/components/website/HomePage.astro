@@ -7,6 +7,7 @@ import OfferGrid from '../shared/OfferGrid.astro';
 import OptionalGallery from '../shared/OptionalGallery.astro';
 import ServiceCards from '../shared/ServiceCards.astro';
 import Timeline from '../shared/Timeline.astro';
+import HomeFeaturedSolutions from './HomeFeaturedSolutions.astro';
 import HomeHero from './HomeHero.astro';
 import type { HomePageContent } from '../../content/schemas/contracts';
 import type { PublishedOffer } from '../../server/db/types';
@@ -25,12 +26,13 @@ const homeCapabilityLinks: Record<string, string> = {
   networking: '/it-infrastructure#networking',
   'structured-cabling': '/it-infrastructure#structured-cabling',
   'business-wifi': '/it-infrastructure#wifi',
-  cctv: '/it-infrastructure#cctv',
+  cctv: '/access-control#cctv-installation',
   'identity-management': '/cloud-solutions#capabilities',
 };
 ---
 
 <HomeHero content={content.hero} />
+<HomeFeaturedSolutions content={content.featured} />
 <ServiceCards content={content.services} />
 <CapabilityStrip content={content.capabilities} links={homeCapabilityLinks} />
 <OfferGrid content={content.offers} offers={offers} id="solutions" />

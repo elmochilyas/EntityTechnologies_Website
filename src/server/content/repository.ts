@@ -1,4 +1,4 @@
-import { accessSolutionsDefaults, companySettingsSchema, getSectionDefinition, offerCategorySchema, offerSchema, offerSlugSchema, pageSlugSchema, sectionRegistry, validateSectionData, type AccessControlPageContent, type CloudSolutionsPageContent, type ContactPageContent, type HeroContent, type HomePageContent, type InfrastructurePageContent, type OfferCategory, type PageSlug } from '../../content/schemas/contracts';
+import { accessCctvDefaults, accessSolutionsDefaults, companySettingsSchema, getSectionDefinition, homeFeaturedDefaults, infrastructureScreensDefaults, offerCategorySchema, offerSchema, offerSlugSchema, pageSlugSchema, sectionRegistry, validateSectionData, type AccessControlPageContent, type CloudSolutionsPageContent, type ContactPageContent, type HeroContent, type HomePageContent, type InfrastructurePageContent, type OfferCategory, type PageSlug } from '../../content/schemas/contracts';
 import { parseJson, toJson } from '../db/json';
 import { seoSchema } from '../../content/schemas/contracts';
 import type { PageView, PublishedAccessControlView, PublishedCloudSolutionsView, PublishedContactView, PublishedHomeView, PublishedInfrastructureView, PublishedOffer, PublishedPageView, StoredPage, StoredSection } from '../db/types';
@@ -80,8 +80,15 @@ function validatePublishedSections(slug: PageSlug, page: PageView): Record<strin
     const stored = page.sections.find((section) => section.sectionKey === definition.key);
     if (!stored) {
       // Allow unmigrated D1 databases to keep serving 200 OK with approved code defaults.
-      if (slug === 'access-control' && definition.key === 'solutions') {
-        sections[definition.key] = accessSolutionsDefaults;
+      const fallbacks: Record<string, unknown> = {
+        'home.featured': homeFeaturedDefaults,
+        'access-control.solutions': accessSolutionsDefaults,
+        'access-control.cctv': accessCctvDefaults,
+        'it-infrastructure.screens': infrastructureScreensDefaults,
+      };
+      const fallback = fallbacks[`${slug}.${definition.key}`];
+      if (fallback !== undefined) {
+        sections[definition.key] = fallback;
         continue;
       }
       throw new ContentError('INFRASTRUCTURE', `Published ${slug}.${definition.key} is unavailable`);
@@ -194,6 +201,11 @@ export async function saveSectionDraft(
       .bind(changedAt, options.actor, mutationId, options.slug, options.expectedRevision),
     db
       .prepare(
+        'INSERT OR IGNORE INTO page_sections (page_slug, section_key, draft_data, published_data, schema_version) SELECT ?1, ?2, ?3, ?3, 1 WHERE EXISTS (SELECT 1 FROM pages WHERE slug = ?1 AND revision = ?4 AND last_mutation_id = ?5)',
+      )
+      .bind(options.slug, options.sectionKey, toJson(data), nextRevision, mutationId),
+    db
+      .prepare(
         'UPDATE page_sections SET draft_data = ?1 WHERE page_slug = ?2 AND section_key = ?3 AND EXISTS (SELECT 1 FROM pages WHERE slug = ?2 AND revision = ?4 AND last_mutation_id = ?5)',
       )
       .bind(toJson(data), options.slug, options.sectionKey, nextRevision, mutationId),
@@ -205,7 +217,7 @@ export async function saveSectionDraft(
   ];
   const results = await db.batch(statements);
   if (resultChanges(results[0]) !== 1) throw new ContentError('CONFLICT', 'The page changed; reload before saving again');
-  if (resultChanges(results[1]) !== 1) throw new ContentError('INFRASTRUCTURE', 'The page section could not be updated');
+  if (resultChanges(results[2]) !== 1) throw new ContentError('INFRASTRUCTURE', 'The page section could not be updated');
   return { revision: nextRevision };
 }
 
