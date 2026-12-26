@@ -1,4 +1,4 @@
-import { companySettingsSchema, getSectionDefinition, offerCategorySchema, offerSchema, offerSlugSchema, pageSlugSchema, sectionRegistry, validateSectionData, type AccessControlPageContent, type CloudSolutionsPageContent, type ContactPageContent, type HeroContent, type HomePageContent, type InfrastructurePageContent, type OfferCategory, type PageSlug } from '../../content/schemas/contracts';
+import { accessSolutionsDefaults, companySettingsSchema, getSectionDefinition, offerCategorySchema, offerSchema, offerSlugSchema, pageSlugSchema, sectionRegistry, validateSectionData, type AccessControlPageContent, type CloudSolutionsPageContent, type ContactPageContent, type HeroContent, type HomePageContent, type InfrastructurePageContent, type OfferCategory, type PageSlug } from '../../content/schemas/contracts';
 import { parseJson, toJson } from '../db/json';
 import { seoSchema } from '../../content/schemas/contracts';
 import type { PageView, PublishedAccessControlView, PublishedCloudSolutionsView, PublishedContactView, PublishedHomeView, PublishedInfrastructureView, PublishedOffer, PublishedPageView, StoredPage, StoredSection } from '../db/types';
@@ -78,7 +78,14 @@ function validatePublishedSections(slug: PageSlug, page: PageView): Record<strin
   for (const definition of sectionRegistry[slug]) {
     if (!definition.implemented) continue;
     const stored = page.sections.find((section) => section.sectionKey === definition.key);
-    if (!stored) throw new ContentError('INFRASTRUCTURE', `Published ${slug}.${definition.key} is unavailable`);
+    if (!stored) {
+      // Allow unmigrated D1 databases to keep serving 200 OK with approved code defaults.
+      if (slug === 'access-control' && definition.key === 'solutions') {
+        sections[definition.key] = accessSolutionsDefaults;
+        continue;
+      }
+      throw new ContentError('INFRASTRUCTURE', `Published ${slug}.${definition.key} is unavailable`);
+    }
     const parsed = validateSectionData(slug, definition.key, stored.publishedData);
     if (!parsed.success) throw new ContentError('INFRASTRUCTURE', `Published ${slug}.${definition.key} is invalid`);
     sections[definition.key] = parsed.data;

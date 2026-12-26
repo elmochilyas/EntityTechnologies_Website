@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { heroSchema, homeHeroDefaults, validateSectionData } from '../src/content/schemas/contracts';
+import { accessBenefitsSchema, accessSolutionsDefaults, accessSolutionsSchema, heroSchema, homeHeroDefaults, serviceHeroSchema, validateSectionData } from '../src/content/schemas/contracts';
 
 describe('homepage hero contract', () => {
   it('accepts the approved initial content', () => {
@@ -33,5 +33,68 @@ describe('homepage hero contract', () => {
   it('rejects unsupported sections and unimplemented registered sections', () => {
     expect(validateSectionData('home', 'not-a-section', {})).toMatchObject({ success: false });
     expect(validateSectionData('home', 'services', { enabled: true })).toMatchObject({ success: false });
+  });
+});
+
+describe('access control & CCTV hero and benefits contracts', () => {
+  it('accepts optional breadcrumbLabel on serviceHeroSchema', () => {
+    const base = {
+      eyebrow: 'COMMERCIAL SECURITY SOLUTIONS',
+      heading: 'Control who enters. See what matters.',
+      description: 'Secure your premises with professionally installed Paxton access control and CCTV systems, tailored to your business.',
+      primaryCtaLabel: 'Request a quotation',
+      secondaryCtaLabel: 'Explore our solutions',
+      image: null,
+    };
+    expect(serviceHeroSchema.safeParse(base).success).toBe(true);
+    expect(serviceHeroSchema.safeParse({ ...base, breadcrumbLabel: 'Access Control & CCTV' }).success).toBe(true);
+    expect(serviceHeroSchema.safeParse({ ...base, breadcrumbLabel: '<script>x</script>' }).success).toBe(false);
+  });
+
+  it('accepts both new described benefits and legacy items without description', () => {
+    const described = {
+      items: [
+        { id: 'secure-entry', label: 'Secure entry', description: 'Control who enters your premises.', icon: 'shield-check' },
+        { id: 'cctv-coverage', label: 'CCTV coverage', description: 'Monitor important areas.', icon: 'camera' },
+        { id: 'access-rights', label: 'Access rights', description: 'Manage staff and visitor permissions.', icon: 'key-round' },
+        { id: 'easy-management', label: 'Easy management', description: 'Adapt access as your needs change.', icon: 'settings-2' },
+      ],
+    };
+    const legacy = {
+      items: [
+        { id: 'protect-premises', label: 'Protect your premises', icon: 'shield-check' },
+        { id: 'authorised-access', label: 'Manage authorised access', icon: 'key-round' },
+        { id: 'multiple-entrances', label: 'Control multiple entrances', icon: 'door-open' },
+        { id: 'simplify-management', label: 'Simplify access management', icon: 'settings-2' },
+      ],
+    };
+    expect(accessBenefitsSchema.safeParse(described).success).toBe(true);
+    expect(accessBenefitsSchema.safeParse(legacy).success).toBe(true);
+  });
+
+  it('validates accessSolutionsSchema with both required services and rejects duplicates or unsafe text', () => {
+    expect(accessSolutionsSchema.safeParse(accessSolutionsDefaults).success).toBe(true);
+    expect(validateSectionData('access-control', 'solutions', accessSolutionsDefaults).success).toBe(true);
+    expect(
+      accessSolutionsSchema.safeParse({
+        ...accessSolutionsDefaults,
+        items: [
+          accessSolutionsDefaults.items[0],
+          { ...accessSolutionsDefaults.items[1], image: { mediaId: '11111111-1111-4111-8111-111111111111', altOverride: 'Approved CCTV install', decorative: false } },
+        ],
+      }).success,
+    ).toBe(true);
+    expect(
+      accessSolutionsSchema.safeParse({
+        ...accessSolutionsDefaults,
+        items: [accessSolutionsDefaults.items[0], accessSolutionsDefaults.items[0]],
+      }).success,
+    ).toBe(false);
+    expect(
+      accessSolutionsSchema.safeParse({
+        ...accessSolutionsDefaults,
+        heading: '<script>alert(1)</script>',
+      }).success,
+    ).toBe(false);
   });
 });

@@ -9,7 +9,7 @@ import {
 } from '../scripts/seed-production';
 
 describe('seed-production safeguards', () => {
-  it('populates 5 pages, 47 real sections, and confirmed company settings on a disposable DB', () => {
+  it('populates 5 pages, 48 real sections, and confirmed company settings on a disposable DB', () => {
     const sql = readFileSync(resolve('scripts/seed-local.sql'), 'utf8');
     const statements = buildProductionSeedStatements(sql);
 
@@ -38,7 +38,7 @@ describe('seed-production safeguards', () => {
         (db.prepare(`SELECT COUNT(*) AS count FROM ${table}`).get() as { count: number }).count;
 
       expect(countOf('pages')).toBe(5);
-      expect(countOf('page_sections')).toBe(47);
+      expect(countOf('page_sections')).toBe(48);
       expect(countOf('site_settings')).toBe(1);
       expect(countOf('offers')).toBe(0);
       expect(countOf('media')).toBe(0);

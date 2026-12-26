@@ -12,7 +12,7 @@ import MediaPicker from './MediaPicker.astro';
 const { slug, sectionKey, title, description, data, revision } = Astro.props;
 
 const labels: Record<string, string> = {
-  eyebrow: 'Eyebrow', heading: 'Heading', headingPrefix: 'Headline lead', description: 'Description', intro: 'Introduction',
+  eyebrow: 'Eyebrow', breadcrumbLabel: 'Breadcrumb label', heading: 'Heading', headingPrefix: 'Headline lead', description: 'Description', intro: 'Introduction',
   primaryCtaLabel: 'Primary CTA label', secondaryCtaLabel: 'Secondary CTA label', ctaLabel: 'CTA label',
   lines: 'Headline lines', paragraphs: 'Paragraphs', bullets: 'Key points', items: 'Items', stages: 'Stages',
   attributes: 'Attributes', counters: 'Statistics', commitments: 'Commitments', image: 'Image reference',
@@ -21,7 +21,7 @@ const labels: Record<string, string> = {
   directPanelEyebrow: 'Direct panel eyebrow', directPanelHeading: 'Direct panel heading',
   directPanelDescription: 'Direct panel description', unavailableMessage: 'Unavailable message',
 };
-const maxLengths: Record<string, number> = { eyebrow: 60, heading: 120, headingPrefix: 60, lines: 60, description: 600, intro: 600, primaryCtaLabel: 40, secondaryCtaLabel: 40, ctaLabel: 40, question: 180, answer: 1000, title: 140, label: 80, benefit: 160, visualLabel: 80, paragraphs: 600, bullets: 160 };
+const maxLengths: Record<string, number> = { eyebrow: 60, breadcrumbLabel: 60, heading: 120, headingPrefix: 60, lines: 60, description: 600, intro: 600, primaryCtaLabel: 40, secondaryCtaLabel: 40, ctaLabel: 40, question: 180, answer: 1000, title: 140, label: 80, benefit: 160, visualLabel: 80, paragraphs: 600, bullets: 160 };
 const icons = ['door-open', 'cloud', 'mail', 'network', 'cable', 'wifi', 'camera', 'key-round', 'shield-check', 'layers', 'settings-2'];
 
 const escape = (value: unknown) => String(value ?? '').replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character] ?? character);

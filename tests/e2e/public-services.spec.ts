@@ -13,7 +13,9 @@ test('seeded sections fit below the sticky header on a laptop', async ({ page },
       const available = innerHeight - document.querySelector('header.site-header')!.getBoundingClientRect().height;
       return Array.from(document.querySelectorAll<HTMLElement>('main > section, main > article'))
         // IT Infrastructure #capabilities is intentionally a multi-row editorial storytelling section.
+        // Access Control #solutions is an editorial photographic feature section with 16:10 imagery and 88–96px padding.
         .filter(section => !(currentRoute === '/it-infrastructure' && section.id === 'capabilities'))
+        .filter(section => !(currentRoute === '/access-control' && section.id === 'solutions'))
         .filter(section => section.offsetHeight > available)
         .map(section => ({ section: section.id || section.className, height: section.offsetHeight, available }));
     }, route);

@@ -8,48 +8,151 @@ interface Props {
 
 const { content } = Astro.props;
 
-const summaries: Record<string, string> = {
+// Fallback descriptions preserve rendering for existing D1 rows stored before description was added.
+const legacySummaries: Record<string, string> = {
+  'secure-entry': 'Control who enters your premises.',
+  'cctv-coverage': 'Monitor important areas.',
+  'access-rights': 'Manage staff and visitor permissions.',
+  'easy-management': 'Adapt access as your needs change.',
+  'control-access': 'Manage who enters your premises.',
+  'monitor-key-areas': 'Improve visibility across your site.',
+  'manage-permissions': 'Assign access to staff and visitors.',
+  'simplify-management': 'Adapt your systems as needs change.',
   'protect-premises': 'Limit entry to private offices and storage areas.',
   'authorised-access': 'Give each person access to the spaces they need.',
   'multiple-entrances': 'Manage reception, staff doors and internal entrances together.',
-  'simplify-management': 'Update permissions as people join, move teams or leave.',
 };
 ---
 
-<section class="access-benefits" aria-label="Access control benefits">
-  <ul class="container">
-    {content.items.map(item => (
-      <li>
-        <Icon name={item.icon} size={30} strokeWidth={1.55} />
-        <div>
-          <h2 class="font-heading">{item.label}</h2>
-          {summaries[item.id] && <p>{summaries[item.id]}</p>}
-        </div>
-      </li>
-    ))}
+<section class="access-benefits" aria-label="Access control and CCTV benefits">
+  <ul class="container benefits-grid">
+    {content.items.map((item) => {
+      const description = item.description ?? legacySummaries[item.id];
+      return (
+        <li class="benefit-item">
+          <Icon name={item.icon} size={24} strokeWidth={1.65} />
+          <div class="benefit-copy">
+            <h2 class="font-heading">{item.label}</h2>
+            {description && <p>{description}</p>}
+          </div>
+        </li>
+      );
+    })}
   </ul>
 </section>
 
 <style>
-  section { background: #122b3d; color: white; padding: clamp(1rem, 1.8svh, 1.45rem) 0; }
-  ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  li { padding: 0 clamp(1rem, 2vw, 2rem); }
-  li + li { border-left: 1px solid #365165; }
-  li:first-child { padding-left: 0; }
-  li:last-child { padding-right: 0; }
-  li :global(svg) { color: #78caff; height: 22px; margin-bottom: 0.45rem; width: 22px; }
-  h2 { font-size: clamp(0.95rem, 1.15vw, 1.05rem); font-weight: 700; line-height: 1.28; letter-spacing: -.015em; }
-  p { color: #c3d5e2; font-size: .83rem; line-height: 1.42; margin-top: .25rem; max-width: 31ch; }
-  @media (max-width: 1023px) {
-    ul { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 2rem; }
-    li:nth-child(odd) { padding-left: 0; border: none; }
-    li:nth-child(even) { padding-right: 0; }
+  .access-benefits {
+    background: var(--color-graphite);
+    color: var(--color-white);
+    min-height: auto !important;
+    padding-block: 2rem;
   }
-  @media (max-width: 580px) {
-    ul { gap: 1.6rem 1.2rem; grid-template-columns: repeat(auto-fit, minmax(min(max(9rem, 40%), 100%), 1fr)); }
-    li, li + li { border: none; padding: 0; overflow-wrap: anywhere; }
-    li :global(svg) { margin-bottom: .7rem; width: 26px; }
-    h2 { font-size: .95rem; }
-    p { font-size: .82rem; }
+
+  .benefits-grid {
+    display: grid;
+    gap: 1.75rem 2rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    list-style: none;
+    margin-block: 0;
+    max-width: 1200px;
+    padding: 0;
+  }
+
+  .benefit-item {
+    align-items: flex-start;
+    border-left: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    min-width: 0;
+    padding: 0;
+  }
+
+  .benefit-item :global(svg) {
+    color: #7ec8f4;
+    flex: 0 0 auto;
+    height: 24px;
+    width: 24px;
+  }
+
+  .benefit-copy {
+    min-width: 0;
+  }
+
+  h2 {
+    color: var(--color-white);
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: -0.012em;
+    line-height: 1.3;
+    margin: 0;
+  }
+
+  p {
+    color: #cbd8e2;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    margin: 0.3rem 0 0;
+    max-width: 28ch;
+  }
+
+  @media (min-width: 1024px) {
+    .access-benefits {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 148px !important;
+      padding-block: 1.5rem;
+    }
+
+    .benefits-grid {
+      gap: 0;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .benefit-item {
+      padding-inline: clamp(1.25rem, 2.2vw, 1.85rem);
+    }
+
+    .benefit-item + .benefit-item {
+      border-left: 1px solid rgb(255 255 255 / 14%);
+    }
+
+    .benefit-item:first-child {
+      padding-left: 0;
+    }
+
+    .benefit-item:last-child {
+      padding-right: 0;
+    }
+  }
+
+  @media (max-width: 639px) {
+    .access-benefits {
+      padding-block: 1.75rem;
+    }
+
+    .benefits-grid {
+      column-gap: 1.25rem;
+      grid-template-columns: repeat(auto-fit, minmax(min(8.5rem, 100%), 1fr));
+      row-gap: 1.625rem;
+    }
+
+    .benefit-item {
+      border-left: none;
+      overflow-wrap: anywhere;
+      padding: 0;
+    }
+
+    h2 {
+      font-size: 0.96875rem;
+    }
+
+    p {
+      font-size: 0.875rem;
+      line-height: 1.5;
+      max-width: none;
+    }
   }
 </style>

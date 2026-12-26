@@ -26,24 +26,79 @@ test('home renders published content, anchors and service destinations', async (
   await page.screenshot({ path: testInfo.outputPath('home.png'), fullPage: true });
 });
 
-test('access control renders the redesigned creative experience and interactive states without horizontal overflow', async ({ page }, testInfo) => {
+test('access control renders the redesigned hero, benefits strip and interactive states without horizontal overflow', async ({ page }, testInfo) => {
   const pageErrors: Error[] = [];
   page.on('pageerror', (error) => pageErrors.push(error));
   await page.goto('/access-control');
   await expect(page).toHaveTitle(/Access Control Solutions/);
+  await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toContainText('Access Control & CCTV');
+  await expect(page.locator('[data-access-hero] .eyebrow')).toContainText('COMMERCIAL SECURITY SOLUTIONS');
   const heading = page.locator('main h1');
   await expect(heading).toContainText('Control who enters.');
-  await expect(heading).toContainText('Protect what matters.');
+  await expect(heading).toContainText('See what matters.');
+  await expect(page.locator('[data-access-hero] .description')).toContainText(
+    'Secure your premises with professionally installed Paxton access control and CCTV systems, tailored to your business.',
+  );
+  await expect(page.getByRole('link', { name: 'Request a quotation' })).toHaveAttribute('href', '/contact?service=access-control');
+  await expect(page.getByRole('link', { name: 'Explore our solutions' })).toHaveAttribute('href', '#solutions');
 
-  const reader = page.getByRole('button', { name: 'Reader', exact: true });
-  await reader.click();
-  await expect(reader).toHaveAttribute('aria-expanded', 'true');
-  await expect(page.locator('#hero-hotspot-readout')).toContainText('Electronic reader:');
-  await reader.press('Escape');
-  await expect(reader).toHaveAttribute('aria-expanded', 'false');
-  await expect(page.locator('#hero-hotspot-readout')).toBeHidden();
+  // Verify real Paxton photograph loaded cleanly and legacy hotspot overlay was removed.
+  const heroImg = page.locator('[data-access-hero] .hero-media img');
+  await expect(heroImg).toBeVisible();
+  expect(await heroImg.evaluate((el) => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  await expect(page.locator('[data-hotspot-id]')).toHaveCount(0);
+  await expect(page.locator('#hero-hotspot-readout')).toHaveCount(0);
 
+  const benefits = page.locator('.access-benefits');
+  for (const label of ['Secure entry', 'CCTV coverage', 'Access rights', 'Easy management']) {
+    await expect(benefits).toContainText(label);
+  }
+
+  // Verify responsive divider and mobile secondary CTA styling.
+  const viewportWidth = page.viewportSize()?.width ?? 1440;
+  const benefitBorders = await benefits.locator('.benefit-item').evaluateAll((items) =>
+    items.map((el) => getComputedStyle(el).borderLeftWidth),
+  );
+  if (viewportWidth >= 1024) {
+    expect(benefitBorders[0]).toBe('0px');
+    expect(benefitBorders.slice(1)).toEqual(['1px', '1px', '1px']);
+  } else {
+    expect(benefitBorders).toEqual(['0px', '0px', '0px', '0px']);
+  }
+  if (viewportWidth < 640) {
+    const secondaryStyle = await page.getByRole('link', { name: 'Explore our solutions' }).evaluate((el) => {
+      const s = getComputedStyle(el);
+      return { bg: s.backgroundColor, borderColor: s.borderTopColor, borderWidth: s.borderTopWidth };
+    });
+    expect(secondaryStyle.bg).toBe('rgba(0, 0, 0, 0)');
+    expect(secondaryStyle.borderColor === 'rgba(0, 0, 0, 0)' || secondaryStyle.borderWidth === '0px').toBe(true);
+  }
+
+  await expect(page.locator('#solutions')).toHaveCount(1);
   await expect(page.locator('#solutions')).toBeVisible();
+  await expect(page.locator('#solutions .eyebrow')).toContainText('OUR SECURITY SOLUTIONS');
+  await expect(page.locator('#solutions h2')).toContainText('Protect your premises from every angle.');
+  await expect(page.locator('#solutions h3').nth(0)).toContainText('Access Control');
+  await expect(page.locator('#solutions h3').nth(1)).toContainText('CCTV Installation');
+  const solutionImgs = page.locator('#solutions .solution-feature__media img');
+  await expect(solutionImgs).toHaveCount(2);
+  for (let i = 0; i < 2; i += 1) {
+    await solutionImgs.nth(i).scrollIntoViewIfNeeded();
+    await expect.poll(async () => solutionImgs.nth(i).evaluate((el) => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  }
+  if (viewportWidth >= 640) {
+    const [firstBox, secondBox] = await solutionImgs.evaluateAll((imgs) =>
+      imgs.map((el) => {
+        const r = el.getBoundingClientRect();
+        return { width: Math.round(r.width), height: Math.round(r.height) };
+      }),
+    );
+    expect(firstBox).toEqual(secondBox);
+  }
+  await expect(page.getByRole('link', { name: 'Explore access control' })).toHaveAttribute('href', '#access-control-equipment');
+  await expect(page.getByRole('link', { name: 'Discuss CCTV installation' })).toHaveAttribute('href', '/contact?service=it-infrastructure&capability=cctv');
+
+  await expect(page.locator('#access-control-equipment')).toBeVisible();
   await page.locator('[data-explorer-tab="magnetic-locks"]').click();
   await expect(page.locator('[data-explorer-tab="magnetic-locks"]')).toHaveAttribute('aria-selected', 'true');
   await expect(page.locator('[data-explorer-panel="magnetic-locks"]')).toBeVisible();
@@ -75,20 +130,17 @@ test('access control renders the redesigned creative experience and interactive 
   await page.screenshot({ path: testInfo.outputPath('access-control.png'), fullPage: !testInfo.project.name.startsWith('mobile') });
 });
 
-test('access-control keeps the illustration controls usable with enlarged text', async ({ page }) => {
+test('access-control keeps the hero and benefits strip usable with enlarged text', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/access-control');
   await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
-  const buttons = page.locator('[data-hotspot-id]');
-  await buttons.nth(1).click();
-  const explanation = page.locator('#hero-hotspot-readout');
-  await expect(explanation).toBeVisible();
-  const lastButton = await buttons.last().boundingBox();
-  const text = await explanation.boundingBox();
-  expect(lastButton && text && lastButton.y + lastButton.height <= text.y).toBe(true);
-  await buttons.last().click();
-  await expect(explanation).toContainText('Access credential');
+  await expect(page.locator('main h1')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Request a quotation' })).toBeVisible();
+  await expect(page.locator('[data-access-hero] .hero-media img')).toBeVisible();
+  await expect(page.locator('.access-benefits')).toContainText('Secure entry');
+  await expect(page.locator('#solutions')).toBeVisible();
+  await expect(page.locator('#solutions h2')).toContainText('Protect your premises from every angle.');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
 

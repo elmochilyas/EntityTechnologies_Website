@@ -56,6 +56,7 @@ export const heroSchema = z.object({
 export type HeroContent = z.infer<typeof heroSchema>;
 
 export const serviceHeroSchema = z.object({
+  breadcrumbLabel: plainText('Breadcrumb label', 60).optional(),
   eyebrow: plainText('Eyebrow', 60),
   heading: plainText('Heading', 120),
   description: plainText('Description', 600),
@@ -220,8 +221,57 @@ export const finalCtaSchema = z.object({
 }).strict();
 export type FinalCtaContent = z.infer<typeof finalCtaSchema>;
 
-export const accessBenefitsSchema = z.object({ items: z.array(capabilityItemSchema).length(4) }).strict();
+const accessBenefitItemSchema = z.object({
+  id: stableId('Benefit id'),
+  label: plainText('Benefit label', 60),
+  description: plainText('Benefit description', 180).optional(),
+  icon: iconNameSchema,
+}).strict();
+
+export const accessBenefitsSchema = z.object({ items: z.array(accessBenefitItemSchema).length(4) }).strict();
 export type AccessBenefitsContent = z.infer<typeof accessBenefitsSchema>;
+
+const accessSolutionFeatureSchema = z.object({
+  id: z.enum(['access-control', 'cctv']),
+  title: plainText('Solution title', 80),
+  description: plainText('Solution description', 300),
+  image: nullableImageRefSchema,
+  ctaLabel: plainText('CTA label', 40),
+}).strict();
+
+export const accessSolutionsSchema = z.object({
+  eyebrow: plainText('Eyebrow', 60),
+  heading: plainText('Heading', 120),
+  items: z
+    .array(accessSolutionFeatureSchema)
+    .length(2)
+    .refine(
+      (items) => new Set(items.map((item) => item.id)).size === 2,
+      'Both access-control and cctv solutions must be present',
+    ),
+}).strict();
+export type AccessSolutionsContent = z.infer<typeof accessSolutionsSchema>;
+
+export const accessSolutionsDefaults: AccessSolutionsContent = {
+  eyebrow: 'OUR SECURITY SOLUTIONS',
+  heading: 'Protect your premises from every angle.',
+  items: [
+    {
+      id: 'access-control',
+      title: 'Access Control',
+      description: 'Manage who enters your building with Paxton access control systems, from individual doors to multiple entrances.',
+      image: null,
+      ctaLabel: 'Explore access control',
+    },
+    {
+      id: 'cctv',
+      title: 'CCTV Installation',
+      description: 'Monitor entrances, working areas and external spaces with CCTV coverage designed around your premises.',
+      image: null,
+      ctaLabel: 'Discuss CCTV installation',
+    },
+  ],
+};
 
 export const accessIntroductionSchema = z.object({
   eyebrow: plainText('Eyebrow', 60),
@@ -530,6 +580,7 @@ export const sectionRegistry = {
   'access-control': [
     { key: 'hero', schemaVersion: 1, implemented: true, schema: serviceHeroSchema },
     { key: 'benefits', schemaVersion: 1, implemented: true, schema: accessBenefitsSchema },
+    { key: 'solutions', schemaVersion: 1, implemented: true, schema: accessSolutionsSchema },
     { key: 'introduction', schemaVersion: 1, implemented: true, schema: accessIntroductionSchema },
     { key: 'capabilities', schemaVersion: 1, implemented: true, schema: accessCapabilitiesSchema },
     { key: 'system', schemaVersion: 1, implemented: true, schema: accessSystemSchema },
@@ -592,6 +643,7 @@ export type HomePageContent = {
 export type AccessControlPageContent = {
   hero: ServiceHeroContent;
   benefits: AccessBenefitsContent;
+  solutions: AccessSolutionsContent;
   introduction: AccessIntroductionContent;
   capabilities: AccessCapabilitiesContent;
   system: AccessSystemContent;
