@@ -45,9 +45,11 @@ This is the single consolidated checklist for the remaining release dependencies
 - **Canonical 301 Redirects (preserving path & query string):**
   - `http://www.entitytechnologiesltd.co.uk`, `http://entitytechnologiesltd.co.uk`, `https://entitytechnologiesltd.co.uk`, `http://entitytechnologiesltd.com`, `https://entitytechnologiesltd.com`, `http://www.entitytechnologiesltd.com`, `https://www.entitytechnologiesltd.com` → `301 https://www.entitytechnologiesltd.co.uk/...`
 - **Protected Administration Dashboard:** `https://www.entitytechnologiesltd.co.uk/admin` (Cloudflare Access SSO / Email OTP allowlist: `elmochilyas@gmail.com`, `Shazad1210@googlemail.com`; `workers.dev` disabled)
-- **Production Worker Version:** `5a1e0098-976d-4b13-a04f-18d1610e13e0` (`16 ms` startup, `workersDev: false`, `previewUrls: false`)
+- **Production Worker Version:** `758b8a91-aa16-47db-ae69-4db0b426e7b6` (`22 ms` startup, `workersDev: false`, `previewUrls: false`)
+- **Branding, Favicons & Social:** Authentic Entity 3-bar slanted mark (`favicon.svg`, `favicon.ico`, `16/32/48/96` PNGs, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `entity-og-default.png` `1200×630`).
 - **Database State (`94c97ca3-96bc-4851-be4b-1ad9370ad0e5`):** `5` pages, `51` sections (`47` populated, `4` disabled), `1` `public_company` setting (`+447999090222`), `0` offers, `0` media, `0` enquiries
-- **Search Console Sitemap:** `https://www.entitytechnologiesltd.co.uk/sitemap.xml` submitted to `sc-domain:entitytechnologiesltd.co.uk` (**Success**, `5` discovered pages)
+- **Search Console Status:** Both Domain properties verified owners; sitemap `Success`; **4/5 pages indexed** (`/`, `/access-control`, `/cloud-solutions`, `/it-infrastructure` with valid Breadcrumbs); `/contact` and `/` re-crawl queued via Request Indexing.
+- **GitHub Deploy Workflow:** `.github/workflows/deploy-production.yml` (`workflow_dispatch` on `main`, requires `CLOUDFLARE_API_TOKEN` & `CLOUDFLARE_ACCOUNT_ID` GitHub Secrets).
 
 ### Optional post-launch actions for owner
 1. **Enable online contact form submissions (currently disabled; `+447999090222` displayed publicly):**

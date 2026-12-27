@@ -79,7 +79,7 @@ npm run test:hosted -- --origin https://entity-technologies-preview.entity-techn
 ### Live Production State (launched 27 December 2026 — Task 15)
 - **Canonical URL:** `https://www.entitytechnologiesltd.co.uk` (all 7 non-canonical HTTP/HTTPS `.co.uk`/`.com`/`www.com` variants 301-redirect preserving path and query string via Single Redirect rulesets `3c559b4a0c4b4d44b70ef03b98589ea3` and `02eed1c0a3f84ee492b503edff36ec4a`)
 - **Protected Admin URL:** `https://www.entitytechnologiesltd.co.uk/admin` (Cloudflare Access app `d3c22d43-db4a-4dd9-9575-9dbe8cfbddb0`, `ACCESS_AUD` `8830ee91bde4a059a54153a7fcb79abbf02cd006885f8882bd064f6c55a53bb7`, policy `fa64b6f3-2335-49c7-967b-a938d735186f`)
-- **Production Worker:** `entity-technologies-website` — Version ID `5a1e0098-976d-4b13-a04f-18d1610e13e0` (`16 ms` startup, `workersDev: false`, `previewUrls: false`, Custom Domain `a7916dcc726d1d0bd59bb16fd0150c46892c6f63`, secrets `TURNSTILE_SECRET_KEY` & `RATE_LIMIT_SECRET`)
+- **Production Worker:** `entity-technologies-website` — Version ID `758b8a91-aa16-47db-ae69-4db0b426e7b6` (`22 ms` startup, `workersDev: false`, `previewUrls: false`, Custom Domain `a7916dcc726d1d0bd59bb16fd0150c46892c6f63`, secrets `TURNSTILE_SECRET_KEY` & `RATE_LIMIT_SECRET`; prior launch version `5a1e0098-976d-4b13-a04f-18d1610e13e0`)
 - **Production D1 (`94c97ca3-96bc-4851-be4b-1ad9370ad0e5`):** `5` pages, `51` sections (`47` populated, `4` disabled), `1` `public_company` setting (`+447999090222`), `0` offers, `0` media, `0` enquiries
   - Pre-upgrade bookmark: `00000008-00000000-0000514d-ddd2a6a61125077c7a0f2085fc6bd348`
   - Post-upgrade bookmark: `00000008-00000012-0000514d-b9f06852ede78c1816de0836719c692e`

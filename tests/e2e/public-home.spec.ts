@@ -31,7 +31,7 @@ test('access control renders the redesigned hero, benefits strip and interactive
   const pageErrors: Error[] = [];
   page.on('pageerror', (error) => pageErrors.push(error));
   await page.goto('/access-control');
-  await expect(page).toHaveTitle(/Access Control Solutions/);
+  await expect(page).toHaveTitle(/Paxton Access Control & CCTV Installation/);
   await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toContainText('Access Control & CCTV');
   await expect(page.locator('[data-access-hero] .eyebrow')).toContainText('COMMERCIAL SECURITY SOLUTIONS');
   const heading = page.locator('main h1');
