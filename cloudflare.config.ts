@@ -15,6 +15,7 @@ export default defineConfig((ctx) => {
       compatibilityDate: '2026-12-14',
       compatibilityFlags: ['nodejs_compat'],
       previewUrls: false,
+      ...(production ? { workersDev: false, domains: ['www.entitytechnologiesltd.co.uk'] } : {}),
       assets: { notFoundHandling: '404-page' },
       observability: { enabled: true },
       env: staging
@@ -54,6 +55,7 @@ export default defineConfig((ctx) => {
               ENVIRONMENT: bindings.text('production'),
               SITE_ORIGIN: bindings.text('https://www.entitytechnologiesltd.co.uk'),
               ACCESS_ISSUER: bindings.text('https://proud-pond-c695.cloudflareaccess.com'),
+              ACCESS_AUD: bindings.text('8830ee91bde4a059a54153a7fcb79abbf02cd006885f8882bd064f6c55a53bb7'),
               ADMIN_EMAILS: bindings.text('elmochilyas@gmail.com,Shazad1210@googlemail.com'),
               MAIL_FROM: bindings.text('Entity Technologies <enquiries@send.entitytechnologiesltd.co.uk>'),
               ENQUIRY_RECIPIENT: bindings.text('Enquiry@entitytechnologiesltd.co.uk'),

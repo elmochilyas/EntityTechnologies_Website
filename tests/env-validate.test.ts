@@ -15,12 +15,12 @@ describe('validate-env script', () => {
     expect(local.readiness).toBe('READY');
     expect(staging.readiness).toBe('READY');
     expect(preview.readiness).toBe('READY');
-    expect(production.readiness).toBe('BLOCKED');
+    expect(production.readiness).toBe('READY');
     expect(production.findings.some((f) => f.level === 'error')).toBe(false);
     expect(production.findings.some((f) => f.code === 'MISSING_DB_ID')).toBe(false);
     expect(production.findings.some((f) => f.code === 'MISSING_TURNSTILE_SITE_KEY')).toBe(false);
     expect(production.findings.some((f) => f.code === 'MISSING_ACCESS_ISSUER')).toBe(false);
-    expect(production.findings.some((f) => f.code === 'MISSING_ACCESS_AUD')).toBe(true);
+    expect(production.findings.some((f) => f.code === 'MISSING_ACCESS_AUD')).toBe(false);
   });
 
   it('blocks cross-environment database and bucket reuse in preview and production', () => {

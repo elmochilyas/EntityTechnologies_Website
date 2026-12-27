@@ -37,6 +37,26 @@
 
 This is the single consolidated checklist for the remaining release dependencies. It records the owner action, affected gate and current evidence without putting credentials or unverified business facts in the repository.
 
+## Task 15 live production launch & handover (27 December 2026)
+
+### Live production URLs (verified 27 December 2026)
+- **Primary Website (canonical):** `https://www.entitytechnologiesltd.co.uk/`
+  - `/access-control`, `/cloud-solutions`, `/it-infrastructure`, `/contact`, `/privacy-policy`, `/sitemap.xml`, `/robots.txt`
+- **Canonical 301 Redirects (preserving path & query string):**
+  - `http://www.entitytechnologiesltd.co.uk`, `http://entitytechnologiesltd.co.uk`, `https://entitytechnologiesltd.co.uk`, `http://entitytechnologiesltd.com`, `https://entitytechnologiesltd.com`, `http://www.entitytechnologiesltd.com`, `https://www.entitytechnologiesltd.com` → `301 https://www.entitytechnologiesltd.co.uk/...`
+- **Protected Administration Dashboard:** `https://www.entitytechnologiesltd.co.uk/admin` (Cloudflare Access SSO / Email OTP allowlist: `elmochilyas@gmail.com`, `Shazad1210@googlemail.com`; `workers.dev` disabled)
+- **Production Worker Version:** `5a1e0098-976d-4b13-a04f-18d1610e13e0` (`16 ms` startup, `workersDev: false`, `previewUrls: false`)
+- **Database State (`94c97ca3-96bc-4851-be4b-1ad9370ad0e5`):** `5` pages, `51` sections (`47` populated, `4` disabled), `1` `public_company` setting (`+447999090222`), `0` offers, `0` media, `0` enquiries
+- **Search Console Sitemap:** `https://www.entitytechnologiesltd.co.uk/sitemap.xml` submitted to `sc-domain:entitytechnologiesltd.co.uk` (**Success**, `5` discovered pages)
+
+### Optional post-launch actions for owner
+1. **Enable online contact form submissions (currently disabled; `+447999090222` displayed publicly):**
+   - Client creates a dedicated Free Resend account at `https://resend.com/signup`, adds/verifies `send.entitytechnologiesltd.co.uk`, generates a domain-scoped `RESEND_API_KEY`, confirms privacy/retention wording, then sets `RESEND_API_KEY` + `CONTACT_SUBMISSIONS_ENABLED=true` + `CONTACT_PRIVACY_APPROVED=true`. (Never reuse the shared `tyebliya` Resend key.)
+2. **Enable GA4 analytics (currently disabled):**
+   - In a standard Chrome browser session at `https://analytics.google.com/analytics/web/#/a421859515p571461018/admin`, invite `Shazad1210@googlemail.com` as Administrator. After consent/privacy approval, enable `ANALYTICS_ENABLED=true`.
+3. **Security hygiene:** Enable 2FA on both Cloudflare Super Administrator accounts (`elmochilyas@gmail.com` and `shazad1210@googlemail.com`).
+4. **Business details:** Update telephone, address, or public email centrally via `/admin/settings` as finalised. Note that Cloudflare's optional RUM beacon (`static.cloudflareinsights.com`) is intentionally blocked by the strict CSP without affecting site functionality.
+
 ## Task 11 live private preview & handover checkpoint (updated 26 December 2026)
 
 ### Live verified private preview URLs (Cloudflare Access protected)

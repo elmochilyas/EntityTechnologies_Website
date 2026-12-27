@@ -76,6 +76,19 @@ npm run test:hosted -- --origin https://entity-technologies-preview.entity-techn
 ```
 `preview` runs with `ENVIRONMENT=staging`, `noindex, nofollow`, `X-Robots-Tag: noindex, nofollow`, strict CSP (all 25 hoisted scripts emitted as external `/_astro/*.js` bundles via `vite.build.assetsInlineLimit: 0`), `previews_enabled: false`, `CONTACT_SUBMISSIONS_ENABLED=false`, `ANALYTICS_ENABLED=false`, and secrets `TURNSTILE_SECRET_KEY` + `RATE_LIMIT_SECRET`. Note: `cf deploy` warns that `previewUrls` defaults to enabled on `workers.dev`; keep `previews_enabled: false` verified after every deploy (or add `previewUrls: false` to `cloudflare.config.ts`).
 
+### Live Production State (launched 27 December 2026 — Task 15)
+- **Canonical URL:** `https://www.entitytechnologiesltd.co.uk` (all 7 non-canonical HTTP/HTTPS `.co.uk`/`.com`/`www.com` variants 301-redirect preserving path and query string via Single Redirect rulesets `3c559b4a0c4b4d44b70ef03b98589ea3` and `02eed1c0a3f84ee492b503edff36ec4a`)
+- **Protected Admin URL:** `https://www.entitytechnologiesltd.co.uk/admin` (Cloudflare Access app `d3c22d43-db4a-4dd9-9575-9dbe8cfbddb0`, `ACCESS_AUD` `8830ee91bde4a059a54153a7fcb79abbf02cd006885f8882bd064f6c55a53bb7`, policy `fa64b6f3-2335-49c7-967b-a938d735186f`)
+- **Production Worker:** `entity-technologies-website` — Version ID `5a1e0098-976d-4b13-a04f-18d1610e13e0` (`16 ms` startup, `workersDev: false`, `previewUrls: false`, Custom Domain `a7916dcc726d1d0bd59bb16fd0150c46892c6f63`, secrets `TURNSTILE_SECRET_KEY` & `RATE_LIMIT_SECRET`)
+- **Production D1 (`94c97ca3-96bc-4851-be4b-1ad9370ad0e5`):** `5` pages, `51` sections (`47` populated, `4` disabled), `1` `public_company` setting (`+447999090222`), `0` offers, `0` media, `0` enquiries
+  - Pre-upgrade bookmark: `00000008-00000000-0000514d-ddd2a6a61125077c7a0f2085fc6bd348`
+  - Post-upgrade bookmark: `00000008-00000012-0000514d-b9f06852ede78c1816de0836719c692e`
+- **Production R2 (`entity-technologies-production-media`):** private (`r2.dev` disabled), verified live upload/preview/draft-404/archive lifecycle; smoke test object removed (`0` objects)
+- **GoDaddy DNS Rollback Values:**
+  - `.co.uk` previous NS: `ns49.domaincontrol.com`, `ns50.domaincontrol.com`; web `A`: `13.248.243.5`, `76.223.105.230`; `AAAA`: `2c0f:fa18:0:10::df8:f305`, `2c0f:fa18:0:10::4cdf:69e6`; `www` CNAME: `entitytechnologiesltd.co.uk.`
+  - `.com` previous NS: `ns77.domaincontrol.com`, `ns78.domaincontrol.com`; web `A`: `3.33.130.190`, `15.197.148.33`; `AAAA`: `2c0f:fa18:0:10::fc5:9421`, `2c0f:fa18:0:10::321:82be`; `www` CNAME: `entitytechnologiesltd.com.`
+- **Search Console Sitemap:** `https://www.entitytechnologiesltd.co.uk/sitemap.xml` submitted to `sc-domain:entitytechnologiesltd.co.uk` (**Success**, `5` discovered pages)
+
 ### Production initialisation & remaining launch steps (NO NS cutover yet)
 ```sh
 # Already applied & verified 26 Dec 2026:
