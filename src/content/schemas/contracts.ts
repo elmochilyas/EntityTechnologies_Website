@@ -688,6 +688,31 @@ export const enquiryServicesSchema = z.array(z.union([serviceSlugSchema, z.liter
   if (new Set(actualServices).size !== actualServices.length) ctx.addIssue({ code: 'custom', message: 'Services must be unique' });
 });
 
+export const preferredContactMethodSchema = z.enum(['email', 'phone', 'either']);
+export type PreferredContactMethod = z.infer<typeof preferredContactMethodSchema>;
+
+function checkPreferredContactPhone(
+  value: { preferredContact?: PreferredContactMethod | null | undefined; phone: string },
+  ctx: z.RefinementCtx,
+) {
+  if (value.preferredContact === 'phone') {
+    const trimmed = value.phone.trim();
+    if (!trimmed) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['phone'],
+        message: 'Please enter a telephone number if you prefer us to call you.',
+      });
+    } else if (trimmed.replace(/\D/g, '').length < 6) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['phone'],
+        message: 'Please enter a valid telephone number.',
+      });
+    }
+  }
+}
+
 const enquiryCommonSchema = z.object({
   fullName: plainText('Full name', 100).min(2),
   company: z.string().trim().max(150),
@@ -698,14 +723,15 @@ const enquiryCommonSchema = z.object({
   type: enquiryTypeSchema.nullable(),
   capability: capabilitySlugSchema.nullable().optional().default(null),
   offerSlug: offerSlugSchema.nullable(),
+  preferredContact: preferredContactMethodSchema.nullable().optional().default(null),
   message: optionalPlainText('Message', 3000),
   submissionKey: z.string().uuid(),
   website: z.literal(''),
 }).strict();
 
-export const enquiryFormSchema = enquiryCommonSchema;
+export const enquiryFormSchema = enquiryCommonSchema.superRefine(checkPreferredContactPhone);
 export type EnquiryFormData = z.infer<typeof enquiryFormSchema>;
-export const enquirySubmissionSchema = enquiryCommonSchema.extend({ turnstileToken: plainText('Turnstile token', 4096) }).strict();
+export const enquirySubmissionSchema = enquiryCommonSchema.extend({ turnstileToken: plainText('Turnstile token', 4096) }).strict().superRefine(checkPreferredContactPhone);
 export type EnquirySubmission = z.infer<typeof enquirySubmissionSchema>;
 
 export const offerCategorySchema = z.enum(['access-control', 'cloud-solutions', 'it-infrastructure']);

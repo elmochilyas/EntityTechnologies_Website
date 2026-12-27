@@ -1,40 +1,17 @@
 ---
 import type { ContactContext } from '../../content/contact';
-import type { CompanySettings } from '../../content/schemas/contracts';
 import Icon, { type IconName } from '../shared/Icon.astro';
 
 interface Props {
   context: ContactContext;
-  company?: CompanySettings | null;
   submissionEnabled: boolean;
-  directContactOnly?: boolean;
   turnstileSiteKey: string | null;
   previewMode?: boolean;
 }
 
-const { context, company = null, submissionEnabled, directContactOnly = false, turnstileSiteKey, previewMode = false } = Astro.props;
+const { context, submissionEnabled, turnstileSiteKey, previewMode = false } = Astro.props;
 const submissionAvailable = submissionEnabled && !previewMode;
 const initialServices = new Set(context.services);
-const formattedPhoneHref = company?.publicPhone ? `tel:${company.publicPhone.replace(/[^+\d]/g, '')}` : null;
-const contextSummaryLabels: Record<string, string> = {
-  'access-control': 'Access Control & CCTV',
-  'cloud-solutions': 'Cloud Solutions',
-  'it-infrastructure': 'IT Infrastructure',
-  unsure: 'General consultation',
-};
-const typeSummaryLabels: Record<string, string> = {
-  'new-installation': 'New installation',
-  upgrade: 'Existing system upgrade',
-  consultation: 'Consultation or advice',
-  support: 'Technical support',
-  other: 'Other enquiry',
-};
-const contextSummaryParts = [
-  ...context.services.map((service) => contextSummaryLabels[service] ?? service),
-  ...(context.capability ? [context.capability.label] : []),
-  ...(context.offer ? [context.offer.content.name] : []),
-  ...(context.type ? [typeSummaryLabels[context.type] ?? context.type] : []),
-];
 
 const serviceOptions: Array<{
   value: 'access-control' | 'cloud-solutions' | 'it-infrastructure' | 'unsure';
@@ -78,63 +55,18 @@ const typeOptions: Array<{
   { value: 'support', label: 'Technical support' },
   { value: 'other', label: 'Other enquiry' },
 ];
+
+const preferredContactOptions: Array<{
+  value: 'either' | 'email' | 'phone';
+  label: string;
+}> = [
+  { value: 'either', label: 'Either' },
+  { value: 'email', label: 'Email' },
+  { value: 'phone', label: 'Telephone' },
+];
 ---
 
 <div class="enquiry-card" data-enquiry-shell>
-  {directContactOnly ? (
-    <section class="direct-quotation-card" aria-labelledby="direct-quotation-heading">
-      <p class="eyebrow">REQUEST A QUOTATION</p>
-      <h2 class="font-heading" id="direct-quotation-heading">Speak directly with our team.</h2>
-      <p class="direct-quotation-card__lead">
-        Discuss your premises, equipment requirements and preferred timescales directly with Entity Technologies. Online quotation submissions are being finalised alongside our updated privacy terms.
-      </p>
-
-      {contextSummaryParts.length > 0 && (
-        <div class="direct-quotation-card__context" role="status">
-          <span class="direct-quotation-card__context-label">Selected enquiry focus</span>
-          <strong>{contextSummaryParts.join(' · ')}</strong>
-        </div>
-      )}
-
-      <div class="direct-quotation-card__actions">
-        {formattedPhoneHref && company?.publicPhone && (
-          <a
-            class="button button--primary"
-            href={formattedPhoneHref}
-            data-analytics-event="phone_click"
-            data-analytics-label="contact-direct-card"
-          >
-            <Icon name="phone" size={16} />
-            <span>Call {company.publicPhone}</span>
-          </a>
-        )}
-        {company?.publicEmail && (
-          <a
-            class="button button--secondary"
-            href={`mailto:${company.publicEmail}`}
-            data-analytics-event="email_click"
-            data-analytics-label="contact-direct-card"
-          >
-            <Icon name="mail" size={16} />
-            <span>Email {company.publicEmail}</span>
-          </a>
-        )}
-      </div>
-
-      <div class="direct-quotation-card__prep">
-        <h3>Helpful details for a quick quotation</h3>
-        <ul>
-          <li>The services you are considering (Paxton access control, CCTV, interactive screens, networking or Microsoft 365).</li>
-          <li>An outline of your premises, doors, rooms or approximate team size.</li>
-          <li>Your preferred installation timeframe or whether you are planning an upgrade.</li>
-        </ul>
-      </div>
-
-      <p class="direct-quotation-card__privacy">
-        View our <a href="/privacy-policy">Privacy Policy</a> for information on how website details are handled.
-      </p>
-    </section>
-  ) : (<>
   <div class="enquiry-form-container" data-form-container>
     <nav class="stepper" aria-label="Enquiry progress" data-stepper>
       <ol class="stepper__list">
@@ -164,7 +96,7 @@ const typeOptions: Array<{
 
     {!submissionEnabled && (
       <div class="notice-banner notice-banner--warning" id="submission-blocker-note" role="status">
-        <strong>Submission not connected yet:</strong> online enquiry submission is disabled while email and spam-protection settings are being finalised. Please use any confirmed direct contact details shown alongside this form to reach us.
+        Online quotation submission is temporarily paused pending final privacy approval. Please call our team directly using the contact details alongside this form to arrange your quotation.
       </div>
     )}
 
@@ -188,7 +120,6 @@ const typeOptions: Array<{
       novalidate
     >
       <input type="hidden" name="submissionKey" value="" />
-      <input type="hidden" name="location" value="" />
       <input type="hidden" name="capability" value={context.capability?.id ?? ''} />
       <input type="hidden" name="offerSlug" value={context.offer?.slug ?? ''} />
 
@@ -242,7 +173,7 @@ const typeOptions: Array<{
 
         <fieldset class="field-group">
           <legend class="field-label">
-            Select one or more services <span class="required-mark" aria-hidden="true">*</span>
+            Service required <span class="required-mark" aria-hidden="true">*</span>
           </legend>
           <div class="service-grid">
             {serviceOptions.map((option) => (
@@ -299,14 +230,14 @@ const typeOptions: Array<{
 
         <div class="field-group">
           <label class="field-label" for="enquiry-message">
-            Tell us a little about your project <span class="optional-tag">(optional)</span>
+            Project description <span class="optional-tag">(optional)</span>
           </label>
           <textarea
             id="enquiry-message"
             name="message"
             rows={2}
             maxlength="3000"
-            placeholder="What would you like to improve?"
+            placeholder="Briefly describe your premises, doors, rooms or requirements."
             aria-describedby="enquiry-message-hint enquiry-error-message"
           ></textarea>
           <p class="field-hint" id="enquiry-message-hint">
@@ -361,7 +292,7 @@ const typeOptions: Array<{
 
           <div class="field-group">
             <label class="field-label" for="enquiry-email">
-              Email address <span class="required-mark" aria-hidden="true">*</span>
+              Business email <span class="required-mark" aria-hidden="true">*</span>
             </label>
             <input
               id="enquiry-email"
@@ -378,8 +309,27 @@ const typeOptions: Array<{
           </div>
 
           <div class="field-group">
+            <label class="field-label" for="enquiry-phone">
+              Telephone{' '}
+              <span class="required-mark" data-phone-required hidden aria-hidden="true">*</span>
+              <span class="optional-tag" data-phone-optional>(optional)</span>
+            </label>
+            <input
+              id="enquiry-phone"
+              type="tel"
+              name="phone"
+              maxlength="40"
+              autocomplete="tel"
+              inputmode="tel"
+              placeholder="e.g. 07999 090222"
+              aria-describedby="enquiry-error-phone"
+            />
+            <p class="field-error" id="enquiry-error-phone" data-field-error="phone" hidden></p>
+          </div>
+
+          <div class="field-group">
             <label class="field-label" for="enquiry-company">
-              Company or organisation <span class="optional-tag">(optional)</span>
+              Company name <span class="optional-tag">(optional)</span>
             </label>
             <input
               id="enquiry-company"
@@ -393,33 +343,39 @@ const typeOptions: Array<{
             <p class="field-error" id="enquiry-error-company" data-field-error="company" hidden></p>
           </div>
 
-          <div class="field-group phone-disclosure">
-            <button
-              type="button"
-              class="phone-toggle"
-              data-phone-toggle
-              aria-expanded="false"
-              aria-controls="enquiry-phone-wrap"
-            >
-              + Add a phone number
-            </button>
-            <div id="enquiry-phone-wrap" class="phone-wrap" data-phone-wrap hidden>
-              <label class="field-label" for="enquiry-phone">
-                Phone number <span class="optional-tag">(optional)</span>
-              </label>
-              <input
-                id="enquiry-phone"
-                type="tel"
-                name="phone"
-                maxlength="40"
-                autocomplete="tel"
-                inputmode="tel"
-                placeholder="Preferred contact number"
-                aria-describedby="enquiry-error-phone"
-              />
-              <p class="field-error" id="enquiry-error-phone" data-field-error="phone" hidden></p>
-            </div>
+          <div class="field-group details-grid__full">
+            <label class="field-label" for="enquiry-location">
+              Business address / location <span class="optional-tag">(optional)</span>
+            </label>
+            <input
+              id="enquiry-location"
+              type="text"
+              name="location"
+              maxlength="150"
+              autocomplete="street-address"
+              placeholder="Site address, town or postcode"
+              aria-describedby="enquiry-error-location"
+            />
+            <p class="field-error" id="enquiry-error-location" data-field-error="location" hidden></p>
           </div>
+
+          <fieldset class="field-group details-grid__full">
+            <legend class="field-label">Preferred contact method</legend>
+            <div class="type-chips">
+              {preferredContactOptions.map((option) => (
+                <label class="type-chip">
+                  <input
+                    type="radio"
+                    name="preferredContact"
+                    value={option.value}
+                    checked={option.value === 'either'}
+                  />
+                  <span>{option.label}</span>
+                </label>
+              ))}
+            </div>
+            <p class="field-error" id="enquiry-error-preferred-contact" data-field-error="preferredContact" hidden></p>
+          </fieldset>
         </div>
 
         {submissionAvailable && turnstileSiteKey && (
@@ -430,7 +386,7 @@ const typeOptions: Array<{
         )}
 
         <p class="privacy-note">
-          We review your enquiry to respond regarding your project in line with our{' '}
+          By submitting this enquiry, you agree that Entity Technologies Ltd. may use these details to respond to your quotation request in line with our{' '}
           <a href="/privacy-policy">Privacy Policy</a>.
         </p>
 
@@ -490,7 +446,6 @@ const typeOptions: Array<{
       </a>
     </div>
   </section>
-  </>)}
 </div>
 
 {submissionAvailable && turnstileSiteKey && (
@@ -558,8 +513,10 @@ const typeOptions: Array<{
     const fullNameInput = form.querySelector<HTMLInputElement>('input[name="fullName"]');
     const emailInput = form.querySelector<HTMLInputElement>('input[name="email"]');
     const phoneInput = form.querySelector<HTMLInputElement>('input[name="phone"]');
-    const phoneToggle = form.querySelector<HTMLButtonElement>('[data-phone-toggle]');
-    const phoneWrap = form.querySelector<HTMLElement>('[data-phone-wrap]');
+    const phoneRequiredMark = form.querySelector<HTMLElement>('[data-phone-required]');
+    const phoneOptionalTag = form.querySelector<HTMLElement>('[data-phone-optional]');
+    const locationInput = form.querySelector<HTMLInputElement>('input[name="location"]');
+    const preferredContactInputs = Array.from(form.querySelectorAll<HTMLInputElement>('input[name="preferredContact"]'));
 
     const capabilityInput = form.querySelector<HTMLInputElement>('input[name="capability"]');
     const offerInput = form.querySelector<HTMLInputElement>('input[name="offerSlug"]');
@@ -615,6 +572,22 @@ const typeOptions: Array<{
     const getSelectedType = () =>
       typeInputs.find((input) => input.checked)?.value ?? null;
 
+    const getPreferredContact = () =>
+      preferredContactInputs.find((input) => input.checked)?.value ?? 'either';
+
+    const syncPhoneRequirement = () => {
+      const requiresPhone = getPreferredContact() === 'phone';
+      if (phoneInput) {
+        if (requiresPhone) {
+          phoneInput.setAttribute('required', '');
+        } else {
+          phoneInput.removeAttribute('required');
+        }
+      }
+      if (phoneRequiredMark) phoneRequiredMark.hidden = !requiresPhone;
+      if (phoneOptionalTag) phoneOptionalTag.hidden = requiresPhone;
+    };
+
     const setFieldError = (field: string, message: string | null) => {
       const errorEl = form.querySelector<HTMLElement>(`[data-field-error="${field}"]`);
       const control =
@@ -635,7 +608,7 @@ const typeOptions: Array<{
     };
 
     const clearAllErrors = () => {
-      ['services', 'message', 'fullName', 'email', 'company', 'phone', 'turnstileToken'].forEach((f) =>
+      ['services', 'message', 'fullName', 'email', 'company', 'phone', 'location', 'preferredContact', 'turnstileToken'].forEach((f) =>
         setFieldError(f, null),
       );
       if (statusBox) {
@@ -742,6 +715,7 @@ const typeOptions: Array<{
     form.dataset.stepReady = 'true';
     goToStep(1, false);
     updateContextBadges();
+    syncPhoneRequirement();
 
     emitAnalytics('entity:contact-viewed', {
       services: initialMeta.services,
@@ -795,6 +769,13 @@ const typeOptions: Array<{
       }
       if (target.name === 'fullName') setFieldError('fullName', null);
       if (target.name === 'email') setFieldError('email', null);
+      if (target.name === 'phone') setFieldError('phone', null);
+      if (target.name === 'location') setFieldError('location', null);
+      if (target.name === 'preferredContact') {
+        syncPhoneRequirement();
+        setFieldError('phone', null);
+        setFieldError('preferredContact', null);
+      }
     });
 
     messageInput?.addEventListener('input', autoSizeTextarea);
@@ -816,17 +797,6 @@ const typeOptions: Array<{
       if (offerInput) offerInput.value = '';
       activeOfferName = null;
       updateContextBadges();
-    });
-
-    phoneToggle?.addEventListener('click', () => {
-      if (!phoneWrap || !phoneToggle) return;
-      const opening = phoneWrap.hidden;
-      phoneWrap.hidden = !opening;
-      phoneToggle.setAttribute('aria-expanded', opening ? 'true' : 'false');
-      phoneToggle.textContent = opening ? '− Hide phone number' : '+ Add a phone number';
-      if (opening) {
-        phoneInput?.focus();
-      }
     });
 
     const validateStep1 = (): boolean => {
@@ -872,18 +842,55 @@ const typeOptions: Array<{
       return true;
     };
 
+    const validatePhone = (): boolean => {
+      const phone = phoneInput?.value.trim() ?? '';
+      const requiresPhone = getPreferredContact() === 'phone';
+      if (!phone) {
+        if (requiresPhone) {
+          setFieldError('phone', 'Please enter a telephone number if you prefer us to call you.');
+          return false;
+        }
+        setFieldError('phone', null);
+        return true;
+      }
+      if (phone.replace(/\D/g, '').length < 6) {
+        setFieldError('phone', 'Please enter a valid telephone number.');
+        return false;
+      }
+      setFieldError('phone', null);
+      return true;
+    };
+
+    const validateLocation = (): boolean => {
+      const location = locationInput?.value.trim() ?? '';
+      if (location && /<[^>]*>|javascript\s*:/i.test(location)) {
+        setFieldError('location', 'Please enter plain text without HTML markup.');
+        return false;
+      }
+      setFieldError('location', null);
+      return true;
+    };
+
     fullNameInput?.addEventListener('blur', validateFullName);
     emailInput?.addEventListener('blur', validateEmail);
+    phoneInput?.addEventListener('blur', validatePhone);
+    locationInput?.addEventListener('blur', validateLocation);
 
     const validateStep2 = (): boolean => {
       const nameValid = validateFullName();
       const emailValid = validateEmail();
+      const phoneValid = validatePhone();
+      const locationValid = validateLocation();
       if (!nameValid) {
         fullNameInput?.focus();
       } else if (!emailValid) {
         emailInput?.focus();
+      } else if (!phoneValid) {
+        phoneInput?.focus();
+      } else if (!locationValid) {
+        locationInput?.focus();
       }
-      return nameValid && emailValid;
+      return nameValid && emailValid && phoneValid && locationValid;
     };
 
     stepNextBtn?.addEventListener('click', () => {
@@ -923,7 +930,7 @@ const typeOptions: Array<{
       if (form.dataset.submissionEnabled !== 'true') {
         if (statusBox) {
           statusBox.textContent =
-            'Online enquiry submission is not active yet while email and spam-protection settings are being finalised.';
+            'Online quotation submission is temporarily paused pending final privacy approval. Please call our team directly to arrange your quotation.';
           statusBox.hidden = false;
         }
         return;
@@ -968,6 +975,7 @@ const typeOptions: Array<{
         type: String(data.get('type') ?? '').trim() || null,
         capability: String(data.get('capability') ?? '').trim() || null,
         offerSlug: String(data.get('offerSlug') ?? '').trim() || null,
+        preferredContact: String(data.get('preferredContact') ?? 'either').trim() || 'either',
         message: String(data.get('message') ?? '').trim(),
         submissionKey: submissionKeyInput?.value ?? createUuid(),
         website: String(data.get('website') ?? ''),
@@ -990,6 +998,8 @@ const typeOptions: Array<{
         hasMessage: Boolean(payload.message),
         hasCompany: Boolean(payload.company),
         hasPhone: Boolean(payload.phone),
+        hasLocation: Boolean(payload.location),
+        preferredContact: payload.preferredContact,
       });
 
       try {
@@ -1600,38 +1610,8 @@ const typeOptions: Array<{
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .details-grid > .field-group:nth-child(3),
-  .details-grid > .phone-disclosure {
+  .details-grid__full {
     grid-column: 1 / -1;
-  }
-
-  .phone-disclosure {
-    gap: 0.5rem;
-  }
-
-  .phone-toggle {
-    align-self: start;
-    background: transparent;
-    border: 0;
-    color: var(--color-blue);
-    cursor: pointer;
-    font: inherit;
-    font-size: 0.84rem;
-    font-weight: 600;
-    justify-self: start;
-    min-height: 44px;
-    padding: 0.4rem 0;
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
-  }
-
-  .phone-wrap {
-    display: grid;
-    gap: 0.35rem;
-  }
-
-  .phone-wrap[hidden] {
-    display: none;
   }
 
   .turnstile-box {
@@ -1818,100 +1798,6 @@ const typeOptions: Array<{
     margin-top: 0.45rem;
   }
 
-  .direct-quotation-card {
-    display: grid;
-    gap: 1.25rem;
-    padding: clamp(0.5rem, 1.5vw, 1rem);
-  }
-
-  .direct-quotation-card .eyebrow {
-    color: var(--color-blue);
-    margin: 0;
-  }
-
-  .direct-quotation-card h2 {
-    color: var(--color-graphite);
-    font-size: clamp(1.55rem, 2.5vw, 2.15rem);
-    letter-spacing: -0.025em;
-    line-height: 1.12;
-    margin: 0;
-  }
-
-  .direct-quotation-card__lead {
-    color: var(--color-supporting);
-    font-size: 0.98rem;
-    line-height: 1.65;
-    margin: 0;
-    max-width: 58ch;
-  }
-
-  .direct-quotation-card__context {
-    background: #eaf4fb;
-    border: 1px solid #c3dfef;
-    border-radius: 10px;
-    color: var(--color-graphite);
-    display: grid;
-    gap: 0.2rem;
-    padding: 0.85rem 1rem;
-  }
-
-  .direct-quotation-card__context-label {
-    color: var(--color-blue);
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
-
-  .direct-quotation-card__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-  }
-
-  .direct-quotation-card__actions .button {
-    align-items: center;
-    display: inline-flex;
-    gap: 0.5rem;
-    min-height: 46px;
-  }
-
-  .direct-quotation-card__prep {
-    border-top: 1px solid #e7eff5;
-    padding-top: 1.15rem;
-  }
-
-  .direct-quotation-card__prep h3 {
-    color: var(--color-graphite);
-    font-family: var(--font-heading);
-    font-size: 0.96rem;
-    font-weight: 600;
-    margin: 0 0 0.65rem;
-  }
-
-  .direct-quotation-card__prep ul {
-    color: var(--color-supporting);
-    display: grid;
-    font-size: 0.92rem;
-    gap: 0.5rem;
-    line-height: 1.55;
-    margin: 0;
-    padding-left: 1.2rem;
-  }
-
-  .direct-quotation-card__privacy {
-    color: var(--color-muted);
-    font-size: 0.84rem;
-    margin: 0;
-  }
-
-  .direct-quotation-card__privacy a {
-    color: var(--color-blue);
-    font-weight: 600;
-    text-decoration: underline;
-    text-underline-offset: 0.18em;
-  }
-
   @media (max-width: 640px) {
     .details-grid {
       grid-template-columns: 1fr;
@@ -1943,10 +1829,5 @@ const typeOptions: Array<{
     textarea {
       transition: none;
     }
-  }
-
-  @media (scripting: none) {
-    .phone-toggle { display: none; }
-    .phone-wrap[hidden] { display: grid; }
   }
 </style>

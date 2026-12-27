@@ -31,7 +31,9 @@ test('contact remains readable and honest when JavaScript is disabled', async ({
   await page.goto('/contact');
   await expect(page.locator('#step-1-heading')).toBeVisible();
   await expect(page.locator('#step-2-heading')).toBeVisible();
-  await expect(page.getByRole('status')).toContainText(/submission not connected yet/i);
+  await expect(page.locator('#enquiry-phone')).toBeVisible();
+  await expect(page.locator('#enquiry-location')).toBeVisible();
+  await expect(page.getByRole('status')).toContainText(/temporarily paused pending final privacy approval/i);
   await expect(page.locator('[data-submit-button]')).toBeDisabled();
 });
 

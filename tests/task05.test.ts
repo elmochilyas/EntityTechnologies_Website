@@ -80,6 +80,102 @@ describe('Task 05 media and contact foundations', () => {
     expect(emptyEmail.text).toContain('Not provided');
   });
 
+  it('persists location and preferred contact method, enforces phone when telephone is preferred, and validates errors', async () => {
+    const { adapter } = createSqliteD1();
+    const appEnv = envFor(adapter);
+    const fetchImpl = vi.fn(async (input: RequestInfo | URL) =>
+      String(input).includes('siteverify')
+        ? new Response(JSON.stringify({ success: true, action: 'contact' }), { status: 200 })
+        : new Response(JSON.stringify({ id: 'email_test_pref' }), { status: 200 }),
+    );
+    const post = (payload: Record<string, unknown>, ip: string) =>
+      handleContactSubmission(
+        new Request('https://example.com/api/contact', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Origin: 'https://example.com', 'CF-Connecting-IP': ip },
+          body: JSON.stringify(payload),
+        }),
+        appEnv,
+        { fetchImpl, allowTestCollection: true },
+      );
+
+    // Missing required fields -> 422
+    const missing = await post({}, '203.0.113.20');
+    expect(missing.status).toBe(422);
+    expect((await missing.json() as { error: { code: string } }).error.code).toBe('VALIDATION_FAILED');
+
+    // Invalid email -> 422
+    const badEmail = await post({
+      fullName: 'Clara Example', company: 'Example Ltd', email: 'not-an-email', phone: '07999090222',
+      location: 'London', services: ['access-control'], type: 'new-installation', offerSlug: '',
+      preferredContact: 'email', message: 'Doors', submissionKey: crypto.randomUUID(), turnstileToken: 'tok', website: '',
+    }, '203.0.113.21');
+    expect(badEmail.status).toBe(422);
+    expect((await badEmail.json() as { error: { fields: Record<string, string> } }).error.fields.email).toBeTruthy();
+
+    // Preferred contact phone without phone number -> 422
+    const missingPhone = await post({
+      fullName: 'Clara Example', company: 'Example Ltd', email: 'clara@example.com', phone: '',
+      location: 'London', services: ['access-control'], type: 'new-installation', offerSlug: '',
+      preferredContact: 'phone', message: 'Doors', submissionKey: crypto.randomUUID(), turnstileToken: 'tok', website: '',
+    }, '203.0.113.22');
+    expect(missingPhone.status).toBe(422);
+    expect((await missingPhone.json() as { error: { fields: Record<string, string> } }).error.fields.phone).toMatch(/telephone/i);
+
+    // Turnstile failure -> 422
+    const turnstileFailImpl = vi.fn(async () => new Response(JSON.stringify({ success: false }), { status: 200 }));
+    const turnstileFail = await handleContactSubmission(
+      new Request('https://example.com/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Origin: 'https://example.com', 'CF-Connecting-IP': '203.0.113.23' },
+        body: JSON.stringify({
+          fullName: 'Clara Example', company: 'Example Ltd', email: 'clara@example.com', phone: '07999 090222',
+          location: '10 High Street, Manchester', services: ['access-control'], type: 'new-installation', offerSlug: '',
+          preferredContact: 'phone', message: 'Need Paxton entry for 4 doors.', submissionKey: crypto.randomUUID(),
+          turnstileToken: 'bad-tok', website: '',
+        }),
+      }),
+      appEnv,
+      { fetchImpl: turnstileFailImpl, allowTestCollection: true },
+    );
+    expect(turnstileFail.status).toBe(422);
+    expect((await turnstileFail.json() as { error: { code: string } }).error.code).toBe('TURNSTILE_FAILED');
+
+    // Valid submission with location + preferredContact=phone -> 201 and formatted message + email
+    const key = crypto.randomUUID();
+    const valid = await post({
+      fullName: 'Clara Example', company: 'Example Ltd', email: 'clara@example.com', phone: '07999 090222',
+      location: '10 High Street, Manchester', services: ['access-control'], type: 'new-installation', offerSlug: '',
+      preferredContact: 'phone', message: 'Need Paxton entry for 4 doors.', submissionKey: key,
+      turnstileToken: 'tok', website: '',
+    }, '203.0.113.24');
+    expect(valid.status).toBe(201);
+    const stored = await adapter.prepare('SELECT location, phone, message FROM enquiries WHERE submission_key = ?1').bind(key).first<{ location: string; phone: string; message: string }>();
+    expect(stored).toMatchObject({
+      location: '10 High Street, Manchester',
+      phone: '07999 090222',
+      message: 'Preferred contact method: Telephone\n\nNeed Paxton entry for 4 doors.',
+    });
+    const email = buildEmail(
+      { id: '33333333-3333-4333-8333-333333333333', fullName: 'Clara Example', company: 'Example Ltd', email: 'clara@example.com', phone: stored!.phone, location: stored!.location, services: ['access-control'], type: 'new-installation', offerName: null, message: stored!.message, createdAt: '2026-12-27T12:00:00.000Z' } as unknown as AdminEnquiry,
+      appEnv,
+    );
+    expect(email.text).toContain('Preferred contact method: Telephone');
+    expect(email.text).toContain('10 High Street, Manchester');
+    expect(email.html).toContain('Preferred contact method: Telephone');
+    expect(email.html).toContain('10 High Street, Manchester');
+
+    // Duplicate submissionKey with different payload -> 409
+    const conflict = await post({
+      fullName: 'Clara Different', company: 'Example Ltd', email: 'clara@example.com', phone: '07999 090222',
+      location: 'London', services: ['access-control'], type: 'new-installation', offerSlug: '',
+      preferredContact: 'phone', message: 'Changed details.', submissionKey: key,
+      turnstileToken: 'tok', website: '',
+    }, '203.0.113.25');
+    expect(conflict.status).toBe(409);
+    expect((await conflict.json() as { error: { code: string } }).error.code).toBe('SUBMISSION_CONFLICT');
+  });
+
   it('escapes enquiry content and keeps the recipient server-controlled', () => {
     const enquiry = { id: '11111111-1111-4111-8111-111111111111', fullName: '<script>alert(1)</script>', company: null, email: 'customer@example.com', phone: null, location: null, services: ['access-control'], type: 'other', offerName: null, message: '<img src=x>\nPlease call', createdAt: '2026-12-15T12:00:00.000Z' } as unknown as AdminEnquiry;
     const email = buildEmail(enquiry, { DB: {} as D1Database, MEDIA: {} as R2Bucket, ENVIRONMENT: 'test', SITE_ORIGIN: 'https://example.com', MAIL_FROM: 'Entity <no-reply@example.com>', ENQUIRY_RECIPIENT: 'owner@example.com' });

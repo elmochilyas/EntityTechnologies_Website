@@ -11,7 +11,6 @@ interface Props {
   company: CompanySettings | null;
   context: ContactContext;
   submissionEnabled: boolean;
-  directContactOnly?: boolean;
   turnstileSiteKey: string | null;
   previewMode?: boolean;
 }
@@ -21,7 +20,6 @@ const {
   company,
   context,
   submissionEnabled,
-  directContactOnly = false,
   turnstileSiteKey,
   previewMode = false,
 } = Astro.props;
@@ -63,9 +61,7 @@ const reassuranceSteps = [
     <div class="contact-form-col">
       <EnquiryForm
         context={context}
-        company={company}
         submissionEnabled={submissionEnabled}
-        directContactOnly={directContactOnly}
         turnstileSiteKey={turnstileSiteKey}
         previewMode={previewMode}
       />

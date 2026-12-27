@@ -31,7 +31,6 @@ const config = (() => {
 })();
 
 const submissionEnabled = contactSubmissionsEnabled(appEnv);
-const directContactOnly = config?.ENVIRONMENT === 'production' && !submissionEnabled;
 const turnstileSiteKey = config?.TURNSTILE_SITE_KEY ?? null;
 const contactContext = contact ? resolveContactContext(Astro.url.searchParams, contact.offers) : null;
 ---
@@ -67,7 +66,6 @@ const contactContext = contact ? resolveContactContext(Astro.url.searchParams, c
       company={contact.company}
       context={contactContext}
       submissionEnabled={submissionEnabled}
-      directContactOnly={directContactOnly}
       turnstileSiteKey={turnstileSiteKey}
     />
   </PublicLayout>

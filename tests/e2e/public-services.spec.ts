@@ -169,8 +169,9 @@ test('contact route provides two-step guided enquiry with contextual prefill and
   await expect(page.locator('#step-2-heading')).toContainText('How can we reach you?');
   await expect(page.locator('[data-summary-text]')).toContainText('Cloud Solutions');
 
-  await page.locator('[data-phone-toggle]').click();
   await expect(page.locator('#enquiry-phone')).toBeVisible();
+  await expect(page.locator('#enquiry-location')).toBeVisible();
+  await expect(page.locator('input[name="preferredContact"][value="either"]')).toBeChecked();
   await page.locator('#enquiry-full-name').focus();
   await page.locator('#enquiry-full-name').blur();
   await expect(page.locator('[data-field-error="fullName"]')).toContainText('Please enter your full name.');
@@ -178,9 +179,19 @@ test('contact route provides two-step guided enquiry with contextual prefill and
   await page.locator('#enquiry-email').blur();
   await expect(page.locator('[data-field-error="email"]')).toContainText('Please enter a valid email address.');
 
+  // Selecting Telephone as preferred contact requires a telephone number
+  await page.locator('input[name="preferredContact"][value="phone"]').check();
+  await page.locator('#enquiry-phone').focus();
+  await page.locator('#enquiry-phone').blur();
+  await expect(page.locator('[data-field-error="phone"]')).toContainText('telephone number');
+  await page.locator('#enquiry-phone').fill('07999 090222');
+  await page.locator('#enquiry-phone').blur();
+  await expect(page.locator('[data-field-error="phone"]')).toBeHidden();
+
   await page.locator('#enquiry-full-name').fill('Test visitor');
   await page.locator('#enquiry-email').fill('visitor@example.invalid');
   await page.locator('#enquiry-email').blur();
+  await page.locator('#enquiry-location').fill('10 High Street, Manchester');
   await expect(page.locator('[data-field-error="fullName"]')).toBeHidden();
   await expect(page.locator('[data-field-error="email"]')).toBeHidden();
 
@@ -188,7 +199,8 @@ test('contact route provides two-step guided enquiry with contextual prefill and
   await expect(page.locator('#enquiry-message')).toHaveValue('Looking at Microsoft 365 consolidation.');
   await page.locator('[data-step-next]').click();
   await expect(page.locator('#enquiry-full-name')).toHaveValue('Test visitor');
-  await expect(page.locator('#submission-blocker-note')).toContainText('Submission not connected yet');
+  await expect(page.locator('#enquiry-location')).toHaveValue('10 High Street, Manchester');
+  await expect(page.locator('#submission-blocker-note')).toContainText('temporarily paused pending final privacy approval');
   await expect(page.locator('[data-enquiry-success]')).toBeHidden();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.screenshot({ path: testInfo.outputPath('contact.png'), fullPage: true });
