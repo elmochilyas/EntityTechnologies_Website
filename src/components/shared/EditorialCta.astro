@@ -31,7 +31,7 @@ const {
   <div class="container">
     <div class:list={['editorial-cta__card', variant === 'access-vector' && 'editorial-cta__card--access-vector', imageFit === 'contain' && 'editorial-cta__card--contain']}>
       <div class="editorial-cta__copy">
-        <p class="eyebrow"><span class="eyebrow-bar" aria-hidden="true"></span><span>{content.eyebrow}</span></p>
+        <p class="eyebrow">{content.eyebrow}</p>
         <h2 class="font-heading" id="editorial-cta-heading">{content.heading}</h2>
         <p class="editorial-cta__description">{content.description}</p>
         <div class="editorial-cta__actions">
@@ -40,7 +40,7 @@ const {
         </div>
       </div>
       <div class="editorial-cta__media">
-        <img src={imageSrc} srcset={imageSrcset} sizes={imageSizes} alt={imageAlt} width="1200" height="900" loading="lazy" decoding="async" />
+        <img src={imageSrc} srcset={imageSrcset} sizes={imageSizes} alt={imageAlt} width="1280" height="800" loading="lazy" decoding="async" />
       </div>
     </div>
   </div>
@@ -50,19 +50,20 @@ const {
   .editorial-cta {
     background: var(--color-white);
     border-top: 1px solid #e4ecf3;
-    padding: var(--section-space) 0;
+    padding: clamp(3rem, 5vw, 4.75rem) 0;
   }
 
   .editorial-cta__card {
     background:
-      radial-gradient(560px 360px at 88% 14%, rgb(56 161 243 / 24%), transparent 70%),
-      linear-gradient(128deg, #0f1e28 0%, #152d3e 58%, #0b4a7d 100%);
-    border-radius: 22px;
-    box-shadow: 0 26px 54px -18px rgb(15 30 40 / 26%);
+      radial-gradient(60% 70% at 86% 24%, rgb(56 161 243 / 20%), transparent 72%),
+      linear-gradient(128deg, #0d1a24 0%, #142b3c 60%, #0b4472 100%);
+    border: 1px solid rgb(143 208 255 / 16%);
+    border-radius: 20px;
+    box-shadow: 0 20px 44px -22px rgb(15 30 40 / 28%);
     color: var(--color-white);
     display: grid;
     gap: 0;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
     overflow: hidden;
   }
 
@@ -71,38 +72,33 @@ const {
     flex-direction: column;
     justify-content: center;
     min-width: 0;
-    padding: clamp(1.85rem, 4.2vw, 3.25rem);
+    padding: clamp(2rem, 4vw, 3.25rem);
   }
 
   .eyebrow {
-    align-items: center;
     color: #8fd0ff;
-    display: inline-flex;
-    gap: 0.55rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    line-height: 1.3;
     margin: 0;
-  }
-
-  .eyebrow-bar {
-    background: #8fd0ff;
-    display: inline-block;
-    height: 2px;
-    width: 14px;
+    text-transform: uppercase;
   }
 
   h2 {
     color: var(--color-white);
-    font-size: clamp(1.85rem, 3.4vw, 2.85rem);
+    font-size: clamp(1.85rem, 3.1vw, 2.65rem);
     letter-spacing: -0.025em;
-    line-height: 1.08;
-    margin: 0.85rem 0 1rem;
-    max-width: 36rem;
+    line-height: 1.1;
+    margin: 0.75rem 0 0.9rem;
+    max-width: 34rem;
   }
 
   .editorial-cta__description {
     color: #d6e3ee;
-    font-size: 1.02rem;
-    line-height: 1.65;
-    margin: 0 0 1.85rem;
+    font-size: 1rem;
+    line-height: 1.62;
+    margin: 0 0 1.65rem;
     max-width: 36rem;
     text-wrap: pretty;
   }
@@ -113,14 +109,26 @@ const {
     gap: 0.75rem;
   }
 
+  .editorial-cta__actions :global(.button--secondary) {
+    background: rgb(255 255 255 / 7%);
+    border-color: rgb(255 255 255 / 28%);
+    color: var(--color-white);
+  }
+
+  .editorial-cta__actions :global(.button--secondary:hover:not(:disabled)) {
+    background: rgb(255 255 255 / 14%);
+    border-color: rgb(255 255 255 / 45%);
+    color: var(--color-white);
+  }
+
   .editorial-cta__media {
     display: flex;
+    min-height: 100%;
     min-width: 0;
-    padding: 0.8rem 0.8rem 0.8rem 0;
+    overflow: hidden;
   }
 
   .editorial-cta__media img {
-    border-radius: 15px;
     display: block;
     height: 100%;
     object-fit: cover;
@@ -130,7 +138,7 @@ const {
   .editorial-cta__card--access-vector {
     background: #142630;
     border: 1px solid rgb(128 196 236 / 18%);
-    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
   }
 
   .editorial-cta__card--access-vector .editorial-cta__media {
@@ -161,27 +169,24 @@ const {
     }
 
     .editorial-cta__media {
-      height: clamp(10rem, 26svh, 17rem);
-      padding: 0 1.25rem 1.25rem;
-    }
-
-    .editorial-cta__card--access-vector .editorial-cta__media {
-      height: clamp(12rem, 30svh, 20rem);
-      padding: 0;
+      aspect-ratio: 16 / 10;
+      height: auto;
     }
 
     .editorial-cta__card--contain .editorial-cta__media {
       aspect-ratio: 4 / 3;
-      height: auto;
       margin-inline: auto;
       max-height: clamp(15rem, 44svh, 25rem);
-      max-width: 100%;
       padding: 0 1rem 1.25rem;
       width: 100%;
     }
   }
 
   @media (max-width: 520px) {
+    .editorial-cta__copy {
+      padding: 1.75rem 1.35rem;
+    }
+
     .editorial-cta__actions {
       flex-direction: column;
       width: 100%;

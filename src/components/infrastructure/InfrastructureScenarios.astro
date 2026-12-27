@@ -33,7 +33,7 @@ const mediaById: Record<ScenariosContent['items'][number]['id'], { src: string; 
     />
 
     <div class="scenario-grid">
-      {content.items.map((item, index) => {
+      {content.items.map((item) => {
         const media = mediaById[item.id];
         return (
           <article class="scenario-panel">
@@ -41,10 +41,7 @@ const mediaById: Record<ScenariosContent['items'][number]['id'], { src: string; 
               <img src={media.src} alt={media.alt} width="1200" height="900" loading="lazy" decoding="async" />
             </div>
             <div class="scenario-body">
-              <p class="eyebrow">
-                <span aria-hidden="true">{String(index + 1).padStart(2, '0')} ·</span>
-                <span>{item.label}</span>
-              </p>
+              <p class="eyebrow">{item.label}</p>
               <h3 class="font-heading">{item.heading}</h3>
               <p class="scenario-description">{item.description}</p>
               <ul class="scenario-bullets">

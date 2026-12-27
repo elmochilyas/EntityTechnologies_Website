@@ -46,11 +46,7 @@ const goldPins = [14.3, 16.9, 19.5, 22.1, 24.7];
 >
   <div class="container">
     <div class="approach-header">
-      <p class="approach-eyebrow eyebrow">
-        <span class="approach-eyebrow__rule" aria-hidden="true"></span>
-        <span>{content.eyebrow}</span>
-        <span class="approach-eyebrow__rule" aria-hidden="true"></span>
-      </p>
+      <p class="approach-eyebrow eyebrow">{content.eyebrow}</p>
       <h2 id={`${id}-heading`} class="approach-heading font-heading">{content.heading}</h2>
       <p class="approach-intro">{content.intro}</p>
     </div>
@@ -398,7 +394,7 @@ const goldPins = [14.3, 16.9, 19.5, 22.1, 24.7];
 <style>
   .approach-section {
     position: relative;
-    padding-block: var(--section-space);
+    padding-block: clamp(3.25rem, 5vw, 4.5rem);
     background:
       radial-gradient(920px 400px at 50% 0%, rgb(0 109 184 / 4.2%), transparent 75%),
       linear-gradient(180deg, #f3f7fb 0%, #edf3f9 52%, #f4f8fc 100%);
@@ -427,22 +423,7 @@ const goldPins = [14.3, 16.9, 19.5, 22.1, 24.7];
   }
 
   .approach-eyebrow {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.75rem;
-    margin: 0 0 0.85rem;
-  }
-
-  .approach-eyebrow__rule {
-    width: 1.5rem;
-    height: 1.5px;
-    border-radius: 999px;
-    background: linear-gradient(90deg, transparent, rgb(0 109 184 / 45%), var(--color-blue));
-  }
-
-  .approach-eyebrow__rule:last-child {
-    background: linear-gradient(90deg, var(--color-blue), rgb(0 109 184 / 45%), transparent);
+    margin: 0 0 0.75rem;
   }
 
   .approach-heading {
@@ -557,7 +538,6 @@ const goldPins = [14.3, 16.9, 19.5, 22.1, 24.7];
         0 2px 4px rgb(15 35 54 / 7%),
         0 12px 24px -8px rgb(15 40 66 / 12%),
         0 24px 38px -18px rgb(0 88 150 / 16%);
-      transform: translateY(-2px);
     }
   }
 
@@ -574,7 +554,6 @@ const goldPins = [14.3, 16.9, 19.5, 22.1, 24.7];
   .stage-badge {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
     padding: 5px 10px;
     border-radius: 7px;
     background: #eef5fc;
@@ -586,15 +565,6 @@ const goldPins = [14.3, 16.9, 19.5, 22.1, 24.7];
     letter-spacing: 0.09em;
     line-height: 1;
     white-space: nowrap;
-  }
-
-  .stage-badge::before {
-    content: '';
-    width: 5px;
-    height: 5px;
-    border-radius: 999px;
-    background: var(--color-blue);
-    box-shadow: 0 0 0 2px rgb(0 109 184 / 15%);
   }
 
   .stage-icon {
@@ -1095,6 +1065,8 @@ const goldPins = [14.3, 16.9, 19.5, 22.1, 24.7];
 
   .approach-section--neutral .track-lead,
   .approach-section--neutral .track-tail,
+  .approach-section--neutral .track-bridge,
+  .approach-section--neutral .port,
   .approach-section--neutral .rj45-anchor,
   .approach-section--neutral .cable-desk,
   .approach-section--neutral .cable-mob {
@@ -1102,6 +1074,31 @@ const goldPins = [14.3, 16.9, 19.5, 22.1, 24.7];
   }
 
   .approach-section--neutral .approach-track {
-    gap: 1.1rem;
+    display: grid;
+    gap: 1.25rem;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    width: 100%;
+  }
+
+  .approach-section--neutral .stage-item {
+    max-width: none;
+    min-width: 0;
+  }
+
+  .approach-section--neutral .stage-card {
+    box-shadow: 0 10px 26px -18px rgb(15 40 66 / 14%);
+  }
+
+  @media (max-width: 1023px) {
+    .approach-section--neutral .approach-track {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 639px) {
+    .approach-section--neutral .approach-track {
+      gap: 0.9rem;
+      grid-template-columns: 1fr;
+    }
   }
 </style>

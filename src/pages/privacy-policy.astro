@@ -31,12 +31,12 @@ const submissionsEnabled = contactSubmissionsEnabled(env as unknown as AppEnv);
 </PublicLayout>
 
 <style>
-  .section-space { padding: var(--section-space) 0; }
+  .section-space { padding: var(--section-space-compact) 0; }
   .privacy-layout { display: grid; gap: clamp(2.5rem, 8vw, 6.5rem); grid-template-columns: minmax(14rem, .7fr) minmax(0, 1.3fr); }
   h1 { font-size: clamp(2.35rem, 4.5vw, 3.85rem); font-weight: 700; letter-spacing: -.026em; line-height: 1.06; margin: .75rem 0 1.25rem; }
   .lead { color: var(--color-supporting); font-size: 1.05rem; line-height: 1.65; max-width: 28rem; }
   .privacy-copy { border-top: 1px solid var(--color-border); }
-  .privacy-copy h2 { font-size: clamp(1.3rem, 2vw, 1.65rem); font-weight: 600; letter-spacing: -.02em; margin: 2rem 0 .65rem; }
+  .privacy-copy h2 { font-size: clamp(1.3rem, 2vw, 1.65rem); font-weight: 600; letter-spacing: -.02em; margin: 1.5rem 0 .5rem; }
   .privacy-copy p { color: var(--color-supporting); font-size: .98rem; line-height: 1.72; margin: 0 0 1.3rem; max-width: 48rem; }
   @media (max-width: 760px) { .privacy-layout { grid-template-columns: 1fr; } }
 </style>

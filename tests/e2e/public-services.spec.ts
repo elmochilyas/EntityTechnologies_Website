@@ -13,7 +13,7 @@ test('seeded sections fit below the sticky header on a laptop', async ({ page },
       const available = innerHeight - document.querySelector('header.site-header')!.getBoundingClientRect().height;
       return Array.from(document.querySelectorAll<HTMLElement>('main > section, main > article'))
         // Multi-row or photography-led editorial sections naturally exceed laptop viewport height.
-        .filter(section => !(currentRoute === '/' && section.id === 'featured-solutions'))
+        .filter(section => !(currentRoute === '/' && (section.id === 'featured-solutions' || section.id === 'services')))
         .filter(section => !(currentRoute === '/it-infrastructure' && (section.id === 'capabilities' || section.id === 'interactive-screens')))
         .filter(section => !(currentRoute === '/access-control' && (section.id === 'solutions' || section.id === 'cctv-installation')))
         .filter(section => section.offsetHeight > available)

@@ -1,6 +1,6 @@
 ---
 import Button from './Button.astro';
-import Icon from './Icon.astro';
+import Icon, { type IconName } from './Icon.astro';
 import ResponsiveImage from './ResponsiveImage.astro';
 import SectionHeading from './SectionHeading.astro';
 import type { OfferHeaderContent } from '../../content/schemas/contracts';
@@ -23,33 +23,95 @@ const {
 const headingId = `${id}-heading`;
 const offerHref = (offer: PublishedOffer) =>
   `/contact?service=${encodeURIComponent(offer.category)}&offer=${encodeURIComponent(offer.slug)}`;
+
+const projectOptions: Array<{
+  id: 'new-installation' | 'upgrade' | 'consultation';
+  title: string;
+  description: string;
+  icon: IconName;
+}> = [
+  {
+    id: 'new-installation',
+    title: 'New installation',
+    description: 'Build a new technology environment around your premises.',
+    icon: 'network',
+  },
+  {
+    id: 'upgrade',
+    title: 'System upgrade',
+    description: 'Modernise and improve your existing systems.',
+    icon: 'settings-2',
+  },
+  {
+    id: 'consultation',
+    title: 'Technical consultation',
+    description: 'Get practical guidance on your requirements.',
+    icon: 'file-text',
+  },
+];
 ---
 
 <section class="offer-section section-space" id={id} aria-labelledby={headingId}>
   <div class="container">
     {offers.length === 0 ? (
-      <div class="offer-studio">
+      <div class="offer-studio" data-offer-studio>
         <div class="offer-studio__content">
-          <p class="eyebrow"><span class="eyebrow-bar" aria-hidden="true"></span><span>{content.eyebrow}</span></p>
+          <p class="eyebrow">{content.eyebrow}</p>
           <h2 class="font-heading" id={headingId}>{content.heading}</h2>
           <p class="offer-studio__intro">{content.intro}</p>
 
-          <div class="offer-studio__routes" aria-label="Project starting points">
-            <a href="/contact?type=new-installation">New installation →</a>
-            <a href="/contact?type=upgrade">System upgrade →</a>
-            <a href="/contact?type=consultation">Technical consultation →</a>
+          <div class="offer-studio__nojs" aria-label="Project starting points">
+            {projectOptions.map((opt) => (
+              <a class="offer-nojs-row" href={`/contact?type=${opt.id}`}>
+                <span class="offer-opt__icon" aria-hidden="true">
+                  <Icon name={opt.icon} size={18} strokeWidth={1.75} />
+                </span>
+                <span class="offer-opt__copy">
+                  <strong>{opt.title}</strong>
+                  <span>{opt.description}</span>
+                </span>
+                <span class="offer-nojs-row__arrow" aria-hidden="true">
+                  <Icon name="arrow-right" size={16} />
+                </span>
+              </a>
+            ))}
           </div>
 
+          <fieldset class="offer-studio__controls" aria-label="Select your starting point">
+            <legend class="sr-only">Choose a project starting point</legend>
+            {projectOptions.map((opt) => (
+              <label class="offer-opt">
+                <input
+                  class="offer-opt__input sr-only"
+                  type="radio"
+                  name={`${id}-project-type`}
+                  value={opt.id}
+                  data-home-project-choice={opt.id}
+                />
+                <span class="offer-opt__icon" aria-hidden="true">
+                  <Icon name={opt.icon} size={18} strokeWidth={1.75} />
+                </span>
+                <span class="offer-opt__copy">
+                  <strong>{opt.title}</strong>
+                  <span>{opt.description}</span>
+                </span>
+                <span class="offer-opt__indicator" aria-hidden="true">
+                  <Icon name="check" size={14} strokeWidth={2.5} />
+                </span>
+              </label>
+            ))}
+          </fieldset>
+
           <div class="offer-studio__footer">
+            <Button href="/contact" data-home-project-cta>{content.emptyStateCtaLabel}</Button>
             <p class="offer-studio__note">{content.emptyState}</p>
-            <Button href="/contact">{content.emptyStateCtaLabel}</Button>
           </div>
         </div>
 
         <div class="offer-studio__media">
           <img
             src={consultationImageSrc}
-            alt="Technical specialists reviewing workplace architecture during a project consultation"
+            alt="Technical specialists reviewing workplace floor plans and a tablet during a project consultation"
             width="1200"
             height="900"
             loading="lazy"
@@ -93,22 +155,48 @@ const offerHref = (offer: PublishedOffer) =>
   </div>
 </section>
 
+<script>
+  const initOfferStudios = () => {
+    document.querySelectorAll<HTMLElement>('[data-offer-studio]').forEach((studio) => {
+      if (studio.dataset.bound === 'true') return;
+      studio.dataset.bound = 'true';
+      studio.dataset.enhanced = 'true';
+
+      const cta = studio.querySelector<HTMLAnchorElement>('[data-home-project-cta]');
+      const inputs = studio.querySelectorAll<HTMLInputElement>('[data-home-project-choice]');
+      if (!cta || !inputs.length) return;
+
+      const updateCta = () => {
+        const selected = Array.from(inputs).find((input) => input.checked);
+        cta.href = selected ? `/contact?type=${encodeURIComponent(selected.value)}` : '/contact';
+      };
+
+      inputs.forEach((input) => {
+        input.addEventListener('change', updateCta);
+      });
+      updateCta();
+    });
+  };
+
+  initOfferStudios();
+  document.addEventListener('astro:page-load', initOfferStudios);
+</script>
+
 <style>
   .section-space {
     background: linear-gradient(180deg, #f7fafd 0%, #f1f6fb 100%);
     border-top: 1px solid #e2eaf2;
-    padding: var(--section-space) 0;
+    padding: clamp(2.5rem, 4.2vw, 4.25rem) 0;
   }
 
-  /* Bespoke consultation studio card */
   .offer-studio {
     background: var(--color-white);
     border: 1px solid #d8e4f0;
-    border-radius: 22px;
-    box-shadow: 0 22px 50px -18px rgb(25 42 52 / 10%);
+    border-radius: 20px;
+    box-shadow: 0 18px 42px -22px rgb(25 42 52 / 14%);
     display: grid;
     gap: 0;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
     overflow: hidden;
   }
 
@@ -116,99 +204,184 @@ const offerHref = (offer: PublishedOffer) =>
     display: flex;
     flex-direction: column;
     min-width: 0;
-    padding: clamp(1.6rem, 3.8vw, 2.85rem);
+    padding: clamp(1.5rem, 3vw, 2.25rem);
   }
 
   .eyebrow {
-    align-items: center;
-    display: inline-flex;
-    gap: 0.55rem;
+    color: var(--color-blue);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    line-height: 1.3;
     margin: 0;
-  }
-
-  .eyebrow-bar {
-    background: var(--color-blue);
-    display: inline-block;
-    height: 2px;
-    width: 14px;
+    text-transform: uppercase;
   }
 
   .offer-studio h2 {
-    font-size: clamp(1.75rem, 3vw, 2.45rem);
+    color: var(--color-graphite);
+    font-size: clamp(1.75rem, 2.8vw, 2.35rem);
     letter-spacing: -0.025em;
-    line-height: 1.1;
-    margin: 0.75rem 0 1rem;
+    line-height: 1.12;
+    margin: 0.6rem 0 0.75rem;
     max-width: 34rem;
   }
 
   .offer-studio__intro {
     color: var(--color-supporting);
-    font-size: 1rem;
-    line-height: 1.65;
+    font-size: 0.98rem;
+    line-height: 1.6;
     margin: 0;
     max-width: 38rem;
   }
 
-  .offer-studio__routes {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.55rem;
-    margin: 1.5rem 0 1.65rem;
+  /* Progressive enhancement: show direct links without JS, radio controls with JS */
+  .offer-studio__controls {
+    border: 0;
+    display: none;
+    gap: 0.65rem;
+    margin: 1.1rem 0 1.2rem;
+    min-width: 0;
+    padding: 0;
   }
 
-  .offer-studio__routes a {
+  .offer-studio__nojs {
+    display: grid;
+    gap: 0.65rem;
+    margin: 1.1rem 0 1.2rem;
+  }
+
+  .offer-studio[data-enhanced='true'] .offer-studio__nojs {
+    display: none;
+  }
+
+  .offer-studio[data-enhanced='true'] .offer-studio__controls {
+    display: grid;
+  }
+
+  .offer-opt,
+  .offer-nojs-row {
     align-items: center;
-    background: #f5f9fd;
-    border: 1px solid #d4e3f0;
-    border-radius: 999px;
+    background: #f9fbfd;
+    border: 1px solid #d7e4ef;
+    border-radius: 12px;
     color: var(--color-graphite);
-    font-size: 0.8rem;
-    font-weight: 600;
-    min-height: 44px;
-    padding: 0.45rem 0.9rem;
+    cursor: pointer;
+    display: grid;
+    gap: 0.85rem;
+    grid-template-columns: 2.35rem minmax(0, 1fr) 1.5rem;
+    min-height: 3.6rem;
+    padding: 0.58rem 0.85rem;
     text-decoration: none;
-    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+    transition: background-color 150ms ease, border-color 150ms ease;
   }
 
-  .offer-studio__routes a:hover,
-  .offer-studio__routes a:focus-visible {
-    background: var(--color-light-blue);
-    border-color: #9bc6e8;
-    color: var(--color-blue-dark);
+  .offer-opt:hover,
+  .offer-nojs-row:hover {
+    background: #f2f8fd;
+    border-color: #9ec4e4;
+  }
+
+  .offer-opt:has(.offer-opt__input:focus-visible),
+  .offer-nojs-row:focus-visible {
+    outline: 3px solid var(--color-blue);
+    outline-offset: 2px;
+  }
+
+  .offer-opt:has(.offer-opt__input:checked) {
+    background: #edf5fc;
+    border-color: var(--color-blue);
+  }
+
+  .offer-opt__icon {
+    align-items: center;
+    background: var(--color-white);
+    border: 1px solid #d5e3ef;
+    border-radius: 9px;
+    color: var(--color-blue);
+    display: inline-flex;
+    height: 2.35rem;
+    justify-content: center;
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+    width: 2.35rem;
+  }
+
+  .offer-opt:has(.offer-opt__input:checked) .offer-opt__icon {
+    background: var(--color-blue);
+    border-color: var(--color-blue);
+    color: var(--color-white);
+  }
+
+  .offer-opt__copy {
+    display: grid;
+    gap: 0.14rem;
+    min-width: 0;
+  }
+
+  .offer-opt__copy strong {
+    color: var(--color-graphite);
+    font-size: 0.95rem;
+    font-weight: 600;
+    line-height: 1.28;
+  }
+
+  .offer-opt__copy span {
+    color: var(--color-supporting);
+    font-size: 0.84rem;
+    line-height: 1.4;
+  }
+
+  .offer-opt__indicator {
+    align-items: center;
+    background: var(--color-white);
+    border: 1.5px solid #b6cadc;
+    border-radius: 999px;
+    color: transparent;
+    display: inline-flex;
+    height: 1.45rem;
+    justify-content: center;
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+    width: 1.45rem;
+  }
+
+  .offer-opt:has(.offer-opt__input:checked) .offer-opt__indicator {
+    background: var(--color-blue);
+    border-color: var(--color-blue);
+    color: var(--color-white);
+  }
+
+  .offer-nojs-row__arrow {
+    color: var(--color-blue);
+    display: inline-flex;
+    justify-content: center;
   }
 
   .offer-studio__footer {
-    border-top: 1px solid #e9eff5;
+    align-items: flex-start;
     display: flex;
     flex-direction: column;
-    gap: 1.15rem;
+    gap: 0.7rem;
     margin-top: auto;
-    padding-top: 1.25rem;
-  }
-
-  .offer-studio__footer :global(.button) {
-    align-self: flex-start;
   }
 
   .offer-studio__note {
     color: var(--color-supporting);
-    font-size: 0.86rem;
-    line-height: 1.55;
+    font-size: 0.85rem;
+    line-height: 1.5;
     margin: 0;
     max-width: 36rem;
   }
 
   .offer-studio__media {
-    display: flex;
+    min-height: 100%;
     min-width: 0;
-    padding: 0.75rem 0.75rem 0.75rem 0;
+    overflow: hidden;
   }
 
   .offer-studio__media img {
-    border-radius: 15px;
     display: block;
     height: 100%;
     object-fit: cover;
+    object-position: center 28%;
     width: 100%;
   }
 
@@ -342,14 +515,18 @@ const offerHref = (offer: PublishedOffer) =>
     transform: translateX(3px);
   }
 
-  @media (max-width: 860px) {
+  @media (max-width: 900px) {
     .offer-studio {
       grid-template-columns: 1fr;
     }
 
     .offer-studio__media {
-      height: clamp(9rem, 22svh, 15rem);
+      aspect-ratio: 16 / 10;
       padding: 0 1.25rem 1.25rem;
+    }
+
+    .offer-studio__media img {
+      border-radius: 12px;
     }
 
     .offer-grid,
@@ -368,13 +545,37 @@ const offerHref = (offer: PublishedOffer) =>
   }
 
   @media (max-width: 520px) {
-    .offer-studio__copy { padding: 1.2rem; }
-    .offer-studio__routes { margin: 1rem 0; gap: .4rem; }
-    .offer-studio__routes a { padding-inline: .65rem; }
-    .offer-studio__footer { gap: .85rem; padding-top: .85rem; }
-    .offer-studio__media { height: 9rem; }
+    .offer-studio__content {
+      padding: 1.35rem 1.2rem;
+    }
+
+    .offer-opt,
+    .offer-nojs-row {
+      gap: 0.7rem;
+      grid-template-columns: 2.15rem minmax(0, 1fr) 1.35rem;
+      padding: 0.68rem 0.75rem;
+    }
+
+    .offer-opt__icon {
+      height: 2.15rem;
+      width: 2.15rem;
+    }
+
+    .offer-studio__media {
+      padding: 0 1.2rem 1.2rem;
+    }
+
     .offer-studio__footer :global(.button) {
       width: 100%;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .offer-opt,
+    .offer-nojs-row,
+    .offer-opt__icon,
+    .offer-opt__indicator {
+      transition: none;
     }
   }
 </style>

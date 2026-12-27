@@ -1,7 +1,7 @@
 ---
 import Icon, { type IconName } from './Icon.astro';
 
-interface Props {
+interface Props extends Record<string, unknown> {
   href?: string;
   variant?: 'primary' | 'secondary' | 'dark' | 'danger';
   type?: 'button' | 'submit';
@@ -11,16 +11,16 @@ interface Props {
   analyticsEvent?: string | undefined;
   analyticsLabel?: string | undefined;
 }
-const { href, variant = 'primary', type = 'button', class: className = '', icon = true, iconName, analyticsEvent, analyticsLabel } = Astro.props;
+const { href, variant = 'primary', type = 'button', class: className = '', icon = true, iconName, analyticsEvent, analyticsLabel, ...rest } = Astro.props;
 const resolvedIcon: IconName = iconName ?? (href?.startsWith('#') ? 'arrow-down' : 'arrow-right');
 const classes = `button button--${variant} ${resolvedIcon === 'arrow-down' ? 'button--anchor' : ''} ${className}`.trim();
 const analytics = analyticsEvent ? { 'data-analytics-event': analyticsEvent, 'data-analytics-label': analyticsLabel } : {};
 ---
 
 {href ? (
-  <a class={classes} href={href} {...analytics}><span><slot /></span>{icon && <Icon name={resolvedIcon} size={16} />}</a>
+  <a class={classes} href={href} {...analytics} {...rest}><span><slot /></span>{icon && <Icon name={resolvedIcon} size={16} />}</a>
 ) : (
-  <button class={classes} type={type} {...analytics}><span><slot /></span>{icon && <Icon name={resolvedIcon} size={16} />}</button>
+  <button class={classes} type={type} {...analytics} {...rest}><span><slot /></span>{icon && <Icon name={resolvedIcon} size={16} />}</button>
 )}
 
 <style>

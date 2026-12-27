@@ -1362,10 +1362,15 @@ const typeOptions: Array<{
   }
 
   .type-chip input {
-    height: 1px;
+    cursor: pointer;
+    inset: 0;
+    margin: 0;
     opacity: 0;
     position: absolute;
-    width: 1px;
+  }
+
+  .type-chip span {
+    pointer-events: none;
   }
 
   .type-chip:hover {
