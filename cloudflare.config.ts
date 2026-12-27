@@ -57,7 +57,7 @@ export default defineConfig((ctx) => {
               ACCESS_ISSUER: bindings.text('https://proud-pond-c695.cloudflareaccess.com'),
               ACCESS_AUD: bindings.text('8830ee91bde4a059a54153a7fcb79abbf02cd006885f8882bd064f6c55a53bb7'),
               ADMIN_EMAILS: bindings.text('elmochilyas@gmail.com,Shazad1210@googlemail.com'),
-              MAIL_FROM: bindings.text('Entity Technologies <enquiries@send.entitytechnologiesltd.co.uk>'),
+              MAIL_FROM: bindings.text('Entity Technologies <notifications@send.entitytechnologiesltd.co.uk>'),
               ENQUIRY_RECIPIENT: bindings.text('Enquiry@entitytechnologiesltd.co.uk'),
               TURNSTILE_SITE_KEY: bindings.text('0x4AAAAAAG-Gqvh0mGJJlfsW'),
               CONTACT_SUBMISSIONS_ENABLED: bindings.text('false'),
