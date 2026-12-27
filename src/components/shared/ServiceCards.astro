@@ -1,7 +1,6 @@
 ---
 import Icon from './Icon.astro';
 import ResponsiveImage, { type SchematicVariant } from './ResponsiveImage.astro';
-import SectionHeading from './SectionHeading.astro';
 import type { HomeServicesContent } from '../../content/schemas/contracts';
 
 interface Props { content: HomeServicesContent; }
@@ -28,14 +27,14 @@ const mediaById: Record<
     srcset:
       '/images/access-control/access-cctv-hero-480w.webp 480w, /images/access-control/access-cctv-hero-640w.webp 640w, /images/access-control/access-cctv-hero-960w.webp 960w, /images/access-control/access-cctv-hero.webp 1280w',
     alt: 'Hand presenting a Paxton proximity keyfob to a wall-mounted access control reader displaying a green authorised LED.',
-    focalPosition: '58% 48%',
+    focalPosition: '56% 48%',
   },
   'cloud-solutions': {
     src: '/images/home/photo-cloud-solutions.webp',
     srcset:
       '/images/home/photo-cloud-solutions-480w.webp 480w, /images/home/photo-cloud-solutions-640w.webp 640w, /images/home/photo-cloud-solutions-960w.webp 960w, /images/home/photo-cloud-solutions.webp 1280w',
     alt: 'Colleagues collaborating across a laptop and wall-mounted display in a bright modern office.',
-    focalPosition: '50% 25%',
+    focalPosition: '50% 55%',
   },
   'it-infrastructure': {
     src: '/images/home/photo-it-infrastructure.webp',
@@ -47,21 +46,22 @@ const mediaById: Record<
 };
 ---
 
-<section class="services-section section-space" id="services" aria-labelledby="services-heading">
+<section class="services-section" id="services" aria-labelledby="services-heading">
   <div class="container">
-    <SectionHeading
-      id="services-heading"
-      eyebrow={content.eyebrow}
-      heading={content.heading}
-      intro={content.intro}
-      align="center"
-    />
+    <div class="services-header">
+      <div class="services-header__lead">
+        <p class="eyebrow">{content.eyebrow}</p>
+        <h2 class="font-heading" id="services-heading">{content.heading}</h2>
+      </div>
+      <p class="services-intro">{content.intro}</p>
+    </div>
+
     <div class="service-grid">
       {content.items.map((item) => {
         const media = mediaById[item.id];
         return (
           <article class="service-card">
-            <a class="service-card__media" href={destinations[item.id]} aria-hidden="true" tabindex="-1">
+            <div class="service-card__media">
               <ResponsiveImage
                 image={item.image}
                 alt={media.alt}
@@ -71,16 +71,20 @@ const mediaById: Record<
                 variant={variants[item.id]}
                 fallbackSrc={media.src}
                 srcset={media.srcset}
-                sizes="(min-width: 960px) 400px, (min-width: 600px) 34vw, calc(100vw - 40px)"
+                sizes="(min-width: 960px) 410px, (min-width: 600px) 42vw, calc(100vw - 40px)"
                 loading="lazy"
                 focalPosition={media.focalPosition}
               />
-            </a>
+            </div>
             <div class="service-card__body">
-              <p class="service-card__tag">{item.label}</p>
-              <h3 class="font-heading">{item.benefit}</h3>
-              <p>{item.description}</p>
-              <a class="service-card__link" href={destinations[item.id]}>
+              <h3 class="font-heading">{item.label}</h3>
+              <p class="service-card__desc">{item.description}</p>
+              <a
+                class="service-card__link"
+                href={destinations[item.id]}
+                data-analytics-event="service_cta_click"
+                data-analytics-label={`home-service-${item.id}`}
+              >
                 <span>{item.ctaLabel}</span>
                 <span class="service-card__arrow" aria-hidden="true"><Icon name="arrow-right" size={15} /></span>
               </a>
@@ -93,42 +97,81 @@ const mediaById: Record<
 </section>
 
 <style>
-  .section-space {
+  .services-section {
     background:
       radial-gradient(760px 320px at 50% 0%, rgb(0 109 184 / 4%), transparent 72%),
       var(--color-white);
-    padding: clamp(2.5rem, 4vw, 3.75rem) 0 clamp(2rem, 3.2vw, 2.75rem);
+    padding: clamp(1.25rem, 2.4svh, 2.5rem) 0 clamp(1.1rem, 2.2svh, 2.25rem);
+  }
+
+  .services-header {
+    display: grid;
+    gap: 0.75rem 2.5rem;
+    grid-template-columns: 1fr;
+  }
+
+  .services-header__lead {
+    min-width: 0;
+  }
+
+  .eyebrow {
+    margin: 0;
+  }
+
+  .services-header h2 {
+    color: var(--color-graphite);
+    font-size: clamp(1.65rem, min(2.35vw, 3.8svh), 2.3rem);
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.12;
+    margin: 0.4rem 0 0;
+    max-width: 24ch;
+  }
+
+  .services-intro {
+    color: var(--color-supporting);
+    font-size: clamp(0.94rem, 1.1vw, 1.02rem);
+    line-height: 1.55;
+    margin: 0;
+    max-width: 42ch;
+    text-wrap: pretty;
   }
 
   .service-grid {
     display: grid;
-    gap: clamp(1.25rem, 2.2vw, 1.75rem);
+    gap: clamp(1.15rem, 2.2vw, 1.75rem);
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    margin-top: clamp(1.75rem, 2.8vw, 2.5rem);
+    margin-top: clamp(1.1rem, 2.2svh, 1.85rem);
   }
 
   .service-card {
     background: var(--color-white);
-    border: 1px solid #dce6f0;
+    border: 1px solid #dbe5ef;
     border-radius: 16px;
-    box-shadow: 0 8px 24px -16px rgb(25 42 52 / 12%);
+    box-shadow: 0 6px 20px -14px rgb(25 42 52 / 14%);
     display: flex;
     flex-direction: column;
     min-width: 0;
     overflow: hidden;
+    position: relative;
     transition: box-shadow 200ms ease, border-color 200ms ease;
   }
 
   .service-card:hover {
-    border-color: #a8cae8;
-    box-shadow: 0 18px 36px -18px rgb(0 109 184 / 16%);
+    border-color: #7cb3df;
+    box-shadow: 0 18px 36px -20px rgb(0 109 184 / 20%);
+  }
+
+  .service-card:has(.service-card__link:focus-visible) {
+    border-color: var(--color-blue);
+    outline: 3px solid var(--color-blue);
+    outline-offset: 3px;
   }
 
   .service-card__media {
-    aspect-ratio: 16 / 9;
+    aspect-ratio: 16 / 10;
     background: #eef3f8;
     border-bottom: 1px solid #e7eff7;
-    display: block;
     overflow: hidden;
     width: 100%;
   }
@@ -154,33 +197,23 @@ const mediaById: Record<
     display: flex;
     flex: 1 1 auto;
     flex-direction: column;
-    padding: 1.25rem 1.35rem 1rem;
-  }
-
-  .service-card__tag {
-    color: var(--color-blue);
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    line-height: 1.3;
-    margin: 0;
-    text-transform: uppercase;
+    padding: clamp(1rem, 1.7svh, 1.35rem) clamp(1.1rem, 1.5vw, 1.4rem) clamp(0.75rem, 1.3svh, 1.05rem);
   }
 
   .service-card h3 {
     color: var(--color-graphite);
-    font-size: clamp(1.2rem, 1.4vw, 1.375rem);
+    font-size: clamp(1.2rem, 1.4vw, 1.38rem);
     font-weight: 700;
     letter-spacing: -0.02em;
-    line-height: 1.22;
-    margin: 0.45rem 0 0.5rem;
+    line-height: 1.2;
+    margin: 0;
   }
 
-  .service-card p:not(.service-card__tag) {
+  .service-card__desc {
     color: var(--color-supporting);
-    font-size: 0.94rem;
-    line-height: 1.56;
-    margin: 0 0 1.15rem;
+    font-size: 0.9375rem;
+    line-height: 1.52;
+    margin: 0.45rem 0 1rem;
     text-wrap: pretty;
   }
 
@@ -194,8 +227,18 @@ const mediaById: Record<
     justify-content: space-between;
     margin-top: auto;
     min-height: 44px;
-    padding-top: 0.7rem;
+    padding-top: 0.65rem;
     text-decoration: none;
+  }
+
+  .service-card__link::after {
+    content: '';
+    inset: 0;
+    position: absolute;
+  }
+
+  .service-card__link:focus-visible {
+    outline: none;
   }
 
   .service-card__arrow {
@@ -204,16 +247,35 @@ const mediaById: Record<
     border-radius: 999px;
     color: var(--color-blue-dark);
     display: inline-flex;
+    flex: 0 0 auto;
     height: 30px;
     justify-content: center;
     transition: background-color 160ms ease, color 160ms ease, transform 160ms ease;
     width: 30px;
   }
 
-  .service-card__link:hover .service-card__arrow {
+  .service-card:hover .service-card__arrow,
+  .service-card__link:focus-visible .service-card__arrow {
     background: var(--color-blue);
     color: var(--color-white);
     transform: translateX(2px);
+  }
+
+  @media (min-width: 900px) {
+    .services-header {
+      align-items: end;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    }
+
+    .services-intro {
+      justify-self: end;
+    }
+  }
+
+  @media (min-width: 960px) {
+    .service-card__media {
+      max-height: clamp(12.5rem, 32svh, 16rem);
+    }
   }
 
   @media (min-width: 600px) and (max-width: 959px) {
@@ -224,7 +286,7 @@ const mediaById: Record<
 
     .service-card {
       display: grid;
-      grid-template-columns: 38% minmax(0, 1fr);
+      grid-template-columns: 42% minmax(0, 1fr);
     }
 
     .service-card__media {
@@ -232,6 +294,7 @@ const mediaById: Record<
       border-bottom: 0;
       border-right: 1px solid #e7eff7;
       height: 100%;
+      min-height: 12.5rem;
     }
   }
 
@@ -250,7 +313,8 @@ const mediaById: Record<
     }
 
     .service-card:hover .service-card__media :global(img),
-    .service-card__link:hover .service-card__arrow {
+    .service-card:hover .service-card__arrow,
+    .service-card__link:focus-visible .service-card__arrow {
       transform: none;
     }
   }

@@ -85,8 +85,7 @@ const featureMeta: Record<
   .access-solutions {
     background: var(--color-white);
     color: var(--color-graphite);
-    min-height: auto !important;
-    padding-block: 5.75rem;
+    padding-block: clamp(1.4rem, 3svh, 3.5rem);
   }
 
   .solutions-inner {
@@ -94,7 +93,7 @@ const featureMeta: Record<
   }
 
   .solutions-header {
-    margin-bottom: clamp(2rem, 2.6vw, 2.5rem);
+    margin-bottom: clamp(1rem, 2.2svh, 2rem);
   }
 
   .eyebrow {
@@ -109,11 +108,11 @@ const featureMeta: Record<
 
   h2 {
     color: var(--color-graphite);
-    font-size: clamp(2.5rem, 2.8vw + 0.25rem, 2.75rem);
+    font-size: clamp(1.85rem, min(2.6vw + 0.25rem, 4.2svh), 2.6rem);
     font-weight: 800;
     letter-spacing: -0.03em;
     line-height: 1.12;
-    margin: 0.65rem 0 0;
+    margin: 0.45rem 0 0;
     text-wrap: normal;
   }
 
@@ -156,7 +155,7 @@ const featureMeta: Record<
     display: flex;
     flex: 1 1 auto;
     flex-direction: column;
-    padding-top: 1.5rem;
+    padding-top: clamp(0.9rem, 1.6svh, 1.35rem);
   }
 
   .solution-feature__title {
@@ -171,15 +170,15 @@ const featureMeta: Record<
   .solution-feature__desc {
     color: var(--color-supporting);
     font-size: clamp(1rem, 0.15vw + 0.96rem, 1.0625rem);
-    line-height: 1.6;
-    margin: 0.625rem 0 0;
+    line-height: 1.54;
+    margin: 0.45rem 0 0;
     max-width: 48ch;
     text-wrap: pretty;
   }
 
   .solution-feature__action {
     margin-top: auto;
-    padding-top: 1.125rem;
+    padding-top: 0.75rem;
   }
 
   .solution-feature__cta {
@@ -214,6 +213,12 @@ const featureMeta: Record<
   .solution-feature__cta:focus-visible {
     outline: 3px solid var(--color-blue);
     outline-offset: 4px;
+  }
+
+  @media (min-width: 640px) {
+    .solution-feature__media {
+      max-height: clamp(11rem, 34svh, 22rem);
+    }
   }
 
   @media (min-width: 640px) and (max-width: 1023px) {

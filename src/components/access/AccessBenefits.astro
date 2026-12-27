@@ -45,7 +45,6 @@ const legacySummaries: Record<string, string> = {
   .access-benefits {
     background: var(--color-graphite);
     color: var(--color-white);
-    min-height: auto !important;
     padding-block: 2rem;
   }
 
@@ -97,13 +96,12 @@ const legacySummaries: Record<string, string> = {
     max-width: 28ch;
   }
 
-  @media (min-width: 1024px) {
+  @media (min-width: 960px) {
     .access-benefits {
       display: flex;
       flex-direction: column;
       justify-content: center;
-      min-height: 148px !important;
-      padding-block: 1.5rem;
+      padding-block: clamp(0.9rem, 1.8svh, 1.35rem);
     }
 
     .benefits-grid {

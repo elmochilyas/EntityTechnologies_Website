@@ -96,8 +96,7 @@ const metaById: Record<
     background: #f7fafc;
     border-top: 1px solid #e4edf5;
     color: var(--color-graphite);
-    min-height: auto !important;
-    padding-block: clamp(3.5rem, 5.5vw, 5.5rem);
+    padding-block: clamp(1.35rem, 2.8svh, 3.25rem);
   }
 
   .cctv-inner {
@@ -105,8 +104,8 @@ const metaById: Record<
   }
 
   .cctv-header {
-    margin-bottom: clamp(2rem, 3vw, 2.75rem);
-    max-width: 48rem;
+    margin-bottom: clamp(0.95rem, 2svh, 1.9rem);
+    max-width: 58rem;
   }
 
   .eyebrow {
@@ -121,19 +120,19 @@ const metaById: Record<
 
   h2 {
     color: var(--color-graphite);
-    font-size: clamp(1.9rem, 2.7vw + 0.3rem, 2.6rem);
+    font-size: clamp(1.65rem, min(2.4vw + 0.22rem, 3.9svh), 2.45rem);
     font-weight: 800;
     letter-spacing: -0.028em;
     line-height: 1.12;
-    margin: 0.65rem 0 0;
+    margin: 0.4rem 0 0;
   }
 
   .cctv-intro {
     color: var(--color-supporting);
-    font-size: clamp(1rem, 0.2vw + 0.94rem, 1.08rem);
-    line-height: 1.62;
-    margin: 0.9rem 0 0;
-    max-width: 60ch;
+    font-size: clamp(0.94rem, 0.18vw + 0.88rem, 1.04rem);
+    line-height: 1.5;
+    margin: 0.5rem 0 0;
+    max-width: 68ch;
   }
 
   .cctv-grid {
@@ -165,18 +164,18 @@ const metaById: Record<
 
   h3 {
     color: var(--color-graphite);
-    font-size: clamp(1.22rem, 0.35vw + 1.1rem, 1.4rem);
+    font-size: clamp(1.1rem, 0.3vw + 1rem, 1.32rem);
     font-weight: 700;
     letter-spacing: -0.018em;
     line-height: 1.25;
-    margin: 1.2rem 0 0;
+    margin: clamp(0.65rem, 1.2svh, 1.1rem) 0 0;
   }
 
   .cctv-pillar p {
     color: var(--color-supporting);
-    font-size: 0.96rem;
-    line-height: 1.58;
-    margin: 0.5rem 0 0;
+    font-size: 0.9rem;
+    line-height: 1.48;
+    margin: 0.35rem 0 0;
     text-wrap: pretty;
   }
 
@@ -185,16 +184,16 @@ const metaById: Record<
     border-top: 1px solid #dbe5ef;
     display: flex;
     flex-wrap: wrap;
-    gap: 1.75rem 3rem;
+    gap: 1rem 2rem;
     justify-content: space-between;
-    margin-top: clamp(2rem, 3.5vw, 3rem);
-    padding-top: clamp(1.5rem, 2.5vw, 2rem);
+    margin-top: clamp(1rem, 2.2svh, 2.25rem);
+    padding-top: clamp(0.9rem, 1.8svh, 1.6rem);
   }
 
   .cctv-bullets {
     display: grid;
     flex: 1 1 28rem;
-    gap: 0.7rem 2rem;
+    gap: 0.45rem 1.5rem;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     list-style: none;
     margin: 0;
@@ -205,15 +204,21 @@ const metaById: Record<
     align-items: flex-start;
     color: var(--color-graphite);
     display: flex;
-    font-size: 0.94rem;
+    font-size: 0.88rem;
     gap: 0.55rem;
-    line-height: 1.45;
+    line-height: 1.4;
   }
 
   .cctv-bullets :global(svg) {
     color: var(--color-blue);
     flex: 0 0 auto;
     margin-top: 0.12rem;
+  }
+
+  @media (min-width: 960px) {
+    .cctv-pillar__media {
+      max-height: clamp(8rem, 21svh, 14.5rem);
+    }
   }
 
   @media (max-width: 959px) {

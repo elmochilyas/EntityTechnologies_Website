@@ -1,0 +1,69 @@
+name: Deploy Production
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_deploy:
+        description: 'Type DEPLOY to confirm production deployment from main'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Verify and deploy production Worker
+    if: github.ref == 'refs/heads/main' && github.event.inputs.confirm_deploy == 'DEPLOY'
+    runs-on: ubuntu-24.04
+    environment: production
+    timeout-minutes: 20
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Validate production environment configuration
+        run: npm run env:validate -- --mode production
+
+      - name: Generate Cloudflare binding types
+        run: npm run cf:typegen
+
+      - name: Check TypeScript and Astro
+        run: npm run check
+
+      - name: Lint source
+        run: npm run lint
+
+      - name: Run unit tests
+        run: npm test
+
+      - name: Build production Worker
+        run: npm run build
+
+      - name: Fail on high or critical production dependency advisories
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Deploy production Worker to Cloudflare
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          test -n "${CLOUDFLARE_API_TOKEN}" || { echo "Missing CLOUDFLARE_API_TOKEN secret"; exit 1; }
+          test -n "${CLOUDFLARE_ACCOUNT_ID}" || { echo "Missing CLOUDFLARE_ACCOUNT_ID secret"; exit 1; }
+          npx --no-install cf deploy --mode prod --no-provision

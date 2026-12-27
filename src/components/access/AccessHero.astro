@@ -200,13 +200,16 @@ const headingAccent = hasSplit ? content.heading.slice(sentenceBreak + 2) : '';
 
   @media (min-width: 960px) {
     .access-hero {
-      /* Override global section dock height so hero sits comfortably ~490-550px excluding nav. */
       justify-content: center;
-      min-height: clamp(30.5rem, calc(100svh - 75px - 152px), 34.5rem) !important;
     }
 
     .hero-inner {
-      padding-block: clamp(1.5rem, 2.8vw, 2.25rem);
+      justify-content: center;
+      padding-block: clamp(1rem, 2.2svh, 2rem);
+    }
+
+    .hero-media {
+      max-height: min(56svh, 29rem);
     }
   }
 

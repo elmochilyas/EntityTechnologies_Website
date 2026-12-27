@@ -44,10 +44,28 @@ function organizationNode(origin: string, company: CompanySettings | null | unde
     '@id': `${origin}/#organization`,
     name: company?.displayName ?? 'Entity Technologies Ltd.',
     url: origin,
+    logo: {
+      '@type': 'ImageObject',
+      url: `${origin}/icon-512.png`,
+      width: 512,
+      height: 512,
+    },
   };
   if (company?.description) node.description = company.description;
   if (company?.publicPhone) node.telephone = company.publicPhone;
   if (company?.publicEmail) node.email = company.publicEmail;
+  if (company?.serviceAreas?.length) node.areaServed = company.serviceAreas;
+  if (company?.publicPhone || company?.publicEmail) {
+    const contactPoint: JsonLdDocument = {
+      '@type': 'ContactPoint',
+      contactType: 'sales',
+      availableLanguage: 'en-GB',
+    };
+    if (company.publicPhone) contactPoint.telephone = company.publicPhone;
+    if (company.publicEmail) contactPoint.email = company.publicEmail;
+    if (company.serviceAreas?.length) contactPoint.areaServed = company.serviceAreas;
+    node.contactPoint = contactPoint;
+  }
   if (company?.socialLinks?.length) node.sameAs = company.socialLinks.map((link) => link.url);
   return node;
 }
@@ -79,18 +97,22 @@ export function buildStructuredData(options: { env: AppEnv; slug: PageSlug; seo:
     graph = [organization, website];
   } else if (options.slug === 'contact') {
     graph = [
+      organization,
       { '@type': 'ContactPage', '@id': `${canonical}#contactpage`, url: canonical, name: options.seo.title, description: options.seo.description, about: { '@id': `${origin}/#organization` } },
       breadcrumbNode(canonical, 'Contact', origin),
     ];
   } else {
     const labels: Record<'access-control' | 'cloud-solutions' | 'it-infrastructure', { name: string; type: string }> = {
-      'access-control': { name: 'Access Control', type: 'Business access control solutions' },
-      'cloud-solutions': { name: 'Cloud Solutions', type: 'Business cloud and Microsoft 365 solutions' },
-      'it-infrastructure': { name: 'IT Infrastructure', type: 'Business IT infrastructure and networking' },
+      'access-control': { name: 'Access Control & CCTV Installation', type: 'Paxton access control and commercial CCTV installation' },
+      'cloud-solutions': { name: 'Cloud & Microsoft 365 Solutions', type: 'Microsoft 365, cloud migration, business email, SharePoint and identity management' },
+      'it-infrastructure': { name: 'IT Infrastructure & Interactive Screens', type: 'Business networking, commercial Wi-Fi, structured cabling and interactive screen installation' },
     };
     const service = labels[options.slug];
+    const serviceNode: JsonLdDocument = { '@type': 'Service', '@id': `${canonical}#service`, name: service.name, serviceType: service.type, description: options.heroDescription ?? options.seo.description, url: canonical, provider: { '@id': `${origin}/#organization` } };
+    if (options.company?.serviceAreas?.length) serviceNode.areaServed = options.company.serviceAreas;
     graph = [
-      { '@type': 'Service', '@id': `${canonical}#service`, name: service.name, serviceType: service.type, description: options.heroDescription ?? options.seo.description, url: canonical, provider: { '@id': `${origin}/#organization` } },
+      organization,
+      serviceNode,
       breadcrumbNode(canonical, service.name, origin),
     ];
   }

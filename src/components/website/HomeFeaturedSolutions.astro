@@ -76,7 +76,12 @@ const metaById: Record<
             <div class="featured-item__body">
               <h3 class="font-heading">{item.title}</h3>
               <p>{item.description}</p>
-              <a class="featured-item__cta" href={meta.href}>
+              <a
+                class="featured-item__cta"
+                href={meta.href}
+                data-analytics-event="service_cta_click"
+                data-analytics-label={`home-featured-${item.id}`}
+              >
                 <span>{item.ctaLabel}</span>
                 <Icon name="arrow-right" size={16} strokeWidth={1.9} />
               </a>
@@ -94,8 +99,7 @@ const metaById: Record<
     border-bottom: 1px solid #e4edf5;
     border-top: 1px solid #e4edf5;
     color: var(--color-graphite);
-    min-height: auto !important;
-    padding-block: clamp(3rem, 5vw, 4.5rem);
+    padding-block: clamp(1.35rem, 3svh, 3.5rem);
   }
 
   .featured-inner {
@@ -103,8 +107,8 @@ const metaById: Record<
   }
 
   .featured-header {
-    margin-bottom: clamp(2rem, 3vw, 2.75rem);
-    max-width: 46rem;
+    margin-bottom: clamp(1rem, 2.2svh, 2.25rem);
+    max-width: 58rem;
   }
 
   .eyebrow {
@@ -119,19 +123,19 @@ const metaById: Record<
 
   h2 {
     color: var(--color-graphite);
-    font-size: clamp(1.85rem, 2.6vw + 0.3rem, 2.5rem);
+    font-size: clamp(1.7rem, min(2.4vw + 0.2rem, 4.2svh), 2.45rem);
     font-weight: 800;
     letter-spacing: -0.028em;
     line-height: 1.12;
-    margin: 0.65rem 0 0;
+    margin: 0.45rem 0 0;
   }
 
   .featured-intro {
     color: var(--color-supporting);
     font-size: clamp(1rem, 0.2vw + 0.94rem, 1.08rem);
-    line-height: 1.6;
-    margin: 0.9rem 0 0;
-    max-width: 58ch;
+    line-height: 1.54;
+    margin: 0.55rem 0 0;
+    max-width: 64ch;
   }
 
   .featured-grid {
@@ -174,7 +178,7 @@ const metaById: Record<
     display: flex;
     flex: 1 1 auto;
     flex-direction: column;
-    padding-top: 1.25rem;
+    padding-top: clamp(0.85rem, 1.5svh, 1.2rem);
   }
 
   h3 {
@@ -205,7 +209,7 @@ const metaById: Record<
     gap: 0.4rem;
     margin-top: auto;
     min-height: 44px;
-    padding-top: 0.9rem;
+    padding-top: 0.55rem;
     text-decoration: none;
     transition: color 150ms ease;
   }
@@ -220,6 +224,12 @@ const metaById: Record<
 
   .featured-item__cta:hover :global(svg) {
     transform: translateX(3px);
+  }
+
+  @media (min-width: 960px) {
+    .featured-item__media {
+      max-height: clamp(9.5rem, 25svh, 15.5rem);
+    }
   }
 
   @media (max-width: 959px) {

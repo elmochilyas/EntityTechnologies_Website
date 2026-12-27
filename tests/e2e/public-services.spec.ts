@@ -4,22 +4,72 @@ const routes = ['/', '/access-control', '/cloud-solutions', '/it-infrastructure'
 
 test('seeded sections fit below the sticky header on a laptop', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop', 'This check uses a laptop viewport.');
-  await page.setViewportSize({ width: 1366, height: 768 });
-  for (const route of routes) {
-    await page.goto(route);
-    await expect(page.locator('main h1')).toBeVisible();
-    const oversized = await page.evaluate(async (currentRoute) => {
-      await document.fonts.ready;
-      const available = innerHeight - document.querySelector('header.site-header')!.getBoundingClientRect().height;
-      return Array.from(document.querySelectorAll<HTMLElement>('main > section, main > article'))
-        // Multi-row or photography-led editorial sections naturally exceed laptop viewport height.
-        .filter(section => !(currentRoute === '/' && (section.id === 'featured-solutions' || section.id === 'services')))
-        .filter(section => !(currentRoute === '/it-infrastructure' && (section.id === 'capabilities' || section.id === 'interactive-screens')))
-        .filter(section => !(currentRoute === '/access-control' && (section.id === 'solutions' || section.id === 'cctv-installation')))
-        .filter(section => section.offsetHeight > available)
-        .map(section => ({ section: section.id || section.className, height: section.offsetHeight, available }));
-    }, route);
-    expect(oversized, route).toEqual([]);
+  const viewports = [
+    { width: 1366, height: 768 },
+    { width: 1440, height: 900 },
+    { width: 1920, height: 1080 },
+  ] as const;
+
+  for (const vp of viewports) {
+    await page.setViewportSize(vp);
+    for (const route of routes) {
+      await page.goto(route);
+      await expect(page.locator('main h1')).toBeVisible();
+      const report = await page.evaluate(async (currentRoute) => {
+        await document.fonts.ready;
+        const available = innerHeight - document.querySelector('header.site-header')!.getBoundingClientRect().height;
+        const sections = Array.from(document.querySelectorAll<HTMLElement>('main > section, main > article'));
+
+        const pairedClasses = new Map<string, string>([
+          ['services-section', 'capability-strip'],
+          ['access-hero', 'access-benefits'],
+          ['cloud-hero', 'cloud-benefits'],
+          ['infra-hero', 'infra-benefits'],
+        ]);
+        const pairedSecondClasses = new Set(pairedClasses.values());
+
+        const oversized: Array<{ section: string; height: number; available: number }> = [];
+        const undersized: Array<{ section: string; height: number; available: number }> = [];
+
+        for (let i = 0; i < sections.length; i += 1) {
+          const section = sections[i]!;
+          const label = section.id || section.className;
+          const isMultiRow = currentRoute === '/it-infrastructure' && section.id === 'capabilities';
+
+          if (section.offsetHeight > available + 1 && !isMultiRow) {
+            oversized.push({ section: label, height: section.offsetHeight, available });
+          }
+
+          const firstClass = Array.from(pairedClasses.keys()).find((cls) => section.classList.contains(cls));
+          if (firstClass) {
+            const partnerClass = pairedClasses.get(firstClass)!;
+            const next = sections[i + 1];
+            const pairHeight = next && next.classList.contains(partnerClass)
+              ? section.offsetHeight + next.offsetHeight
+              : section.offsetHeight;
+            if (pairHeight < available - 2) {
+              undersized.push({ section: `${label}+${partnerClass}`, height: pairHeight, available });
+            }
+            if (pairHeight > available + 2) {
+              oversized.push({ section: `${label}+${partnerClass}`, height: pairHeight, available });
+            }
+            continue;
+          }
+
+          if (Array.from(pairedSecondClasses).some((cls) => section.classList.contains(cls))) {
+            continue;
+          }
+
+          if (!isMultiRow && section.offsetHeight < available - 1) {
+            undersized.push({ section: label, height: section.offsetHeight, available });
+          }
+        }
+
+        return { oversized, undersized };
+      }, route);
+      expect(report.oversized, `${route} @ ${vp.width}x${vp.height} oversized`).toEqual([]);
+      expect(report.undersized, `${route} @ ${vp.width}x${vp.height} undersized`).toEqual([]);
+    }
   }
 });
 

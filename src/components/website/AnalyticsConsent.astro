@@ -89,10 +89,21 @@ const { enabled, measurementId } = Astro.props;
     choices.forEach((choice) => choice.addEventListener('click', () => setConsent(choice.dataset.analyticsChoice === 'accept' ? 'accepted' : 'rejected')));
     preferences?.addEventListener('click', () => updateVisibility(true));
     document.addEventListener('click', (event) => {
-      const target = (event.target as Element | null)?.closest<HTMLElement>('[data-analytics-event]');
-      if (!target) return;
-      const eventName = target.dataset.analyticsEvent;
-      if (eventName) track(eventName, { link_location: target.dataset.analyticsLabel ?? 'unspecified' });
+      const origin = event.target as Element | null;
+      const tagged = origin?.closest<HTMLElement>('[data-analytics-event]');
+      if (tagged) {
+        const eventName = tagged.dataset.analyticsEvent;
+        if (eventName) track(eventName, { link_location: tagged.dataset.analyticsLabel ?? 'unspecified' });
+        return;
+      }
+      const link = origin?.closest<HTMLAnchorElement>('a[href^="tel:"], a[href^="mailto:"]');
+      if (!link) return;
+      const href = link.getAttribute('href') ?? '';
+      if (href.startsWith('tel:')) {
+        track('phone_click', { link_location: link.closest('header') ? 'header' : link.closest('footer') ? 'footer' : 'page' });
+      } else if (href.startsWith('mailto:')) {
+        track('email_click', { link_location: link.closest('header') ? 'header' : link.closest('footer') ? 'footer' : 'page' });
+      }
     });
     const sanitizeFunnelParams = (detail: unknown) => {
       if (!detail || typeof detail !== 'object' || Array.isArray(detail)) return {};
