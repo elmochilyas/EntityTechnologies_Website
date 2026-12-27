@@ -25,7 +25,7 @@ const maxLengths: Record<string, number> = { eyebrow: 60, breadcrumbLabel: 60, h
 const icons = ['door-open', 'cloud', 'mail', 'network', 'cable', 'wifi', 'camera', 'key-round', 'shield-check', 'layers', 'settings-2'];
 
 const escape = (value: unknown) => String(value ?? '').replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character] ?? character);
-const human = (key: string) => labels[key] ?? key.replace(/[-_]/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/^./, (value) => value.toUpperCase());
+const human = (key: string) => escape(labels[key] ?? key.replace(/[-_]/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/^./, (value) => value.toUpperCase()));
 const input = (key: string, value: unknown, path: string, relative = false) => {
   const max = maxLengths[key];
   const attr = relative ? `data-relative="${escape(path)}"` : `data-path="${escape(path)}"`;

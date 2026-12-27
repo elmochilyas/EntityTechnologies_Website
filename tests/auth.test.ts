@@ -24,6 +24,17 @@ describe('admin authentication', () => {
     await expect(requireAdmin(new Request('https://example.test/admin', { headers: { 'Cf-Access-Jwt-Assertion': await make(env.ACCESS_ISSUER!, env.ACCESS_AUD!) } }), env, { verificationKey: await generateKeyPair('RS256').then((pair) => pair.publicKey) })).rejects.toMatchObject({ status: 401 });
   });
 
+  it('rejects a valid token whose email is not allowlisted, and any token when the allowlist is empty', async () => {
+    const { privateKey, publicKey } = await generateKeyPair('RS256');
+    const tokenFor = async (email: string) => new SignJWT({ email }).setProtectedHeader({ alg: 'RS256' }).setIssuer('https://team.cloudflareaccess.com').setAudience('audience').setSubject('subject').setExpirationTime('5m').sign(privateKey);
+    const withToken = async (email: string) => new Request('https://example.test/admin', { headers: { 'Cf-Access-Jwt-Assertion': await tokenFor(email) } });
+    await expect(requireAdmin(await withToken('attacker@evil.test'), baseEnv(), { verificationKey: publicKey })).rejects.toMatchObject({ status: 403 });
+    await expect(requireAdmin(await withToken('owner@example.test'), { ...baseEnv(), ADMIN_EMAILS: '' }, { verificationKey: publicKey })).rejects.toMatchObject({ status: 403 });
+    const withoutAllowlist = baseEnv(); delete withoutAllowlist.ADMIN_EMAILS;
+    await expect(requireAdmin(await withToken('owner@example.test'), withoutAllowlist, { verificationKey: publicKey })).rejects.toMatchObject({ status: 403 });
+    await expect(requireAdmin(await withToken('owner@example.test'), { ...baseEnv(), ADMIN_EMAILS: '  ,  ' }, { verificationKey: publicKey })).rejects.toMatchObject({ status: 403 });
+  });
+
   it('rejects a missing or cross-origin mutation origin', () => {
     expect(() => assertSameOrigin(new Request('https://example.test/api/admin'), baseEnv())).toThrow(AuthError);
     expect(() => assertSameOrigin(new Request('https://example.test/api/admin', { headers: { Origin: 'https://evil.test' } }), baseEnv())).toThrow(AuthError);

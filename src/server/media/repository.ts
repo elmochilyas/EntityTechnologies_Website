@@ -27,14 +27,14 @@ const usageSql = (table: 'page_sections' | 'pages' | 'offers', parameter: string
 
 export async function getMedia(db: D1Database, mediaId: string, options: { publicOnly?: boolean } = {}) {
   const id = validateId(mediaId);
-  const row = await db.prepare(`SELECT * FROM media WHERE id = ?1${options.publicOnly ? " AND approval_state = 'approved' AND public_at IS NOT NULL" : ''}`).bind(id).first<Record<string, unknown>>();
+  const row = await db.prepare(`SELECT * FROM media WHERE id = ?1${options.publicOnly ? " AND approval_state = 'approved' AND public_at IS NOT NULL AND archived_at IS NULL" : ''}`).bind(id).first<Record<string, unknown>>();
   if (!row) throw new ContentError('NOT_FOUND', 'Media asset not found');
   return rowToMedia(row);
 }
 
 export async function getMediaForStorage(db: D1Database, mediaId: string, options: { publicOnly?: boolean } = {}) {
   const id = validateId(mediaId);
-  const row = await db.prepare(`SELECT * FROM media WHERE id = ?1${options.publicOnly ? " AND approval_state = 'approved' AND public_at IS NOT NULL" : ''}`).bind(id).first<Record<string, unknown>>();
+  const row = await db.prepare(`SELECT * FROM media WHERE id = ?1${options.publicOnly ? " AND approval_state = 'approved' AND public_at IS NOT NULL AND archived_at IS NULL" : ''}`).bind(id).first<Record<string, unknown>>();
   if (!row) throw new ContentError('NOT_FOUND', 'Media asset not found');
   return { ...rowToMedia(row), storageKey: String(row.storage_key) };
 }
@@ -50,7 +50,7 @@ export async function listMedia(db: D1Database, filters: { status?: string; sear
   if (status === 'draft') conditions.push("approval_state = 'draft'");
   if (status === 'approved') conditions.push("approval_state = 'approved' AND public_at IS NULL");
   if (status === 'published') conditions.push("approval_state = 'approved' AND public_at IS NOT NULL");
-  if (filters.search?.trim()) { values.push(`%${filters.search.trim().slice(0, 80)}%`); conditions.push(`(alt_text LIKE ?${values.length} OR source_note LIKE ?${values.length})`); }
+  if (filters.search?.trim()) { values.push(`%${filters.search.trim().slice(0, 80).replace(/[%_\\]/g, '\\$&')}%`); conditions.push(`(alt_text LIKE ?${values.length} ESCAPE '\\' OR source_note LIKE ?${values.length} ESCAPE '\\')`); }
   const where = `WHERE ${conditions.join(' AND ')}`;
   const total = await db.prepare(`SELECT COUNT(*) AS count FROM media ${where}`).bind(...values).first<{ count: number }>();
   const pageParam = values.length + 1; const offsetParam = values.length + 2;

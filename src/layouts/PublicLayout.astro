@@ -27,21 +27,34 @@ if (company === undefined) {
   try { company = await getPublishedCompanySettings(appEnv.DB); } catch { company = null; }
 }
 let socialImage: { url: string; width: number; height: number; mimeType: string } | null = null;
-if (effectiveIndexable && seo?.shareImageId) {
-  try {
-    const media = await getMedia(appEnv.DB, seo.shareImageId, { publicOnly: true });
-    socialImage = { url: `${canonicalUrl(appEnv, `/media/${media.id}`)}`, width: media.width, height: media.height, mimeType: media.mimeType };
-  } catch { socialImage = null; }
+if (effectiveIndexable) {
+  if (seo?.shareImageId) {
+    try {
+      const media = await getMedia(appEnv.DB, seo.shareImageId, { publicOnly: true });
+      socialImage = { url: `${canonicalUrl(appEnv, `/media/${media.id}`)}`, width: media.width, height: media.height, mimeType: media.mimeType };
+    } catch { socialImage = null; }
+  }
+  if (!socialImage) {
+    socialImage = { url: canonicalUrl(appEnv, '/brand/entity-og-default.png'), width: 1200, height: 630, mimeType: 'image/png' };
+  }
 }
 if (!effectiveIndexable) Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
-Astro.response.headers.set('Cache-Control', draftPreview || staging ? 'private, no-store' : 'no-store');
+Astro.response.headers.set('Cache-Control', draftPreview || staging || Astro.response.status !== 200 ? 'private, no-store' : 'public, max-age=60, stale-while-revalidate=600');
 ---
 <!doctype html>
 <html lang="en-GB">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#ffffff" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#192a34" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="preload" href="/fonts/manrope-700.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin />
     <slot name="head" />

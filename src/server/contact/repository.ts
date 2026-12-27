@@ -48,7 +48,7 @@ export async function listEnquiries(db: D1Database, filters: { search?: string; 
   if (filters.emailStatus && !validEmail.includes(filters.emailStatus)) throw new ContentError('VALIDATION', 'Unknown notification status');
   const pageSize = Math.max(1, Math.min(50, Math.floor(filters.pageSize ?? 50))); const page = Math.max(1, Math.floor(filters.page ?? 1));
   const conditions: string[] = []; const values: unknown[] = [];
-  if (filters.search?.trim()) { values.push(`%${filters.search.trim().slice(0, 80)}%`); conditions.push(`(id LIKE ?${values.length} OR full_name LIKE ?${values.length} OR company LIKE ?${values.length})`); }
+  if (filters.search?.trim()) { values.push(`%${filters.search.trim().slice(0, 80).replace(/[%_\\]/g, '\\$&')}%`); conditions.push(`(id LIKE ?${values.length} ESCAPE '\\' OR full_name LIKE ?${values.length} ESCAPE '\\' OR company LIKE ?${values.length} ESCAPE '\\')`); }
   if (filters.status) { values.push(filters.status); conditions.push(`status = ?${values.length}`); }
   if (filters.emailStatus) { values.push(filters.emailStatus); conditions.push(`email_status = ?${values.length}`); }
   const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
@@ -104,7 +104,20 @@ export async function deleteEnquiry(db: D1Database, options: { id: string; actor
   return { deleted: true };
 }
 
+export const ENQUIRY_RETENTION_DAYS = 365;
+
+export async function purgeExpiredEnquiries(db: D1Database, nowMs = Date.now()) {
+  const cutoff = new Date(nowMs - ENQUIRY_RETENTION_DAYS * 86_400_000).toISOString();
+  const changedAt = now();
+  const result = await db.batch([
+    db.prepare("DELETE FROM enquiries WHERE status IN ('resolved', 'archived') AND created_at < ?1").bind(cutoff),
+    db.prepare("INSERT INTO audit_logs (id, actor, action, entity_type, entity_id, revision, created_at) SELECT ?1, ?2, ?3, ?4, ?5, changes(), ?6 WHERE changes() > 0").bind(id(), 'system-retention', 'enquiry.retention-purge', 'enquiry', 'retention', changedAt),
+  ]);
+  return changes(result[0]);
+}
+
 export async function getEnquiryCounts(db: D1Database) {
+  await purgeExpiredEnquiries(db);
   const row = await db.prepare("SELECT SUM(CASE WHEN status = 'new' THEN 1 ELSE 0 END) AS new_count, SUM(CASE WHEN status = 'in_progress' THEN 1 ELSE 0 END) AS in_progress_count, SUM(CASE WHEN status = 'resolved' THEN 1 ELSE 0 END) AS resolved_count, SUM(CASE WHEN email_status IN ('pending', 'failed', 'unknown') THEN 1 ELSE 0 END) AS attention_count FROM enquiries").first<Record<string, number>>();
   return { new: Number(row?.new_count ?? 0), inProgress: Number(row?.in_progress_count ?? 0), resolved: Number(row?.resolved_count ?? 0), attention: Number(row?.attention_count ?? 0) };
 }

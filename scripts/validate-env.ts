@@ -133,8 +133,8 @@ export function validateEnvConfig(
     if (!val('ACCESS_AUD')) {
       findings.push({ level: 'warning', code: 'MISSING_ACCESS_AUD', message: 'ACCESS_AUD is not configured (admin auth will fail closed).' });
     }
-    if (!val('ADMIN_EMAILS')) {
-      findings.push({ level: 'warning', code: 'MISSING_ADMIN_EMAILS', message: 'ADMIN_EMAILS allowlist is not configured.' });
+    if (!val('ADMIN_EMAILS')?.trim()) {
+      findings.push({ level: 'error', code: 'MISSING_ADMIN_EMAILS', message: 'ADMIN_EMAILS allowlist is not configured; deployed admin auth fails closed without it.' });
     }
   }
 

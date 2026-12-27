@@ -21,7 +21,7 @@ const configSchema = z.object({
 
 export function readConfig(env: AppEnv) {
   const parsed = configSchema.safeParse({
-    ENVIRONMENT: env.ENVIRONMENT ?? 'local',
+    ENVIRONMENT: env.ENVIRONMENT,
     SITE_ORIGIN: env.SITE_ORIGIN,
     ACCESS_ISSUER: env.ACCESS_ISSUER,
     ACCESS_AUD: env.ACCESS_AUD,
@@ -40,8 +40,16 @@ export function readConfig(env: AppEnv) {
   if (!parsed.success) throw new Error('Invalid application configuration');
   if (parsed.data.ENVIRONMENT === 'production') {
     if (new URL(parsed.data.SITE_ORIGIN).protocol !== 'https:') throw new Error('Production SITE_ORIGIN must use HTTPS');
-    const required = ['ACCESS_ISSUER', 'ACCESS_AUD', 'MAIL_FROM', 'ENQUIRY_RECIPIENT', 'TURNSTILE_SECRET_KEY', 'RATE_LIMIT_SECRET'] as const;
-    if (required.some((key) => !parsed.data[key])) throw new Error('Production configuration is incomplete');
+    const required = ['ACCESS_ISSUER', 'ACCESS_AUD', 'ADMIN_EMAILS', 'MAIL_FROM', 'ENQUIRY_RECIPIENT', 'TURNSTILE_SECRET_KEY', 'RATE_LIMIT_SECRET'] as const;
+    if (required.some((key) => !parsed.data[key]?.trim())) throw new Error('Production configuration is incomplete');
+  }
+  if (parsed.data.ENVIRONMENT === 'staging') {
+    const required = ['ACCESS_ISSUER', 'ACCESS_AUD', 'ADMIN_EMAILS'] as const;
+    if (required.some((key) => !parsed.data[key]?.trim())) throw new Error('Staging configuration is incomplete');
+  }
+  if (parsed.data.ENVIRONMENT === 'production' || parsed.data.ENVIRONMENT === 'staging') {
+    const adminEmails = (parsed.data.ADMIN_EMAILS ?? '').split(',').map((value) => value.trim()).filter(Boolean);
+    if (adminEmails.length === 0) throw new Error('Administrator allowlist is not configured');
   }
   return parsed.data;
 }
@@ -61,7 +69,7 @@ export function contactSubmissionsEnabled(env: AppEnv) {
   return (config.ENVIRONMENT === 'staging' || config.ENVIRONMENT === 'production')
     && config.CONTACT_SUBMISSIONS_ENABLED === 'true'
     && config.CONTACT_PRIVACY_APPROVED === 'true'
-    && Boolean(config.TURNSTILE_SECRET_KEY && config.MAIL_FROM && config.ENQUIRY_RECIPIENT && config.RATE_LIMIT_SECRET);
+    && Boolean(config.TURNSTILE_SECRET_KEY && config.RESEND_API_KEY && config.RESEND_API_KEY !== 're_local_placeholder' && config.MAIL_FROM && config.ENQUIRY_RECIPIENT && config.RATE_LIMIT_SECRET);
 }
 
 export function trustedOrigin(env: AppEnv) {

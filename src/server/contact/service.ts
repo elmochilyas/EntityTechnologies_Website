@@ -20,10 +20,22 @@ function normaliseInput(value: unknown) {
   return { fullName: typeof input.fullName === 'string' ? input.fullName.trim() : input.fullName, company: optional('company'), email: typeof input.email === 'string' ? input.email.trim().toLowerCase() : input.email, phone: optional('phone'), location: optional('location'), services: Array.isArray(input.services) ? input.services.map((item) => typeof item === 'string' ? item.trim() : item) : input.services, type: optional('type') || null, capability: capabilityRaw || null, offerSlug: optional('offerSlug') || null, message: typeof input.message === 'string' ? input.message.trim() : '', submissionKey: input.submissionKey, turnstileToken: input.turnstileToken, website: input.website };
 }
 
-async function sha256(value: string) {
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value));
-  return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
+function toHex(bytes: ArrayBuffer) {
+  return [...new Uint8Array(bytes)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
 }
+
+async function sha256(value: string) {
+  return toHex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value)));
+}
+
+async function payloadFingerprint(value: string, env: AppEnv) {
+  const secret = env.RATE_LIMIT_SECRET;
+  if (!secret) return sha256(value);
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  return toHex(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(value)));
+}
+
+export const CONTACT_GLOBAL_DAILY_LIMIT = 100;
 
 function canonicalPayload(data: z.infer<typeof enquirySubmissionSchema>) {
   return JSON.stringify({ fullName: data.fullName, company: data.company, email: data.email, phone: data.phone, location: data.location, services: [...data.services].sort(), type: data.type, capability: data.capability ?? null, offerSlug: data.offerSlug, message: data.message, submissionKey: data.submissionKey });
@@ -58,7 +70,10 @@ export async function handleContactSubmission(request: Request, env: AppEnv, opt
   const parsed = enquirySubmissionSchema.safeParse(normaliseInput(raw));
   if (!parsed.success) return serviceError('VALIDATION_FAILED', 'Please check the enquiry fields and try again.', 422, Object.fromEntries(parsed.error.issues.slice(0, 12).map((issue) => [String(issue.path[0] ?? 'form'), issue.message])));
   if (parsed.data.website !== '') return serviceError('VALIDATION_FAILED', 'The enquiry could not be accepted.', 422);
-  const canonical = canonicalPayload(parsed.data); const payloadHash = await sha256(canonical);
+  const enabled = contactSubmissionsEnabled(env) || (options.allowTestCollection === true && env.ENVIRONMENT === 'test');
+  if (!enabled) return serviceError('PRIVACY_GATE', 'Contact submissions are not enabled for this environment.', 503);
+  if (!(await verifyTurnstile(parsed.data.turnstileToken, request, env, options.fetchImpl))) return serviceError('TURNSTILE_FAILED', 'Please complete the verification and try again.', 422);
+  const canonical = canonicalPayload(parsed.data); const payloadHash = await payloadFingerprint(canonical, env);
   let existing;
   try { existing = await findEnquiryBySubmissionKey(env.DB, parsed.data.submissionKey); } catch { return serviceError('PERSISTENCE_UNAVAILABLE', 'The enquiry could not be checked. Please try again.', 503); }
   if (existing) {
@@ -66,9 +81,13 @@ export async function handleContactSubmission(request: Request, env: AppEnv, opt
     if (existingHash?.payload_hash === payloadHash) return success({ reference: existing.id, notificationPending: existing.emailStatus !== 'accepted' });
     return serviceError('SUBMISSION_CONFLICT', 'This submission key is already associated with different enquiry details.', 409);
   }
-  const enabled = contactSubmissionsEnabled(env) || (options.allowTestCollection === true && env.ENVIRONMENT === 'test');
-  if (!enabled) return serviceError('PRIVACY_GATE', 'Contact submissions are not enabled for this environment.', 503);
-  if (!(await verifyTurnstile(parsed.data.turnstileToken, request, env, options.fetchImpl))) return serviceError('TURNSTILE_FAILED', 'Please complete the verification and try again.', 422);
+  let recentCount: { count: number } | null;
+  try {
+    recentCount = await env.DB.prepare('SELECT COUNT(*) AS count FROM enquiries WHERE created_at >= ?1').bind(new Date(Date.now() - 86_400_000).toISOString()).first<{ count: number }>();
+  } catch { return serviceError('PERSISTENCE_UNAVAILABLE', 'The enquiry could not be checked. Please try again.', 503); }
+  if (Number(recentCount?.count ?? 0) >= CONTACT_GLOBAL_DAILY_LIMIT) {
+    return new Response(JSON.stringify({ ok: false, error: { code: 'RATE_LIMITED', message: 'Too many submissions. Please try again later.' } }), { status: 429, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Retry-After': '3600' } });
+  }
   const offers = await getPublishedOffers(env.DB);
   const offer = parsed.data.offerSlug ? offers.find((candidate) => candidate.slug === parsed.data.offerSlug) : null;
   if (parsed.data.offerSlug && (!offer || parsed.data.services.includes('unsure') || !parsed.data.services.includes(offer.category))) return serviceError('OFFER_INVALID', 'The selected offer is no longer available for these services.', 422, { offerSlug: 'Select an available offer again.' });

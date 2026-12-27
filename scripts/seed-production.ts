@@ -85,6 +85,12 @@ function main() {
     return;
   }
 
+  if (confirmPreview && targetDbId !== PREVIEW_DATABASE_ID) {
+    console.error('Refusing to run: --confirm-preview only permits the preview database ID.');
+    process.exitCode = 1;
+    return;
+  }
+
   const sql = readFileSync(resolve('scripts/seed-local.sql'), 'utf8');
   const statements = buildProductionSeedStatements(sql);
 

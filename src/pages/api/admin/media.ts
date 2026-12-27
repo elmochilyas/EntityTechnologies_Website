@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { adminError } from '../../../server/admin/api';
 import { assertSameOrigin, requireAdmin } from '../../../server/auth/require-admin';
 import { createMedia, listMedia } from '../../../server/media/repository';
-import { inspectImage, MAX_IMAGE_BYTES, MediaValidationError } from '../../../server/media/image';
+import { inspectImage, MAX_IMAGE_BYTES, MediaValidationError, stripImageMetadata } from '../../../server/media/image';
 import { failure, success } from '../../../server/http';
 import type { AppEnv } from '../../../server/db/types';
 import type { APIRoute } from 'astro';
@@ -48,13 +48,14 @@ export const POST: APIRoute = async ({ request }) => {
     if (!metadata.success) return failure('VALIDATION_FAILED', 'The image metadata is invalid', 422);
     const bytes = await file.arrayBuffer();
     const inspected = inspectImage(bytes, file.type || undefined);
+    const cleaned = stripImageMetadata(bytes, inspected);
     const mediaId = crypto.randomUUID();
     const storageKey = `media/${mediaId}.${inspected.extension}`;
     try {
-      const stored = await appEnv.MEDIA.put(storageKey, bytes, { httpMetadata: { contentType: inspected.mimeType, cacheControl: 'private, no-store' } });
+      const stored = await appEnv.MEDIA.put(storageKey, cleaned, { httpMetadata: { contentType: inspected.mimeType, cacheControl: 'private, no-store' } });
       if (!stored) throw new Error('r2_write_failed');
       try {
-        const media = await createMedia(appEnv.DB, { id: mediaId, storageKey, mimeType: inspected.mimeType, byteSize: bytes.byteLength, width: inspected.width, height: inspected.height, altText: metadata.data.altText, sourceNote: metadata.data.sourceNote || null, createdBy: identity.email });
+        const media = await createMedia(appEnv.DB, { id: mediaId, storageKey, mimeType: inspected.mimeType, byteSize: cleaned.byteLength, width: inspected.width, height: inspected.height, altText: metadata.data.altText, sourceNote: metadata.data.sourceNote || null, createdBy: identity.email });
         return success({ media }, 201);
       } catch (error) {
         try { await appEnv.MEDIA.delete(storageKey); } catch { /* The object is unreleased and cleanup will be retried operationally. */ }

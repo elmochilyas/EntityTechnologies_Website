@@ -57,6 +57,15 @@ describe('validate-env script', () => {
     expect(codes.has('INVALID_GA_MEASUREMENT_ID')).toBe(true);
   });
 
+  it('treats a missing administrator allowlist as unsafe in deployed modes', () => {
+    const prodConfig = parseCloudflareConfigMode(source, 'production');
+    const vars = { ...prodConfig.vars };
+    delete vars.ADMIN_EMAILS;
+    const result = validateEnvConfig('production', { ...prodConfig, vars });
+    expect(result.readiness).toBe('UNSAFE');
+    expect(result.findings.some((f) => f.code === 'MISSING_ADMIN_EMAILS')).toBe(true);
+  });
+
   it('blocks cross-environment database reuse in production', () => {
     const prodConfig = {
       ...parseCloudflareConfigMode(source, 'production'),

@@ -13,6 +13,9 @@ const stagingEnv = (overrides: Partial<AppEnv> = {}): AppEnv => ({
   MEDIA: {} as R2Bucket,
   ENVIRONMENT: 'staging',
   SITE_ORIGIN: 'https://entity-technologies-staging.elmochilyas.workers.dev',
+  ACCESS_ISSUER: 'https://auth.example.com',
+  ACCESS_AUD: 'staging-audience',
+  ADMIN_EMAILS: 'owner@example.com',
   TURNSTILE_SECRET_KEY: 'test-turnstile-secret',
   RATE_LIMIT_SECRET: 'test-rate-limit-secret',
   MAIL_FROM: 'Entity <enquiries@send.entitytechnologiesltd.co.uk>',
@@ -27,7 +30,7 @@ describe('Task 09 integration edge cases', () => {
       readConfig(stagingEnv({ ENVIRONMENT: 'production', SITE_ORIGIN: 'http://www.entitytechnologiesltd.co.uk' })),
     ).toThrow('HTTPS');
     expect(() =>
-      readConfig(stagingEnv({ ENVIRONMENT: 'production', SITE_ORIGIN: 'https://www.entitytechnologiesltd.co.uk' })),
+      readConfig(stagingEnv({ ENVIRONMENT: 'production', SITE_ORIGIN: 'https://www.entitytechnologiesltd.co.uk', ADMIN_EMAILS: '' })),
     ).toThrow('incomplete');
   });
 

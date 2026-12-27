@@ -5,7 +5,7 @@ import CloudPage from '../cloud/CloudPage.astro';
 import InfrastructurePage from '../infrastructure/InfrastructurePage.astro';
 import ContactPage from '../contact/ContactPage.astro';
 import PublicLayout from '../../layouts/PublicLayout.astro';
-import { accessCctvDefaults, accessSolutionsDefaults, homeFeaturedDefaults, infrastructureScreensDefaults, type CompanySettings, type ContactPageContent, type CloudSolutionsPageContent, type HomePageContent, type AccessControlPageContent, type InfrastructurePageContent } from '../../content/schemas/contracts';
+import { accessCctvDefaults, accessSolutionsDefaults, homeFeaturedDefaults, infrastructureScreensDefaults, validateSectionData, type CompanySettings, type ContactPageContent, type CloudSolutionsPageContent, type HomePageContent, type AccessControlPageContent, type InfrastructurePageContent } from '../../content/schemas/contracts';
 import type { PageView, PublishedOffer } from '../../server/db/types';
 import { resolveContactContext } from '../../content/contact';
 import { env } from 'cloudflare:workers';
@@ -15,6 +15,9 @@ import type { AppEnv } from '../../server/db/types';
 interface Props { slug: string; page: PageView; offers: PublishedOffer[]; company: CompanySettings | null; }
 const { slug, page, offers, company } = Astro.props;
 const sections = Object.fromEntries(page.sections.map((section) => [section.sectionKey, section.draftData]));
+for (const [sectionKey, sectionData] of Object.entries(sections)) {
+  if (!validateSectionData(page.page.slug, sectionKey, sectionData).success) throw new Error(`Draft section ${sectionKey} is invalid`);
+}
 const path = slug === 'home' ? '/' : `/${slug}`;
 const title = page.page.draftSeo.title;
 const description = page.page.draftSeo.description;

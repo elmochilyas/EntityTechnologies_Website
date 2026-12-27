@@ -10,17 +10,22 @@ async function hmacHex(secret: string, value: string) {
   return [...new Uint8Array(signature)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
 }
 
-function requestSource(request: Request) {
+function requestSource(request: Request, environment: string) {
   const cloudflareRequest = request as Request & { cf?: { clientAcceptEncoding?: string } };
   void cloudflareRequest.cf;
   // Cloudflare removes/sets this connection header at the edge; browser-supplied
   // X-Forwarded-For and similar headers are deliberately ignored.
-  return request.headers.get('CF-Connecting-IP')?.trim() || 'local-connection';
+  const header = request.headers.get('CF-Connecting-IP')?.trim();
+  if (header) return header;
+  if (environment === 'local' || environment === 'test') return 'local-connection';
+  throw new Error('Client source is unavailable');
 }
 
 export async function consumeContactRateLimit(db: D1Database, request: Request, env: AppEnv, nowMs = Date.now()) {
   const config = readConfig(env);
-  const sourceHash = await hmacHex(config.RATE_LIMIT_SECRET ?? 'isolated-test-rate-limit-secret', requestSource(request));
+  const secret = config.RATE_LIMIT_SECRET ?? (config.ENVIRONMENT === 'test' ? 'isolated-test-rate-limit-secret' : null);
+  if (!secret) throw new Error('Rate limit secret is not configured');
+  const sourceHash = await hmacHex(secret, requestSource(request, config.ENVIRONMENT));
   const windowStart = Math.floor(nowMs / 1000 / CONTACT_RATE_WINDOW_SECONDS) * CONTACT_RATE_WINDOW_SECONDS;
   const updatedAt = new Date(nowMs).toISOString();
   const row = await db.prepare(`INSERT INTO contact_rate_limits (source_hash, window_start, request_count, updated_at) VALUES (?1, ?2, 1, ?3)

@@ -44,7 +44,8 @@ export async function requireAdmin(request: Request, env: AppEnv, options: Verif
       .split(',')
       .map((value) => value.trim().toLowerCase())
       .filter(Boolean);
-    if (allowlist.length > 0 && !allowlist.includes(email.toLowerCase())) throw new AuthError(403, 'Administrator identity is not allowed');
+    if (allowlist.length === 0) throw new AuthError(403, 'Administrator allowlist is not configured');
+    if (!allowlist.includes(email.toLowerCase())) throw new AuthError(403, 'Administrator identity is not allowed');
     return subject ? { email, subject } satisfies AdminIdentity : { email } satisfies AdminIdentity;
   } catch (error) {
     if (error instanceof AuthError) throw error;
