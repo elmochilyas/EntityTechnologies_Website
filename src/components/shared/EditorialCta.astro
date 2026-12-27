@@ -6,6 +6,8 @@ interface Props {
   content: FinalCtaContent;
   primaryHref?: string;
   secondaryHref?: string;
+  showSecondary?: boolean | undefined;
+  homepage?: boolean | undefined;
   imageSrc?: string | undefined;
   imageSrcset?: string | undefined;
   imageSizes?: string | undefined;
@@ -18,6 +20,8 @@ const {
   content,
   primaryHref = '/contact',
   secondaryHref = '/#services',
+  showSecondary = true,
+  homepage = false,
   imageSrc = '/images/home/photo-modern-premises.webp',
   imageSrcset,
   imageSizes,
@@ -27,7 +31,7 @@ const {
 } = Astro.props;
 ---
 
-<section class="editorial-cta" aria-labelledby="editorial-cta-heading">
+<section class:list={['editorial-cta', homepage && 'editorial-cta--home']} aria-labelledby="editorial-cta-heading">
   <div class="container">
     <div class:list={['editorial-cta__card', variant === 'access-vector' && 'editorial-cta__card--access-vector', imageFit === 'contain' && 'editorial-cta__card--contain']}>
       <div class="editorial-cta__copy">
@@ -36,7 +40,7 @@ const {
         <p class="editorial-cta__description">{content.description}</p>
         <div class="editorial-cta__actions">
           <Button href={primaryHref}>{content.primaryCtaLabel}</Button>
-          <Button href={secondaryHref} variant="secondary">{content.secondaryCtaLabel}</Button>
+          {showSecondary && <Button href={secondaryHref} variant="secondary">{content.secondaryCtaLabel}</Button>}
         </div>
       </div>
       <div class="editorial-cta__media">
@@ -51,6 +55,11 @@ const {
     background: var(--color-white);
     border-top: 1px solid #e4ecf3;
     padding: clamp(3rem, 5vw, 4.75rem) 0;
+  }
+
+  .editorial-cta--home {
+    border-top: 0;
+    padding: clamp(3.5rem, 5.5vw, 4.75rem) 0;
   }
 
   .editorial-cta__card {

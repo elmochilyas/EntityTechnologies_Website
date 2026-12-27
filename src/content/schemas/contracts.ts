@@ -234,7 +234,7 @@ export const homeWhySchema = z.object({
   heading: plainText('Heading', 120),
   intro: plainText('Introduction', 600),
   counters: z.array(counterSchema).max(3).default([]),
-  commitments: z.array(commitmentSchema).length(5),
+  commitments: z.array(commitmentSchema).min(3).max(5),
 }).strict();
 export type HomeWhyContent = z.infer<typeof homeWhySchema>;
 

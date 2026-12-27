@@ -11,11 +11,17 @@ test('home renders published content, anchors and service destinations', async (
   await expect(heading).toContainText('strengthen your network.');
   await expect(page.locator('[data-home-hero]')).toHaveAttribute('data-js-ready', 'true');
   await expect(page.locator('img[alt="Entity Technologies Ltd."]')).toBeVisible();
-  await expect(page.locator('#about')).toBeVisible();
   await expect(page.locator('#services')).toBeVisible();
-  await expect(page.locator('#featured-solutions')).toBeVisible();
+  await expect(page.locator('#about')).toBeVisible();
   await expect(page.locator('#solutions')).toBeVisible();
+  await expect(page.locator('#why-entity')).toBeVisible();
   await expect(page.locator('#approach')).toBeVisible();
+  await expect(page.locator('.editorial-cta')).toBeVisible();
+  await expect(page.locator('#featured-solutions')).toHaveCount(0);
+  const sectionOrder = await page.evaluate(() =>
+    Array.from(document.querySelectorAll<HTMLElement>('main > section')).map((el) => el.id || el.className.split(' ')[0]),
+  );
+  expect(sectionOrder).toEqual(['home', 'services', 'about', 'solutions', 'why-entity', 'approach', 'editorial-cta']);
   await expect(page.getByRole('link', { name: 'Explore access control' }).first()).toHaveAttribute('href', '/access-control');
   await expect(page.getByRole('link', { name: 'Explore cloud solutions' })).toHaveAttribute('href', '/cloud-solutions');
   await expect(page.getByRole('link', { name: 'Explore IT infrastructure' })).toHaveAttribute('href', '/it-infrastructure');
@@ -192,4 +198,27 @@ test('home hero respects reduced motion', async ({ page }) => {
   await expect(page.locator('[data-home-hero]')).toHaveAttribute('data-js-ready', 'false');
   await expect(page.locator('[data-typed-caret]')).toBeHidden();
   await expect(page.locator('[data-typed-text]')).toHaveText('protect every entrance.');
+});
+
+test('home tailored solutions updates CTA without layout shift and prefills contact', async ({ page }) => {
+  await page.goto('/');
+  const cta = page.locator('[data-home-project-cta]');
+  await expect(cta).toHaveAttribute('href', '/contact');
+  const section = page.locator('#solutions');
+  await section.scrollIntoViewIfNeeded();
+  const initialBox = await cta.boundingBox();
+  const initialSectionBox = await section.boundingBox();
+
+  for (const value of ['new-installation', 'upgrade', 'consultation'] as const) {
+    await page.locator(`[data-home-project-choice="${value}"]`).check({ force: true });
+    await expect(cta).toHaveAttribute('href', `/contact?type=${value}`);
+    const box = await cta.boundingBox();
+    const secBox = await section.boundingBox();
+    expect(Math.abs(box!.y - initialBox!.y)).toBeLessThanOrEqual(1);
+    expect(Math.abs(secBox!.height - initialSectionBox!.height)).toBeLessThanOrEqual(1);
+  }
+
+  await cta.click();
+  await expect(page).toHaveURL(/\/contact\?type=consultation$/);
+  await expect(page.locator('input[name="type"][value="consultation"]')).toBeChecked();
 });

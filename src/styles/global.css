@@ -92,26 +92,12 @@ img, svg, video { max-width: 100%; }
 [id], main > section { scroll-margin-top: calc(75px + env(safe-area-inset-top)); }
 #main-content { overflow-wrap: anywhere; }
 @media (min-width: 960px) {
-  main#main-content > section:not(.capability-strip, .access-benefits, .cloud-benefits, .infra-benefits, .services-section, .access-hero, .cloud-hero, .infra-hero),
+  main#main-content > section:not(.capability-strip, .access-benefits, .cloud-benefits, .infra-benefits, .services-section, .editorial-split, .offer-section, .commitments, .approach-section--home, .editorial-cta--home, .access-hero, .cloud-hero, .infra-hero),
   main#main-content > article.privacy-page {
     display: flex;
     flex-direction: column;
     justify-content: center;
     min-height: var(--section-viewport);
-  }
-
-  main#main-content > section.services-section {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    min-height: calc(var(--section-viewport) - var(--capability-dock-height));
-  }
-
-  main#main-content > section.capability-strip {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    min-height: var(--capability-dock-height);
   }
 
   main#main-content > section.access-hero,

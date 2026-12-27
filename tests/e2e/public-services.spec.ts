@@ -21,7 +21,6 @@ test('seeded sections fit below the sticky header on a laptop', async ({ page },
         const sections = Array.from(document.querySelectorAll<HTMLElement>('main > section, main > article'));
 
         const pairedClasses = new Map<string, string>([
-          ['services-section', 'capability-strip'],
           ['access-hero', 'access-benefits'],
           ['cloud-hero', 'cloud-benefits'],
           ['infra-hero', 'infra-benefits'],
@@ -35,8 +34,9 @@ test('seeded sections fit below the sticky header on a laptop', async ({ page },
           const section = sections[i]!;
           const label = section.id || section.className;
           const isMultiRow = currentRoute === '/it-infrastructure' && section.id === 'capabilities';
+          const isHomeEditorial = currentRoute === '/' && section.id !== 'home';
 
-          if (section.offsetHeight > available + 1 && !isMultiRow) {
+          if (section.offsetHeight > available + 1 && !isMultiRow && !isHomeEditorial) {
             oversized.push({ section: label, height: section.offsetHeight, available });
           }
 
@@ -60,7 +60,7 @@ test('seeded sections fit below the sticky header on a laptop', async ({ page },
             continue;
           }
 
-          if (!isMultiRow && section.offsetHeight < available - 1) {
+          if (!isMultiRow && !isHomeEditorial && section.offsetHeight < available - 1) {
             undersized.push({ section: label, height: section.offsetHeight, available });
           }
         }
