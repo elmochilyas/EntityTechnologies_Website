@@ -73,6 +73,8 @@ Status: planning baseline 15 December 2026. User-approved goals versus proposed 
 
 | D64 | Compress the Access Control premises section into a concise three-card gallery with a native disclosure for planning detail. | 27 Dec 2026 / Owner requested less text and a section that fits a desktop frame. | The first published paragraph remains visible; the second paragraph and editable planning bullets remain available through the disclosure. Shorter card captions, 16:9 media and reduced short-screen padding fit 1366×768 and 1917×1000 below the header. |
 
+| D65 | Replace the premises disclosure with an always-visible, concise planning rail and move the CTA beside the section introduction. | 28 Dec 2026 / Owner rejected the disclosure and requested a complete visual refactor of the section. | The three images become one bordered gallery; the four existing planning points display as short labels for the confirmed baseline copy, with their full published wording retained as accessible list-item labels. New CMS wording falls back to its full text. The first published paragraph remains visible, while the redundant second paragraph is retained in the legacy content contract for compatibility but omitted from this composition. Supersedes D64's disclosure. |
+
 ## Unknowns / blockers
 Actual domain, host country/coverage, legal details, contacts, recipient, Access identity, photos and rights, statistics, offer terms, privacy approval, account quotas and runtime CPU. Dashboard UI not supplied; build functional proposed admin design. Design files have placeholder contacts and remote assets. No application, infrastructure or real email deployment verified by this handoff.
 

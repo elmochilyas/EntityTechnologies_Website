@@ -93,10 +93,10 @@ test('access premises keeps its gallery and action inside a laptop viewport', as
     const section = page.locator('.access-premises');
     const available = await page.evaluate(() => innerHeight - document.querySelector('header.site-header')!.getBoundingClientRect().height);
     expect(await section.evaluate((element) => element.getBoundingClientRect().height)).toBeLessThanOrEqual(available);
-    await expect(section.getByText('How we plan your access')).toBeVisible();
-    await expect(section.getByRole('link', { name: 'Discuss your access requirements' })).toBeVisible();
-    await section.locator('summary').click();
+    await expect(section.locator('details')).toHaveCount(0);
     await expect(section.getByRole('list', { name: 'Planning considerations' })).toBeVisible();
+    await expect(section.getByText('Visitor flow')).toBeVisible();
+    await expect(section.getByRole('link', { name: 'Discuss your access requirements' })).toBeVisible();
   }
 });
 
