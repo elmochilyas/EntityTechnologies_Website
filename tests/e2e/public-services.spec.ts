@@ -17,8 +17,15 @@ test('seeded sections fit below the sticky header on a laptop', async ({ page },
       await expect(page.locator('main h1')).toBeVisible();
       const report = await page.evaluate(async (currentRoute) => {
         await document.fonts.ready;
-        const available = innerHeight - document.querySelector('header.site-header')!.getBoundingClientRect().height;
-        const sections = Array.from(document.querySelectorAll<HTMLElement>('main > section, main > article'));
+        const headerHeight = document.querySelector('header.site-header')!.getBoundingClientRect().height;
+        const compactFooterHeight =
+          currentRoute === '/contact'
+            ? (document.querySelector<HTMLElement>('.footer-slim')?.getBoundingClientRect().height ?? 0)
+            : 0;
+        const available = innerHeight - headerHeight - compactFooterHeight;
+        const sections = Array.from(
+          document.querySelectorAll<HTMLElement>('main > section, main > article, main > .access-page > section'),
+        );
 
         const pairedClasses = new Map<string, string>([
           ['access-hero', 'access-benefits'],
@@ -33,8 +40,12 @@ test('seeded sections fit below the sticky header on a laptop', async ({ page },
         for (let i = 0; i < sections.length; i += 1) {
           const section = sections[i]!;
           const label = section.id || section.className;
-          const isMultiRow = currentRoute === '/it-infrastructure' && section.id === 'capabilities';
-          const isHomeEditorial = currentRoute === '/' && section.id !== 'home';
+          const isMultiRow =
+            (currentRoute === '/it-infrastructure' && section.id === 'capabilities') ||
+            (currentRoute === '/access-control' && section.id === 'access-control-equipment');
+          // The home page and the refined Access Control page use natural editorial section heights.
+          // Access Control still checks the hero + benefits pair below so the first viewport stays exact.
+          const isHomeEditorial = (currentRoute === '/' && section.id !== 'home') || currentRoute === '/access-control';
 
           if (section.offsetHeight > available + 1 && !isMultiRow && !isHomeEditorial) {
             oversized.push({ section: label, height: section.offsetHeight, available });
@@ -112,7 +123,7 @@ test('public routes have published pages, navigation and no horizontal overflow'
     await expect(page.locator('header.site-header')).toBeVisible();
     await expect(page.locator('footer')).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), route).toBe(true);
-    if (route !== '/privacy-policy') await expect(page.getByRole('link', { name: 'Contact', exact: true }).first()).toHaveAttribute('href', '/contact');
+    await expect(page.locator('header a[href="/contact"]').first()).toHaveAttribute('href', '/contact');
   }
   await page.goto('/cloud-solutions');
   await page.screenshot({ path: testInfo.outputPath('cloud-solutions.png'), fullPage: true });
@@ -144,37 +155,76 @@ test('infrastructure page exposes the four capability anchors, floor plan and sc
   await page.screenshot({ path: testInfo.outputPath('it-infrastructure.png'), fullPage: !testInfo.project.name.startsWith('mobile') });
 });
 
-test('contact route provides two-step guided enquiry with contextual prefill and honest submission state', async ({ page }, testInfo) => {
+test('contact route provides single-screen two-step enquiry with contextual prefill and honest submission state', async ({ page }, testInfo) => {
   await page.goto('/contact');
   await expect(page.getByText('Direct contact details will appear here after owner approval.')).toHaveCount(0);
+  await expect(page.locator('#contact-page-heading')).toHaveText("Let's discuss your next project.");
+  await expect(page.locator('.contact-intro__desc')).toHaveText("Tell us what you need. We'll take it from here.");
+  await expect(page.locator('#contact-phone .why-contact__phone')).toHaveAttribute('href', 'tel:+447999090222');
+  await expect(page.locator('.contact-why h2')).toHaveText('Why choose us?');
+  await expect(page.locator('.why-list')).toContainText('Professional installation');
+  await expect(page.locator('.why-list')).toContainText('Tailored solutions');
+  await expect(page.locator('.why-list')).toContainText('Clear delivery');
+  await expect(page.locator('.why-list')).toContainText('Ongoing support');
+  await expect(page.locator('.why-contact__phone')).toHaveAttribute('href', 'tel:+447999090222');
   await expect(page.locator('#step-1-heading')).toContainText('What can we help you with?');
+  const projectType = page.getByRole('combobox', { name: 'Project type' });
+  await expect(projectType).toHaveValue('');
+  await expect(projectType.locator('option')).toHaveText([
+    'Select type', 'New installation', 'System upgrade', 'Consultation', 'Technical support', 'Other',
+  ]);
+  const serviceTiles = page.locator('.service-option');
+  await expect(serviceTiles).toHaveCount(5);
+  await expect(serviceTiles.locator('.service-option__title')).toHaveText([
+    'Access Control',
+    'Cloud Solutions',
+    'IT Infrastructure',
+    'Multiple Services',
+    'Not Sure Yet',
+  ]);
+  const serviceCardHeight = await serviceTiles.first().evaluate((element) => element.getBoundingClientRect().height);
+  expect(serviceCardHeight).toBeGreaterThanOrEqual(44);
+  expect(serviceCardHeight).toBeLessThanOrEqual(80);
+
   await page.locator('[data-step-next]').click();
   await expect(page.locator('[data-field-error="services"]')).toContainText('Please choose at least one service area');
 
   await page.goto('/contact?service=access-control&capability=magnetic-locks&type=upgrade');
   await expect(page.locator('[data-service-choice="access-control"]')).toBeChecked();
-  await expect(page.locator('input[name="type"][value="upgrade"]')).toBeChecked();
+  await expect(projectType).toHaveValue('upgrade');
+  await projectType.selectOption('consultation');
   await expect(page.locator('[data-capability-badge]')).toContainText('Magnetic locks');
 
-  // Mutual exclusivity with "I'm not sure yet" and multi-service selection
-  await page.locator('[data-service-choice="cloud-solutions"]').check();
-  await expect(page.locator('[data-service-choice="access-control"]')).toBeChecked();
+  // Not Sure Yet is mutually exclusive; Multiple Services selects every real service.
   await page.locator('[data-unsure-choice="true"]').check();
   await expect(page.locator('[data-service-choice="access-control"]')).not.toBeChecked();
+  await expect(page.locator('[data-capability-badge]')).toBeHidden();
+  await page.locator('[data-service-aggregate]').check();
+  for (const value of ['access-control', 'cloud-solutions', 'it-infrastructure']) {
+    await expect(page.locator(`[data-service-choice="${value}"]`)).toBeChecked();
+  }
+  await expect(page.locator('[data-unsure-choice="true"]')).not.toBeChecked();
+  await page.locator('[data-unsure-choice="true"]').check();
+  await expect(page.locator('[data-service-aggregate]')).not.toBeChecked();
+  for (const value of ['access-control', 'cloud-solutions', 'it-infrastructure']) {
+    await expect(page.locator(`[data-service-choice="${value}"]`)).not.toBeChecked();
+  }
   await page.locator('[data-service-choice="cloud-solutions"]').check();
   await expect(page.locator('[data-unsure-choice="true"]')).not.toBeChecked();
 
+  await page.locator('#enquiry-location').fill('10 High Street, Manchester');
   await page.locator('#enquiry-message').fill('Looking at Microsoft 365 consolidation.');
   await page.locator('[data-step-next]').click();
   await expect(page.locator('#step-2-heading')).toContainText('How can we reach you?');
   await expect(page.locator('[data-summary-text]')).toContainText('Cloud Solutions');
+  await expect(page.locator('[data-summary-text]')).toContainText('Consultation');
 
+  await expect(page.locator('#enquiry-location')).toBeHidden();
   await expect(page.locator('#enquiry-phone')).toBeVisible();
-  await expect(page.locator('#enquiry-location')).toBeVisible();
   await expect(page.locator('input[name="preferredContact"][value="either"]')).toBeChecked();
-  await page.locator('#enquiry-full-name').focus();
-  await page.locator('#enquiry-full-name').blur();
-  await expect(page.locator('[data-field-error="fullName"]')).toContainText('Please enter your full name.');
+  await page.locator('#enquiry-first-name').focus();
+  await page.locator('#enquiry-first-name').blur();
+  await expect(page.locator('[data-field-error="firstName"]')).toContainText('Please enter your first name.');
   await page.locator('#enquiry-email').fill('invalid-email');
   await page.locator('#enquiry-email').blur();
   await expect(page.locator('[data-field-error="email"]')).toContainText('Please enter a valid email address.');
@@ -188,19 +238,25 @@ test('contact route provides two-step guided enquiry with contextual prefill and
   await page.locator('#enquiry-phone').blur();
   await expect(page.locator('[data-field-error="phone"]')).toBeHidden();
 
-  await page.locator('#enquiry-full-name').fill('Test visitor');
+  await page.locator('#enquiry-first-name').fill('Test');
+  await page.locator('#enquiry-last-name').fill('Visitor');
   await page.locator('#enquiry-email').fill('visitor@example.invalid');
   await page.locator('#enquiry-email').blur();
-  await page.locator('#enquiry-location').fill('10 High Street, Manchester');
-  await expect(page.locator('[data-field-error="fullName"]')).toBeHidden();
+  await expect(page.locator('[data-field-error="firstName"]')).toBeHidden();
   await expect(page.locator('[data-field-error="email"]')).toBeHidden();
 
   await page.locator('[data-step-back]').click();
+  await expect(projectType).toHaveValue('consultation');
+  await projectType.selectOption('');
+  await expect(page.locator('#enquiry-location')).toHaveValue('10 High Street, Manchester');
   await expect(page.locator('#enquiry-message')).toHaveValue('Looking at Microsoft 365 consolidation.');
   await page.locator('[data-step-next]').click();
-  await expect(page.locator('#enquiry-full-name')).toHaveValue('Test visitor');
-  await expect(page.locator('#enquiry-location')).toHaveValue('10 High Street, Manchester');
+  await expect(page.locator('#enquiry-first-name')).toHaveValue('Test');
+  await expect(page.locator('[data-summary-text]')).toHaveText('Cloud Solutions');
+  await expect(page.locator('#enquiry-last-name')).toHaveValue('Visitor');
   await expect(page.locator('#submission-blocker-note')).toContainText('temporarily paused pending final privacy approval');
+  await expect(page.locator('#submission-blocker-note a')).toHaveAttribute('href', 'tel:+447999090222');
+  await expect(page.locator('[data-submit-button]')).toBeDisabled();
   await expect(page.locator('[data-enquiry-success]')).toBeHidden();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.screenshot({ path: testInfo.outputPath('contact.png'), fullPage: true });

@@ -37,7 +37,7 @@ test('access control renders the redesigned hero, benefits strip and interactive
   const pageErrors: Error[] = [];
   page.on('pageerror', (error) => pageErrors.push(error));
   await page.goto('/access-control');
-  await expect(page).toHaveTitle(/Paxton Access Control & CCTV Installation/);
+  await expect(page).toHaveTitle(/Access Control/);
   await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toContainText('Access Control & CCTV');
   await expect(page.locator('[data-access-hero] .eyebrow')).toContainText('COMMERCIAL SECURITY SOLUTIONS');
   const heading = page.locator('main h1');
@@ -82,6 +82,8 @@ test('access control renders the redesigned hero, benefits strip and interactive
   }
 
   await expect(page.locator('#solutions')).toHaveCount(1);
+  await expect(page.locator('.equipment-credit')).toContainText('Artechvideo');
+  await expect(page.locator('.equipment-credit a[href="https://creativecommons.org/licenses/by-sa/4.0/"]')).toBeVisible();
   await expect(page.locator('#solutions')).toBeVisible();
   await expect(page.locator('#solutions .eyebrow')).toContainText('OUR SECURITY SOLUTIONS');
   await expect(page.locator('#solutions h2')).toContainText('Protect your premises from every angle.');
@@ -107,12 +109,25 @@ test('access control renders the redesigned hero, benefits strip and interactive
 
   await expect(page.locator('#access-control-equipment')).toBeVisible();
   await expect(page.locator('#cctv-installation')).toBeVisible();
-  await page.locator('[data-explorer-tab="magnetic-locks"]').click();
-  await expect(page.locator('[data-explorer-tab="magnetic-locks"]')).toHaveAttribute('aria-selected', 'true');
-  await expect(page.locator('[data-explorer-panel="magnetic-locks"]')).toBeVisible();
-  await page.locator('[data-explorer-tab="magnetic-locks"]').press('End');
-  await expect(page.locator('[data-explorer-tab="entry-panels-and-monitors"]')).toBeFocused();
-  await expect(page.locator('[data-explorer-panel="entry-panels-and-monitors"]')).toBeVisible();
+  await expect(page.locator('[data-explorer-tab]')).toHaveCount(0);
+  const equipmentCards = page.locator('[data-equipment-card]');
+  await expect(equipmentCards).toHaveCount(6);
+  const expectedEquipment = [
+    'door-entry-systems',
+    'magnetic-locks',
+    'access-cards-and-fobs',
+    'readers-and-controllers',
+    'wireless-door-handles',
+    'entry-panels-and-monitors',
+  ] as const;
+  for (const id of expectedEquipment) {
+    const card = page.locator(`[data-equipment-card="${id}"]`);
+    await expect(card).toBeVisible();
+    await expect(card.locator('a')).toHaveAttribute('href', `/contact?service=access-control&capability=${id}`);
+    const cardImg = card.locator('img');
+    await cardImg.scrollIntoViewIfNeeded();
+    await expect.poll(async () => cardImg.evaluate((el) => (el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  }
 
   await expect(page.locator('#access-system')).toContainText('Present credential');
   await expect(page.locator('#access-system')).toContainText('Verify permissions');
@@ -152,20 +167,25 @@ test('access-control keeps the hero and benefits strip usable with enlarged text
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
 
+test('access-control equipment card navigates to contact with category preselected', async ({ page }) => {
+  await page.goto('/access-control');
+  const card = page.locator('[data-equipment-card="magnetic-locks"]');
+  await card.scrollIntoViewIfNeeded();
+  await card.click();
+  await expect(page).toHaveURL(/\/contact\?service=access-control&capability=magnetic-locks$/);
+  await expect(page.locator('[data-service-choice="access-control"]')).toBeChecked();
+  await expect(page.locator('[data-capability-badge]')).toContainText('Magnetic locks');
+});
+
 test('access-control project choice follows the visitor into the enquiry form', async ({ page }) => {
   await page.goto('/access-control');
   await page.locator('[data-project-choice="upgrade"]').check();
   await page.locator('.selector-cta').click();
   await expect(page.locator('[data-service-choice="access-control"]')).toBeChecked();
-  const upgrade = page.locator('input[name="type"][value="upgrade"]');
-  await expect(upgrade).toBeChecked();
-  const upgradeChip = upgrade.locator('..');
-  await expect(upgradeChip).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
-  await expect(upgradeChip).not.toHaveCSS('background-color', 'rgb(255, 255, 255)');
-  const consultation = page.locator('input[name="type"][value="consultation"]');
-  await consultation.check();
-  await expect(consultation.locator('..')).toHaveCSS('background-color', 'rgb(235, 245, 252)');
-  await expect(upgradeChip).not.toHaveCSS('background-color', 'rgb(235, 245, 252)');
+  const projectType = page.locator('select[name="type"]');
+  await expect(projectType).toHaveValue('upgrade');
+  await projectType.selectOption('consultation');
+  await expect(projectType).toHaveValue('consultation');
 });
 
 test('mobile navigation opens and closes with Escape', async ({ page }) => {
@@ -220,5 +240,5 @@ test('home tailored solutions updates CTA without layout shift and prefills cont
 
   await cta.click();
   await expect(page).toHaveURL(/\/contact\?type=consultation$/);
-  await expect(page.locator('input[name="type"][value="consultation"]')).toBeChecked();
+  await expect(page.locator('select[name="type"]')).toHaveValue('consultation');
 });

@@ -5,9 +5,9 @@ import ResponsiveImage from '../shared/ResponsiveImage.astro';
 
 interface Props {
   content: ServiceHeroContent;
-  currentLabel?: string | undefined;
-  primaryHref?: string | undefined;
-  secondaryHref?: string | undefined;
+  currentLabel?: string;
+  primaryHref?: string;
+  secondaryHref?: string;
 }
 
 const {
@@ -52,7 +52,7 @@ const headingAccent = hasSplit ? content.heading.slice(sentenceBreak + 2) : '';
           image={content.image}
           fallbackSrc="/images/access-control/access-cctv-hero.webp"
           srcset="/images/access-control/access-cctv-hero-480w.webp 480w, /images/access-control/access-cctv-hero-640w.webp 640w, /images/access-control/access-cctv-hero-960w.webp 960w, /images/access-control/access-cctv-hero.webp 1280w"
-          sizes="(min-width: 960px) 53vw, calc(100vw - 40px)"
+          sizes="(min-width: 1280px) 620px, (min-width: 960px) 50vw, calc(100vw - 40px)"
           fallbackLabel="Paxton P50 reader with proximity key fob and illuminated green indicator"
           alt="Hand presenting a proximity key fob to a wall-mounted Paxton P50 access control reader with its green access indicator illuminated."
           width={1280}
@@ -70,11 +70,12 @@ const headingAccent = hasSplit ? content.heading.slice(sentenceBreak + 2) : '';
   .access-hero {
     background: #f7fafc;
     color: var(--color-graphite);
+    display: flex;
+    flex-direction: column;
     overflow: clip;
   }
 
   .hero-inner {
-    max-width: 1200px;
     display: flex;
     flex-direction: column;
     padding-block: clamp(1.5rem, 2.8vw, 2.25rem);
@@ -199,11 +200,14 @@ const headingAccent = hasSplit ? content.heading.slice(sentenceBreak + 2) : '';
   }
 
   @media (min-width: 960px) {
+    /* Hero + benefits strip fill the first viewport together, as before the page wrapper change. */
     .access-hero {
       justify-content: center;
+      min-height: calc(min(calc(100svh - var(--header-height)), 68rem) - var(--benefits-dock-height));
     }
 
     .hero-inner {
+      flex: 1 0 auto;
       justify-content: center;
       padding-block: clamp(1rem, 2.2svh, 2rem);
     }

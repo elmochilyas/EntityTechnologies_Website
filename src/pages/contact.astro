@@ -53,6 +53,7 @@ const contactContext = contact ? resolveContactContext(Astro.url.searchParams, c
     description={contact.page.publishedSeo.description}
     currentPath="/contact"
     company={contact.company}
+    compactFooter={true}
     structuredData={buildStructuredData({
       env: appEnv,
       slug: 'contact',

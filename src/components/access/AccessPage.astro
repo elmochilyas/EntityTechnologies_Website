@@ -24,24 +24,93 @@ const { content, offers } = Astro.props;
 const contactHref = '/contact?service=access-control';
 ---
 
-<AccessHero content={content.hero} />
-<AccessBenefits content={content.benefits} />
-<AccessSolutions content={content.solutions} />
-<AccessExplorer content={content.capabilities} />
-<AccessCctv content={content.cctv} />
-<AccessEntryDemo content={content.system} />
-<AccessPremises content={content.introduction} />
-{content.environments.enabled && <OptionalGallery content={content.environments} />}
-<AccessProjectSelector content={content.offer} offers={offers} id="access-offer" />
-<Timeline content={content.process} compact contactHref={contactHref} />
-{content.commitments.enabled && <CommitmentGrid content={content.commitments} />}
-<Faq content={content.faq} />
-<EditorialCta
-  content={content.cta}
-  primaryHref={contactHref}
-  secondaryHref="#approach"
-  imageSrc="/images/access-control/access-control-final-cta.webp"
-  imageSrcset="/images/access-control/access-control-final-cta-480w.webp 480w, /images/access-control/access-control-final-cta-640w.webp 640w, /images/access-control/access-control-final-cta-960w.webp 960w, /images/access-control/access-control-final-cta.webp 1280w"
-  imageSizes="(max-width: 860px) 100vw, 48vw"
-  imageAlt="Modern commercial concrete corridor fitted with a wall-mounted contactless access control reader beside a secure entrance door."
-/>
+<div class="access-page">
+  <AccessHero content={content.hero} />
+  <AccessBenefits content={content.benefits} />
+  <AccessSolutions content={content.solutions} />
+  <AccessExplorer content={content.capabilities} />
+  <AccessCctv content={content.cctv} />
+  <AccessEntryDemo content={content.system} />
+  <AccessPremises content={content.introduction} />
+  {content.environments.enabled && <OptionalGallery content={content.environments} />}
+  <AccessProjectSelector content={content.offer} offers={offers} id="access-offer" />
+  <Timeline content={content.process} compact contactHref={contactHref} />
+  {content.commitments.enabled && <CommitmentGrid content={content.commitments} />}
+  <Faq content={content.faq} />
+  <EditorialCta
+    content={content.cta}
+    primaryHref={contactHref}
+    secondaryHref="#approach"
+    imageSrc="/images/access-control/access-control-final-cta.webp"
+    imageSrcset="/images/access-control/access-control-final-cta-480w.webp 480w, /images/access-control/access-control-final-cta-640w.webp 640w, /images/access-control/access-control-final-cta-960w.webp 960w, /images/access-control/access-control-final-cta.webp 1280w"
+    imageSizes="(max-width: 860px) 100vw, 48vw"
+    imageAlt="Modern commercial concrete corridor fitted with a wall-mounted contactless access control reader beside a secure entrance door."
+  />
+</div>
+
+<style>
+  /*
+    Page layout system for /access-control.
+    All sections share one container, one heading scale and one vertical rhythm.
+    The wrapper also keeps sections at their natural height instead of the global desktop viewport minimum.
+  */
+  .access-page {
+    --access-section-pad: clamp(3.25rem, 1.5rem + 4vw, 5rem);
+    --access-heading-gap: clamp(1.75rem, 2.6vw, 2.5rem);
+    --access-card-gap: clamp(1.25rem, 2vw, 1.75rem);
+    --access-radius: 14px;
+    --access-heading: clamp(1.75rem, min(3.3vw, 5svh), 2.75rem);
+  }
+
+  .access-page > :global(section) {
+    scroll-margin-top: calc(75px + env(safe-area-inset-top));
+  }
+
+  /* Shared components used on this page follow the same vertical rhythm and heading scale. */
+  .access-page :global(#approach.approach-section--neutral) {
+    border-bottom: 1px solid #e6eef5;
+    border-top: 1px solid #e6eef5;
+    padding-block: var(--access-section-pad);
+  }
+
+  .access-page :global(#approach .approach-header) {
+    margin-bottom: var(--access-heading-gap);
+    max-width: 42rem;
+  }
+
+  .access-page :global(#approach .approach-heading) {
+    font-size: var(--access-heading);
+    letter-spacing: -0.028em;
+    line-height: 1.1;
+    margin: 0 0 0.85rem;
+  }
+
+  .access-page :global(#approach .approach-intro) {
+    max-width: 40rem;
+  }
+
+  .access-page :global(#approach .approach-cta) {
+    margin-top: var(--access-heading-gap);
+  }
+
+  .access-page :global(.faq-section) {
+    border-top: 0;
+    padding-block: var(--access-section-pad);
+  }
+
+  .access-page :global(.faq-section .faq-layout) {
+    gap: clamp(2rem, 5vw, 4.5rem);
+  }
+
+  .access-page :global(.faq-section summary) {
+    padding-block: clamp(1.05rem, 1.5vw, 1.25rem);
+  }
+
+  .access-page :global(.editorial-cta) {
+    padding-block: var(--access-section-pad);
+  }
+
+  .access-page :global(.editorial-cta h2) {
+    font-size: var(--access-heading);
+  }
+</style>

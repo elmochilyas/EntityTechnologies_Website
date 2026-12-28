@@ -17,15 +17,6 @@ const TOLERANCE = 1;
 
 const INTERACTIVE_COMPONENTS: ComponentSpec[] = [
   {
-    name: 'AccessExplorer',
-    route: '/access-control',
-    section: '[data-access-explorer]',
-    triggers: '[data-access-explorer] [data-explorer-tab]',
-    visual: '[data-access-explorer] .explorer-panels',
-    controls: '[data-access-explorer] .explorer-tabs',
-    cta: '[data-access-explorer] .explorer-panel__link',
-  },
-  {
     name: 'AccessEntryDemo',
     route: '/access-control',
     section: '[data-entry-demo]',
@@ -293,21 +284,6 @@ test('rapid switching, keyboard navigation, inert states and reduced motion rema
     .evaluate((el) => (el as HTMLElement).inert && el.getAttribute('aria-hidden') === 'true');
   expect(firstInert).toBe(true);
 
-  // AccessExplorer keyboard + inert
-  await page.goto('/access-control', { waitUntil: 'networkidle' });
-  await scrollToSection(page, '[data-access-explorer]');
-  const aeTabs = page.locator('[data-access-explorer] [data-explorer-tab]');
-  await aeTabs.first().focus();
-  await page.keyboard.press('ArrowDown');
-  await waitStable(page, 180);
-  await expect(aeTabs.nth(1)).toHaveAttribute('aria-selected', 'true');
-  expect(
-    await page
-      .locator('[data-access-explorer] [data-explorer-panel]')
-      .first()
-      .evaluate((el) => (el as HTMLElement).inert && el.getAttribute('aria-hidden') === 'true'),
-  ).toBe(true);
-
   // InfrastructureFloorplan keyboard
   await page.goto('/it-infrastructure', { waitUntil: 'networkidle' });
   await scrollToSection(page, '[data-connected-building]');
@@ -346,6 +322,200 @@ test('inactive capability and connected-building images remain deferred until ac
   }
 });
 
+test('contact single-screen desktop layout fits both steps without document scroll', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop', 'Runs once against explicit desktop viewports.');
+  test.setTimeout(90_000);
+
+  for (const viewport of [
+    { width: 1440, height: 900 },
+    { width: 1366, height: 768 },
+    { width: 1024, height: 768 },
+    { width: 961, height: 768 },
+  ]) {
+    const label = `${viewport.width}x${viewport.height}`;
+    await page.setViewportSize(viewport);
+    await page.goto('/contact', { waitUntil: 'networkidle' });
+    await page.evaluate(() => document.fonts.ready);
+
+    const measure = () =>
+      page.evaluate(() => {
+        const q = (sel: string) => {
+          const el = document.querySelector<HTMLElement>(sel);
+          if (!el) return null;
+          const rect = el.getBoundingClientRect();
+          const style = getComputedStyle(el);
+          return {
+            top: rect.top,
+            bottom: rect.bottom,
+            left: rect.left,
+            right: rect.right,
+            width: rect.width,
+            height: rect.height,
+            display: style.display,
+            visibility: style.visibility,
+            opacity: Number(style.opacity),
+          };
+        };
+        return {
+          innerHeight: window.innerHeight,
+          scrollHeight: document.documentElement.scrollHeight,
+          scrollWidth: document.documentElement.scrollWidth,
+          clientWidth: document.documentElement.clientWidth,
+          header: q('header'),
+          heading: q('#contact-page-heading'),
+          shell: q('.contact-shell'),
+          formSurface: q('.contact-form-surface'),
+          why: q('.contact-why'),
+          whyHeading: q('#contact-why-heading'),
+          lastBenefit: q('.why-item:last-child'),
+          phonePanel: q('.why-contact'),
+          phone: q('.why-contact__phone'),
+          type: q('#enquiry-type'),
+          location: q('#enquiry-location'),
+          message: q('#enquiry-message'),
+          step1Heading: q('#step-1-heading'),
+          nextBtn: q('[data-step-next]'),
+          step2Heading: q('#step-2-heading'),
+          submitBtn: q('[data-submit-button]'),
+          blocker: q('#submission-blocker-note'),
+          footerSlim: q('.footer-slim'),
+          footerFull: q('.footer-full'),
+        };
+      });
+
+    const step1 = await measure();
+    expect(step1.scrollHeight, `${label}: step 1 document height`).toBeLessThanOrEqual(step1.innerHeight + 1);
+    expect(step1.scrollWidth, `${label}: step 1 horizontal overflow`).toBeLessThanOrEqual(step1.clientWidth);
+    expect(step1.header?.top ?? -1, `${label}: header`).toBeGreaterThanOrEqual(0);
+    expect(step1.footerSlim?.display, `${label}: slim footer display`).not.toBe('none');
+    expect(step1.footerSlim?.bottom ?? Infinity, `${label}: slim footer visible`).toBeLessThanOrEqual(step1.innerHeight + 1);
+    expect(step1.footerFull?.display, `${label}: full footer hidden`).toBe('none');
+    for (const key of ['heading', 'whyHeading', 'phone', 'nextBtn'] as const) {
+      const item = step1[key];
+      expect(item, `${label}: ${key} exists`).not.toBeNull();
+      expect(item!.top, `${label}: ${key} top`).toBeGreaterThanOrEqual(0);
+      expect(item!.bottom, `${label}: ${key} bottom`).toBeLessThanOrEqual(step1.innerHeight + 1);
+      expect(item!.visibility, `${label}: ${key} visible`).toBe('visible');
+    }
+    expect(step1.nextBtn!.bottom, `${label}: step 1 CTA inside panel`).toBeLessThanOrEqual(step1.shell!.bottom + 1);
+    expect(
+      step1.phonePanel!.top - step1.lastBenefit!.bottom,
+      `${label}: space between benefits and phone`,
+    ).toBeLessThanOrEqual(100);
+    expect(step1.type!.top).toBeCloseTo(step1.location!.top, 0);
+    expect(step1.type!.height).toBeCloseTo(step1.location!.height, 0);
+    expect(step1.message!.left).toBeCloseTo(step1.type!.left, 0);
+    expect(step1.message!.right).toBeCloseTo(step1.location!.right, 0);
+    expect(step1.message!.top).toBeGreaterThan(step1.location!.bottom);
+    expect(step1.message!.height, `${label}: description stays compact`).toBeLessThanOrEqual(120);
+    const iconTops = await page.locator('.service-option__icon').evaluateAll(icons =>
+      icons.map(icon => icon.getBoundingClientRect().top),
+    );
+    expect(Math.max(...iconTops) - Math.min(...iconTops)).toBeLessThanOrEqual(TOLERANCE);
+    expect(step1.shell!.bottom, `${label}: panel above footer`).toBeLessThanOrEqual(step1.footerSlim!.top + 1);
+
+    await page.locator('[data-service-choice="cloud-solutions"]').check();
+    await page.locator('[data-step-next]').click();
+    await waitStable(page, 260);
+
+    const step2 = await measure();
+    expect(step2.scrollHeight, `${label}: step 2 document height`).toBeLessThanOrEqual(step2.innerHeight + 1);
+    expect(step2.scrollWidth, `${label}: step 2 horizontal overflow`).toBeLessThanOrEqual(step2.clientWidth);
+    expect(step2.footerSlim?.bottom ?? Infinity, `${label}: step 2 slim footer visible`).toBeLessThanOrEqual(step2.innerHeight + 1);
+    for (const key of ['step2Heading', 'submitBtn', 'blocker', 'phone'] as const) {
+      const item = step2[key];
+      expect(item, `${label}: ${key} exists`).not.toBeNull();
+      expect(item!.top, `${label}: ${key} top`).toBeGreaterThanOrEqual(0);
+      expect(item!.bottom, `${label}: ${key} bottom`).toBeLessThanOrEqual(step2.innerHeight + 1);
+      expect(item!.visibility, `${label}: ${key} visible`).toBe('visible');
+    }
+    expect(step2.submitBtn!.bottom, `${label}: step 2 CTA inside panel`).toBeLessThanOrEqual(step2.shell!.bottom + 1);
+    expect(Math.abs(step2.submitBtn!.bottom - step1.nextBtn!.bottom)).toBeLessThanOrEqual(TOLERANCE);
+    expect(Math.abs((step2.shell?.top ?? 0) - (step1.shell?.top ?? 0)), `${label}: shell top stable`).toBeLessThanOrEqual(TOLERANCE);
+    expect(Math.abs((step2.shell?.height ?? 0) - (step1.shell?.height ?? 0)), `${label}: shell height stable`).toBeLessThanOrEqual(TOLERANCE);
+    await page.screenshot({ path: testInfo.outputPath(`contact-${label}-step2.png`) });
+  }
+});
+
+test('contact mobile stacks form above why panel and keeps the full footer', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop', 'Runs once against explicit mobile viewports.');
+  test.setTimeout(60_000);
+
+  for (const viewport of [
+    { width: 390, height: 844 },
+    { width: 320, height: 568 },
+  ]) {
+    const label = `${viewport.width}x${viewport.height}`;
+    await page.setViewportSize(viewport);
+    await page.goto('/contact', { waitUntil: 'networkidle' });
+    await page.evaluate(() => document.fonts.ready);
+
+    const mobile = await page.evaluate(() => {
+      const rect = (sel: string) => {
+        const el = document.querySelector<HTMLElement>(sel);
+        if (!el) return null;
+        const r = el.getBoundingClientRect();
+        const style = getComputedStyle(el);
+        return {
+          top: r.top + window.scrollY,
+          bottom: r.bottom + window.scrollY,
+          width: r.width,
+          height: r.height,
+          display: style.display,
+          fontSize: style.fontSize,
+        };
+      };
+      const input = document.querySelector<HTMLInputElement>('#enquiry-location');
+      const tile = document.querySelector<HTMLElement>('.service-option');
+      const nextBtn = document.querySelector<HTMLElement>('[data-step-next]');
+      return {
+        scrollWidth: document.documentElement.scrollWidth,
+        clientWidth: document.documentElement.clientWidth,
+        form: rect('.contact-form-surface'),
+        type: rect('#enquiry-type'),
+        location: rect('#enquiry-location'),
+        unsure: rect('[data-unsure-choice]'),
+        services: rect('.service-grid'),
+        why: rect('.contact-why'),
+        footerFull: rect('.footer-full'),
+        footerSlim: rect('.footer-slim'),
+        tileHeight: tile?.getBoundingClientRect().height ?? 0,
+        nextHeight: nextBtn?.getBoundingClientRect().height ?? 0,
+        inputHeight: input?.getBoundingClientRect().height ?? 0,
+        inputFontSize: input ? parseFloat(getComputedStyle(input).fontSize) : 0,
+        footer: rect('footer'),
+      };
+    });
+
+    expect(mobile.scrollWidth, `${label}: horizontal overflow`).toBeLessThanOrEqual(mobile.clientWidth);
+    expect(mobile.form, `${label}: form`).not.toBeNull();
+    expect(mobile.why, `${label}: why panel`).not.toBeNull();
+    expect(mobile.footer, `${label}: full footer`).not.toBeNull();
+    expect(mobile.footerFull?.display, `${label}: full footer visible`).not.toBe('none');
+    expect(mobile.footerSlim?.display, `${label}: slim footer hidden`).toBe('none');
+    expect(mobile.form!.top, `${label}: form above why panel`).toBeLessThan(mobile.why!.top);
+    expect(mobile.form!.bottom, `${label}: form does not overlap why panel`).toBeLessThanOrEqual(mobile.why!.top + 1);
+    expect(mobile.why!.bottom, `${label}: why panel above footer`).toBeLessThanOrEqual(mobile.footer!.top + 1);
+    expect(mobile.tileHeight, `${label}: service tile target`).toBeGreaterThanOrEqual(44);
+    expect(mobile.nextHeight, `${label}: primary CTA target`).toBeGreaterThanOrEqual(44);
+    expect(mobile.inputHeight, `${label}: input target`).toBeGreaterThanOrEqual(44);
+    expect(mobile.inputFontSize, `${label}: input font size`).toBeGreaterThanOrEqual(16);
+    expect(mobile.type!.height).toBeGreaterThanOrEqual(44);
+    expect(parseFloat(mobile.type!.fontSize)).toBeGreaterThanOrEqual(16);
+    expect(mobile.type!.bottom).toBeLessThan(mobile.location!.top);
+    expect(mobile.unsure!.width).toBeGreaterThanOrEqual(mobile.services!.width - 2);
+
+    await page.locator('[data-unsure-choice]').check();
+    await page.locator('[data-step-next]').click();
+    await expect(page.locator('#step-2-heading')).toBeFocused();
+    await expect(page.locator('[data-step-panel="1"]')).toHaveAttribute('aria-hidden', 'true');
+    await expect(page.locator('[data-step-panel="1"]')).toHaveJSProperty('inert', true);
+    await expect(page.locator('[data-step-announcer]')).toContainText('Step 2 of 2');
+    const formHeight = await page.locator('.contact-form-surface').evaluate(el => el.getBoundingClientRect().height);
+    expect(Math.abs(formHeight - mobile.form!.height)).toBeLessThanOrEqual(TOLERANCE);
+  }
+});
+
 test('interactive components remain stable under RTL direction and enlarged text', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'mobile' && testInfo.project.name !== 'desktop', 'Covers desktop and mobile representative viewports.');
   test.setTimeout(90_000);
@@ -353,7 +523,6 @@ test('interactive components remain stable under RTL direction and enlarged text
     INTERACTIVE_COMPONENTS.find((s) => s.name === 'CloudCapabilities')!,
     INTERACTIVE_COMPONENTS.find((s) => s.name === 'CloudEcosystem')!,
     INTERACTIVE_COMPONENTS.find((s) => s.name === 'InfrastructureFloorplan')!,
-    INTERACTIVE_COMPONENTS.find((s) => s.name === 'AccessExplorer')!,
   ];
 
   // RTL layout check

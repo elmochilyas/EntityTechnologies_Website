@@ -17,43 +17,63 @@ const metaById: Record<
     srcset: string;
     variant: SchematicVariant;
     alt: string;
+    fit: 'cover' | 'studio';
+    focalPosition: string;
   }
 > = {
   'door-entry-systems': {
     fallbackSrc: '/images/access-control/equip-door-entry.webp',
-    srcset: '/images/access-control/equip-door-entry-480w.webp 480w, /images/access-control/equip-door-entry-640w.webp 640w, /images/access-control/equip-door-entry-960w.webp 960w, /images/access-control/equip-door-entry.webp 1280w',
+    srcset:
+      '/images/access-control/equip-door-entry-480w.webp 480w, /images/access-control/equip-door-entry-640w.webp 640w, /images/access-control/equip-door-entry-960w.webp 960w, /images/access-control/equip-door-entry.webp 1280w',
     variant: 'access-door',
-    alt: 'Paxton Net2 Entry Touch surface-mounted video door entry panel with rain hood.',
+    alt: 'Paxton Net2 Entry Touch surface-mounted video door entry panel.',
+    fit: 'studio',
+    focalPosition: '50% 50%',
   },
   'magnetic-locks': {
     fallbackSrc: '/images/access-control/equip-magnetic-lock.webp',
-    srcset: '/images/access-control/equip-magnetic-lock-480w.webp 480w, /images/access-control/equip-magnetic-lock-640w.webp 640w, /images/access-control/equip-magnetic-lock-960w.webp 960w, /images/access-control/equip-magnetic-lock.webp 1280w',
+    srcset:
+      '/images/access-control/equip-magnetic-lock-480w.webp 480w, /images/access-control/equip-magnetic-lock-640w.webp 640w, /images/access-control/equip-magnetic-lock.webp 760w',
     variant: 'access-lock',
-    alt: 'Electromagnetic door lock fitted to the header of a commercial glass entrance door.',
+    alt: 'Electromagnetic door lock fitted to the frame above a commercial fire exit door.',
+    fit: 'cover',
+    focalPosition: '50% 50%',
   },
   'access-cards-and-fobs': {
     fallbackSrc: '/images/access-control/equip-cards-fobs.webp',
-    srcset: '/images/access-control/equip-cards-fobs-480w.webp 480w, /images/access-control/equip-cards-fobs-640w.webp 640w, /images/access-control/equip-cards-fobs-960w.webp 960w, /images/access-control/equip-cards-fobs.webp 1280w',
+    srcset:
+      '/images/access-control/equip-cards-fobs-480w.webp 480w, /images/access-control/equip-cards-fobs-640w.webp 640w, /images/access-control/equip-cards-fobs-960w.webp 960w, /images/access-control/equip-cards-fobs.webp 1280w',
     variant: 'access-card',
-    alt: 'Paxton Net2 proximity key fobs used for everyday authorised building access.',
+    alt: 'Paxton Net2 proximity key fobs in a ten-fob pack, with two loose fobs.',
+    fit: 'studio',
+    focalPosition: '50% 50%',
   },
   'readers-and-controllers': {
     fallbackSrc: '/images/access-control/equip-readers-controllers.webp',
-    srcset: '/images/access-control/equip-readers-controllers-480w.webp 480w, /images/access-control/equip-readers-controllers-640w.webp 640w, /images/access-control/equip-readers-controllers-960w.webp 960w, /images/access-control/equip-readers-controllers.webp 1280w',
+    srcset:
+      '/images/access-control/equip-readers-controllers-480w.webp 480w, /images/access-control/equip-readers-controllers-640w.webp 640w, /images/access-control/equip-readers-controllers-960w.webp 960w, /images/access-control/equip-readers-controllers.webp 1280w',
     variant: 'access-reader',
-    alt: 'Paxton Net2 Plus single-door access control unit in a plastic cabinet with power supply.',
+    alt: 'Paxton Net2 Plus single-door access control unit in an open plastic cabinet with power supply.',
+    fit: 'studio',
+    focalPosition: '50% 50%',
   },
   'wireless-door-handles': {
     fallbackSrc: '/images/access-control/equip-wireless-handles.webp',
-    srcset: '/images/access-control/equip-wireless-handles-480w.webp 480w, /images/access-control/equip-wireless-handles-640w.webp 640w, /images/access-control/equip-wireless-handles-960w.webp 960w, /images/access-control/equip-wireless-handles.webp 1280w',
+    srcset:
+      '/images/access-control/equip-wireless-handles-480w.webp 480w, /images/access-control/equip-wireless-handles-640w.webp 640w, /images/access-control/equip-wireless-handles-960w.webp 960w, /images/access-control/equip-wireless-handles.webp 1280w',
     variant: 'access-door',
-    alt: 'Paxton PaxLock Pro wireless electronic door handle in matte black finish.',
+    alt: 'Paxton PaxLock Pro wireless electronic door handle with a satin chrome lever.',
+    fit: 'studio',
+    focalPosition: '50% 50%',
   },
   'entry-panels-and-monitors': {
     fallbackSrc: '/images/access-control/equip-entry-monitors.webp',
-    srcset: '/images/access-control/equip-entry-monitors-480w.webp 480w, /images/access-control/equip-entry-monitors-640w.webp 640w, /images/access-control/equip-entry-monitors-960w.webp 960w, /images/access-control/equip-entry-monitors.webp 1280w',
+    srcset:
+      '/images/access-control/equip-entry-monitors-480w.webp 480w, /images/access-control/equip-entry-monitors-640w.webp 640w, /images/access-control/equip-entry-monitors-960w.webp 960w, /images/access-control/equip-entry-monitors.webp 1280w',
     variant: 'access-door',
     alt: 'Paxton Net2 Entry Premium touchscreen video entry monitor for reception and internal offices.',
+    fit: 'studio',
+    focalPosition: '50% 50%',
   },
 };
 
@@ -61,293 +81,273 @@ const defaultFallback = '/images/access-control/equip-door-entry.webp';
 ---
 
 <section class="access-explorer" id="access-control-equipment" aria-labelledby="access-capabilities-heading" data-access-explorer>
-  <div class="container explorer-layout">
-    <div class="explorer-intro">
+  <div class="container">
+    <div class="equipment-header">
       <SectionHeading
         id="access-capabilities-heading"
         eyebrow={content.eyebrow}
         heading={content.heading}
         intro={content.intro}
+        wide
       />
-
-      <div class="explorer-tabs" role="tablist" aria-label="Access control solutions" aria-orientation="vertical">
-        {content.items.map((item, index) => (
-          <button
-            type="button"
-            role="tab"
-            id={`access-tab-${item.id}`}
-            aria-controls={`access-panel-${item.id}`}
-            class="explorer-tab font-heading"
-            data-explorer-tab={item.id}
-          >
-            <span class="explorer-tab__num" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
-            <span>{item.title}</span>
-            <span class="explorer-tab__arrow" aria-hidden="true">
-              <Icon name="arrow-right" size={20} strokeWidth={1.75} />
-            </span>
-          </button>
-        ))}
-      </div>
     </div>
 
-    <div class="explorer-panels stable-stack">
-      {content.items.map((item, index) => {
+    <div class="equipment-grid">
+      {content.items.map((item) => {
         const meta = metaById[item.id];
+        const fit = meta?.fit ?? 'studio';
         return (
-          <div
-            id={`access-panel-${item.id}`}
-            class:list={['explorer-panel', 'stable-stack__item', { 'is-active': index === 0 }]}
+          <article
+            class="equipment-card"
+            data-equipment-card={item.id}
             data-explorer-panel={item.id}
           >
-            <div class="explorer-panel__media">
+            <div class:list={['equipment-card__media', `equipment-card__media--${fit}`]}>
               <ResponsiveImage
                 image={item.image}
                 fallbackSrc={meta?.fallbackSrc ?? defaultFallback}
                 srcset={meta?.srcset}
-                sizes="(min-width: 768px) 50vw, calc(100vw - 40px)"
+                sizes="(min-width: 1024px) 408px, (min-width: 640px) 46vw, calc(100vw - 40px)"
                 fallbackLabel={item.title}
                 alt={meta?.alt ?? item.title}
                 width={1280}
-                height={960}
+                height={720}
                 loading="lazy"
+                focalPosition={meta?.focalPosition ?? '50% 50%'}
                 variant={meta?.variant ?? 'access-door'}
               />
             </div>
 
-            <div class="explorer-panel__body">
-              <h3 class="font-heading">{item.title}</h3>
-              <p class="explorer-panel__desc">{item.description}</p>
-              <a class="explorer-panel__link" href={`/contact?service=access-control&capability=${item.id}`}>
+            <div class="equipment-card__body">
+              <h3 class="equipment-card__title font-heading">{item.title}</h3>
+              <p class="equipment-card__desc">{item.description}</p>
+              <a
+                class="equipment-card__link"
+                href={`/contact?service=access-control&capability=${item.id}`}
+              >
                 <span>{item.ctaLabel}</span>
-                <Icon name="arrow-right" size={17} />
+                <span class="equipment-card__arrow" aria-hidden="true">
+                  <Icon name="arrow-right" size={15} strokeWidth={2} />
+                </span>
               </a>
             </div>
-          </div>
+          </article>
         );
       })}
     </div>
+    {content.items.some((item) => item.id === 'magnetic-locks' && !item.image) && (
+      <p class="equipment-credit">
+        Magnetic lock photo by <a href="https://commons.wikimedia.org/wiki/File:Door_Access_Control.jpg" rel="noreferrer">Artechvideo</a>, cropped and colour adjusted. <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noreferrer">CC BY-SA 4.0</a>.
+      </p>
+    )}
   </div>
 </section>
 
-<script>
-  const initAccessExplorer = () => {
-    const root = document.querySelector<HTMLElement>('[data-access-explorer]');
-    if (!root || root.dataset.enhanced) return;
-
-    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-explorer-tab]'));
-    const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-explorer-panel]'));
-    if (!tabs.length || tabs.length !== panels.length) return;
-
-    const activate = (index: number) => {
-      tabs.forEach((tab, i) => {
-        tab.setAttribute('aria-selected', String(i === index));
-        tab.tabIndex = i === index ? 0 : -1;
-      });
-      panels.forEach((panel, i) => {
-        const active = i === index;
-        panel.classList.toggle('is-active', active);
-        panel.inert = !active;
-        if (active) panel.removeAttribute('aria-hidden');
-        else panel.setAttribute('aria-hidden', 'true');
-      });
-    };
-
-    tabs.forEach((tab, index) => {
-      const panel = panels[index]!;
-      panel.setAttribute('role', 'tabpanel');
-      panel.setAttribute('aria-labelledby', tab.id);
-      panel.tabIndex = 0;
-
-      tab.addEventListener('click', () => activate(index));
-      tab.addEventListener('keydown', (event) => {
-        if (event.altKey || event.ctrlKey || event.metaKey) return;
-        let next: number;
-        switch (event.key) {
-          case 'Home': next = 0; break;
-          case 'End': next = tabs.length - 1; break;
-          case 'ArrowDown':
-          case 'ArrowRight': next = (index + 1) % tabs.length; break;
-          case 'ArrowUp':
-          case 'ArrowLeft': next = (index - 1 + tabs.length) % tabs.length; break;
-          default: return;
-        }
-        event.preventDefault();
-        activate(next);
-        tabs[next]?.focus();
-      });
-    });
-
-    activate(0);
-    root.dataset.enhanced = 'true';
-  };
-
-  initAccessExplorer();
-  document.addEventListener('astro:page-load', initAccessExplorer);
-</script>
-
 <style>
   .access-explorer {
-    background: var(--color-white);
-    color: #122b3d;
-    overflow-wrap: anywhere;
-    padding-block: var(--section-space-compact);
+    background: var(--color-neutral);
+    color: var(--color-graphite);
+    padding-block: var(--access-section-pad);
   }
 
-  .explorer-layout,
-  .explorer-panels {
+  .equipment-header {
+    margin-bottom: var(--access-heading-gap);
+  }
+
+  .equipment-grid {
     display: grid;
-    gap: clamp(1.5rem, 4vw, 3rem);
-    grid-template-columns: minmax(0, 1fr);
+    gap: var(--access-card-gap);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
-  [data-enhanced="true"] .explorer-panels {
-    gap: 0;
+  .equipment-credit {
+    color: var(--color-supporting);
+    font-size: 0.78rem;
+    line-height: 1.5;
+    margin: 1rem 0 0;
   }
 
-  .explorer-panel {
+  .equipment-credit a {
+    color: var(--color-blue-dark);
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+
+  .equipment-card {
+    background: var(--color-white);
+    border: 1px solid #d9e4ee;
+    border-radius: var(--access-radius);
+    box-shadow: 0 1px 2px rgb(25 42 52 / 4%);
     display: flex;
     flex-direction: column;
-  }
-
-  /* Keep the four illustrated entries readable until tab behaviour is ready. */
-  .explorer-tabs,
-  [data-enhanced] .explorer-panel h3 {
-    display: none;
-  }
-
-  [data-enhanced] .explorer-tabs {
-    border-top: 1px solid var(--color-border);
-    display: grid;
-    margin-top: var(--section-gap);
-  }
-
-  .explorer-tab {
-    align-items: center;
-    background: transparent;
-    border: 0;
-    border-bottom: 1px solid var(--color-border);
-    color: inherit;
-    cursor: pointer;
-    display: grid;
-    font-size: clamp(1rem, 1.5vw, 1.25rem);
-    font-weight: 700;
-    gap: clamp(.625rem, 1.5vw, 1.25rem);
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    letter-spacing: -.015em;
-    line-height: 1.3;
-    min-height: clamp(3rem, min(5.5vw, 8svh), 4.5rem);
-    padding: .8rem clamp(.625rem, 1.5vw, 1.25rem);
-    text-align: left;
-  }
-
-  .explorer-tab__num {
-    color: var(--color-supporting);
-    font-size: .8125rem;
-    font-variant-numeric: tabular-nums;
-    font-weight: 600;
-    letter-spacing: .04em;
-  }
-
-  .explorer-tab__arrow {
-    transform: rotate(90deg);
-    visibility: hidden;
-  }
-
-  .explorer-tab:hover,
-  .explorer-tab[aria-selected="true"],
-  .explorer-tab[aria-selected="true"] .explorer-tab__num {
-    color: var(--color-blue);
-  }
-
-  .explorer-tab[aria-selected="true"] {
-    background: #f1f8fd;
-    box-shadow: inset 3px 0 var(--color-blue);
-  }
-
-  .explorer-tab[aria-selected="true"] .explorer-tab__arrow {
-    visibility: visible;
-  }
-
-  .explorer-tab:focus-visible {
-    outline-offset: -3px;
-  }
-
-  .explorer-panel__media {
-    aspect-ratio: 4 / 3;
-    width: 100%;
-    max-height: min(37svh, 21rem);
-    background: #f8fafc;
-    border-radius: var(--radius-card);
+    min-width: 0;
     overflow: hidden;
+    position: relative;
+    transition: border-color 180ms ease, box-shadow 180ms ease;
   }
 
-  .explorer-panel__media :global(img) {
+  .equipment-card:hover {
+    border-color: #93bddd;
+    box-shadow: 0 12px 26px -18px rgb(0 109 184 / 26%);
+  }
+
+  .equipment-card:has(.equipment-card__link:focus-visible) {
+    border-color: var(--color-blue);
+    outline: 3px solid var(--color-blue);
+    outline-offset: 3px;
+  }
+
+  .equipment-card__media {
+    aspect-ratio: 16 / 9;
+    background: #f5f7f9;
+    border-bottom: 1px solid #e7eff6;
+    overflow: hidden;
+    width: 100%;
+  }
+
+  .equipment-card__media :global(img),
+  .equipment-card__media :global(.schematic-plate) {
+    border: 0;
+    border-radius: 0;
     display: block;
     height: 100%;
-    object-fit: contain;
     width: 100%;
   }
 
-  .explorer-panel__body {
+  .equipment-card__media--cover :global(img) {
+    object-fit: cover;
+    transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .equipment-card__media--studio {
+    align-items: center;
+    background: #f5f7f9;
+    display: flex;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .equipment-card__media--studio :global(img) {
+    object-fit: contain;
+    object-position: center;
+    transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @media (hover: hover) {
+    .equipment-card:hover .equipment-card__media--cover :global(img) {
+      transform: scale(1.03);
+    }
+
+    .equipment-card:hover .equipment-card__media--studio :global(img) {
+      transform: scale(1.03);
+    }
+  }
+
+  .equipment-card__body {
     display: flex;
     flex: 1 1 auto;
     flex-direction: column;
-    padding-top: clamp(1rem, 1.6vw, 1.5rem);
+    padding: clamp(1rem, 1.2vw, 1.15rem) clamp(1.1rem, 1.3vw, 1.3rem) clamp(0.9rem, 1vw, 1rem);
   }
 
-  .explorer-panel h3 {
-    font-size: 1.375rem;
+  .equipment-card__title {
+    color: var(--color-graphite);
+    font-size: clamp(1.05rem, 0.35vw + 0.98rem, 1.18rem);
     font-weight: 700;
-    line-height: 1.25;
-    margin: 0 0 .5rem;
+    letter-spacing: -0.015em;
+    line-height: 1.28;
+    margin: 0;
   }
 
-  .explorer-panel__desc {
+  .equipment-card__desc {
     color: var(--color-supporting);
-    line-height: 1.6;
-    margin: 0;
-    max-width: 58ch;
+    font-size: 0.925rem;
+    line-height: 1.55;
+    margin: 0.4rem 0 0.9rem;
     text-wrap: pretty;
   }
 
-  .explorer-panel__link {
+  .equipment-card__link {
     align-items: center;
-    align-self: flex-start;
-    color: var(--color-blue);
-    display: inline-flex;
-    font-size: .9375rem;
+    border-top: 1px solid #edf2f7;
+    color: var(--color-blue-dark);
+    display: flex;
+    font-size: 0.9rem;
     font-weight: 600;
-    gap: .55rem;
+    gap: 0.75rem;
+    justify-content: space-between;
     margin-top: auto;
     min-height: 44px;
-    padding-top: .25rem;
+    padding-top: 0.8rem;
     text-decoration: none;
+    transition: color 150ms ease;
   }
 
-  .explorer-panel__link:hover {
+  .equipment-card__link::after {
+    content: '';
+    inset: 0;
+    position: absolute;
+  }
+
+  .equipment-card__link:focus-visible {
+    outline: none;
+  }
+
+  .equipment-card__arrow {
+    align-items: center;
+    background: #eef6fd;
+    border-radius: 999px;
     color: var(--color-blue-dark);
-    text-decoration: underline;
-    text-underline-offset: .25em;
+    display: inline-flex;
+    flex: 0 0 auto;
+    height: 28px;
+    justify-content: center;
+    transition: background-color 160ms ease, color 160ms ease, transform 160ms ease;
+    width: 28px;
   }
 
-  @media (max-width: 47.99rem) {
-    .explorer-tabs .explorer-tab { min-height: 44px; padding-block: .6rem; }
-    .explorer-panel__media { max-height: 13rem; }
-    .explorer-layout { gap: 1rem; }
+  .equipment-card:hover .equipment-card__link,
+  .equipment-card__link:focus-visible {
+    color: var(--color-blue);
   }
 
-  @media (min-width: 48rem) {
-    .access-explorer:not([data-enhanced]) .explorer-panels {
+  .equipment-card:hover .equipment-card__arrow,
+  .equipment-card__link:focus-visible .equipment-card__arrow {
+    background: var(--color-blue);
+    color: var(--color-white);
+    transform: translateX(2px);
+  }
+
+  @media (max-width: 1023px) {
+    .equipment-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+  }
 
-    [data-enhanced] .explorer-layout {
-      align-items: center;
-      gap: clamp(2rem, 6vw, 6rem);
-      grid-template-columns: minmax(0, 47fr) minmax(0, 53fr);
+  @media (max-width: 639px) {
+    .equipment-grid {
+      gap: 1.15rem;
+      grid-template-columns: 1fr;
     }
 
-    .explorer-tab__arrow {
+    .equipment-card__body {
+      padding: 1rem 1.1rem 0.85rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .equipment-card,
+    .equipment-card__media--cover :global(img),
+    .equipment-card__media--studio :global(img),
+    .equipment-card__link,
+    .equipment-card__arrow {
+      transition: none;
+    }
+
+    .equipment-card:hover .equipment-card__media--cover :global(img),
+    .equipment-card:hover .equipment-card__media--studio :global(img),
+    .equipment-card:hover .equipment-card__arrow,
+    .equipment-card__link:focus-visible .equipment-card__arrow {
       transform: none;
     }
   }

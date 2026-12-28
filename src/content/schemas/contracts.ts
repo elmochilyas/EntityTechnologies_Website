@@ -374,13 +374,14 @@ export const accessCctvSchema = z.object({
     ),
   bullets: z.array(plainText('CCTV detail', 180)).min(3).max(5),
   ctaLabel: plainText('CTA label', 40),
+  ctaSupport: optionalPlainText('CCTV CTA support', 180).optional(),
 }).strict();
 export type AccessCctvContent = z.infer<typeof accessCctvSchema>;
 
 export const accessCctvDefaults: AccessCctvContent = {
   eyebrow: 'CCTV INSTALLATION',
-  heading: 'Clear visibility across entrances, interiors and outdoor spaces.',
-  intro: 'CCTV works alongside access control to give your organisation dependable visibility over key areas. We plan camera positioning, cabling and recording around your actual building layout.',
+  heading: 'Protect the spaces that matter.',
+  intro: 'CCTV works alongside access control to give you dependable visibility over key areas. We plan camera positions, cabling and recording around your building layout.',
   items: [
     {
       id: 'indoor-monitoring',
@@ -402,12 +403,13 @@ export const accessCctvDefaults: AccessCctvContent = {
     },
   ],
   bullets: [
-    'Site walk-through to identify blind spots, entrances and lighting conditions.',
-    'Neatly routed structured cabling integrated alongside your building infrastructure.',
-    'Coverage planned for practical daily viewing and straightforward playback.',
-    'Coordinated with Paxton access control so entry points remain clearly monitored.',
+    'Site assessment — Identify coverage requirements and blind spots.',
+    'Clean integration — Coordinate cameras and structured cabling.',
+    'Reliable coverage — Plan camera positions around actual needs.',
+    'Practical monitoring — Configure recording and authorised viewing.',
   ],
   ctaLabel: 'Discuss CCTV installation',
+  ctaSupport: 'Tell us about your premises and we will plan clear, practical CCTV coverage.',
 };
 
 const systemStageSchema = z.object({

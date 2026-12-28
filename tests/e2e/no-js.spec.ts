@@ -9,7 +9,7 @@ for (const route of routes) {
     const response = await page.goto(route);
     expect(response?.status(), route).toBe(200);
     await expect(page.locator('h1')).toBeVisible();
-    await expect(page.locator('header')).toBeVisible();
+    await expect(page.getByRole('banner')).toBeVisible();
     await expect(page.locator('footer')).toBeVisible();
     await expect(page.getByRole('link', { name: 'Skip to content' })).toHaveAttribute('href', '#main-content');
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /http:\/\/localhost:8787\//);
@@ -33,7 +33,7 @@ test('contact remains readable and honest when JavaScript is disabled', async ({
   await expect(page.locator('#step-2-heading')).toBeVisible();
   await expect(page.locator('#enquiry-phone')).toBeVisible();
   await expect(page.locator('#enquiry-location')).toBeVisible();
-  await expect(page.getByRole('status')).toContainText(/temporarily paused pending final privacy approval/i);
+  await expect(page.getByRole('status')).toContainText(/paused pending final privacy approval/i);
   await expect(page.locator('[data-submit-button]')).toBeDisabled();
 });
 

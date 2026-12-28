@@ -67,6 +67,7 @@
   --mobile-gutter: 20px;
   --font-heading: Manrope, "Avenir Next", "Segoe UI", sans-serif;
   --header-height: 75px;
+  --contact-footer-height: 43px; /* 42px slim legal bar plus its 1px top border */
   --section-viewport: min(calc(100svh - var(--header-height)), 68rem);
   --benefits-dock-height: 148px;
   --capability-dock-height: 86px;
@@ -92,7 +93,7 @@ img, svg, video { max-width: 100%; }
 [id], main > section { scroll-margin-top: calc(75px + env(safe-area-inset-top)); }
 #main-content { overflow-wrap: anywhere; }
 @media (min-width: 960px) {
-  main#main-content > section:not(.capability-strip, .access-benefits, .cloud-benefits, .infra-benefits, .services-section, .editorial-split, .offer-section, .commitments, .approach-section--home, .editorial-cta--home, .access-hero, .cloud-hero, .infra-hero),
+  main#main-content > section:not(.contact-page, .capability-strip, .access-benefits, .cloud-benefits, .infra-benefits, .services-section, .editorial-split, .offer-section, .commitments, .approach-section--home, .editorial-cta--home, .access-explorer, .access-cctv, .access-hero, .cloud-hero, .infra-hero),
   main#main-content > article.privacy-page {
     display: flex;
     flex-direction: column;
