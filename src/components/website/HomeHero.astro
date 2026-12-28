@@ -399,9 +399,37 @@ const accessibleHeadline = `${prefix} ${phrases.join(' ')}`;
     padding: 0.8rem 1.5rem;
   }
 
+  @media (max-width: 959px) {
+    .hero {
+      display: grid;
+      min-height: calc(100svh - var(--header-height));
+      place-items: center;
+    }
+
+    .hero-eyebrow {
+      margin-bottom: clamp(1.6rem, 4svh, 2.25rem);
+    }
+
+    .hero-title {
+      line-height: 1.11;
+    }
+
+    .hero-title__prefix {
+      margin-bottom: 0.12em;
+    }
+
+    .hero-description {
+      margin-block: clamp(1.35rem, 3svh, 1.85rem) clamp(1.8rem, 4svh, 2.4rem);
+    }
+
+    .hero-actions {
+      gap: 1rem;
+    }
+  }
+
   @media (max-width: 520px) {
     .hero {
-      padding: 2.25rem 0 2.5rem;
+      padding: 2.25rem 0 2.75rem;
     }
 
     .hero-eyebrow {

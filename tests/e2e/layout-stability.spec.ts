@@ -576,3 +576,31 @@ test('mobile heroes keep their action visible and artwork near the first screen'
     await expect(page.locator('[data-step-panel="2"]')).toHaveCSS('opacity', '0');
   }
 });
+
+test('home hero fills the first mobile screen with readable spacing', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'mobile', 'Checks representative narrow and medium mobile widths once.');
+
+  for (const [width, height] of [[320, 568], [390, 844], [480, 800], [768, 900]] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto('/', { waitUntil: 'networkidle' });
+    const layout = await page.evaluate(() => {
+      const box = (selector: string) => document.querySelector(selector)!.getBoundingClientRect();
+      return {
+        heroBottom: box('[data-home-hero]').bottom,
+        nextTop: box('#services').top,
+        eyebrowGap: box('.hero-title').top - box('.hero-eyebrow').bottom,
+        descriptionGap: box('.hero-description').top - box('.hero-title').bottom,
+        actionGap: box('.hero-actions').top - box('.hero-description').bottom,
+        actionBottom: box('.hero-actions').bottom,
+        overflow: document.documentElement.scrollWidth > innerWidth,
+      };
+    });
+    expect(layout.heroBottom, `${width}px hero fills viewport`).toBeGreaterThanOrEqual(height);
+    expect(layout.nextTop, `${width}px next section below fold`).toBeGreaterThanOrEqual(height);
+    expect(layout.eyebrowGap, `${width}px eyebrow gap`).toBeGreaterThanOrEqual(24);
+    expect(layout.descriptionGap, `${width}px description gap`).toBeGreaterThanOrEqual(20);
+    expect(layout.actionGap, `${width}px action gap`).toBeGreaterThanOrEqual(28);
+    expect(layout.actionBottom, `${width}px actions remain visible`).toBeLessThanOrEqual(height);
+    expect(layout.overflow, `${width}px horizontal overflow`).toBe(false);
+  }
+});
