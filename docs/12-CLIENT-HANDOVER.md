@@ -58,7 +58,7 @@ This is the single consolidated checklist for the remaining release dependencies
 2. **Enable GA4 analytics (currently disabled):**
    - In a standard Chrome browser session at `https://analytics.google.com/analytics/web/#/a421859515p571461018/admin`, invite `Shazad1210@googlemail.com` as Administrator. After consent/privacy approval, enable `ANALYTICS_ENABLED=true`.
 3. **Security hygiene:** Enable 2FA on both Cloudflare Super Administrator accounts (`elmochilyas@gmail.com` and `shazad1210@googlemail.com`).
-4. **Business details:** The owner supplied public telephone `01213141218` and public email `enquiry@entitytechnologiesltd.co.uk`; update them centrally via `/admin/settings`. Address remains pending. Note that Cloudflare's optional RUM beacon (`static.cloudflareinsights.com`) is intentionally blocked by the strict CSP without affecting site functionality.
+4. **Business details:** Public telephone `01213141218` and public email `enquiry@entitytechnologiesltd.co.uk` are published in shared company settings. Future changes can be made centrally via `/admin/settings`. Address remains pending. Note that Cloudflare's optional RUM beacon (`static.cloudflareinsights.com`) is intentionally blocked by the strict CSP without affecting site functionality.
 
 ## Task 11 live private preview & handover checkpoint (updated 26 December 2026)
 
