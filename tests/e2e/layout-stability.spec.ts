@@ -592,6 +592,14 @@ test('home hero fills the first mobile screen with readable spacing', async ({ p
         descriptionGap: box('.hero-description').top - box('.hero-title').bottom,
         actionGap: box('.hero-actions').top - box('.hero-description').bottom,
         actionBottom: box('.hero-actions').bottom,
+        primaryWidth: box('.hero-actions .button--primary').width,
+        secondaryHeight: box('.hero-actions .button--secondary').height,
+        secondaryBackground: getComputedStyle(document.querySelector('.hero-actions .button--secondary')!).backgroundColor,
+        phraseLineCounts: Array.from(document.querySelectorAll('.hero-title__sizer')).map((phrase) => {
+          const range = document.createRange();
+          range.selectNodeContents(phrase);
+          return range.getClientRects().length;
+        }),
         overflow: document.documentElement.scrollWidth > innerWidth,
       };
     });
@@ -602,5 +610,11 @@ test('home hero fills the first mobile screen with readable spacing', async ({ p
     expect(layout.actionGap, `${width}px action gap`).toBeGreaterThanOrEqual(28);
     expect(layout.actionBottom, `${width}px actions remain visible`).toBeLessThanOrEqual(height);
     expect(layout.overflow, `${width}px horizontal overflow`).toBe(false);
+    if (width <= 520) {
+      expect(layout.phraseLineCounts, `${width}px rotating phrase sizing`).toEqual([2, 2, 2]);
+      expect(layout.primaryWidth, `${width}px primary action width`).toBeLessThanOrEqual(320);
+      expect(layout.secondaryHeight, `${width}px secondary touch target`).toBeGreaterThanOrEqual(44);
+      expect(layout.secondaryBackground, `${width}px secondary action weight`).toBe('rgba(0, 0, 0, 0)');
+    }
   }
 });
