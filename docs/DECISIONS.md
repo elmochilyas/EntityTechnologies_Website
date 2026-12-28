@@ -71,6 +71,8 @@ Status: planning baseline 15 December 2026. User-approved goals versus proposed 
 
 | D63 | Publish the approved Access Control image refinements with visible attribution for the CC BY-SA 4.0 magnetic-lock fallback. | 27 Dec 2026 / The owner authorised deployment of the worktree and confirmed registered Paxton installer status or written permission for Paxton photography. | The derivative remains CC BY-SA 4.0; the credit links to the source and licence and appears only when the fallback photo is used. Keep contact collection and analytics disabled under D59. |
 
+| D64 | Compress the Access Control premises section into a concise three-card gallery with a native disclosure for planning detail. | 27 Dec 2026 / Owner requested less text and a section that fits a desktop frame. | The first published paragraph remains visible; the second paragraph and editable planning bullets remain available through the disclosure. Shorter card captions, 16:9 media and reduced short-screen padding fit 1366×768 and 1917×1000 below the header. |
+
 ## Unknowns / blockers
 Actual domain, host country/coverage, legal details, contacts, recipient, Access identity, photos and rights, statistics, offer terms, privacy approval, account quotas and runtime CPU. Dashboard UI not supplied; build functional proposed admin design. Design files have placeholder contacts and remote assets. No application, infrastructure or real email deployment verified by this handoff.
 

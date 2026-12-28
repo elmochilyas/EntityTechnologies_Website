@@ -13,7 +13,7 @@ const { content } = Astro.props;
 const entrances = [
   {
     title: 'Main entrances',
-    description: 'Give staff a direct route in while visitors check in at reception.',
+    description: 'Give staff and visitors a clear way in.',
     image: content.image,
     src: '/images/access-control/premises-main-entrance.webp',
     srcset: '/images/access-control/premises-main-entrance-480w.webp 480w, /images/access-control/premises-main-entrance-640w.webp 640w, /images/access-control/premises-main-entrance-960w.webp 960w, /images/access-control/premises-main-entrance.webp 1280w',
@@ -22,7 +22,7 @@ const entrances = [
   },
   {
     title: 'Restricted areas',
-    description: 'Limit access to private offices, plant rooms and stores to the people who need it.',
+    description: 'Keep sensitive spaces for authorised people.',
     image: null,
     src: '/images/access-control/premises-restricted-area.webp',
     srcset: '/images/access-control/premises-restricted-area-480w.webp 480w, /images/access-control/premises-restricted-area-640w.webp 640w, /images/access-control/premises-restricted-area-960w.webp 960w, /images/access-control/premises-restricted-area.webp 1280w',
@@ -31,7 +31,7 @@ const entrances = [
   },
   {
     title: 'Multiple entrances',
-    description: 'Manage front doors, side entrances and internal routes together.',
+    description: 'Manage every entrance as one system.',
     image: null,
     src: '/images/access-control/premises-multi-entrance.webp',
     srcset: '/images/access-control/premises-multi-entrance-480w.webp 480w, /images/access-control/premises-multi-entrance-640w.webp 640w, /images/access-control/premises-multi-entrance-960w.webp 960w, /images/access-control/premises-multi-entrance.webp 1280w',
@@ -50,7 +50,7 @@ const entrances = [
         heading={content.heading}
       />
       <div class="premises-copy">
-        {content.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+        <p>{content.paragraphs[0]}</p>
       </div>
     </div>
 
@@ -80,14 +80,18 @@ const entrances = [
     </div>
 
     <div class="premises-footer">
-      <ul aria-label="Planning considerations">
-        {content.bullets.map((bullet) => (
-          <li>
-            <Icon name="check" size={18} />
-            <span>{bullet}</span>
-          </li>
-        ))}
-      </ul>
+      <details class="premises-details">
+        <summary>How we plan your access</summary>
+        {content.paragraphs.slice(1).map((paragraph) => <p>{paragraph}</p>)}
+        <ul aria-label="Planning considerations">
+          {content.bullets.map((bullet) => (
+            <li>
+              <Icon name="check" size={18} />
+              <span>{bullet}</span>
+            </li>
+          ))}
+        </ul>
+      </details>
       <Button href="/contact?service=access-control">{content.ctaLabel}</Button>
     </div>
   </div>
@@ -120,15 +124,11 @@ const entrances = [
     margin: 0;
   }
 
-  .premises-copy p + p {
-    margin-top: 0.75rem;
-  }
-
   .premises-gallery {
     display: grid;
     gap: var(--access-card-gap);
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    margin-top: var(--access-heading-gap);
+    margin-top: clamp(1.5rem, 2.3vw, 2.25rem);
   }
 
   .premises-card {
@@ -139,7 +139,7 @@ const entrances = [
   }
 
   .premises-card__media {
-    aspect-ratio: 16 / 10;
+    aspect-ratio: 16 / 9;
     background: #e9eff3;
     border: 1px solid rgb(25 42 52 / 8%);
     border-radius: var(--access-radius);
@@ -155,7 +155,7 @@ const entrances = [
   }
 
   figcaption {
-    padding-top: 0.9rem;
+    padding-top: 0.75rem;
   }
 
   h3 {
@@ -171,7 +171,7 @@ const entrances = [
     color: var(--color-supporting);
     font-size: 0.9375rem;
     line-height: 1.55;
-    margin: 0.4rem 0 0;
+    margin: 0.3rem 0 0;
     text-wrap: pretty;
   }
 
@@ -181,8 +181,32 @@ const entrances = [
     display: grid;
     gap: 1.5rem 2rem;
     grid-template-columns: minmax(0, 1fr) auto;
-    margin-top: clamp(2rem, 3vw, 2.75rem);
-    padding-top: clamp(1.25rem, 2vw, 1.75rem);
+    margin-top: clamp(1.35rem, 2vw, 2rem);
+    padding-top: clamp(1rem, 1.5vw, 1.35rem);
+  }
+
+  .premises-details {
+    color: var(--color-supporting);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    min-width: 0;
+  }
+
+  .premises-details summary {
+    color: var(--color-blue-dark);
+    cursor: pointer;
+    font-weight: 600;
+    width: fit-content;
+  }
+
+  .premises-details summary:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .premises-details p {
+    margin: 0.8rem 0 0;
+    max-width: 70ch;
   }
 
   ul {
@@ -190,7 +214,7 @@ const entrances = [
     gap: 0.6rem 1.75rem;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     list-style: none;
-    margin: 0;
+    margin: 0.8rem 0 0;
     padding: 0;
   }
 
@@ -211,6 +235,12 @@ const entrances = [
   .premises-footer :global(.button) {
     justify-self: end;
     white-space: nowrap;
+  }
+
+  @media (min-width: 1280px) and (max-height: 800px) {
+    .access-premises {
+      padding-block: min(var(--access-section-pad), 4rem);
+    }
   }
 
   @media (max-width: 1023px) {

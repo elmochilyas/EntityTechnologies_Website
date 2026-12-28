@@ -128,6 +128,8 @@ Technical deployment remains separate from visual approval and public launch. Th
 
 | 2026-12-27 | Deploy current worktree | **BLOCKED: asset publication approval** | Working tree; no commit, push or production traffic change | `npm run check` (0 errors), `npm run lint`, `npm test` (58/58), `npm run build`, `npm run env:validate -- --mode production` (READY, contact and analytics disabled), and `cf deploy --mode prod --dry-run --no-provision` passed. Full Playwright run: 172 passed, 31 skipped, 7 failures from two stale title/footer assertions; after updating those assertions, their 10 viewport checks passed. Six live public routes returned HTTP 200 before deployment. | Await owner confirmation of Paxton image use and CC BY-SA 4.0 magnetic-lock publication/attribution, as required by the asset inventory and access-control audit. Then add visible attribution or replace the image, rerun the affected checks, commit the exact release, deploy and smoke test. |
 
+| 2026-12-27 | Access premises fit correction (D64) | Implemented locally; release pending | Working copy after `afd7507` | Shortened the three card captions, moved the second editable paragraph and four planning bullets into a native disclosure, tightened gallery/footer spacing and short-screen desktop padding. The section measures 676px with 693px available at 1366×768, and 730px with 925px available at 1917×1000. Browser fit/disclosure check passed 1/1; focused accessibility and no-JS checks passed across five viewport profiles (11 passed, 4 expected skips). `npm run check` (0 errors), lint and 58/58 unit tests passed. | Include in the next production release and verify both desktop and mobile. |
+
 ## Release scorecard
 | Gate | Status | Evidence |
 |---|---|---|

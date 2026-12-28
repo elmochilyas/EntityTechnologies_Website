@@ -84,6 +84,22 @@ test('seeded sections fit below the sticky header on a laptop', async ({ page },
   }
 });
 
+test('access premises keeps its gallery and action inside a laptop viewport', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop', 'This check uses desktop viewports.');
+  for (const viewport of [{ width: 1366, height: 768 }, { width: 1917, height: 1000 }]) {
+    await page.setViewportSize(viewport);
+    await page.goto('/access-control');
+    await page.evaluate(() => document.fonts.ready);
+    const section = page.locator('.access-premises');
+    const available = await page.evaluate(() => innerHeight - document.querySelector('header.site-header')!.getBoundingClientRect().height);
+    expect(await section.evaluate((element) => element.getBoundingClientRect().height)).toBeLessThanOrEqual(available);
+    await expect(section.getByText('How we plan your access')).toBeVisible();
+    await expect(section.getByRole('link', { name: 'Discuss your access requirements' })).toBeVisible();
+    await section.locator('summary').click();
+    await expect(section.getByRole('list', { name: 'Planning considerations' })).toBeVisible();
+  }
+});
+
 test('it-infrastructure editorial capabilities have balanced proportions and spacing', async ({ page }) => {
   await page.goto('/it-infrastructure');
   const ids = ['networking', 'wifi', 'structured-cabling', 'cctv'] as const;
