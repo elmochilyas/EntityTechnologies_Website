@@ -263,6 +263,7 @@ const highlights = [
 
   .headline-accent {
     color: var(--color-blue);
+    margin-left: 0.16em;
   }
 
   .infra-hero__desc {
@@ -448,25 +449,70 @@ const highlights = [
 
   @media (max-width: 540px) {
     nav {
-      padding-top: 1rem;
+      padding-top: 0.8rem;
+    }
+
+    .infra-hero__grid {
+      gap: 0.55rem;
+      padding-bottom: 1.1rem;
     }
 
     .infra-hero__copy {
-      padding-top: 1.2rem;
+      padding-block: 0.85rem 0;
+      text-align: left;
+    }
+
+    .eyebrow,
+    .infra-hero__actions {
+      justify-content: flex-start;
+    }
+
+    .eyebrow {
+      font-size: 0.68rem;
+      gap: 0.45rem;
+      letter-spacing: 0.1em;
+    }
+
+    .eyebrow__rule {
+      width: 1.1rem;
     }
 
     h1 {
-      font-size: clamp(1.85rem, 8.2vw, 2.55rem);
-      margin: 0.8rem 0;
+      font-size: clamp(1.8rem, 8vw, 2.4rem);
+      line-height: 1.04;
+      margin: 0.55rem 0 0.65rem;
+      text-wrap: pretty;
+    }
+
+    .infra-hero__desc {
+      font-size: 0.96rem;
+      line-height: 1.48;
+      margin-inline: 0;
+      max-width: 38ch;
     }
 
     .infra-hero__actions {
-      gap: 0.55rem;
-      margin-top: 1.25rem;
+      align-items: flex-start;
+      flex-direction: column;
+      gap: 0.15rem;
+      margin-top: 0.95rem;
     }
 
-    .infra-hero__actions :global(.button) {
+    .infra-hero__actions :global(.button--primary) {
       width: 100%;
+    }
+
+    .infra-hero__actions :global(.button--secondary) {
+      background: transparent;
+      border-color: transparent;
+      box-shadow: none;
+      min-height: 44px;
+      padding-inline: 0;
+    }
+
+    .infra-hero__visual {
+      justify-self: center;
+      width: min(100%, 26rem);
     }
   }
 

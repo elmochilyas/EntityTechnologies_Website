@@ -546,3 +546,33 @@ test('interactive components remain stable under RTL direction and enlarged text
     await assertComponentStable(page, spec, `${testInfo.project.name} 150%`);
   }
 });
+
+test('mobile heroes keep their action visible and artwork near the first screen', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'mobile', 'Checks the narrow mobile hero composition once.');
+
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: width === 320 ? 568 : 844 });
+    for (const [route, visual] of [
+      ['/access-control', '.hero-media'],
+      ['/cloud-solutions', '.cloud-hero__visual'],
+      ['/it-infrastructure', '.infra-hero__visual'],
+    ] as const) {
+      await page.goto(route, { waitUntil: 'networkidle' });
+      const positions = await page.evaluate((selector) => {
+        const action = document.querySelector<HTMLElement>('#service-hero-heading')?.parentElement?.querySelector<HTMLElement>('.button--primary');
+        return {
+          actionBottom: action?.getBoundingClientRect().bottom ?? Infinity,
+          visualTop: document.querySelector(selector)?.getBoundingClientRect().top ?? Infinity,
+          overflow: document.documentElement.scrollWidth > innerWidth,
+        };
+      }, visual);
+      expect(positions.actionBottom, `${route} ${width}px primary action`).toBeLessThan(568);
+      expect(positions.visualTop, `${route} ${width}px artwork`).toBeLessThan(540);
+      expect(positions.overflow, `${route} ${width}px overflow`).toBe(false);
+    }
+
+    await page.goto('/contact', { waitUntil: 'networkidle' });
+    await expect(page.locator('[data-step-panel="2"]')).toHaveCSS('visibility', 'hidden');
+    await expect(page.locator('[data-step-panel="2"]')).toHaveCSS('opacity', '0');
+  }
+});

@@ -1291,6 +1291,22 @@ const phoneDisplay = rawPhone.replace(/^(\+\d{2})(\d{4})(\d{6})$/, '$1 $2 $3');
     min-height: 0;
   }
 
+  /* Reserve both steps from first paint while the form script enhances the page. */
+  @media (scripting: enabled) {
+    .step-stack > .step-panel {
+      grid-area: 1 / 1;
+      opacity: 0;
+      pointer-events: none;
+      visibility: hidden;
+    }
+
+    .step-stack > .step-panel.is-active {
+      opacity: 1;
+      pointer-events: auto;
+      visibility: visible;
+    }
+  }
+
   [data-enhanced='true'] .step-stack {
     gap: 0;
   }
