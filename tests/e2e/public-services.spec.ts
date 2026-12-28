@@ -176,13 +176,15 @@ test('contact route provides single-screen two-step enquiry with contextual pref
   await expect(page.getByText('Direct contact details will appear here after owner approval.')).toHaveCount(0);
   await expect(page.locator('#contact-page-heading')).toHaveText("Let's discuss your next project.");
   await expect(page.locator('.contact-intro__desc')).toHaveText("Tell us what you need. We'll take it from here.");
-  await expect(page.locator('#contact-phone .why-contact__phone')).toHaveAttribute('href', 'tel:+447999090222');
+  await expect(page.locator('#contact-phone .why-contact__phone')).toHaveAttribute('href', 'tel:01213141218');
+  await expect(page.locator('#contact-phone .why-contact__phone')).toContainText('01213141218');
+  await expect(page.locator('#contact-phone .why-contact__email')).toHaveAttribute('href', 'mailto:enquiry@entitytechnologiesltd.co.uk');
   await expect(page.locator('.contact-why h2')).toHaveText('Why choose us?');
   await expect(page.locator('.why-list')).toContainText('Professional installation');
   await expect(page.locator('.why-list')).toContainText('Tailored solutions');
   await expect(page.locator('.why-list')).toContainText('Clear delivery');
   await expect(page.locator('.why-list')).toContainText('Ongoing support');
-  await expect(page.locator('.why-contact__phone')).toHaveAttribute('href', 'tel:+447999090222');
+  await expect(page.locator('.why-contact__phone')).toHaveAttribute('href', 'tel:01213141218');
   await expect(page.locator('#step-1-heading')).toContainText('What can we help you with?');
   const projectType = page.getByRole('combobox', { name: 'Project type' });
   await expect(projectType).toHaveValue('');
@@ -271,7 +273,7 @@ test('contact route provides single-screen two-step enquiry with contextual pref
   await expect(page.locator('[data-summary-text]')).toHaveText('Cloud Solutions');
   await expect(page.locator('#enquiry-last-name')).toHaveValue('Visitor');
   await expect(page.locator('#submission-blocker-note')).toContainText('temporarily paused pending final privacy approval');
-  await expect(page.locator('#submission-blocker-note a')).toHaveAttribute('href', 'tel:+447999090222');
+  await expect(page.locator('#submission-blocker-note a[href^="tel:"]')).toHaveAttribute('href', 'tel:01213141218');
   await expect(page.locator('[data-submit-button]')).toBeDisabled();
   await expect(page.locator('[data-enquiry-success]')).toBeHidden();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);

@@ -370,6 +370,7 @@ test('contact single-screen desktop layout fits both steps without document scro
           lastBenefit: q('.why-item:last-child'),
           phonePanel: q('.why-contact'),
           phone: q('.why-contact__phone'),
+          email: q('.why-contact__email'),
           type: q('#enquiry-type'),
           location: q('#enquiry-location'),
           message: q('#enquiry-message'),
@@ -390,7 +391,7 @@ test('contact single-screen desktop layout fits both steps without document scro
     expect(step1.footerSlim?.display, `${label}: slim footer display`).not.toBe('none');
     expect(step1.footerSlim?.bottom ?? Infinity, `${label}: slim footer visible`).toBeLessThanOrEqual(step1.innerHeight + 1);
     expect(step1.footerFull?.display, `${label}: full footer hidden`).toBe('none');
-    for (const key of ['heading', 'whyHeading', 'phone', 'nextBtn'] as const) {
+    for (const key of ['heading', 'whyHeading', 'phone', 'email', 'nextBtn'] as const) {
       const item = step1[key];
       expect(item, `${label}: ${key} exists`).not.toBeNull();
       expect(item!.top, `${label}: ${key} top`).toBeGreaterThanOrEqual(0);

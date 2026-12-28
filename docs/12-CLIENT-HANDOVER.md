@@ -53,12 +53,12 @@ This is the single consolidated checklist for the remaining release dependencies
 - **GitHub Deploy Workflow:** `.github/workflows/deploy-production.yml` (`workflow_dispatch` on `main`, requires `CLOUDFLARE_API_TOKEN` & `CLOUDFLARE_ACCOUNT_ID` GitHub Secrets).
 
 ### Optional post-launch actions for owner
-1. **Enable online contact form submissions (currently disabled; `+447999090222` displayed publicly):**
+1. **Enable online contact form submissions (currently disabled; `01213141218` displayed publicly):**
    - Client creates a dedicated Free Resend account at `https://resend.com/signup`, adds/verifies `send.entitytechnologiesltd.co.uk`, generates a domain-scoped `RESEND_API_KEY`, confirms privacy/retention wording, then sets `RESEND_API_KEY` + `CONTACT_SUBMISSIONS_ENABLED=true` + `CONTACT_PRIVACY_APPROVED=true`. (Never reuse the shared `tyebliya` Resend key.)
 2. **Enable GA4 analytics (currently disabled):**
    - In a standard Chrome browser session at `https://analytics.google.com/analytics/web/#/a421859515p571461018/admin`, invite `Shazad1210@googlemail.com` as Administrator. After consent/privacy approval, enable `ANALYTICS_ENABLED=true`.
 3. **Security hygiene:** Enable 2FA on both Cloudflare Super Administrator accounts (`elmochilyas@gmail.com` and `shazad1210@googlemail.com`).
-4. **Business details:** Update telephone, address, or public email centrally via `/admin/settings` as finalised. Note that Cloudflare's optional RUM beacon (`static.cloudflareinsights.com`) is intentionally blocked by the strict CSP without affecting site functionality.
+4. **Business details:** The owner supplied public telephone `01213141218` and public email `enquiry@entitytechnologiesltd.co.uk`; update them centrally via `/admin/settings`. Address remains pending. Note that Cloudflare's optional RUM beacon (`static.cloudflareinsights.com`) is intentionally blocked by the strict CSP without affecting site functionality.
 
 ## Task 11 live private preview & handover checkpoint (updated 26 December 2026)
 
@@ -89,10 +89,11 @@ The full 12-column non-secret resource, DNS discovery, GA4, GSC, and integration
 - **Display name:** Entity Technologies (no legal suffix or company registration number confirmed yet)
 - **Market / locale / currency / timezone:** United Kingdom / `en-GB` / `GBP` / `Europe/London`
 - **Account owner email:** `Shazad1210@googlemail.com`
-- **Server-side enquiry recipient:** `Enquiry@entitytechnologiesltd.co.uk` (not confirmed as a public contact email)
-- **Temporary telephone:** `07999090222` (`+447999090222`, editable centrally via `/admin/settings` when replaced)
+- **Server-side enquiry recipient:** `Enquiry@entitytechnologiesltd.co.uk` (separate from the owner-approved public contact setting)
+- **Public email:** `enquiry@entitytechnologiesltd.co.uk`
+- **Public telephone:** `01213141218`
 - **Domains discovered (GoDaddy + Microsoft 365 email):** `entitytechnologiesltd.co.uk` (proposed canonical `https://www.entitytechnologiesltd.co.uk`) and `entitytechnologiesltd.com` (proposed 301 redirect)
-- **Missing client inputs:** business address, company registration number, permanent telephone number, confirmation of whether to display a public email, privacy/retention approval, and GoDaddy Delegate Access.
+- **Missing client inputs:** business address, company registration number, privacy/retention approval, and GoDaddy Delegate Access.
 
 Created and prepared on 23 December 2026:
 - **GA4:** Account `Entity Technologies` (`421859515`), Property `571461018` (UK / `Europe/London` / GBP), Web Stream `16612719112`, Measurement ID `G-JWKG5PX0XM` (wired into `cloudflare.config.ts` production mode with `ANALYTICS_ENABLED=false`). Admin invite to `Shazad1210@googlemail.com` awaits Google session refresh in the browser pane.

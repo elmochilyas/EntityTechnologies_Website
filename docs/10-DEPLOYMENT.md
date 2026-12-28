@@ -98,7 +98,7 @@ npm run test:hosted -- --origin https://entity-technologies-preview.entity-techn
 npx --no-install cf deploy --mode prod --dry-run --no-provision
 npm run env:validate -- --mode production   # BLOCKED solely on MISSING_ACCESS_AUD until NS cutover
 ```
-`scripts/seed-production.ts` is strictly insert-only (excludes `PRAGMA`, `UPDATE page_sections`, demo enquiries, offers, and media), supports `--confirm-preview` and `--confirm-production`, writes only confirmed company settings (`displayName: "Entity Technologies"`, `publicPhone: "+447999090222"`, `serviceAreas: ["United Kingdom"]`), and **aborts safely if `pages` already contains any rows**.
+`scripts/seed-production.ts` is strictly insert-only (excludes `PRAGMA`, `UPDATE page_sections`, demo enquiries, offers, and media), supports `--confirm-preview` and `--confirm-production`, writes only confirmed company settings (`displayName: "Entity Technologies"`, `publicPhone: "01213141218"`, `publicEmail: "enquiry@entitytechnologiesltd.co.uk"`, `serviceAreas: ["United Kingdom"]`), and **aborts safely if `pages` already contains any rows**. Existing published settings must be updated through the protected settings workflow.
 
 ### Remaining production provisioning commands (run ONLY after launch & NS cutover approval)
 1. **Zero Trust Access application (post-NS cutover):** blocked by `[12130] domain does not belong to zone` while `entitytechnologiesltd.co.uk` is `pending`. Once delegated, create the production self-hosted app covering `/admin`, `/admin/*`, `/api/admin`, and `/api/admin/*` on `www.entitytechnologiesltd.co.uk` (do **not** lock public pages), attach reusable policy `fa64b6f3-2335-49c7-967b-a938d735186f`, and set returned `ACCESS_AUD` in `cloudflare.config.ts` (`prod` mode).

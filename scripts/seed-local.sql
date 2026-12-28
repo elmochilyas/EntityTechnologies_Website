@@ -2,7 +2,7 @@ PRAGMA foreign_keys = ON;
 
 -- Confirmed public company details used by local previews (matches production seed).
 INSERT OR IGNORE INTO site_settings (key, value, revision, updated_at, updated_by)
-VALUES ('public_company', '{"displayName":"Entity Technologies","publicPhone":"+447999090222","serviceAreas":["United Kingdom"]}', 1, datetime('now'), 'local-seed');
+VALUES ('public_company', '{"displayName":"Entity Technologies","publicEmail":"enquiry@entitytechnologiesltd.co.uk","publicPhone":"01213141218","serviceAreas":["United Kingdom"]}', 1, datetime('now'), 'local-seed');
 
 INSERT OR IGNORE INTO pages (slug, draft_seo, published_seo)
 VALUES

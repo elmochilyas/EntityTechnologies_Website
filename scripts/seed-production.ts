@@ -9,7 +9,8 @@ export const PREVIEW_DATABASE_ID = '5e17f3c9-ba13-43bf-813c-62f2c1c415fc';
 
 export const CONFIRMED_COMPANY_SETTINGS = {
   displayName: 'Entity Technologies',
-  publicPhone: '+447999090222',
+  publicEmail: 'enquiry@entitytechnologiesltd.co.uk',
+  publicPhone: '01213141218',
   serviceAreas: ['United Kingdom'],
 };
 

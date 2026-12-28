@@ -48,6 +48,7 @@ const whyChooseItems: Array<{ title: string; description: string; icon: IconName
 const rawPhone = company?.publicPhone?.trim() ?? '';
 const phoneHref = rawPhone ? `tel:${rawPhone.replace(/[^+\d]/g, '')}` : null;
 const phoneDisplay = rawPhone.replace(/^(\+\d{2})(\d{4})(\d{6})$/, '$1 $2 $3');
+const publicEmail = company?.publicEmail?.trim() ?? '';
 ---
 
 <section class="contact-page" aria-labelledby="contact-page-heading">
@@ -86,20 +87,20 @@ const phoneDisplay = rawPhone.replace(/^(\+\d{2})(\d{4})(\d{6})$/, '$1 $2 $3');
           </ul>
         </div>
 
-        {phoneHref && phoneDisplay && (
+        {(phoneHref || publicEmail) && (
           <div class="why-contact" id="contact-phone">
-            <p class="why-contact__label">Speak to our team</p>
-            <a
-              class="why-contact__phone"
-              href={phoneHref}
-              data-analytics-event="phone_click"
-              data-analytics-label="contact-panel"
-            >
-              <span class="why-contact__phone-icon" aria-hidden="true">
-                <Icon name="phone" size={20} />
-              </span>
-              <span>{phoneDisplay}</span>
-            </a>
+            <p class="why-contact__label">Contact our team</p>
+            {phoneHref && (
+              <a class="why-contact__phone" href={phoneHref} data-analytics-event="phone_click" data-analytics-label="contact-panel">
+                <span class="why-contact__phone-icon" aria-hidden="true"><Icon name="phone" size={20} /></span>
+                <span>{phoneDisplay}</span>
+              </a>
+            )}
+            {publicEmail && (
+              <a class="why-contact__email" href={`mailto:${publicEmail}`} data-analytics-event="email_click" data-analytics-label="contact-panel">
+                {publicEmail}
+              </a>
+            )}
           </div>
         )}
         <div class="contact-stripes" aria-hidden="true">
@@ -258,6 +259,17 @@ const phoneDisplay = rawPhone.replace(/^(\+\d{2})(\d{4})(\d{6})$/, '$1 $2 $3');
     width: 44px;
   }
 
+  .why-contact__email {
+    color: inherit;
+    display: block;
+    font-size: 0.9rem;
+    line-height: 1.3;
+    margin-top: 0.45rem;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    text-decoration: none;
+  }
+
   .contact-stripes {
     align-self: stretch;
     height: clamp(60px, 9svh, 92px);
@@ -285,12 +297,14 @@ const phoneDisplay = rawPhone.replace(/^(\+\d{2})(\d{4})(\d{6})$/, '$1 $2 $3');
   }
   .contact-stripes span:nth-child(3) { bottom: -5%; opacity: 0.8; }
 
-  .why-contact__phone:hover span:last-child {
+  .why-contact__phone:hover span:last-child,
+  .why-contact__email:hover {
     text-decoration: underline;
     text-underline-offset: 0.18em;
   }
 
-  .why-contact__phone:focus-visible {
+  .why-contact__phone:focus-visible,
+  .why-contact__email:focus-visible {
     outline-color: #9dd7f7;
     outline-offset: 4px;
   }
