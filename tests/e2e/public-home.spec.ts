@@ -144,10 +144,11 @@ test('access control renders the redesigned hero, benefits strip and interactive
   await expect(page.locator('.selector-cta')).toHaveAttribute('href', '/contact?service=access-control&type=upgrade');
   await expect(page.locator('#approach a')).toHaveAttribute('href', '/contact?service=access-control');
 
-  await expect(page.locator('details')).toHaveCount(7);
-  await page.locator('details').first().locator('summary').click();
-  await expect(page.locator('details').first()).toHaveAttribute('open', '');
-  await expect(page.locator('details').first().locator('p')).toBeVisible();
+  const faqs = page.locator('.faq-section details');
+  await expect(faqs).toHaveCount(7);
+  await faqs.first().locator('summary').click();
+  await expect(faqs.first()).toHaveAttribute('open', '');
+  await expect(faqs.first().locator('p')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   expect(pageErrors).toHaveLength(0);
   await page.screenshot({ path: testInfo.outputPath('access-control.png'), fullPage: !testInfo.project.name.startsWith('mobile') });

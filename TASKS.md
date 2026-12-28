@@ -130,6 +130,8 @@ Technical deployment remains separate from visual approval and public launch. Th
 
 | 2026-12-27 | Access premises fit correction (D64) | Implemented locally; release pending | Working copy after `afd7507` | Shortened the three card captions, moved the second editable paragraph and four planning bullets into a native disclosure, tightened gallery/footer spacing and short-screen desktop padding. The section measures 676px with 693px available at 1366×768, and 730px with 925px available at 1917×1000. Browser fit/disclosure check passed 1/1; focused accessibility and no-JS checks passed across five viewport profiles (11 passed, 4 expected skips). `npm run check` (0 errors), lint and 58/58 unit tests passed. | Include in the next production release and verify both desktop and mobile. |
 
+| 2026-12-28 | Production release CI follow-up | Previous run failed; correction verified locally | `94f44b0` GitHub CI run `52261223868` | CI passed environment validation, type checks, lint, unit tests, build, dependency check, local D1 setup and Worker smoke. E2E reported 175 passed, 35 skipped and 5 failures because the Access Control test counted all `details` as FAQs after the new premises disclosure. Scoped the count and interaction to `.faq-section details`; targeted rerun passed 5/5 across desktop, tablet and mobile profiles. | Push the corrected test, await exact-SHA CI success, then deploy. |
+
 ## Release scorecard
 | Gate | Status | Evidence |
 |---|---|---|
