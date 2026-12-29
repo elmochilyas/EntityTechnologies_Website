@@ -39,4 +39,13 @@ const { content, offers } = Astro.props;
 <Commitments content={content.why} />
 <Timeline content={content.process} connectorStyle="neutral" editorialMode="home" />
 {content.industries.enabled === true && <OptionalGallery content={content.industries} />}
-<EditorialCta content={content.cta} primaryHref="/contact" showSecondary={false} homepage />
+<EditorialCta
+  content={content.cta}
+  primaryHref="/contact"
+  showSecondary={false}
+  homepage
+  imageSrc="/images/home/photo-entry-cta-1024.webp"
+  imageSrcset="/images/home/photo-entry-cta-480.webp 480w, /images/home/photo-entry-cta-768.webp 768w, /images/home/photo-entry-cta-1024.webp 1024w"
+  imageSizes="(max-width: 860px) 100vw, (max-width: 1280px) 44vw, 560px"
+  imageAlt="Glass-fronted building entrance with a wall-mounted video entry panel"
+/>

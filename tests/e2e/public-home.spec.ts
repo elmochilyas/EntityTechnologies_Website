@@ -17,6 +17,10 @@ test('home renders published content, anchors and service destinations', async (
   await expect(page.locator('#why-entity')).toBeVisible();
   await expect(page.locator('#approach')).toBeVisible();
   await expect(page.locator('.editorial-cta')).toBeVisible();
+  const closingImage = page.locator('.editorial-cta__media img');
+  await expect(closingImage).toHaveAttribute('src', '/images/home/photo-entry-cta-1024.webp');
+  await closingImage.scrollIntoViewIfNeeded();
+  await expect.poll(() => closingImage.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true);
   await expect(page.locator('#featured-solutions')).toHaveCount(0);
   const sectionOrder = await page.evaluate(() =>
     Array.from(document.querySelectorAll<HTMLElement>('main > section')).map((el) => el.id || el.className.split(' ')[0]),
