@@ -60,8 +60,8 @@ export default defineConfig((ctx) => {
               MAIL_FROM: bindings.text('Entity Technologies <notifications@send.entitytechnologiesltd.co.uk>'),
               ENQUIRY_RECIPIENT: bindings.text('Enquiry@entitytechnologiesltd.co.uk'),
               TURNSTILE_SITE_KEY: bindings.text('0x4AAAAAAG-Gqvh0mGJJlfsW'),
-              CONTACT_SUBMISSIONS_ENABLED: bindings.text('false'),
-              CONTACT_PRIVACY_APPROVED: bindings.text('false'),
+              CONTACT_SUBMISSIONS_ENABLED: bindings.text('true'),
+              CONTACT_PRIVACY_APPROVED: bindings.text('true'),
               ANALYTICS_ENABLED: bindings.text('false'),
               GA_MEASUREMENT_ID: bindings.text('G-JWKG5PX0XM'),
             }

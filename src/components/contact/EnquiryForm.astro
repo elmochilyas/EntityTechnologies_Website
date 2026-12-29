@@ -407,7 +407,7 @@ const phoneDisplay = rawPhone.replace(/^(\+\d{2})(\d{4})(\d{6})$/, '$1 $2 $3');
           <div class="step-footer">
             {submissionAvailable && turnstileSiteKey && (
               <div class="turnstile-box">
-                <div class="cf-turnstile" data-sitekey={turnstileSiteKey} data-action="contact" data-theme="light"></div>
+                <div class="cf-turnstile" data-turnstile-widget data-sitekey={turnstileSiteKey} data-action="contact" data-theme="light"></div>
                 <p class="field-error" data-field-error="turnstileToken" hidden></p>
               </div>
             )}
@@ -478,6 +478,10 @@ const phoneDisplay = rawPhone.replace(/^(\+\d{2})(\d{4})(\d{6})$/, '$1 $2 $3');
   </section>
 </div>
 
+{submissionAvailable && turnstileSiteKey && (
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer is:inline data-turnstile-script></script>
+)}
+
 <script>
   interface InitialContextMeta {
     services: string[];
@@ -547,6 +551,53 @@ const phoneDisplay = rawPhone.replace(/^(\+\d{2})(\d{4})(\d{6})$/, '$1 $2 $3');
     const clearOfferBtn = form.querySelector<HTMLButtonElement>('[data-clear-offer]');
     const contextBadgesWrap = form.querySelector<HTMLElement>('[data-context-badges]');
     const submissionKeyInput = form.querySelector<HTMLInputElement>('input[name="submissionKey"]');
+    const turnstileWidgetEl = form.querySelector<HTMLElement>('[data-turnstile-widget]');
+    const turnstileScriptEl = document.querySelector<HTMLScriptElement>('script[data-turnstile-script]');
+    let turnstileWidgetId: string | null = null;
+    let turnstileLoadBound = false;
+
+    type TurnstileApi = {
+      render: (
+        el: HTMLElement,
+        opts: {
+          sitekey: string;
+          action: string;
+          theme: string;
+          size: string;
+          callback: () => void;
+          'expired-callback': () => void;
+          'error-callback': () => void;
+        },
+      ) => string;
+      reset: (id?: string) => void;
+    };
+
+    const getTurnstile = () => (window as unknown as { turnstile?: TurnstileApi }).turnstile;
+
+    const ensureTurnstileRendered = () => {
+      if (form.dataset.turnstileRequired !== 'true' || !turnstileWidgetEl || turnstileWidgetId !== null) return;
+      const sitekey = turnstileWidgetEl.dataset.sitekey;
+      if (!sitekey) return;
+      const api = getTurnstile();
+      if (api) {
+        turnstileWidgetId = api.render(turnstileWidgetEl, {
+          sitekey,
+          action: 'contact',
+          theme: 'light',
+          size: 'flexible',
+          callback: () => setFieldError('turnstileToken', null),
+          'expired-callback': () => setFieldError('turnstileToken', 'Verification expired. Please try again.'),
+          'error-callback': () => setFieldError('turnstileToken', 'Verification could not load. Please reload the page and try again.'),
+        });
+        return;
+      }
+      if (!turnstileLoadBound && turnstileScriptEl) {
+        turnstileLoadBound = true;
+        turnstileScriptEl.addEventListener('load', () => {
+          if (currentStep === 2) ensureTurnstileRendered();
+        }, { once: true });
+      }
+    };
 
     let initialMeta: InitialContextMeta = {
       services: [],
@@ -718,6 +769,7 @@ const phoneDisplay = rawPhone.replace(/^(\+\d{2})(\d{4})(\d{6})$/, '$1 $2 $3');
       }
       if (step === 2) {
         updateSummary();
+        ensureTurnstileRendered();
         if (moveFocus) step2Heading?.focus({ preventScroll: false });
       } else if (moveFocus) {
         step1Heading?.focus({ preventScroll: false });
@@ -1101,7 +1153,7 @@ const phoneDisplay = rawPhone.replace(/^(\+\d{2})(\d{4})(\d{6})$/, '$1 $2 $3');
             statusBox.hidden = false;
           }
           emitAnalytics('entity:enquiry-failed', { errorCode: result?.error?.code ?? `http_${response.status}` });
-          (window as unknown as { turnstile?: { reset: () => void } }).turnstile?.reset();
+          getTurnstile()?.reset(turnstileWidgetId ?? undefined);
           return;
         }
 
@@ -1760,6 +1812,8 @@ const phoneDisplay = rawPhone.replace(/^(\+\d{2})(\d{4})(\d{6})$/, '$1 $2 $3');
   .turnstile-box {
     display: grid;
     gap: 0.25rem;
+    min-width: 0;
+    width: 100%;
   }
 
   .privacy-note {
