@@ -19,15 +19,18 @@ const {
 
 <section class="infra-foundation" id={id} aria-labelledby={`${id}-heading`}>
   <div class="container infra-foundation__grid">
-    <div class:list={['infra-foundation__media', { 'is-illustrated': !content.image }]}>
+    <div class="infra-foundation__media">
       <ResponsiveImage
         image={content.image}
-        fallbackSrc="/images/it-infrastructure/network-foundation.webp"
-        fallbackLabel="Organised professional network cabinet illustration"
-        alt="Three-quarter isometric flat-vector illustration of a neatly organised dark-navy enterprise network cabinet with patch panels, curved blue patch cords, network switches, vertical cable management and overhead conduits."
-        width={1200}
-        height={900}
+        fallbackSrc="/images/it-infrastructure/photo-infra-overview.webp"
+        srcset="/images/it-infrastructure/photo-infra-overview-480w.webp 480w, /images/it-infrastructure/photo-infra-overview-640w.webp 640w, /images/it-infrastructure/photo-infra-overview-960w.webp 960w, /images/it-infrastructure/photo-infra-overview.webp 1280w"
+        sizes="(min-width: 960px) 580px, calc(100vw - 40px)"
+        fallbackLabel="Organised network rack equipment with structured cables"
+        alt="Commercial network cabinets containing active switches, routed patch cabling and status indicators inside a secure equipment room."
+        width={1280}
+        height={960}
         loading="lazy"
+        focalPosition="50% 45%"
         variant="infra-net"
       />
     </div>
@@ -65,37 +68,33 @@ const {
 
 <style>
   .infra-foundation {
-    background: #f4f8fb;
-    border-bottom: 1px solid var(--color-border);
-    padding-block: clamp(3.25rem, 5.5vw, 5.25rem);
+    background: var(--color-white);
+    border-bottom: 1px solid #e4edf5;
+    padding-block: var(--page-section-pad, clamp(4.25rem, 5.5vw, 5.5rem));
   }
 
   .infra-foundation__grid {
     align-items: center;
     display: grid;
-    gap: clamp(2rem, 4.5vw, 4.25rem);
-    grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
+    gap: clamp(2rem, 4.5vw, 4rem);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
   }
 
   .infra-foundation__media {
     aspect-ratio: 4 / 3;
-    justify-self: center;
-    max-height: min(42svh, 23.5rem);
-    max-width: 32rem;
+    background: #142630;
+    border: 1px solid rgb(25 42 52 / 10%);
+    border-radius: 16px;
+    box-shadow: 0 14px 32px -20px rgb(15 35 54 / 22%);
     overflow: hidden;
     width: 100%;
   }
 
   .infra-foundation__media :global(img) {
-    border-radius: 16px;
     display: block;
     height: 100%;
-    object-fit: contain;
+    object-fit: cover;
     width: 100%;
-  }
-
-  .infra-foundation__media.is-illustrated :global(img) {
-    mix-blend-mode: multiply;
   }
 
   .infra-foundation__copy {
@@ -104,42 +103,42 @@ const {
 
   .infra-foundation__secondary {
     color: var(--color-supporting);
-    font-size: 0.95rem;
+    font-size: 0.96rem;
     line-height: 1.6;
-    margin: 0.65rem 0 0;
-    max-width: 48ch;
+    margin: 0.7rem 0 0;
+    max-width: 50ch;
   }
 
   .infra-foundation__points {
-    border-top: 1px solid #d5e4ef;
+    border-top: 1px solid #dce6f0;
     list-style: none;
-    margin: 1.15rem 0 0;
+    margin: 1.25rem 0 0;
     padding: 0;
   }
 
   .infra-foundation__points li {
     align-items: flex-start;
-    border-bottom: 1px solid #d5e4ef;
+    border-bottom: 1px solid #dce6f0;
     color: var(--color-graphite);
     display: flex;
-    font-size: 0.92rem;
+    font-size: 0.93rem;
     font-weight: 500;
     gap: 0.75rem;
-    line-height: 1.46;
-    padding: 0.66rem 0;
+    line-height: 1.48;
+    padding: 0.72rem 0;
   }
 
   .point-check {
     align-items: center;
-    background: #e1eff9;
+    background: #e6f1fa;
     border-radius: 999px;
     color: var(--color-blue);
     display: inline-flex;
     flex: 0 0 auto;
-    height: 1.4rem;
+    height: 1.45rem;
     justify-content: center;
     margin-top: 0.08rem;
-    width: 1.4rem;
+    width: 1.45rem;
   }
 
   .infra-foundation__link {
@@ -149,7 +148,7 @@ const {
     font-size: 0.95rem;
     font-weight: 600;
     gap: 0.5rem;
-    margin-top: 0.95rem;
+    margin-top: 1.1rem;
     min-height: 44px;
     text-decoration: none;
   }
@@ -162,23 +161,23 @@ const {
 
   @media (max-width: 900px) {
     .infra-foundation__grid {
-      gap: 1.4rem;
+      gap: 1.5rem;
       grid-template-columns: 1fr;
     }
 
     .infra-foundation__copy {
       order: -1;
     }
-
-    .infra-foundation__media {
-      max-height: 18rem;
-      max-width: 30rem;
-    }
   }
 
   @media (max-width: 639px) {
     .infra-foundation {
       padding-block: var(--space-section-mobile);
+    }
+
+    .infra-foundation__media {
+      aspect-ratio: 16 / 10;
+      border-radius: 12px;
     }
 
     .infra-foundation__secondary {

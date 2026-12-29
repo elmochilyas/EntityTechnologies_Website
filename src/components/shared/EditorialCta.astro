@@ -14,6 +14,7 @@ interface Props {
   imageAlt?: string | undefined;
   variant?: 'default' | 'access-vector' | undefined;
   imageFit?: 'cover' | 'contain' | undefined;
+  imageFocalPosition?: string | undefined;
 }
 
 const {
@@ -28,6 +29,7 @@ const {
   imageAlt = 'Contemporary commercial glass office building architecture',
   variant = 'default',
   imageFit = 'cover',
+  imageFocalPosition = '50% 50%',
 } = Astro.props;
 const BASELINE_HOME_DESC =
   'Whether you are securing premises, modernising a workplace or improving the infrastructure underneath it, we can start with a clear conversation.';
@@ -56,7 +58,7 @@ const useConciseDescription = homepage && content.description === BASELINE_HOME_
         </div>
       </div>
       <div class="editorial-cta__media">
-        <img src={imageSrc} srcset={imageSrcset} sizes={imageSizes} alt={imageAlt} width="1280" height="800" loading="lazy" decoding="async" />
+        <img src={imageSrc} srcset={imageSrcset} sizes={imageSizes} alt={imageAlt} width="1280" height="800" loading="lazy" decoding="async" style={`object-position: ${imageFocalPosition}`} />
       </div>
     </div>
   </div>

@@ -19,115 +19,102 @@ const iconsById: Record<string, IconName> = {
 ---
 
 <section class="cloud-commitments" id={id} aria-labelledby={`${id}-heading`}>
-  <div class="container cloud-commitments__layout">
-    <div class="cloud-commitments__intro">
+  <div class="container">
+    <div class="cloud-commitments__head">
       <SectionHeading
         id={`${id}-heading`}
         eyebrow={content.eyebrow}
         heading={content.heading}
         intro={content.intro}
+        wide
       />
     </div>
 
-    <div class="cloud-commitments__grid">
-      {content.items.map((item, index) => (
-        <article class="commitment-cell">
-          <div class="commitment-cell__top">
-            <span class="commitment-cell__icon" aria-hidden="true">
-              <Icon name={iconsById[item.id] ?? 'check'} size={18} strokeWidth={1.8} />
-            </span>
-            <span class="commitment-cell__num" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+    <ul class="cloud-commitments__grid">
+      {content.items.map((item) => (
+        <li class="outcome-item">
+          <span class="outcome-item__icon" aria-hidden="true">
+            <Icon name={iconsById[item.id] ?? 'check'} size={18} strokeWidth={1.85} />
+          </span>
+          <div class="outcome-item__copy">
+            <h3 class="font-heading">{item.label}</h3>
+            <p>{item.description}</p>
           </div>
-          <h3 class="font-heading">{item.label}</h3>
-          <p>{item.description}</p>
-        </article>
+        </li>
       ))}
-    </div>
+    </ul>
   </div>
 </section>
 
 <style>
   .cloud-commitments {
     background: #f4f8fb;
-    border-top: 1px solid var(--color-border);
-    padding-block: var(--section-space);
+    border-top: 1px solid #e4edf5;
+    padding-block: var(--page-section-pad, clamp(4.25rem, 5.5vw, 5.5rem));
   }
 
-  .cloud-commitments__layout {
-    align-items: start;
-    display: grid;
-    gap: clamp(2rem, 4.5vw, 4.5rem);
-    grid-template-columns: minmax(0, 0.42fr) minmax(0, 0.58fr);
-  }
-
-  .cloud-commitments__intro {
-    min-width: 0;
+  .cloud-commitments__head {
+    margin-bottom: var(--page-heading-gap, clamp(1.75rem, 2.6vw, 2.5rem));
   }
 
   .cloud-commitments__grid {
-    border-top: 1px solid #d5e4ef;
     display: grid;
-    gap: 0;
+    gap: clamp(1.15rem, 1.8vw, 1.5rem);
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    list-style: none;
+    margin: 0;
+    padding: 0;
   }
 
-  .commitment-cell {
-    border-bottom: 1px solid #d5e4ef;
-    min-width: 0;
-    padding: 1.35rem 1.5rem 1.35rem 0;
-  }
-
-  .commitment-cell:nth-child(even) {
-    border-left: 1px solid #d5e4ef;
-    padding: 1.35rem 0 1.35rem 1.5rem;
-  }
-
-  .commitment-cell__top {
-    align-items: center;
-    display: flex;
-    justify-content: space-between;
-    margin-bottom: 0.7rem;
-  }
-
-  .commitment-cell__icon {
-    align-items: center;
+  .outcome-item {
+    align-items: flex-start;
     background: var(--color-white);
-    border: 1px solid #d5e7f5;
-    border-radius: 8px;
+    border: 1px solid #dce6ef;
+    border-radius: var(--page-radius, 14px);
+    box-shadow: 0 2px 8px -5px rgb(25 42 52 / 8%);
+    display: flex;
+    gap: 1rem;
+    min-width: 0;
+    padding: clamp(1.35rem, 2vw, 1.75rem);
+  }
+
+  .outcome-item__icon {
+    align-items: center;
+    background: #eef6fc;
+    border: 1px solid #cfe2f2;
+    border-radius: 10px;
     color: var(--color-blue);
     display: inline-flex;
-    height: 2.15rem;
+    flex: 0 0 auto;
+    height: 2.5rem;
     justify-content: center;
-    width: 2.15rem;
+    width: 2.5rem;
   }
 
-  .commitment-cell__num {
-    color: var(--color-blue);
-    font-size: 0.74rem;
-    font-variant-numeric: tabular-nums;
-    font-weight: 700;
-    letter-spacing: 0.08em;
+  .outcome-item__copy {
+    min-width: 0;
   }
 
   h3 {
     color: var(--color-graphite);
-    font-size: 1.06rem;
+    font-size: clamp(1.06rem, 1.25vw, 1.18rem);
     font-weight: 700;
-    letter-spacing: -0.015em;
-    margin: 0 0 0.4rem;
+    letter-spacing: -0.018em;
+    line-height: 1.25;
+    margin: 0 0 0.32rem;
   }
 
   p {
     color: var(--color-supporting);
-    font-size: 0.9rem;
-    line-height: 1.58;
+    font-size: 0.94rem;
+    line-height: 1.56;
     margin: 0;
     text-wrap: pretty;
   }
 
-  @media (max-width: 880px) {
-    .cloud-commitments__layout {
-      gap: 1.5rem;
+  @media (max-width: 767px) {
+    .cloud-commitments__grid {
+      gap: 0.85rem;
       grid-template-columns: 1fr;
     }
   }
@@ -137,14 +124,14 @@ const iconsById: Record<string, IconName> = {
       padding-block: var(--space-section-mobile);
     }
 
-    .cloud-commitments__grid {
-      grid-template-columns: 1fr;
+    .outcome-item {
+      gap: 0.85rem;
+      padding: 1.05rem 1.1rem;
     }
 
-    .commitment-cell,
-    .commitment-cell:nth-child(even) {
-      border-left: 0;
-      padding: 0.95rem 0;
+    .outcome-item__icon {
+      height: 2.25rem;
+      width: 2.25rem;
     }
 
     h3 {
@@ -152,8 +139,8 @@ const iconsById: Record<string, IconName> = {
     }
 
     p {
-      font-size: 0.9rem;
-      line-height: 1.5;
+      font-size: 0.92rem;
+      line-height: 1.52;
     }
   }
 </style>

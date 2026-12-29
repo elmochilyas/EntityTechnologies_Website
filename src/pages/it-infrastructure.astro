@@ -45,6 +45,17 @@ try {
       heroDescription: infrastructure.content.hero.description,
     })}
   >
+    {!infrastructure.content.hero.image && (
+      <link
+        slot="head"
+        rel="preload"
+        as="image"
+        href="/images/it-infrastructure/photo-infra-hero.webp"
+        imagesrcset="/images/it-infrastructure/photo-infra-hero-480w.webp 480w, /images/it-infrastructure/photo-infra-hero-640w.webp 640w, /images/it-infrastructure/photo-infra-hero-960w.webp 960w, /images/it-infrastructure/photo-infra-hero.webp 1280w"
+        imagesizes="(min-width: 1280px) 620px, (min-width: 960px) 50vw, calc(100vw - 40px)"
+        fetchpriority="high"
+      />
+    )}
     <InfrastructurePage content={infrastructure.content} offers={infrastructure.offers} />
   </PublicLayout>
 )}

@@ -23,23 +23,76 @@ const { content, offers } = Astro.props;
 const contactHref = '/contact?service=it-infrastructure';
 ---
 
-<InfrastructureHero content={content.hero} />
-<InfrastructureBenefits content={content['capabilities-strip']} />
-<InfrastructureFoundation content={content.introduction} id="infrastructure-introduction" ctaHref={contactHref} />
-<InfrastructureCapabilities content={content.capabilities} />
-<InfrastructureScreens content={content.screens} />
-<InfrastructureFloorplan content={content.floorplan} />
-<InfrastructureQuality content={content.quality} />
-<InfrastructureScenarios content={content.scenarios} />
-<InfrastructureProjectSelector content={content.offer} offers={offers} id="infrastructure-offer" />
-<Timeline content={content.process} id="approach" compact contactHref={contactHref} connectorStyle="cable" />
-<Faq content={content.faq} />
-<EditorialCta
-  content={content.cta}
-  primaryHref={contactHref}
-  secondaryHref="#approach"
-  variant="access-vector"
-  imageFit="contain"
-  imageSrc="/images/it-infrastructure/infrastructure-final-cta.webp"
-  imageAlt="Flat-vector isometric illustration of an organised network cabinet, illuminated rack switches, wireless access point and connected office workstation on a deep navy background."
-/>
+<div class="infra-page">
+  <InfrastructureHero content={content.hero} />
+  <InfrastructureBenefits content={content['capabilities-strip']} />
+  <InfrastructureFoundation content={content.introduction} id="infrastructure-introduction" ctaHref={contactHref} />
+  <InfrastructureCapabilities content={content.capabilities} />
+  <InfrastructureScreens content={content.screens} />
+  <InfrastructureFloorplan content={content.floorplan} />
+  <InfrastructureQuality content={content.quality} />
+  <Timeline content={content.process} id="approach" compact contactHref={contactHref} connectorStyle="cable" />
+  <InfrastructureScenarios content={content.scenarios} />
+  <InfrastructureProjectSelector content={content.offer} offers={offers} id="infrastructure-offer" />
+  <Faq content={content.faq} />
+  <EditorialCta
+    content={content.cta}
+    primaryHref={contactHref}
+    secondaryHref="#approach"
+    imageSrc="/images/it-infrastructure/photo-infra-final-cta.webp"
+    imageSrcset="/images/it-infrastructure/photo-infra-final-cta-480w.webp 480w, /images/it-infrastructure/photo-infra-final-cta-640w.webp 640w, /images/it-infrastructure/photo-infra-final-cta-960w.webp 960w, /images/it-infrastructure/photo-infra-final-cta.webp 1280w"
+    imageSizes="(max-width: 860px) 100vw, 48vw"
+    imageAlt="Contemporary glass commercial office building at dusk with illuminated working spaces."
+    imageFocalPosition="50% 45%"
+  />
+</div>
+
+<style>
+  .infra-page {
+    --page-section-pad: clamp(4.25rem, 5.5vw, 5.5rem);
+    --page-heading-gap: clamp(1.75rem, 2.6vw, 2.5rem);
+    --page-card-gap: clamp(1.5rem, 2.2vw, 2rem);
+    --page-radius: 14px;
+    --page-heading: clamp(2rem, 3vw, 2.75rem);
+  }
+
+  .infra-page > :global(section) {
+    scroll-margin-top: calc(var(--header-height) + env(safe-area-inset-top));
+  }
+
+  .infra-page :global(#approach.approach-section) {
+    padding-block: var(--page-section-pad);
+  }
+
+  .infra-page :global(#approach .approach-header) {
+    margin-bottom: var(--page-heading-gap);
+  }
+
+  .infra-page :global(#approach .approach-heading) {
+    font-size: var(--page-heading);
+    letter-spacing: -0.028em;
+    line-height: 1.1;
+  }
+
+  .infra-page :global(.faq-section) {
+    border-top: 0;
+    padding-block: var(--page-section-pad);
+  }
+
+  .infra-page :global(.editorial-cta) {
+    padding-block: var(--page-section-pad);
+  }
+
+  .infra-page :global(.editorial-cta h2) {
+    font-size: var(--page-heading);
+  }
+
+  @media (max-width: 767px) {
+    .infra-page {
+      --page-section-pad: var(--space-section-mobile);
+      --page-heading-gap: 1.25rem;
+      --page-card-gap: 1rem;
+      --page-heading: var(--text-section-mobile);
+    }
+  }
+</style>

@@ -13,33 +13,43 @@ const { content } = Astro.props;
 const mediaById: Record<
   InfrastructureCapabilitiesContent['items'][number]['id'],
   {
-    imageSrc: string;
-    imageAlt: string;
+    src: string;
+    srcset: string;
+    alt: string;
+    focalPosition: string;
     variant: SchematicVariant;
   }
 > = {
   networking: {
-    imageSrc: '/images/it-infrastructure/infrastructure-networking.webp',
-    imageAlt:
-      'Three-quarter flat-vector illustration of a rack-mounted Ethernet network switch wired cleanly along an architectural wall to office laptop and desktop workstations.',
+    src: '/images/it-infrastructure/photo-cap-networking.webp',
+    srcset:
+      '/images/it-infrastructure/photo-cap-networking-480w.webp 480w, /images/it-infrastructure/photo-cap-networking-640w.webp 640w, /images/it-infrastructure/photo-cap-networking-960w.webp 960w, /images/it-infrastructure/photo-cap-networking.webp 1280w',
+    alt: 'Organised aqua network patch cables connected cleanly into a commercial Ethernet switch rack.',
+    focalPosition: '60% 45%',
     variant: 'infra-net',
   },
   wifi: {
-    imageSrc: '/images/it-infrastructure/infrastructure-business-wifi.webp',
-    imageAlt:
-      'Isometric flat-vector cutaway of a modern office and glass meeting room with ceiling-mounted wireless access points and translucent sky-blue coverage arcs.',
+    src: '/images/it-infrastructure/photo-cap-wifi.webp',
+    srcset:
+      '/images/it-infrastructure/photo-cap-wifi-480w.webp 480w, /images/it-infrastructure/photo-cap-wifi-640w.webp 640w, /images/it-infrastructure/photo-cap-wifi-960w.webp 960w, /images/it-infrastructure/photo-cap-wifi.webp 1280w',
+    alt: 'Bright commercial open-plan office workspace with ceiling acoustic panels and exposed structured cable trays.',
+    focalPosition: '50% 45%',
     variant: 'infra-wifi',
   },
   'structured-cabling': {
-    imageSrc: '/images/it-infrastructure/infrastructure-structured-cabling.webp',
-    imageAlt:
-      'Three-quarter flat-vector illustration showing a patch panel with parallel blue Ethernet cables sweeping neatly through management channels to a two-port wall outlet.',
+    src: '/images/it-infrastructure/photo-cap-cabling.webp',
+    srcset:
+      '/images/it-infrastructure/photo-cap-cabling-480w.webp 480w, /images/it-infrastructure/photo-cap-cabling-640w.webp 640w, /images/it-infrastructure/photo-cap-cabling-960w.webp 960w, /images/it-infrastructure/photo-cap-cabling.webp 1280w',
+    alt: 'Close-up of neatly terminated structured patch cables seated securely into a commercial patch panel.',
+    focalPosition: '50% 50%',
     variant: 'infra-cabling',
   },
   cctv: {
-    imageSrc: '/images/it-infrastructure/infrastructure-cctv.webp',
-    imageAlt:
-      'Isometric flat-vector cutaway of an entrance corridor with a wall-mounted CCTV camera, restrained field-of-view indicator, network cable and compact recorder bay.',
+    src: '/images/it-infrastructure/photo-cap-cctv.webp',
+    srcset:
+      '/images/it-infrastructure/photo-cap-cctv-480w.webp 480w, /images/it-infrastructure/photo-cap-cctv-640w.webp 640w, /images/it-infrastructure/photo-cap-cctv-960w.webp 960w, /images/it-infrastructure/photo-cap-cctv.webp 1280w',
+    alt: 'Dome CCTV camera mounted cleanly on the steel frame of a contemporary glass commercial atrium ceiling.',
+    focalPosition: '50% 50%',
     variant: 'infra-cctv',
   },
 };
@@ -62,43 +72,45 @@ const mediaById: Record<
       />
     </div>
 
-    <div class="capabilities-story">
-      {content.items.map((item, index) => {
+    <div class="capabilities-grid">
+      {content.items.map((item) => {
         const media = mediaById[item.id];
-        const isReversed = index % 2 === 1;
+        const href = item.id === 'cctv' ? '/access-control#cctv-installation' : `/contact?service=it-infrastructure&capability=${item.id}`;
+        const ctaText = item.id === 'cctv' ? 'Explore CCTV installation' : item.ctaLabel;
         return (
           <article
-            class:list={['capability-row', { 'capability-row--reverse': isReversed }]}
+            class="capability-card"
             id={item.id}
             aria-labelledby={`capability-title-${item.id}`}
-            data-reveal
           >
-            <div class="capability-copy">
+            <div class="capability-card__media">
+              <ResponsiveImage
+                image={item.image}
+                fallbackSrc={media.src}
+                srcset={media.srcset}
+                sizes="(min-width: 1024px) 280px, (min-width: 768px) calc(50vw - 44px), calc(100vw - 40px)"
+                fallbackLabel={`${item.label} installation`}
+                alt={media.alt}
+                width={1280}
+                height={800}
+                loading="lazy"
+                focalPosition={media.focalPosition}
+                variant={media.variant}
+              />
+            </div>
+
+            <div class="capability-card__body">
               <p class="capability-label">{item.label}</p>
               <h3 class="capability-title font-heading" id={`capability-title-${item.id}`}>
                 {item.title}
               </h3>
               <p class="capability-desc">{item.description}</p>
-              <a
-                class="capability-link"
-                href={item.id === 'cctv' ? '/access-control#cctv-installation' : `/contact?service=it-infrastructure&capability=${item.id}`}
-              >
-                <span>{item.id === 'cctv' ? 'Explore dedicated CCTV installation' : item.ctaLabel}</span>
-                <Icon name="arrow-right" size={16} />
+              <a class="capability-link" href={href}>
+                <span>{ctaText}</span>
+                <span class="capability-link__icon" aria-hidden="true">
+                  <Icon name="arrow-right" size={14} strokeWidth={2.2} />
+                </span>
               </a>
-            </div>
-
-            <div class:list={['capability-media', { 'is-illustrated': !item.image }]}>
-              <ResponsiveImage
-                image={item.image}
-                fallbackSrc={media.imageSrc}
-                fallbackLabel={`${item.label} architectural illustration`}
-                alt={media.imageAlt}
-                width={1200}
-                height={900}
-                loading="lazy"
-                variant={media.variant}
-              />
             </div>
           </article>
         );
@@ -107,241 +119,174 @@ const mediaById: Record<
   </div>
 </section>
 
-<script>
-  const initCapabilityReveal = () => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    if (!('IntersectionObserver' in window)) return;
-
-    const roots = document.querySelectorAll<HTMLElement>('[data-infra-capabilities]');
-    for (const root of roots) {
-      if (root.dataset.revealInit === 'true') continue;
-      root.dataset.revealInit = 'true';
-      const rows = Array.from(root.querySelectorAll<HTMLElement>('[data-reveal]'));
-      if (!rows.length) continue;
-
-      // Only animate rows that start below the initial viewport so above-the-fold content is never hidden.
-      const vh = window.innerHeight || 900;
-      const toObserve = rows.filter((row) => row.getBoundingClientRect().top > vh * 0.92);
-      if (!toObserve.length) continue;
-
-      for (const row of toObserve) row.setAttribute('data-reveal-state', 'hidden');
-
-      const observer = new IntersectionObserver(
-        (entries) => {
-          for (const entry of entries) {
-            if (entry.isIntersecting) {
-              entry.target.setAttribute('data-reveal-state', 'visible');
-              observer.unobserve(entry.target);
-            }
-          }
-        },
-        { rootMargin: '0px 0px -6% 0px', threshold: 0.08 }
-      );
-
-      for (const row of toObserve) observer.observe(row);
-    }
-  };
-
-  initCapabilityReveal();
-  document.addEventListener('astro:page-load', initCapabilityReveal);
-</script>
-
 <style>
-  :global(main#main-content) > .infra-capabilities {
-    display: block;
-    min-height: 0;
-  }
-
   .infra-capabilities {
-    background: var(--color-white);
+    background: #f4f8fb;
+    border-bottom: 1px solid #e4edf5;
     overflow-wrap: break-word;
-    padding-block: clamp(3.5rem, 6vw, 6rem);
+    padding-block: var(--page-section-pad, clamp(4.25rem, 5.5vw, 5.5rem));
   }
 
   .capabilities-intro {
-    margin-bottom: clamp(2rem, 4vw, 3.25rem);
+    margin-bottom: var(--page-heading-gap, clamp(1.75rem, 2.6vw, 2.5rem));
   }
 
-  .capabilities-story {
-    border-top: 1px solid #e4edf5;
+  .capabilities-grid {
     display: grid;
-    gap: 0;
+    gap: var(--page-card-gap, clamp(1.5rem, 2.2vw, 2rem));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .capability-row {
-    align-items: center;
-    border-bottom: 1px solid #e4edf5;
+  .capability-card {
+    background: var(--color-white);
+    border: 1px solid #d9e4ee;
+    border-radius: var(--page-radius, 14px);
+    box-shadow: 0 2px 8px -4px rgb(25 42 52 / 7%);
     display: grid;
-    gap: clamp(2.25rem, 4.5vw, 4.25rem);
-    grid-template-areas: 'media copy';
-    grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
-    padding-block: clamp(2.5rem, 4.5vw, 4rem);
-  }
-
-  .capability-row--reverse {
-    grid-template-areas: 'copy media';
-    grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
-  }
-
-  .capability-row:last-child {
-    border-bottom: 0;
-    padding-bottom: 0.5rem;
-  }
-
-  .capability-copy {
-    grid-area: copy;
-    max-width: 31rem;
+    grid-template-columns: minmax(0, 44%) minmax(0, 56%);
     min-width: 0;
+    overflow: hidden;
+    position: relative;
+    transition: border-color 180ms ease, box-shadow 200ms ease;
   }
 
-  .capability-row--reverse .capability-copy {
-    justify-self: start;
+  .capability-card:hover {
+    border-color: #b5cfe4;
+    box-shadow: 0 12px 28px -16px rgb(15 40 66 / 18%);
+  }
+
+  .capability-card:has(.capability-link:focus-visible) {
+    outline: 3px solid var(--color-blue);
+    outline-offset: 3px;
+  }
+
+  .capability-card__media {
+    background: #e9eff3;
+    min-height: 248px;
+    overflow: hidden;
+    width: 100%;
+  }
+
+  .capability-card__media :global(img) {
+    display: block;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    width: 100%;
+  }
+
+  @media (hover: hover) {
+    .capability-card:hover .capability-card__media :global(img) {
+      transform: scale(1.03);
+    }
+  }
+
+  .capability-card__body {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: clamp(1.25rem, 2vw, 1.6rem);
   }
 
   .capability-label {
     color: var(--color-blue);
-    font-size: 0.75rem;
+    font-size: 0.72rem;
     font-weight: 700;
     letter-spacing: 0.1em;
     line-height: 1.3;
-    margin: 0 0 0.625rem;
+    margin: 0 0 0.45rem;
     text-transform: uppercase;
   }
 
   .capability-title {
     color: var(--color-graphite);
-    font-size: clamp(1.5rem, 2.5vw, 2.15rem);
+    font-size: clamp(1.12rem, 1.4vw, 1.32rem);
     font-weight: 700;
-    letter-spacing: -0.028em;
-    line-height: 1.14;
-    margin: 0 0 1rem;
+    letter-spacing: -0.02em;
+    line-height: 1.22;
+    margin: 0 0 0.55rem;
     text-wrap: balance;
   }
 
   .capability-desc {
     color: var(--color-supporting);
-    font-size: clamp(0.98rem, 1.18vw, 1.05rem);
-    line-height: 1.65;
-    margin: 0 0 1.5rem;
-    max-width: 44ch;
+    font-size: 0.92rem;
+    line-height: 1.56;
+    margin: 0 0 1rem;
     text-wrap: pretty;
   }
 
   .capability-link {
     align-items: center;
+    align-self: flex-start;
     color: var(--color-blue);
     display: inline-flex;
-    font-size: 0.96rem;
+    font-size: 0.89rem;
     font-weight: 600;
     gap: 0.45rem;
+    margin-top: auto;
     min-height: 44px;
     text-decoration: none;
-    text-underline-offset: 0.25em;
   }
 
-  .capability-link :global(svg) {
-    transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  .capability-link::after {
+    content: '';
+    inset: 0;
+    position: absolute;
   }
 
-  .capability-link:hover {
+  .capability-link:focus-visible {
+    outline: none;
+  }
+
+  .capability-link__icon {
+    align-items: center;
+    background: #eaf4fb;
+    border: 1px solid #cde2f3;
+    border-radius: 6px;
+    color: var(--color-blue);
+    display: inline-flex;
+    flex: 0 0 auto;
+    height: 24px;
+    justify-content: center;
+    transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+    width: 24px;
+  }
+
+  .capability-link__icon :global(svg) {
+    transition: transform 180ms ease;
+  }
+
+  .capability-card:hover .capability-link {
     color: var(--color-blue-dark);
-    text-decoration: underline;
   }
 
-  .capability-link:hover :global(svg) {
-    transform: translateX(3px);
+  .capability-card:hover .capability-link__icon {
+    background: var(--color-blue);
+    border-color: var(--color-blue);
+    color: var(--color-white);
   }
 
-  .capability-media {
-    aspect-ratio: 4 / 3;
-    background: transparent;
-    grid-area: media;
-    justify-self: center;
-    max-width: 34rem;
-    overflow: hidden;
-    width: 100%;
+  .capability-card:hover .capability-link__icon :global(svg) {
+    transform: translateX(2px);
   }
 
-  .capability-media :global(img) {
-    display: block;
-    height: 100%;
-    object-fit: contain;
-    width: 100%;
-  }
-
-  .capability-media.is-illustrated :global(img) {
-    mix-blend-mode: multiply;
-  }
-
-  /* Progressive scroll-reveal — visible by default when JS is absent or reduced motion is active */
-  .capability-row[data-reveal-state='hidden'] .capability-copy,
-  .capability-row[data-reveal-state='hidden'] .capability-media {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-
-  .capability-row[data-reveal-state='visible'] .capability-copy,
-  .capability-row[data-reveal-state='visible'] .capability-media {
-    opacity: 1;
-    transform: translateY(0);
-    transition:
-      opacity 320ms cubic-bezier(0.22, 1, 0.36, 1),
-      transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .capability-row[data-reveal-state='visible'] .capability-media {
-    transition-delay: 60ms;
-  }
-
-  @media (max-width: 860px) {
-    .infra-capabilities {
-      padding-block: 3rem;
-    }
-
-    .capabilities-intro {
-      margin-bottom: 1.75rem;
-    }
-
-    /* Mobile reading order: label, title, copy, illustration, then the enquiry link. */
-    .capability-row,
-    .capability-row--reverse {
-      gap: 0;
-      grid-template-areas:
-        'label'
-        'title'
-        'desc'
-        'media'
-        'link';
+  /* Tablet: keep 2 columns, but stack image above text so neither is squeezed. */
+  @media (max-width: 1120px) {
+    .capability-card {
       grid-template-columns: 1fr;
-      padding-block: 2rem;
     }
 
-    .capability-copy {
-      display: contents;
+    .capability-card__media {
+      aspect-ratio: 16 / 10;
+      border-bottom: 1px solid #e7eff6;
+      min-height: 0;
     }
+  }
 
-    .capability-label { grid-area: label; }
-    .capability-title { grid-area: title; }
-    .capability-desc { grid-area: desc; }
-    .capability-media { grid-area: media; }
-    .capability-link { grid-area: link; min-height: 48px; }
-
-    .capability-title {
-      font-size: clamp(1.38rem, 5.2vw, 1.75rem);
-      margin-bottom: 0.7rem;
-    }
-
-    .capability-desc {
-      font-size: 0.96rem;
-      line-height: 1.6;
-      margin-bottom: 1rem;
-      max-width: none;
-    }
-
-    .capability-media {
-      justify-self: start;
-      max-height: 16.5rem;
-      max-width: 24rem;
+  @media (max-width: 767px) {
+    .capabilities-grid {
+      grid-template-columns: 1fr;
     }
   }
 
@@ -350,46 +295,33 @@ const mediaById: Record<
       padding-block: var(--space-section-mobile);
     }
 
-    .capability-row,
-    .capability-row--reverse {
-      padding-block: 1.6rem;
+    .capability-card__body {
+      padding: 1rem 1.05rem 0.9rem;
     }
 
     .capability-label {
       font-size: 0.72rem;
       letter-spacing: 0.05em;
-      margin-bottom: 0.35rem;
+      margin-bottom: 0.3rem;
     }
 
     .capability-title {
       font-size: var(--text-card-mobile);
-      font-weight: 700;
-      margin-bottom: 0.5rem;
+      margin-bottom: 0.4rem;
     }
 
     .capability-desc {
-      font-size: var(--text-body-mobile);
-      line-height: 1.54;
-      margin-bottom: 0.85rem;
-    }
-
-    .capability-media {
-      max-height: 14.5rem;
-      max-width: 100%;
+      font-size: 0.9375rem;
+      line-height: 1.52;
+      margin-bottom: 0.65rem;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .capability-row[data-reveal-state='hidden'] .capability-copy,
-    .capability-row[data-reveal-state='hidden'] .capability-media,
-    .capability-row[data-reveal-state='visible'] .capability-copy,
-    .capability-row[data-reveal-state='visible'] .capability-media {
-      opacity: 1;
-      transform: none;
-      transition: none;
-    }
-
-    .capability-link :global(svg) {
+    .capability-card,
+    .capability-card__media :global(img),
+    .capability-link__icon,
+    .capability-link__icon :global(svg) {
       transition: none;
     }
   }

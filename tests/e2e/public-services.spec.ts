@@ -24,7 +24,9 @@ test('seeded sections fit below the sticky header on a laptop', async ({ page },
             : 0;
         const available = innerHeight - headerHeight - compactFooterHeight;
         const sections = Array.from(
-          document.querySelectorAll<HTMLElement>('main > section, main > article, main > .access-page > section'),
+          document.querySelectorAll<HTMLElement>(
+            'main > section, main > article, main > .access-page > section, main > .cloud-page > section, main > .infra-page > section',
+          ),
         );
 
         const pairedClasses = new Map<string, string>([
@@ -43,9 +45,13 @@ test('seeded sections fit below the sticky header on a laptop', async ({ page },
           const isMultiRow =
             (currentRoute === '/it-infrastructure' && section.id === 'capabilities') ||
             (currentRoute === '/access-control' && section.id === 'access-control-equipment');
-          // The home page and the refined Access Control page use natural editorial section heights.
-          // Access Control still checks the hero + benefits pair below so the first viewport stays exact.
-          const isHomeEditorial = (currentRoute === '/' && section.id !== 'home') || currentRoute === '/access-control';
+          // The home page and refined service pages use natural editorial section heights.
+          // Service pages still check the hero + benefits pair below so the first viewport stays exact.
+          const isHomeEditorial =
+            (currentRoute === '/' && section.id !== 'home') ||
+            currentRoute === '/access-control' ||
+            currentRoute === '/cloud-solutions' ||
+            currentRoute === '/it-infrastructure';
 
           if (section.offsetHeight > available + 1 && !isMultiRow && !isHomeEditorial) {
             oversized.push({ section: label, height: section.offsetHeight, available });
@@ -110,7 +116,8 @@ test('it-infrastructure editorial capabilities have balanced proportions and spa
     await document.fonts.ready;
     const headerH = document.querySelector('header.site-header')?.getBoundingClientRect().height ?? 0;
     const available = innerHeight - headerH;
-    const isDesktop = innerWidth >= 960;
+    const isHorizontalDesktop = innerWidth >= 1121;
+    const isTabletStacked = innerWidth >= 768 && innerWidth < 1121;
     const rows = rowIds.map((id) => {
       const el = document.getElementById(id)!;
       const r = el.getBoundingClientRect();
@@ -118,16 +125,22 @@ test('it-infrastructure editorial capabilities have balanced proportions and spa
     });
     return {
       available,
-      isDesktop,
+      isHorizontalDesktop,
+      isTabletStacked,
       overflow: document.documentElement.scrollWidth - window.innerWidth,
       rows,
     };
   }, ids);
   expect(metrics.overflow).toBeLessThanOrEqual(0);
-  if (metrics.isDesktop) {
+  if (metrics.isHorizontalDesktop) {
     for (const row of metrics.rows) {
-      expect(row.height, `${row.id} editorial row should stay compact`).toBeLessThanOrEqual(metrics.available);
-      expect(row.height, `${row.id} editorial row should not collapse`).toBeGreaterThanOrEqual(260);
+      expect(row.height, `${row.id} capability card should stay compact`).toBeLessThanOrEqual(420);
+      expect(row.height, `${row.id} capability card should not collapse`).toBeGreaterThanOrEqual(180);
+    }
+  } else if (metrics.isTabletStacked) {
+    for (const row of metrics.rows) {
+      expect(row.height, `${row.id} stacked tablet capability card should stay compact`).toBeLessThanOrEqual(540);
+      expect(row.height, `${row.id} stacked tablet capability card should not collapse`).toBeGreaterThanOrEqual(260);
     }
   }
 });

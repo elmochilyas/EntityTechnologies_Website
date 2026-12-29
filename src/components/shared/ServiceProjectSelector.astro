@@ -1,0 +1,457 @@
+---
+import type { OfferHeaderContent } from '../../content/schemas/contracts';
+import type { PublishedOffer } from '../../server/db/types';
+import Button from './Button.astro';
+import Icon, { type IconName } from './Icon.astro';
+import OfferGrid from './OfferGrid.astro';
+
+export interface ProjectSelectorOption {
+  value: 'new-installation' | 'upgrade' | 'consultation';
+  label: string;
+  guidance: string;
+  icon: IconName;
+}
+
+interface Props {
+  content: OfferHeaderContent;
+  offers: PublishedOffer[];
+  service: 'cloud-solutions' | 'it-infrastructure';
+  id: string;
+  selectorAttr: 'data-cloud-selector' | 'data-infra-selector';
+  legendLabel: string;
+  options: readonly ProjectSelectorOption[];
+  photoSrc: string;
+  photoSrcset: string;
+  photoAlt: string;
+  photoFocalPosition?: string | undefined;
+}
+
+const {
+  content,
+  offers,
+  service,
+  id,
+  selectorAttr,
+  legendLabel,
+  options,
+  photoSrc,
+  photoSrcset,
+  photoAlt,
+  photoFocalPosition = '50% 30%',
+} = Astro.props;
+
+const headingId = `${id}-heading`;
+const contactHref = (type: string) => `/contact?service=${encodeURIComponent(service)}&type=${encodeURIComponent(type)}`;
+const rootAttrs = selectorAttr === 'data-cloud-selector' ? { 'data-cloud-selector': '' } : { 'data-infra-selector': '' };
+---
+
+{offers.length > 0 ? (
+  <OfferGrid
+    content={content}
+    offers={offers}
+    id={id}
+    consultationImageSrc={photoSrc}
+  />
+) : (
+  <section class="sps-section" id={id} aria-labelledby={headingId} data-service-project-selector {...rootAttrs}>
+    <div class="container">
+      <div class="sps-card">
+        <div class="sps-content">
+          <p class="eyebrow">{content.eyebrow}</p>
+          <h2 class="font-heading" id={headingId}>{content.heading}</h2>
+          <p class="sps-intro">{content.intro}</p>
+
+          <div class="selector-controls" hidden>
+            <fieldset>
+              <legend class="font-heading">{legendLabel}</legend>
+              <div class="sps-options">
+                {options.map((choice, index) => (
+                  <label class="sps-option">
+                    <input
+                      class="sr-only sps-option__input"
+                      type="radio"
+                      name={`${id}-project-type`}
+                      value={choice.value}
+                      checked={index === 0}
+                      data-project-choice={choice.value}
+                      data-project-label={choice.label}
+                      data-project-href={contactHref(choice.value)}
+                      aria-labelledby={`${id}-${choice.value}-label`}
+                      aria-describedby={`${id}-${choice.value}-help`}
+                    />
+                    <span class="sps-option__icon" aria-hidden="true">
+                      <Icon name={choice.icon} size={18} strokeWidth={1.75} />
+                    </span>
+                    <span class="sps-option__copy">
+                      <span class="sps-option__title font-heading" id={`${id}-${choice.value}-label`}>{choice.label}</span>
+                      <span class="sps-option__help" id={`${id}-${choice.value}-help`}>{choice.guidance}</span>
+                    </span>
+                    <span class="sps-option__check" aria-hidden="true">
+                      <Icon name="check" size={14} strokeWidth={2.5} />
+                    </span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+
+            <div class="sps-actions">
+              <Button href={contactHref(options[0]!.value)} class="selector-cta">
+                {content.emptyStateCtaLabel}
+                <span class="sr-only"> — <span data-selector-active-label>{options[0]!.label}</span></span>
+              </Button>
+            </div>
+          </div>
+
+          <div class="selector-nojs-links">
+            <h3 class="font-heading">{content.emptyStateCtaLabel}</h3>
+            <div class="sps-options">
+              {options.map((choice) => (
+                <a class="sps-option sps-option--link" href={contactHref(choice.value)}>
+                  <span class="sps-option__icon" aria-hidden="true">
+                    <Icon name={choice.icon} size={18} strokeWidth={1.75} />
+                  </span>
+                  <span class="sps-option__copy">
+                    <span class="sps-option__title font-heading">{choice.label}</span>
+                    <span class="sps-option__help">{choice.guidance}</span>
+                  </span>
+                  <span class="sps-option__arrow" aria-hidden="true">
+                    <Icon name="arrow-right" size={16} />
+                  </span>
+                </a>
+              ))}
+            </div>
+          </div>
+
+          <p class="sps-note">{content.emptyState}</p>
+        </div>
+
+        <div class="sps-media">
+          <img
+            src={photoSrc}
+            srcset={photoSrcset}
+            sizes="(min-width: 960px) 520px, calc(100vw - 40px)"
+            alt={photoAlt}
+            width="1280"
+            height="960"
+            loading="lazy"
+            decoding="async"
+            style={`object-position: ${photoFocalPosition}`}
+          />
+        </div>
+      </div>
+    </div>
+  </section>
+)}
+
+<script>
+  function initServiceProjectSelectors() {
+    for (const root of document.querySelectorAll<HTMLElement>('[data-service-project-selector]')) {
+      const controls = root.querySelector<HTMLElement>('.selector-controls');
+      const links = root.querySelector<HTMLElement>('.selector-nojs-links');
+      const cta = root.querySelector<HTMLAnchorElement>('.selector-cta');
+      const label = root.querySelector<HTMLElement>('[data-selector-active-label]');
+      if (!controls || !links || !cta || !label) continue;
+
+      const syncChoice = () => {
+        const choice = controls.querySelector<HTMLInputElement>('[data-project-choice]:checked');
+        if (!choice?.dataset.projectHref) return;
+        cta.href = choice.dataset.projectHref;
+        label.textContent = choice.dataset.projectLabel ?? '';
+      };
+
+      syncChoice();
+      if (!controls.hidden) continue;
+      controls.addEventListener('change', syncChoice);
+      links.hidden = true;
+      controls.hidden = false;
+    }
+  }
+
+  initServiceProjectSelectors();
+  document.addEventListener('astro:page-load', initServiceProjectSelectors);
+  window.addEventListener('pageshow', initServiceProjectSelectors);
+</script>
+
+<style>
+  .sps-section {
+    background: linear-gradient(180deg, #f3f8fc 0%, #ecf4fb 100%);
+    border-bottom: 1px solid #dfeaf4;
+    border-top: 1px solid #dfeaf4;
+    color: var(--color-graphite);
+    overflow-wrap: break-word;
+    padding-block: var(--page-section-pad, clamp(4.5rem, 5.8vw, 5.75rem));
+  }
+
+  .sps-card {
+    background: linear-gradient(145deg, #ffffff 0%, #fafdff 100%);
+    border: 1px solid #d5e2ee;
+    border-radius: 16px;
+    box-shadow: 0 12px 30px -22px rgb(25 42 52 / 14%);
+    display: grid;
+    gap: 0;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+    overflow: hidden;
+  }
+
+  .sps-content {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: clamp(1.75rem, 3vw, 2.75rem);
+  }
+
+  .eyebrow {
+    color: var(--color-blue);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    line-height: 1.3;
+    margin: 0;
+    text-transform: uppercase;
+  }
+
+  h2 {
+    color: var(--color-graphite);
+    font-size: var(--page-heading, clamp(2rem, 2.8vw, 2.5rem));
+    font-weight: 800;
+    letter-spacing: -0.026em;
+    line-height: 1.12;
+    margin: 0.55rem 0 0.7rem;
+    max-width: 22ch;
+  }
+
+  .sps-intro {
+    color: var(--color-supporting);
+    font-size: 0.98rem;
+    line-height: 1.6;
+    margin: 0;
+    max-width: 38rem;
+  }
+
+  .selector-controls,
+  .selector-nojs-links {
+    margin-top: 1.25rem;
+  }
+
+  fieldset {
+    border: 0;
+    margin: 0;
+    min-width: 0;
+    padding: 0;
+  }
+
+  legend,
+  h3 {
+    color: var(--color-graphite);
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    margin: 0 0 0.7rem;
+    padding: 0;
+  }
+
+  .sps-options {
+    display: grid;
+    gap: 0.65rem;
+  }
+
+  .sps-option {
+    align-items: center;
+    background: #f9fbfd;
+    border: 1px solid #d7e4ef;
+    border-radius: 12px;
+    box-sizing: border-box;
+    color: var(--color-graphite);
+    cursor: pointer;
+    display: grid;
+    gap: 0.85rem;
+    grid-template-columns: 2.35rem minmax(0, 1fr) 1.5rem;
+    min-height: 4.35rem;
+    padding: 0.72rem 0.9rem;
+    text-decoration: none;
+    transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+  }
+
+  .sps-option:hover {
+    background: #f2f8fd;
+    border-color: #9ec4e4;
+  }
+
+  .sps-option:has(.sps-option__input:focus-visible),
+  .sps-option--link:focus-visible {
+    outline: 3px solid var(--color-blue);
+    outline-offset: 2px;
+  }
+
+  .sps-option:has(.sps-option__input:checked) {
+    background: #edf5fc;
+    border-color: var(--color-blue);
+    box-shadow: inset 0 0 0 1px rgb(0 109 184 / 22%);
+  }
+
+  .sps-option__icon {
+    align-items: center;
+    background: var(--color-white);
+    border: 1px solid #d5e3ef;
+    border-radius: 9px;
+    color: var(--color-blue);
+    display: inline-flex;
+    height: 2.35rem;
+    justify-content: center;
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+    width: 2.35rem;
+  }
+
+  .sps-option:has(.sps-option__input:checked) .sps-option__icon {
+    background: var(--color-blue);
+    border-color: var(--color-blue);
+    color: var(--color-white);
+  }
+
+  .sps-option__copy {
+    display: grid;
+    gap: 0.14rem;
+    min-width: 0;
+  }
+
+  .sps-option__title {
+    color: var(--color-graphite);
+    font-size: 0.96rem;
+    font-weight: 700;
+    line-height: 1.28;
+  }
+
+  .sps-option__help {
+    color: var(--color-supporting);
+    font-size: 0.84rem;
+    line-height: 1.42;
+  }
+
+  .sps-option__check {
+    align-items: center;
+    background: var(--color-white);
+    border: 1.5px solid #b6cadc;
+    border-radius: 999px;
+    color: transparent;
+    display: inline-flex;
+    height: 1.45rem;
+    justify-content: center;
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+    width: 1.45rem;
+  }
+
+  .sps-option:has(.sps-option__input:checked) .sps-option__check {
+    background: var(--color-blue);
+    border-color: var(--color-blue);
+    color: var(--color-white);
+  }
+
+  .sps-option__arrow {
+    color: var(--color-blue);
+    display: inline-flex;
+    justify-content: center;
+  }
+
+  .sps-actions {
+    margin-top: 1.25rem;
+  }
+
+  .sps-actions :global(.selector-cta) {
+    min-height: 48px;
+  }
+
+  .sps-note {
+    color: var(--color-supporting);
+    font-size: 0.84rem;
+    line-height: 1.5;
+    margin: 0.75rem 0 0;
+    max-width: 44ch;
+  }
+
+  .sps-media {
+    background: #dcebf5;
+    min-height: 100%;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .sps-media img {
+    display: block;
+    height: 100%;
+    object-fit: cover;
+    width: 100%;
+  }
+
+  @media (max-width: 900px) {
+    .sps-section {
+      padding-block: var(--space-section-mobile);
+    }
+
+    .sps-card {
+      grid-template-columns: 1fr;
+    }
+
+    /* Mobile: prioritise selection controls & CTA; hide supporting consultation photo. */
+    .sps-media {
+      display: none;
+    }
+  }
+
+  @media (max-width: 639px) {
+    .sps-card {
+      border-radius: var(--radius-card-mobile);
+    }
+
+    .sps-content {
+      padding: 1.35rem 1.1rem;
+    }
+
+    .eyebrow {
+      font-size: 0.72rem;
+      letter-spacing: 0.05em;
+    }
+
+    h2 {
+      font-size: var(--text-section-mobile);
+      font-weight: 700;
+      letter-spacing: -0.022em;
+      line-height: 1.18;
+      max-width: none;
+    }
+
+    .sps-intro {
+      font-size: var(--text-body-mobile);
+      line-height: 1.54;
+    }
+
+    .sps-option {
+      min-height: 4rem;
+      padding: 0.68rem 0.78rem;
+    }
+
+    .sps-option__title {
+      font-size: 0.9375rem;
+    }
+
+    .sps-option__help {
+      font-size: 0.83rem;
+    }
+
+    .sps-actions :global(.selector-cta) {
+      min-height: var(--button-height-mobile);
+      width: 100%;
+    }
+
+    .sps-note {
+      font-size: 0.8125rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sps-option,
+    .sps-option__icon,
+    .sps-option__check {
+      transition: none;
+    }
+  }
+</style>

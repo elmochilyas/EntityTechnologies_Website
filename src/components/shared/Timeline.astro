@@ -819,8 +819,8 @@ const goldPins = [14.3, 16.9, 19.5, 22.1, 24.7];
     transform: rotate(5deg);
   }
 
-  /* Desktop Horizontal Architecture (>= 1180px) */
-  @media (min-width: 1180px) {
+  /* Desktop Horizontal Architecture (>= 1024px) */
+  @media (min-width: 1024px) {
     .approach-track {
       flex-direction: row;
       align-items: stretch;
@@ -841,28 +841,36 @@ const goldPins = [14.3, 16.9, 19.5, 22.1, 24.7];
     }
 
     .track-lead {
-      flex: 0 0 clamp(84px, 6.6vw, 98px);
+      flex: 0 0 clamp(54px, 5vw, 94px);
       height: auto;
     }
 
     .track-bridge {
-      flex: 0 0 clamp(48px, 4.2vw, 60px);
+      flex: 0 0 clamp(26px, 3vw, 56px);
       height: auto;
     }
 
     .track-tail {
-      flex: 0 0 clamp(96px, 7.6vw, 112px);
+      flex: 0 0 clamp(60px, 5.4vw, 108px);
       height: auto;
     }
 
     .stage-item {
       flex: 1 1 0;
-      min-width: 210px;
-      max-width: 256px;
+      min-width: 0;
+      max-width: 268px;
     }
 
     .stage-card {
-      padding: 22px 24px 24px;
+      padding: clamp(18px, 1.8vw, 24px);
+    }
+
+    .stage-title {
+      font-size: clamp(1.08rem, 1.3vw, 1.25rem);
+    }
+
+    .stage-desc {
+      font-size: clamp(0.86rem, 0.95vw, 0.9375rem);
     }
 
     .port--desk-in {
@@ -913,22 +921,22 @@ const goldPins = [14.3, 16.9, 19.5, 22.1, 24.7];
 
     .cable-desk-lead-wrap {
       position: absolute;
-      left: 46px;
+      left: clamp(32px, 3vw, 46px);
       right: 0;
       top: 0;
       bottom: 0;
     }
 
     .rj45-anchor--desk-lead {
-      left: 46px;
+      left: clamp(32px, 3vw, 46px);
       top: 50%;
     }
 
     .rj45-plug--desk-lead {
-      width: 50px;
-      height: 22px;
+      width: clamp(38px, 3.6vw, 50px);
+      height: clamp(17px, 1.6vw, 22px);
       right: -3px;
-      top: -11px;
+      top: calc(clamp(17px, 1.6vw, 22px) / -2);
       transform-origin: 94% 52%;
       transform: rotate(-6deg);
     }
@@ -939,32 +947,32 @@ const goldPins = [14.3, 16.9, 19.5, 22.1, 24.7];
     }
 
     .rj45-plug--desk-tail {
-      width: 50px;
-      height: 22px;
+      width: clamp(38px, 3.6vw, 50px);
+      height: clamp(17px, 1.6vw, 22px);
       right: -3px;
-      top: -11px;
+      top: calc(clamp(17px, 1.6vw, 22px) / -2);
       transform-origin: 94% 52%;
       transform: rotate(-6deg);
     }
   }
 
   /* On tablets, pair stages instead of stacking four full-size cards. */
-  @media (min-width: 700px) and (max-width: 1179px) {
+  @media (min-width: 700px) and (max-width: 1023px) {
     .approach-track {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 1rem;
+      gap: 1.25rem;
       width: 100%;
     }
     .track-lead, .track-tail, .track-bridge, .port { display: none; }
     .approach-track--short .stage-item:nth-last-child(2) { grid-column: 1 / -1; }
   }
-  @media (max-width: 1179px) {
-    .stage-card { padding: 1rem; }
-    .stage-card__top { margin-bottom: .5rem; padding-bottom: .5rem; }
-    .stage-icon { width: 28px; height: 28px; }
-    .stage-title { font-size: 1.1rem; margin-bottom: .3rem; }
-    .stage-desc { line-height: 1.45; }
+  @media (max-width: 1023px) {
+    .stage-card { padding: 1.15rem 1.25rem; }
+    .stage-card__top { margin-bottom: .65rem; padding-bottom: .65rem; }
+    .stage-icon { width: 32px; height: 32px; }
+    .stage-title { font-size: 1.125rem; margin-bottom: .35rem; }
+    .stage-desc { line-height: 1.5; }
   }
 
   /* CTA Section */
@@ -1017,39 +1025,87 @@ const goldPins = [14.3, 16.9, 19.5, 22.1, 24.7];
 
     .approach-section:not(.approach-section--neutral) .track-lead,
     .approach-section:not(.approach-section--neutral) .track-tail,
-    .approach-section:not(.approach-section--neutral) .track-bridge,
     .approach-section:not(.approach-section--neutral) .port,
     .approach-section:not(.approach-section--neutral) .cable-desk,
-    .approach-section:not(.approach-section--neutral) .cable-mob,
     .approach-section:not(.approach-section--neutral) .rj45-anchor { display: none; }
 
     .approach-section:not(.approach-section--neutral) .approach-track {
-      gap: 0.75rem;
+      --mob-spine-x: 34px;
+      gap: 0;
       position: relative;
       width: 100%;
     }
 
-    .approach-section:not(.approach-section--neutral) .approach-track::before {
-      background: #c8ddf0;
-      bottom: 2.25rem;
+    /* Intentional compact vertical Ethernet cable bridge between consecutive cards */
+    .approach-section:not(.approach-section--neutral) .track-bridge {
+      display: block;
+      height: 22px;
+      position: relative;
+      width: 100%;
+      z-index: 2;
+    }
+
+    .approach-section:not(.approach-section--neutral) .track-bridge .cable-mob {
+      display: block;
+      height: 100%;
+      position: relative;
+      width: 100%;
+    }
+
+    .approach-section:not(.approach-section--neutral) .track-bridge .cable-mob-bridge-wrap {
+      display: none;
+    }
+
+    .approach-section:not(.approach-section--neutral) .track-bridge::before {
+      background: linear-gradient(90deg, #0c3d66 0%, #1670b5 40%, #4ea0df 58%, #0c3d66 100%);
+      border-radius: 999px;
+      bottom: -4px;
+      box-shadow: 0 2px 4px rgb(12 61 102 / 18%);
       content: '';
-      left: calc(0.95rem + 1.125rem - 1px);
+      left: calc(var(--mob-spine-x) - 3px);
       position: absolute;
-      top: 2.25rem;
-      width: 2px;
-      z-index: 1;
+      top: -4px;
+      width: 6px;
+    }
+
+    .approach-section:not(.approach-section--neutral) .track-bridge::after {
+      background: linear-gradient(180deg, #f4f8fc 0%, #c6d6e7 100%);
+      border: 1px solid #8da9c4;
+      border-radius: 2px;
+      bottom: -2px;
+      box-shadow: 0 1px 2px rgb(15 35 54 / 16%);
+      content: '';
+      height: 6px;
+      left: calc(var(--mob-spine-x) - 8px);
+      position: absolute;
+      width: 16px;
+      z-index: 4;
     }
 
     .approach-section:not(.approach-section--neutral) .stage-card {
       align-items: start;
       border-radius: 12px;
-      box-shadow: 0 2px 8px -4px rgb(15 40 66 / 8%);
-      column-gap: 0.8rem;
+      box-shadow: 0 3px 10px -5px rgb(15 40 66 / 12%);
+      column-gap: 0.85rem;
       display: grid;
       grid-template-columns: 2.25rem minmax(0, 1fr);
       overflow-wrap: anywhere;
-      padding: 0.85rem 0.95rem;
+      padding: 0.95rem 1rem;
       row-gap: 0.2rem;
+    }
+
+    .approach-section:not(.approach-section--neutral) .stage-item:not(:first-of-type) .stage-card::after {
+      background: linear-gradient(180deg, #dce7f2 0%, #f4f8fc 100%);
+      border: 1px solid #8da9c4;
+      border-radius: 2px;
+      box-shadow: 0 1px 2px rgb(15 35 54 / 14%);
+      content: '';
+      height: 5px;
+      left: calc(var(--mob-spine-x) - 8px);
+      position: absolute;
+      top: -3px;
+      width: 16px;
+      z-index: 4;
     }
 
     .approach-section:not(.approach-section--neutral) .stage-card__top { display: contents; }
@@ -1059,7 +1115,9 @@ const goldPins = [14.3, 16.9, 19.5, 22.1, 24.7];
       grid-column: 1;
       grid-row: 1 / span 3;
       height: 2.25rem;
+      position: relative;
       width: 2.25rem;
+      z-index: 3;
     }
 
     .approach-section:not(.approach-section--neutral) .stage-badge {

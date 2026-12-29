@@ -20,6 +20,9 @@ const nodeMeta: Record<
     rx: number;
     ry: number;
     role: string;
+    labelY: number;
+    shortLabel: string;
+    labelW: number;
   }
 > = {
   users: {
@@ -29,6 +32,9 @@ const nodeMeta: Record<
     rx: 120,
     ry: 102,
     role: 'People & access',
+    labelY: 342,
+    shortLabel: 'Users',
+    labelW: 94,
   },
   devices: {
     icon: 'settings-2',
@@ -37,6 +43,9 @@ const nodeMeta: Record<
     rx: 148,
     ry: 122,
     role: 'Workplace endpoints',
+    labelY: 758,
+    shortLabel: 'Devices',
+    labelW: 112,
   },
   'identity-management': {
     icon: 'key-round',
@@ -45,6 +54,9 @@ const nodeMeta: Record<
     rx: 122,
     ry: 105,
     role: 'Permissions hub',
+    labelY: 274,
+    shortLabel: 'Identity',
+    labelW: 112,
   },
   'cloud-environment': {
     icon: 'cloud',
@@ -53,6 +65,9 @@ const nodeMeta: Record<
     rx: 185,
     ry: 122,
     role: 'Connected core',
+    labelY: 610,
+    shortLabel: 'Cloud Environment',
+    labelW: 196,
   },
   'microsoft-365': {
     icon: 'layers',
@@ -61,6 +76,9 @@ const nodeMeta: Record<
     rx: 126,
     ry: 112,
     role: 'Productivity suite',
+    labelY: 344,
+    shortLabel: 'Microsoft 365',
+    labelW: 152,
   },
   'business-email': {
     icon: 'mail',
@@ -69,6 +87,9 @@ const nodeMeta: Record<
     rx: 122,
     ry: 96,
     role: 'Messaging',
+    labelY: 562,
+    shortLabel: 'Business Email',
+    labelW: 146,
   },
   sharepoint: {
     icon: 'file-text',
@@ -77,6 +98,9 @@ const nodeMeta: Record<
     rx: 120,
     ry: 100,
     role: 'Shared information',
+    labelY: 778,
+    shortLabel: 'SharePoint',
+    labelW: 128,
   },
 };
 ---
@@ -116,8 +140,18 @@ const nodeMeta: Record<
           <svg class="ecosystem-overlay" viewBox="0 0 1280 800" aria-hidden="true">
             {content.items.map((item, index) => {
               const meta = nodeMeta[item.id];
+              const isHub = item.id === 'cloud-environment';
               return (
                 <g class:list={['eco-layer', { 'is-active': index === 0 }]} data-eco-layer={item.id}>
+                  {!isHub && (
+                    <line
+                      x1={meta.cx}
+                      y1={meta.cy}
+                      x2="622"
+                      y2="465"
+                      class="eco-beam"
+                    />
+                  )}
                   <ellipse
                     cx={meta.cx}
                     cy={meta.cy}
@@ -126,6 +160,29 @@ const nodeMeta: Record<
                     class="eco-ring"
                   />
                   <circle cx={meta.cx} cy={meta.cy - meta.ry} r="5.5" class="eco-pin" />
+                </g>
+              );
+            })}
+            {content.items.map((item, index) => {
+              const meta = nodeMeta[item.id];
+              return (
+                <g class:list={['eco-node-label', { 'is-active': index === 0 }]} data-eco-label={item.id}>
+                  <rect
+                    x={meta.cx - meta.labelW / 2}
+                    y={meta.labelY - 19}
+                    width={meta.labelW}
+                    height="32"
+                    rx="16"
+                    class="eco-label-pill"
+                  />
+                  <text
+                    x={meta.cx}
+                    y={meta.labelY + 2}
+                    text-anchor="middle"
+                    class="eco-label-text"
+                  >
+                    {meta.shortLabel}
+                  </text>
                 </g>
               );
             })}
@@ -225,6 +282,7 @@ const nodeMeta: Record<
       const nojs = root.querySelector<HTMLElement>('.eco-nojs-list');
       const triggers = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-eco-trigger]'));
       const layers = Array.from(root.querySelectorAll<SVGGElement>('[data-eco-layer]'));
+      const nodeLabels = Array.from(root.querySelectorAll<SVGGElement>('[data-eco-label]'));
       const readoutItems = Array.from(root.querySelectorAll<HTMLElement>('[data-eco-readout-item]'));
       const live = root.querySelector<HTMLElement>('[data-eco-live]');
 
@@ -244,6 +302,10 @@ const nodeMeta: Record<
 
         layers.forEach((layer) => {
           layer.classList.toggle('is-active', layer.dataset.ecoLayer === id);
+        });
+
+        nodeLabels.forEach((nodeLabel) => {
+          nodeLabel.classList.toggle('is-active', nodeLabel.dataset.ecoLabel === id);
         });
 
         readoutItems.forEach((item) => {
@@ -300,7 +362,7 @@ const nodeMeta: Record<
     background: #142630;
     color: var(--color-white);
     overflow-wrap: anywhere;
-    padding-block: var(--section-space-compact);
+    padding-block: var(--page-section-pad, clamp(4.25rem, 5.5vw, 5.5rem));
   }
 
   @media (min-width: 56rem) {
@@ -327,9 +389,9 @@ const nodeMeta: Record<
   .ecosystem-layout {
     align-items: center;
     display: grid;
-    gap: clamp(1.4rem, 3.2vw, 2.75rem);
-    grid-template-columns: minmax(0, 1.24fr) minmax(18rem, 0.76fr);
-    margin-top: clamp(1.35rem, 2.6vw, 2rem);
+    gap: clamp(1.5rem, 3.2vw, 3rem);
+    grid-template-columns: minmax(0, 1.44fr) minmax(19rem, 0.86fr);
+    margin-top: var(--page-heading-gap, clamp(1.75rem, 2.6vw, 2.5rem));
   }
 
   .ecosystem-stage {
@@ -338,10 +400,12 @@ const nodeMeta: Record<
 
   .ecosystem-canvas {
     aspect-ratio: 16 / 10;
-    background: #142630;
-    border-radius: 14px;
+    background: radial-gradient(75% 75% at 50% 45%, #1a3444 0%, #102029 100%);
+    border: 1px solid rgb(128 196 236 / 24%);
+    border-radius: 16px;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 6%), 0 20px 44px -26px rgb(0 0 0 / 55%);
     margin-inline: auto;
-    max-height: min(50svh, 27rem);
+    max-height: min(58svh, 34rem);
     overflow: hidden;
     position: relative;
     width: 100%;
@@ -371,18 +435,52 @@ const nodeMeta: Record<
     opacity: 1;
   }
 
+  .eco-beam {
+    stroke: #80c4ec;
+    stroke-dasharray: 7 7;
+    stroke-opacity: 0.72;
+    stroke-width: 3;
+  }
+
   .eco-ring {
-    fill: rgb(128 196 236 / 7%);
+    fill: rgb(128 196 236 / 8%);
     stroke: #80c4ec;
     stroke-dasharray: 6 6;
-    stroke-opacity: 0.78;
+    stroke-opacity: 0.85;
     stroke-width: 2.5;
   }
 
   .eco-pin {
-    fill: #1f9d6b;
+    fill: #38bdf8;
     stroke: #142630;
     stroke-width: 2;
+  }
+
+  .eco-label-pill {
+    fill: rgb(14 29 38 / 90%);
+    stroke: rgb(128 196 236 / 34%);
+    stroke-width: 1.5;
+    transition: fill 180ms ease, stroke 180ms ease;
+  }
+
+  .eco-label-text {
+    fill: #d6e4ef;
+    font-family: Inter, "Avenir Next", sans-serif;
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    transition: fill 180ms ease;
+  }
+
+  .eco-node-label.is-active .eco-label-pill {
+    fill: #006db8;
+    stroke: #8fd0ff;
+    stroke-width: 2;
+  }
+
+  .eco-node-label.is-active .eco-label-text {
+    fill: #ffffff;
+    font-weight: 700;
   }
 
   .ecosystem-hotspots {
@@ -420,9 +518,11 @@ const nodeMeta: Record<
 
   .eco-pill {
     align-items: center;
-    background: rgb(255 255 255 / 5%);
-    border: 1px solid rgb(128 196 236 / 24%);
+    background-color: rgb(255 255 255 / 5%);
+    background-image: linear-gradient(180deg, rgb(255 255 255 / 8%) 0%, rgb(255 255 255 / 3%) 100%);
+    border: 1px solid rgb(128 196 236 / 26%);
     border-radius: 10px;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 10%);
     color: #d6e4ef;
     cursor: pointer;
     display: flex;
@@ -433,7 +533,7 @@ const nodeMeta: Record<
     min-height: 44px;
     padding: 0.45rem 0.7rem;
     text-align: left;
-    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+    transition: background-color 160ms ease, border-color 160ms ease, box-shadow 180ms ease, color 160ms ease, transform 150ms ease;
   }
 
   .eco-pill:last-child {
@@ -441,13 +541,25 @@ const nodeMeta: Record<
   }
 
   .eco-pill:hover {
-    background: rgb(128 196 236 / 14%);
+    background-color: rgb(128 196 236 / 14%);
+    background-image: linear-gradient(180deg, rgb(128 196 236 / 18%) 0%, rgb(128 196 236 / 10%) 100%);
+    border-color: rgb(128 196 236 / 52%);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 16%), 0 6px 14px -8px rgb(0 0 0 / 32%);
     color: var(--color-white);
+    transform: translateY(-1px);
+  }
+
+  .eco-pill:active {
+    transform: translateY(0.5px);
   }
 
   .eco-pill.is-active {
-    background: var(--color-blue);
+    background-color: var(--color-blue);
+    background-image: linear-gradient(180deg, #0b7cc9 0%, #006db8 52%, #005da0 100%);
     border-color: #80c4ec;
+    box-shadow:
+      inset 0 1px 0 rgb(186 229 255 / 36%),
+      0 8px 18px -6px rgb(0 109 184 / 52%);
     color: var(--color-white);
   }
 
@@ -574,7 +686,15 @@ const nodeMeta: Record<
 
   @media (max-width: 440px) {
     .eco-controls {
-      grid-template-columns: 1fr;
+      gap: 0.45rem;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .eco-pill {
+      font-size: 0.8rem;
+      gap: 0.4rem;
+      min-height: 44px;
+      padding: 0.45rem 0.55rem;
     }
   }
 

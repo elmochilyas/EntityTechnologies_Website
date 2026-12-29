@@ -17,7 +17,7 @@ const {
   secondaryHref = '#capabilities',
 } = Astro.props;
 
-// Accent the second phrase cleanly when editors provide multi-sentence or comma headings.
+const breadcrumb = content.breadcrumbLabel ?? currentLabel;
 const firstPeriod = content.heading.indexOf('. ');
 const secondPeriod = firstPeriod >= 0 ? content.heading.indexOf('. ', firstPeriod + 2) : -1;
 const hasSentenceAccent = firstPeriod >= 0;
@@ -29,25 +29,22 @@ const tailSentence = secondPeriod >= 0 ? content.heading.slice(secondPeriod + 2)
 ---
 
 <section class="cloud-hero" aria-labelledby="service-hero-heading" data-cloud-hero>
-  <div class="container">
-    <nav aria-label="Breadcrumb">
-      <a href="/">Home</a>
-      <span aria-hidden="true">/</span>
-      <span aria-current="page">{currentLabel}</span>
-    </nav>
+  <div class="container hero-inner">
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="/">Home</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">{breadcrumb}</span>
+        </nav>
 
-    <div class="cloud-hero__grid">
-      <div class="cloud-hero__copy">
-        <p class="eyebrow">
-          <span class="eyebrow__rule" aria-hidden="true"></span>
-          <span>{content.eyebrow}</span>
-        </p>
+        <p class="eyebrow">{content.eyebrow}</p>
 
         <h1 class="font-heading" id="service-hero-heading">
           {hasSentenceAccent ? (
             <>
               <span class="headline-line">{leadSentence}</span>
-              <span class="headline-accent">{accentSentence}</span>
+              <span class="heading-accent">{accentSentence}</span>
               {tailSentence && <span class="headline-line">{tailSentence}</span>}
             </>
           ) : (
@@ -55,26 +52,27 @@ const tailSentence = secondPeriod >= 0 ? content.heading.slice(secondPeriod + 2)
           )}
         </h1>
 
-        <p class="cloud-hero__desc">{content.description}</p>
+        <p class="description">{content.description}</p>
 
-        <div class="cloud-hero__actions">
+        <div class="actions">
           <Button href={primaryHref}>{content.primaryCtaLabel}</Button>
           <Button href={secondaryHref} variant="secondary">{content.secondaryCtaLabel}</Button>
         </div>
       </div>
 
-      <div class="cloud-hero__visual">
+      <div class="hero-media cloud-hero__visual">
         <ResponsiveImage
           image={content.image}
-          fallbackSrc="/images/cloud-solutions/cloud-solutions-hero.webp"
-          srcset="/images/cloud-solutions/cloud-solutions-hero-480w.webp 480w, /images/cloud-solutions/cloud-solutions-hero-640w.webp 640w, /images/cloud-solutions/cloud-solutions-hero-800w.webp 800w, /images/cloud-solutions/cloud-solutions-hero.webp 1200w"
-          sizes="(max-width: 960px) min(92vw, 480px), min(52vw, 640px)"
-          fallbackLabel="Connected modern corporate cloud workspace"
-          alt="Corporate editorial illustration of three professionals working across desktop, laptop, and mobile devices connected to shared documents, email, and chat through a central cloud workspace."
-          width={1200}
-          height={900}
+          fallbackSrc="/images/cloud-solutions/photo-cloud-hero.webp"
+          srcset="/images/cloud-solutions/photo-cloud-hero-480w.webp 480w, /images/cloud-solutions/photo-cloud-hero-640w.webp 640w, /images/cloud-solutions/photo-cloud-hero-960w.webp 960w, /images/cloud-solutions/photo-cloud-hero.webp 1280w"
+          sizes="(min-width: 1280px) 620px, (min-width: 960px) 50vw, calc(100vw - 40px)"
+          fallbackLabel="Connected modern commercial office workspace"
+          alt="Professionals collaborating across desktop monitors, laptops and tablets in a bright contemporary commercial office."
+          width={1280}
+          height={960}
           loading="eager"
           fetchpriority="high"
+          focalPosition="52% 38%"
           variant="cloud-hero"
         />
       </div>
@@ -84,226 +82,259 @@ const tailSentence = secondPeriod >= 0 ? content.heading.slice(secondPeriod + 2)
 
 <style>
   .cloud-hero {
-    background: linear-gradient(112deg, #ffffff 10%, #f5fafd 52%, #e8f3fb 100%);
+    background: #f7fafc;
     color: var(--color-graphite);
+    display: flex;
+    flex-direction: column;
     overflow: clip;
   }
 
-  nav {
+  .hero-inner {
+    display: flex;
+    flex-direction: column;
+    padding-block: clamp(1.5rem, 2.8vw, 2.25rem);
+  }
+
+  .breadcrumb {
     align-items: center;
     color: var(--color-supporting);
     display: flex;
-    font-size: 0.8rem;
-    gap: 0.75rem;
-    padding-top: 1.1rem;
-    position: relative;
-    z-index: 1;
+    flex-wrap: wrap;
+    font-size: 0.8125rem;
+    gap: 0.55rem;
+    line-height: 1.4;
+    margin: 0 0 clamp(0.85rem, 1.4vw, 1.2rem);
   }
 
-  nav a:hover {
+  .breadcrumb a {
+    text-decoration: none;
+    transition: color 150ms ease;
+  }
+
+  .breadcrumb a:hover {
     color: var(--color-blue);
     text-decoration: underline;
   }
 
-  nav span[aria-hidden] {
-    color: #97afbe;
+  .breadcrumb span[aria-hidden] {
+    color: #96a7b4;
   }
 
-  nav span[aria-current] {
+  .breadcrumb span[aria-current] {
     color: var(--color-graphite);
     font-weight: 500;
   }
 
-  .cloud-hero__grid {
-    align-content: center;
+  .hero-grid {
     align-items: center;
     display: grid;
-    flex: 1 0 auto;
-    gap: clamp(1.25rem, 2.5vw, 2.5rem);
-    grid-template-columns: minmax(0, 0.46fr) minmax(0, 0.54fr);
-    padding-bottom: clamp(0.9rem, 1.8svh, 1.6rem);
+    gap: clamp(2rem, 3.6vw, 3.5rem);
+    grid-template-columns: minmax(0, 48fr) minmax(0, 52fr);
   }
 
-  .cloud-hero__copy {
+  .hero-copy {
     min-width: 0;
     overflow-wrap: break-word;
-    padding-block: clamp(1rem, 2svh, 1.9rem);
-    position: relative;
-    z-index: 1;
   }
 
   .eyebrow {
-    align-items: center;
     color: var(--color-blue);
-    display: inline-flex;
     font-size: 0.75rem;
     font-weight: 700;
-    gap: 0.65rem;
-    letter-spacing: 0.14em;
+    letter-spacing: 0.12em;
+    line-height: 1.3;
     margin: 0;
     text-transform: uppercase;
   }
 
-  .eyebrow__rule {
-    background: currentColor;
-    height: 2px;
-    width: 1.75rem;
-  }
-
   h1 {
-    font-size: clamp(2.15rem, 3.45vw, 3.25rem);
+    color: var(--color-graphite);
+    font-size: clamp(2.15rem, 2.9vw + 0.3rem, 3.25rem);
     font-weight: 800;
-    letter-spacing: -0.04em;
-    line-height: 1.07;
-    margin: 0.7rem 0 0.75rem;
-    text-wrap: balance;
+    letter-spacing: -0.035em;
+    line-height: 1.08;
+    margin: 0.75rem 0 0;
+    text-wrap: wrap;
   }
 
   .headline-line,
-  .headline-accent {
+  .heading-accent {
     display: block;
   }
 
-  .headline-accent {
+  .heading-accent {
     color: var(--color-blue);
   }
 
-  .cloud-hero__desc {
-    color: #41596a;
-    font-size: clamp(0.98rem, 1.3vw, 1.12rem);
+  .description {
+    color: var(--color-supporting);
+    font-size: clamp(1rem, 0.24vw + 0.94rem, 1.125rem);
     line-height: 1.62;
-    margin: 0;
-    max-width: 34ch;
+    margin: 1.1rem 0 0;
+    max-width: 480px;
     text-wrap: pretty;
   }
 
-  .cloud-hero__actions {
+  .actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.85rem;
-    margin-top: 1.25rem;
+    gap: 0.75rem;
+    margin-top: 1.75rem;
   }
 
-  .cloud-hero__actions :global(.button) {
+  .actions :global(.button) {
     min-height: 48px;
   }
 
-  .cloud-hero__visual {
+  .hero-media {
     aspect-ratio: 4 / 3;
-    justify-self: end;
-    max-height: min(47svh, 26.5rem);
-    max-width: 100%;
-    position: relative;
-    width: min(100%, 44rem);
-  }
-
-  .cloud-hero__visual :global(img) {
-    display: block;
-    height: 100%;
-    object-fit: contain;
+    background: #e9eff3;
+    border: 1px solid rgb(25 42 52 / 8%);
+    border-radius: 18px;
+    overflow: hidden;
     width: 100%;
   }
 
-  @media (max-width: 960px) {
-    .cloud-hero__grid {
-      gap: 1.25rem;
-      grid-template-columns: 1fr;
-      padding-bottom: 2rem;
-    }
+  .hero-media :global(img) {
+    display: block;
+    height: 100%;
+    object-fit: cover;
+    width: 100%;
+  }
 
-    .cloud-hero__copy {
-      padding-block: 1.75rem 0.5rem;
-      text-align: center;
-    }
-
-    .eyebrow,
-    .cloud-hero__actions {
+  @media (min-width: 960px) {
+    .cloud-hero {
       justify-content: center;
+      min-height: calc(min(calc(100svh - var(--header-height)), 68rem) - var(--benefits-dock-height));
     }
 
-    .cloud-hero__desc {
-      margin-inline: auto;
+    .hero-inner {
+      flex: 1 0 auto;
+      justify-content: center;
+      padding-block: clamp(1rem, 2.2svh, 2rem);
     }
 
-    .cloud-hero__visual {
-      justify-self: center;
-      max-height: none;
-      width: min(100%, 30rem);
+    .hero-media {
+      max-height: min(56svh, 29.5rem);
+    }
+  }
+
+  @media (min-width: 640px) and (max-width: 959px) {
+    .hero-inner {
+      padding-block: 1.25rem 1.75rem;
+    }
+
+    .hero-grid {
+      gap: 1.5rem;
+      grid-template-columns: 1fr;
+    }
+
+    h1 {
+      font-size: clamp(2.1rem, 5.8vw, 2.85rem);
+      margin-top: 0.65rem;
+    }
+
+    .description {
+      margin-top: 0.9rem;
+      max-width: 56ch;
+    }
+
+    .actions {
+      margin-top: 1.35rem;
+    }
+
+    .hero-media {
+      aspect-ratio: 16 / 9;
+      border-radius: 16px;
     }
   }
 
   @media (max-width: 639px) {
-    nav {
+    .hero-inner {
+      padding-block: 0.9rem 1.5rem;
+    }
+
+    .breadcrumb {
       font-size: 0.75rem;
-      padding-top: 0.8rem;
+      margin-bottom: 0.65rem;
     }
 
-    .cloud-hero__grid {
-      gap: 0.8rem;
-      padding-bottom: 1.25rem;
-    }
-
-    .cloud-hero__copy {
-      padding-block: 0.75rem 0;
-      text-align: left;
-    }
-
-    .eyebrow,
-    .cloud-hero__actions {
-      justify-content: flex-start;
+    .hero-grid {
+      gap: 1.15rem;
+      grid-template-columns: 1fr;
     }
 
     .eyebrow {
       font-size: 0.72rem;
-      gap: 0.45rem;
       letter-spacing: 0.05em;
-    }
-
-    .eyebrow__rule {
-      width: 1.1rem;
     }
 
     h1 {
       font-size: var(--text-hero-mobile);
       letter-spacing: -0.028em;
       line-height: 1.12;
-      margin: 0.45rem 0 0.6rem;
-      text-wrap: pretty;
+      margin-top: 0.45rem;
     }
 
-    .cloud-hero__desc {
+    .description {
       font-size: 0.9375rem;
-      line-height: 1.5;
-      margin-inline: 0;
-      max-width: 38ch;
+      line-height: 1.54;
+      margin-top: 0.75rem;
     }
 
-    .cloud-hero__actions {
-      align-items: flex-start;
+    .actions {
+      align-items: stretch;
       flex-direction: column;
-      gap: 0.2rem;
-      margin-top: 1rem;
+      gap: 0.25rem;
+      margin-top: 1.15rem;
     }
 
-    .cloud-hero__actions :global(.button--primary) {
+    .actions :global(.button--primary) {
       min-height: var(--button-height-mobile);
       width: 100%;
     }
 
-    .cloud-hero__actions :global(.button--secondary) {
+    .actions :global(.button--secondary) {
+      align-self: center;
       background: transparent;
+      background-image: none;
       border-color: transparent;
       box-shadow: none;
       color: var(--color-graphite);
       font-size: 0.875rem;
       font-weight: 500;
+      gap: 0.4rem;
       min-height: 44px;
-      padding-inline: 0;
+      padding: 0.45rem 0.75rem;
+      width: auto;
     }
 
-    .cloud-hero__visual {
-      justify-self: center;
-      width: min(100%, 26rem);
+    .actions :global(.button--secondary .button__icon) {
+      background: transparent;
+      border-color: transparent;
+      color: var(--color-blue);
+      height: auto;
+      width: auto;
+    }
+
+    .actions :global(.button--secondary:hover) {
+      background: transparent;
+      background-image: none;
+      border-color: transparent;
+      box-shadow: none;
+      color: var(--color-blue);
+      transform: none;
+    }
+
+    .actions :global(.button--secondary:hover .button__icon) {
+      background: transparent;
+      border-color: transparent;
+      color: var(--color-blue-dark);
+    }
+
+    .hero-media {
+      aspect-ratio: 16 / 10;
+      border-radius: 12px;
     }
   }
 </style>

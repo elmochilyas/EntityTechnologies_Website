@@ -62,15 +62,6 @@ const INTERACTIVE_COMPONENTS: ComponentSpec[] = [
     isRadio: true,
   },
   {
-    name: 'InfrastructureHero (hotspots)',
-    route: '/it-infrastructure',
-    section: '[data-infra-hero]',
-    triggers: '[data-infra-hero] [data-hotspot-id]',
-    visual: '[data-infra-hero] .infra-hero__visual',
-    controls: '[data-infra-hero] .infra-annotations',
-    includeInitialClosed: true,
-  },
-  {
     name: 'InfrastructureFloorplan',
     route: '/it-infrastructure',
     section: '[data-connected-building]',
