@@ -12,6 +12,10 @@ test('home renders published content, anchors and service destinations', async (
   await expect(page.locator('[data-home-hero]')).toHaveAttribute('data-js-ready', 'true');
   await expect(page.locator('img[alt="Entity Technologies Ltd."]')).toBeVisible();
   await expect(page.locator('#services')).toBeVisible();
+  const cloudCardImage = page.locator('#services img[src="/images/home/photo-cloud-migration.webp"]');
+  await expect(cloudCardImage).toBeVisible();
+  await cloudCardImage.scrollIntoViewIfNeeded();
+  await expect.poll(() => cloudCardImage.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true);
   await expect(page.locator('#about')).toBeVisible();
   await expect(page.locator('#solutions')).toBeVisible();
   await expect(page.locator('#why-entity')).toBeVisible();
