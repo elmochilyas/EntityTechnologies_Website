@@ -985,7 +985,35 @@ const goldPins = [14.3, 16.9, 19.5, 22.1, 24.7];
   /* Mobile process: numbered vertical rail. Decorative lead/bridge/tail cables are removed
      entirely so they reserve no height; the rail line shows only in the gaps between cards. */
   @media (max-width: 699px) {
-    .approach-heading { font-size: var(--text-section-mobile); line-height: 1.15; }
+    .approach-section {
+      padding-block: var(--space-section-mobile);
+    }
+
+    .approach-header {
+      margin-bottom: 1.375rem;
+      text-align: left;
+    }
+
+    .approach-eyebrow {
+      font-size: 0.72rem;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.4rem;
+    }
+
+    .approach-heading {
+      font-size: var(--text-section-mobile);
+      font-weight: 700;
+      letter-spacing: -0.022em;
+      line-height: 1.18;
+      margin: 0 0 0.5rem;
+    }
+
+    .approach-intro {
+      font-size: var(--text-body-mobile);
+      line-height: 1.54;
+      margin: 0;
+      max-width: none;
+    }
 
     .approach-section:not(.approach-section--neutral) .track-lead,
     .approach-section:not(.approach-section--neutral) .track-tail,
@@ -996,30 +1024,32 @@ const goldPins = [14.3, 16.9, 19.5, 22.1, 24.7];
     .approach-section:not(.approach-section--neutral) .rj45-anchor { display: none; }
 
     .approach-section:not(.approach-section--neutral) .approach-track {
-      gap: 0.875rem;
+      gap: 0.75rem;
       position: relative;
       width: 100%;
     }
 
     .approach-section:not(.approach-section--neutral) .approach-track::before {
       background: #c8ddf0;
-      bottom: 2.75rem;
+      bottom: 2.25rem;
       content: '';
-      left: calc(1rem + 1.375rem - 1px);
+      left: calc(0.95rem + 1.125rem - 1px);
       position: absolute;
-      top: 2.75rem;
+      top: 2.25rem;
       width: 2px;
       z-index: 1;
     }
 
     .approach-section:not(.approach-section--neutral) .stage-card {
       align-items: start;
-      column-gap: 0.9rem;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px -4px rgb(15 40 66 / 8%);
+      column-gap: 0.8rem;
       display: grid;
-      grid-template-columns: 2.75rem minmax(0, 1fr);
+      grid-template-columns: 2.25rem minmax(0, 1fr);
       overflow-wrap: anywhere;
-      padding: 1rem;
-      row-gap: 0.3rem;
+      padding: 0.85rem 0.95rem;
+      row-gap: 0.2rem;
     }
 
     .approach-section:not(.approach-section--neutral) .stage-card__top { display: contents; }
@@ -1028,49 +1058,44 @@ const goldPins = [14.3, 16.9, 19.5, 22.1, 24.7];
       display: inline-flex;
       grid-column: 1;
       grid-row: 1 / span 3;
-      height: 2.75rem;
-      width: 2.75rem;
+      height: 2.25rem;
+      width: 2.25rem;
     }
 
     .approach-section:not(.approach-section--neutral) .stage-badge {
       align-self: center;
+      font-size: 0.68rem;
       grid-column: 2;
       grid-row: 1;
       justify-self: start;
+      letter-spacing: 0.05em;
+      padding: 3px 8px;
     }
 
     .approach-section:not(.approach-section--neutral) .stage-title {
-      font-size: 1.2rem;
+      font-size: 1.0625rem;
+      font-weight: 700;
       grid-column: 2;
       grid-row: 2;
       margin: 0;
     }
 
     .approach-section:not(.approach-section--neutral) .stage-desc {
-      font-size: 0.95rem;
+      font-size: 0.9rem;
       grid-column: 2;
       grid-row: 3;
-      line-height: 1.58;
+      line-height: 1.5;
       margin: 0;
     }
 
-    .approach-section:not(.approach-section--neutral) .approach-cta { margin-top: 1.5rem; }
+    .approach-section:not(.approach-section--neutral) .approach-cta { margin-top: 1.375rem; }
   }
 
   /* Narrow Viewports (320px - 359px) */
   @media (max-width: 359px) {
-    .stage-card { grid-template-columns: minmax(0, 1fr); }
     .stage-badge { white-space: normal; }
     .approach-track {
       --m-port-x: 36px;
-    }
-
-    .stage-card {
-      padding: 18px 16px 20px;
-    }
-
-    .stage-title {
-      font-size: 1.125rem;
     }
   }
 
@@ -1272,8 +1297,21 @@ const goldPins = [14.3, 16.9, 19.5, 22.1, 24.7];
       padding-block: var(--space-section-mobile);
     }
 
+    .approach-section--home .approach-header {
+      margin-bottom: 1.375rem;
+    }
+
+    .approach-section--home .approach-eyebrow,
+    .approach-section--home .approach-intro {
+      display: none;
+    }
+
+    .approach-section--home .approach-heading {
+      margin-bottom: 0;
+    }
+
     .approach-section--neutral .approach-cta {
-      margin-top: 1.75rem;
+      margin-top: 1.375rem;
     }
 
     .approach-section--neutral .approach-track {
@@ -1283,7 +1321,7 @@ const goldPins = [14.3, 16.9, 19.5, 22.1, 24.7];
     }
 
     .approach-section--neutral .stage-item {
-      padding-bottom: 1.5rem;
+      padding-bottom: 1.15rem;
     }
 
     .approach-section--neutral .stage-item:nth-last-child(2) {
@@ -1294,19 +1332,19 @@ const goldPins = [14.3, 16.9, 19.5, 22.1, 24.7];
       background: #d4e3ef;
       bottom: 0;
       content: '';
-      left: calc(1.375rem - 1px);
+      left: calc(1.125rem - 1px);
       position: absolute;
-      top: 3rem;
+      top: 2.4rem;
       width: 2px;
       z-index: 1;
     }
 
     .approach-section--neutral .stage-card {
       align-items: start;
-      column-gap: 1rem;
+      column-gap: 0.85rem;
       display: grid;
-      grid-template-columns: 2.75rem minmax(0, 1fr);
-      row-gap: 0.25rem;
+      grid-template-columns: 2.25rem minmax(0, 1fr);
+      row-gap: 0.18rem;
     }
 
     .approach-section--neutral .stage-card__top {
@@ -1314,28 +1352,35 @@ const goldPins = [14.3, 16.9, 19.5, 22.1, 24.7];
     }
 
     .approach-section--neutral .stage-icon {
+      border-radius: 10px;
       display: inline-flex;
       grid-column: 1;
       grid-row: 1 / span 3;
-      height: 2.75rem;
-      width: 2.75rem;
+      height: 2.25rem;
+      width: 2.25rem;
     }
 
     .approach-section--neutral .stage-badge {
+      font-size: 0.72rem;
       grid-column: 2;
       grid-row: 1;
+      letter-spacing: 0.04em;
       margin: 0;
     }
 
     .approach-section--neutral .stage-title {
+      font-size: var(--text-card-mobile);
+      font-weight: 700;
       grid-column: 2;
       grid-row: 2;
       margin: 0;
     }
 
     .approach-section--neutral .stage-desc {
+      font-size: 0.9rem;
       grid-column: 2;
       grid-row: 3;
+      line-height: 1.5;
       max-width: none;
     }
   }

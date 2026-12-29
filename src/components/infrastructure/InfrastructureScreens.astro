@@ -255,12 +255,44 @@ const envMeta: Record<
   }
 
   @media (max-width: 639px) {
+    .infra-screens {
+      padding-block: var(--space-section-mobile);
+    }
+
+    .eyebrow {
+      font-size: 0.72rem;
+      letter-spacing: 0.05em;
+    }
+
+    h2 {
+      font-size: var(--text-section-mobile);
+      font-weight: 700;
+      letter-spacing: -0.022em;
+      line-height: 1.18;
+    }
+
+    .screens-intro {
+      font-size: var(--text-body-mobile);
+      line-height: 1.54;
+    }
+
     .screens-environments {
-      gap: 2.25rem;
+      gap: 1.25rem;
       grid-template-columns: 1fr;
     }
 
+    .screen-env h3 {
+      font-size: var(--text-card-mobile);
+      margin-top: 0.8rem;
+    }
+
+    .screen-env p {
+      font-size: 0.9375rem;
+      line-height: 1.52;
+    }
+
     .screens-action :global(.button) {
+      min-height: var(--button-height-mobile);
       width: 100%;
     }
   }

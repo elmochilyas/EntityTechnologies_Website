@@ -345,10 +345,32 @@ const mediaById: Record<
     }
   }
 
-  @media (max-width: 480px) {
+  @media (max-width: 639px) {
+    .infra-capabilities {
+      padding-block: var(--space-section-mobile);
+    }
+
     .capability-row,
     .capability-row--reverse {
-      padding-block: 1.85rem;
+      padding-block: 1.6rem;
+    }
+
+    .capability-label {
+      font-size: 0.72rem;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.35rem;
+    }
+
+    .capability-title {
+      font-size: var(--text-card-mobile);
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    .capability-desc {
+      font-size: var(--text-body-mobile);
+      line-height: 1.54;
+      margin-bottom: 0.85rem;
     }
 
     .capability-media {

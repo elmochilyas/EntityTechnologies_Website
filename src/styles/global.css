@@ -64,16 +64,19 @@
   --color-danger: #a52222;
   --content-width: 1280px;
   --gutter: 32px;
-  --mobile-gutter: clamp(1rem, 5.33vw, 1.25rem);
+  --mobile-gutter: clamp(1rem, 4.8vw, 1.25rem);
   /* Mobile design tokens (<=959px refinements live below; desktop values unchanged) */
-  --space-section-mobile: clamp(3rem, 9.6vw, 4rem);
-  --space-card-mobile: clamp(1rem, 4.3vw, 1.25rem);
+  --space-section-mobile: clamp(2.5rem, 11vw, 3.25rem);
+  --space-card-mobile: 1rem;
+  --space-heading-desc-mobile: 0.75rem;
+  --space-intro-content-mobile: 1.375rem;
   --radius-card-mobile: 14px;
-  --text-hero-mobile: clamp(2.125rem, 9.6vw, 2.5rem);
-  --text-section-mobile: clamp(1.75rem, 7.2vw, 2rem);
-  --text-card-mobile: clamp(1.25rem, 5.3vw, 1.375rem);
-  --text-body-mobile: clamp(0.9375rem, 4vw, 1rem);
-  --button-height-mobile: 3.25rem;
+  --text-hero-mobile: clamp(1.875rem, 7.6vw, 2.125rem);
+  --text-section-mobile: clamp(1.5625rem, 6.2vw, 1.75rem);
+  --text-card-mobile: clamp(1.125rem, 4.6vw, 1.25rem);
+  --text-body-mobile: clamp(0.9375rem, 3.8vw, 1rem);
+  --text-label-mobile: 0.75rem;
+  --button-height-mobile: 3rem;
   --font-heading: Manrope, "Avenir Next", "Segoe UI", sans-serif;
   --header-height: 75px;
   --contact-footer-height: 43px; /* 42px slim legal bar plus its 1px top border */
@@ -99,7 +102,7 @@ body, button, input, textarea, select { font: inherit; }
 a { color: inherit; }
 button, a { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 img, svg, video { max-width: 100%; }
-[id], main > section { scroll-margin-top: calc(75px + env(safe-area-inset-top)); }
+[id], main > section { scroll-margin-top: calc(var(--header-height) + env(safe-area-inset-top)); }
 #main-content { overflow-wrap: anywhere; }
 @media (min-width: 960px) {
   main#main-content > section:not(.contact-page, .capability-strip, .access-benefits, .cloud-benefits, .infra-benefits, .services-section, .editorial-split, .offer-section, .commitments, .approach-section--home, .editorial-cta--home, .access-explorer, .access-cctv, .access-hero, .cloud-hero, .infra-hero),
@@ -139,6 +142,12 @@ img, svg, video { max-width: 100%; }
 
 .container { width: min(100% - (var(--mobile-gutter) * 2), var(--content-width)); margin-inline: auto; }
 @media (min-width: 768px) { .container { width: min(100% - (var(--gutter) * 2), var(--content-width)); } }
+@media (max-width: 960px) {
+  :root {
+    --header-height: 62px;
+  }
+}
+
 @media (max-width: 767px) {
   :root {
     --section-space: var(--space-section-mobile);
@@ -148,9 +157,15 @@ img, svg, video { max-width: 100%; }
 
 @media (max-width: 639px) {
   .button {
-    font-size: 0.95rem;
+    font-size: 0.9375rem;
     min-height: var(--button-height-mobile);
-    padding-inline: 1.35rem;
+    padding: 0.72rem 1.25rem;
+  }
+
+  .eyebrow {
+    font-size: var(--text-label-mobile);
+    font-weight: 600;
+    letter-spacing: 0.05em;
   }
 }
 

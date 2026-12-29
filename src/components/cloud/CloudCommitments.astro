@@ -132,7 +132,11 @@ const iconsById: Record<string, IconName> = {
     }
   }
 
-  @media (max-width: 540px) {
+  @media (max-width: 639px) {
+    .cloud-commitments {
+      padding-block: var(--space-section-mobile);
+    }
+
     .cloud-commitments__grid {
       grid-template-columns: 1fr;
     }
@@ -140,7 +144,16 @@ const iconsById: Record<string, IconName> = {
     .commitment-cell,
     .commitment-cell:nth-child(even) {
       border-left: 0;
-      padding: 1rem 0;
+      padding: 0.95rem 0;
+    }
+
+    h3 {
+      font-size: var(--text-card-mobile);
+    }
+
+    p {
+      font-size: 0.9rem;
+      line-height: 1.5;
     }
   }
 </style>

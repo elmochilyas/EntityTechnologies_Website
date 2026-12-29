@@ -255,7 +255,8 @@ const entrances = [
 
   @media (max-width: 639px) {
     .premises-gallery {
-      gap: 1.75rem;
+      gap: 1rem;
+      margin-top: 1.25rem;
     }
 
     .premises-card {
@@ -264,8 +265,26 @@ const entrances = [
       gap: 0;
     }
 
+    figcaption {
+      padding: 0.85rem 1rem 0.9rem;
+    }
+
+    h3 {
+      font-size: var(--text-card-mobile);
+    }
+
+    figcaption p {
+      font-size: 0.9rem;
+    }
+
+    .premises-aside {
+      font-size: var(--text-body-mobile);
+    }
+
     .premises-aside :global(.button) {
+      margin-top: 1rem;
       max-width: 100%;
+      min-height: var(--button-height-mobile);
       width: 100%;
     }
   }

@@ -1974,7 +1974,7 @@ const phoneDisplay = rawPhone.replace(/^(\+\d{2})(\d{4})(\d{6})$/, '$1 $2 $3');
 
   @media (max-width: 960px) {
     .enquiry-card {
-      --form-gap: 18px;
+      --form-gap: 16px;
     }
 
     .step-panel:first-child {
@@ -1989,6 +1989,11 @@ const phoneDisplay = rawPhone.replace(/^(\+\d{2})(\d{4})(\d{6})$/, '$1 $2 $3');
     .project-summary__edit {
       min-width: 44px;
       min-height: 44px;
+    }
+
+    .step-continue-btn,
+    .step-submit-btn {
+      min-height: var(--button-height-mobile);
     }
 
     input[type='text'],
@@ -2065,6 +2070,32 @@ const phoneDisplay = rawPhone.replace(/^(\+\d{2})(\d{4})(\d{6})$/, '$1 $2 $3');
       flex: auto;
       width: auto;
       padding-inline: 0.8rem;
+    }
+  }
+
+  @container enquiry (width < 20rem) {
+    .stepper__list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      width: 100%;
+    }
+
+    .stepper__btn,
+    .stepper__static {
+      gap: 0.25rem;
+      justify-content: center;
+      padding-inline: 0.25rem;
+      white-space: nowrap;
+    }
+
+    .stepper__num {
+      font-size: 0.65rem;
+      height: 20px;
+      width: 20px;
+    }
+
+    .stepper__label {
+      font-size: 0.72rem;
     }
   }
 

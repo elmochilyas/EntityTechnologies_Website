@@ -539,6 +539,26 @@ const capabilitySizes = '(max-width: 680px) min(84vw, 360px), (max-width: 1023px
     }
   }
 
+  @media (max-width: 639px) {
+    .cloud-capabilities {
+      padding-block: var(--space-section-mobile);
+    }
+
+    .capability-panel h3 {
+      font-size: var(--text-card-mobile);
+    }
+
+    .capability-panel__desc {
+      font-size: 0.9375rem;
+      line-height: 1.54;
+    }
+
+    .capability-panel__copy :global(.button) {
+      min-height: var(--button-height-mobile);
+      width: 100%;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .capability-tab,
     .capability-tab__arrow,

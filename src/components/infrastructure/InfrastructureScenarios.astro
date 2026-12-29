@@ -179,8 +179,30 @@ const mediaById: Record<ScenariosContent['items'][number]['id'], { src: string; 
     }
   }
 
-  @media (max-width: 480px) {
+  @media (max-width: 639px) {
+    .infra-scenarios {
+      padding-block: var(--space-section-mobile);
+    }
+
+    .scenario-grid {
+      gap: 1rem;
+    }
+
+    .scenario-body {
+      padding: 1rem;
+    }
+
+    .scenario-panel h3 {
+      font-size: var(--text-card-mobile);
+    }
+
+    .scenario-description {
+      font-size: 0.9375rem;
+      line-height: 1.52;
+    }
+
     .scenario-cta :global(.button) {
+      min-height: var(--button-height-mobile);
       width: 100%;
     }
   }

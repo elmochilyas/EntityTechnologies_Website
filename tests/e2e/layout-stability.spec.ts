@@ -578,49 +578,109 @@ test('mobile heroes keep their action visible and artwork near the first screen'
   }
 });
 
-test('home hero is compact on mobile with readable spacing', async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name !== 'mobile', 'Checks representative narrow and medium mobile widths once.');
+test('mobile header, hero, and services meet design-correction specs across all six mobile widths', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'mobile', 'Checks all six mobile widths once.');
 
-  for (const [width, height] of [[320, 568], [390, 844], [480, 800], [768, 900]] as const) {
+  for (const [width, height] of [
+    [320, 568],
+    [360, 800],
+    [375, 812],
+    [390, 844],
+    [412, 915],
+    [430, 932],
+  ] as const) {
+    const label = `${width}x${height}`;
     await page.setViewportSize({ width, height });
     await page.goto('/', { waitUntil: 'networkidle' });
-    const layout = await page.evaluate(() => {
+    await page.evaluate(() => document.fonts.ready);
+
+    const metrics = await page.evaluate(() => {
       const box = (selector: string) => document.querySelector(selector)!.getBoundingClientRect();
+      const style = (selector: string) => getComputedStyle(document.querySelector(selector)!);
+      const countLines = (el: Element) => {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        return range.getClientRects().length;
+      };
+      const prefix = document.querySelector('.hero-title__prefix')!;
+      const sizers = Array.from(document.querySelectorAll('.hero-title__sizer'));
+      const eyebrow = document.querySelector('.hero-eyebrow')!;
+      const descMobile = document.querySelector('.hero-description__mobile')!;
+      const descDesktop = document.querySelector('.hero-description__desktop')!;
+      const servicesHeading = document.querySelector('#services-heading')!;
+      const header = box('header.site-header');
+      const logo = box('header .brand img');
+      const menuBtn = box('[data-menu-button]');
+      const menuBtnStyle = style('[data-menu-button]');
+      const hero = box('[data-home-hero]');
+      const heroTitle = box('.hero-title');
+      const heroDesc = box('.hero-description');
+      const heroActions = box('.hero-actions');
+      const primaryBtn = box('.hero-actions .button--primary');
+      const secondaryBtn = box('.hero-actions .button--secondary');
+
       return {
-        heroHeight: box('[data-home-hero]').height,
-        heroBottom: box('[data-home-hero]').bottom,
-        eyebrowGap: box('.hero-title').top - box('.hero-eyebrow').bottom,
-        descriptionGap: box('.hero-description').top - box('.hero-title').bottom,
-        actionGap: box('.hero-actions').top - box('.hero-description').bottom,
-        actionBottom: box('.hero-actions').bottom,
-        primaryWidth: box('.hero-actions .button--primary').width,
-        primaryHeight: box('.hero-actions .button--primary').height,
-        secondaryHeight: box('.hero-actions .button--secondary').height,
-        secondaryBackground: getComputedStyle(document.querySelector('.hero-actions .button--secondary')!).backgroundColor,
-        phraseLineCounts: Array.from(document.querySelectorAll('.hero-title__sizer')).map((phrase) => {
-          const range = document.createRange();
-          range.selectNodeContents(phrase);
-          return range.getClientRects().length;
-        }),
-        overflow: document.documentElement.scrollWidth > innerWidth,
+        overflow: document.documentElement.scrollWidth - innerWidth,
+        headerHeight: header.height,
+        logoWidth: logo.width,
+        menuWidth: menuBtn.width,
+        menuHeight: menuBtn.height,
+        menuBorderWidth: parseFloat(menuBtnStyle.borderTopWidth),
+        eyebrowDisplay: getComputedStyle(eyebrow).display,
+        heroHeight: hero.height,
+        heroTitleFontSize: parseFloat(style('.hero-title').fontSize),
+        prefixLines: countLines(prefix),
+        sizerLines: sizers.map(countLines),
+        titleStageHeight: box('.hero-title__typed-stage').height,
+        descText: descMobile.textContent?.trim() ?? '',
+        descDesktopDisplay: getComputedStyle(descDesktop).display,
+        descFontSize: parseFloat(style('.hero-description').fontSize),
+        descFontWeight: parseInt(style('.hero-description').fontWeight, 10),
+        descGap: heroDesc.top - heroTitle.bottom,
+        actionGap: heroActions.top - heroDesc.bottom,
+        actionBottom: heroActions.bottom,
+        primaryHeight: primaryBtn.height,
+        primaryWidth: primaryBtn.width,
+        secondaryHeight: secondaryBtn.height,
+        secondaryFontSize: parseFloat(style('.hero-actions .button--secondary').fontSize),
+        secondaryBg: style('.hero-actions .button--secondary').backgroundColor,
+        servicesHeadingText: servicesHeading.querySelector('.services-heading__mobile')?.textContent?.trim() ?? '',
+        servicesHeadingDesktopDisplay: getComputedStyle(servicesHeading.querySelector('.services-heading__desktop')!).display,
       };
     });
-    // Compact hero: sized by content, never forced to fill the viewport.
-    expect(layout.heroHeight, `${width}px hero height is compact`).toBeLessThan(height * 0.92);
-    expect(layout.eyebrowGap, `${width}px eyebrow gap`).toBeGreaterThanOrEqual(12);
-    expect(layout.eyebrowGap, `${width}px eyebrow gap stays compact`).toBeLessThanOrEqual(36);
-    expect(layout.descriptionGap, `${width}px description gap`).toBeGreaterThanOrEqual(12);
-    expect(layout.actionGap, `${width}px action gap`).toBeGreaterThanOrEqual(16);
-    expect(layout.actionBottom, `${width}px actions remain visible`).toBeLessThanOrEqual(height);
-    expect(layout.overflow, `${width}px horizontal overflow`).toBe(false);
-    if (width <= 520) {
-      const spread = Math.max(...layout.phraseLineCounts) - Math.min(...layout.phraseLineCounts);
-      expect(spread, `${width}px rotating phrase sizing stays even`).toBeLessThanOrEqual(1);
-      expect(layout.primaryWidth, `${width}px primary action width`).toBeLessThanOrEqual(320);
-      expect(layout.primaryHeight, `${width}px primary touch target`).toBeGreaterThanOrEqual(48);
-      expect(layout.secondaryHeight, `${width}px secondary touch target`).toBeGreaterThanOrEqual(44);
-      expect(layout.secondaryBackground, `${width}px secondary action weight`).toBe('rgba(0, 0, 0, 0)');
+
+    expect(metrics.overflow, `${label}: horizontal overflow`).toBeLessThanOrEqual(0);
+    expect(metrics.headerHeight, `${label}: header height`).toBeGreaterThanOrEqual(58);
+    expect(metrics.headerHeight, `${label}: header height`).toBeLessThanOrEqual(66);
+    expect(metrics.logoWidth, `${label}: logo width`).toBeGreaterThanOrEqual(120);
+    expect(metrics.logoWidth, `${label}: logo width`).toBeLessThanOrEqual(145);
+    expect(metrics.menuWidth, `${label}: menu width`).toBeGreaterThanOrEqual(44);
+    expect(metrics.menuHeight, `${label}: menu height`).toBeGreaterThanOrEqual(44);
+    expect(metrics.menuBorderWidth, `${label}: menu borderless`).toBe(0);
+    expect(metrics.eyebrowDisplay, `${label}: hero eyebrow hidden`).toBe('none');
+    expect(metrics.heroHeight, `${label}: compact hero height`).toBeLessThan(height * 0.9);
+    expect(metrics.heroTitleFontSize, `${label}: hero h1 font size`).toBeGreaterThanOrEqual(29);
+    expect(metrics.heroTitleFontSize, `${label}: hero h1 font size`).toBeLessThanOrEqual(35);
+    expect(metrics.prefixLines, `${label}: prefix single line`).toBe(1);
+    for (const lines of metrics.sizerLines) {
+      expect(metrics.prefixLines + lines, `${label}: max 3 lines across states`).toBeLessThanOrEqual(3);
     }
+    expect(metrics.descText, `${label}: concise hero subtitle`).toBe('Access control, cloud and IT infrastructure.');
+    expect(metrics.descDesktopDisplay, `${label}: desktop subtitle hidden`).toBe('none');
+    expect(metrics.descFontSize, `${label}: subtitle font size`).toBeGreaterThanOrEqual(12.5);
+    expect(metrics.descFontSize, `${label}: subtitle font size`).toBeLessThanOrEqual(14.5);
+    expect(metrics.descFontWeight, `${label}: subtitle font weight`).toBeLessThanOrEqual(400);
+    expect(metrics.descGap, `${label}: title-to-subtitle gap`).toBeGreaterThanOrEqual(10);
+    expect(metrics.actionGap, `${label}: subtitle-to-actions gap`).toBeGreaterThanOrEqual(18);
+    expect(metrics.actionBottom, `${label}: actions visible`).toBeLessThanOrEqual(height);
+    expect(metrics.primaryHeight, `${label}: primary button 48px target`).toBeGreaterThanOrEqual(48);
+    expect(metrics.primaryHeight, `${label}: primary button not oversized`).toBeLessThanOrEqual(52);
+    expect(metrics.primaryWidth, `${label}: primary button lighter width`).toBeLessThanOrEqual(260);
+    expect(metrics.secondaryHeight, `${label}: secondary touch target`).toBeGreaterThanOrEqual(44);
+    expect(metrics.secondaryFontSize, `${label}: secondary smaller font`).toBeLessThanOrEqual(14);
+    expect(metrics.secondaryBg, `${label}: secondary transparent`).toBe('rgba(0, 0, 0, 0)');
+    expect(metrics.servicesHeadingText, `${label}: concise services heading`).toBe('Technology for your workplace.');
+    expect(metrics.servicesHeadingDesktopDisplay, `${label}: desktop services heading hidden`).toBe('none');
   }
 });
 

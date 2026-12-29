@@ -179,7 +179,11 @@ const iconsById: Record<string, IconName> = {
     }
   }
 
-  @media (max-width: 540px) {
+  @media (max-width: 639px) {
+    .infra-quality {
+      padding-block: var(--space-section-mobile);
+    }
+
     .quality-grid {
       grid-template-columns: 1fr;
     }
@@ -187,7 +191,15 @@ const iconsById: Record<string, IconName> = {
     .quality-cell,
     .quality-cell:nth-child(even) {
       border-left: 0;
-      padding: 0.9rem 0;
+      padding: 0.85rem 0;
+    }
+
+    h3 {
+      font-size: 1rem;
+    }
+
+    p {
+      font-size: 0.9rem;
     }
   }
 </style>

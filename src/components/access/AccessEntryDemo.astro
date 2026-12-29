@@ -562,6 +562,14 @@ const diagramNodes = ['Access card', 'Access controller', 'Reader indicator', 'E
     [data-bound] .entry-steps li { align-items: center; padding-block: .875rem; }
   }
 
+  @media (max-width: 639px) {
+    .entry-demo-grid { gap: 1.25rem; }
+    .entry-status__label { font-size: .875rem; }
+    .entry-status__description { font-size: .9rem; line-height: 1.52; }
+    .entry-step-copy h3 { font-size: 1rem; }
+    [data-bound] .entry-steps li { padding-block: .72rem; }
+  }
+
   @media (prefers-reduced-motion: no-preference) {
     .overlay-layer { transition: opacity 180ms ease; }
     [data-active-step="1"] .overlay-layer--step1 .telemetry-beam,

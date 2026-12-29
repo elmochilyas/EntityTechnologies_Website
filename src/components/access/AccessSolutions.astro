@@ -215,16 +215,40 @@ const featureMeta: Record<
 
   @media (max-width: 639px) {
     .solutions-grid {
-      gap: 2.25rem;
+      gap: 1rem;
       grid-template-columns: 1fr;
     }
 
+    .solution-feature {
+      background: var(--color-white);
+      border: 1px solid #e1e9f0;
+      border-radius: var(--radius-card-mobile);
+      overflow: hidden;
+    }
+
+    .solution-feature__media {
+      border: 0;
+      border-bottom: 1px solid #edf2f7;
+      border-radius: 0;
+    }
+
     .solution-feature__body {
-      padding-top: 1rem;
+      padding: 0.95rem 1rem 0.65rem;
+    }
+
+    .solution-feature__title {
+      font-size: var(--text-card-mobile);
     }
 
     .solution-feature__desc {
+      font-size: var(--text-body-mobile);
+      line-height: 1.54;
+      margin-top: 0.375rem;
       max-width: none;
+    }
+
+    .solution-feature__action {
+      padding-top: 0.65rem;
     }
   }
 

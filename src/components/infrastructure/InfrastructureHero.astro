@@ -447,18 +447,19 @@ const highlights = [
     }
   }
 
-  @media (max-width: 540px) {
+  @media (max-width: 639px) {
     nav {
+      font-size: 0.75rem;
       padding-top: 0.8rem;
     }
 
     .infra-hero__grid {
-      gap: 0.55rem;
-      padding-bottom: 1.1rem;
+      gap: 0.8rem;
+      padding-bottom: 1.25rem;
     }
 
     .infra-hero__copy {
-      padding-block: 0.85rem 0;
+      padding-block: 0.75rem 0;
       text-align: left;
     }
 
@@ -468,9 +469,9 @@ const highlights = [
     }
 
     .eyebrow {
-      font-size: 0.68rem;
+      font-size: 0.72rem;
       gap: 0.45rem;
-      letter-spacing: 0.1em;
+      letter-spacing: 0.05em;
     }
 
     .eyebrow__rule {
@@ -478,15 +479,16 @@ const highlights = [
     }
 
     h1 {
-      font-size: clamp(1.8rem, 8vw, 2.4rem);
-      line-height: 1.04;
-      margin: 0.55rem 0 0.65rem;
+      font-size: var(--text-hero-mobile);
+      letter-spacing: -0.028em;
+      line-height: 1.12;
+      margin: 0.45rem 0 0.6rem;
       text-wrap: pretty;
     }
 
     .infra-hero__desc {
-      font-size: 0.96rem;
-      line-height: 1.48;
+      font-size: 0.9375rem;
+      line-height: 1.5;
       margin-inline: 0;
       max-width: 38ch;
     }
@@ -494,11 +496,12 @@ const highlights = [
     .infra-hero__actions {
       align-items: flex-start;
       flex-direction: column;
-      gap: 0.15rem;
-      margin-top: 0.95rem;
+      gap: 0.2rem;
+      margin-top: 1rem;
     }
 
     .infra-hero__actions :global(.button--primary) {
+      min-height: var(--button-height-mobile);
       width: 100%;
     }
 
@@ -506,6 +509,9 @@ const highlights = [
       background: transparent;
       border-color: transparent;
       box-shadow: none;
+      color: var(--color-graphite);
+      font-size: 0.875rem;
+      font-weight: 500;
       min-height: 44px;
       padding-inline: 0;
     }

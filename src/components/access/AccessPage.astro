@@ -113,4 +113,13 @@ const contactHref = '/contact?service=access-control';
   .access-page :global(.editorial-cta h2) {
     font-size: var(--access-heading);
   }
+
+  @media (max-width: 767px) {
+    .access-page {
+      --access-section-pad: var(--space-section-mobile);
+      --access-heading-gap: 1.25rem;
+      --access-card-gap: 1rem;
+      --access-heading: var(--text-section-mobile);
+    }
+  }
 </style>

@@ -319,12 +319,32 @@ const contactHref = (type: string) => `/contact?service=access-control&type=${ty
       padding-block: var(--space-section-mobile);
     }
 
+    legend, h3 {
+      font-size: 1rem;
+      margin-bottom: 0.6rem;
+    }
+
     .selector-choice, .selector-nojs-links a {
-      padding-inline: 0.75rem;
+      padding: 0.65rem 0.75rem;
+    }
+
+    .choice-title {
+      font-size: 0.96875rem;
+    }
+
+    .choice-help {
+      font-size: 0.875rem;
+      line-height: 1.48;
     }
 
     .selector-controls :global(.selector-cta) {
+      font-size: 0.9375rem;
+      min-height: var(--button-height-mobile);
       width: 100%;
+    }
+
+    .selector-note {
+      font-size: 0.8125rem;
     }
   }
 </style>

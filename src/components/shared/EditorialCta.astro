@@ -29,6 +29,9 @@ const {
   variant = 'default',
   imageFit = 'cover',
 } = Astro.props;
+const BASELINE_HOME_DESC =
+  'Whether you are securing premises, modernising a workplace or improving the infrastructure underneath it, we can start with a clear conversation.';
+const useConciseDescription = homepage && content.description === BASELINE_HOME_DESC;
 ---
 
 <section class:list={['editorial-cta', homepage && 'editorial-cta--home']} aria-labelledby="editorial-cta-heading">
@@ -37,7 +40,16 @@ const {
       <div class="editorial-cta__copy">
         <p class="eyebrow">{content.eyebrow}</p>
         <h2 class="font-heading" id="editorial-cta-heading">{content.heading}</h2>
-        <p class="editorial-cta__description">{content.description}</p>
+        <p class="editorial-cta__description">
+          {useConciseDescription ? (
+            <>
+              <span class="cta-desc__desktop">{content.description}</span>
+              <span class="cta-desc__mobile">Start with a clear conversation about your premises and requirements.</span>
+            </>
+          ) : (
+            content.description
+          )}
+        </p>
         <div class="editorial-cta__actions">
           <Button href={primaryHref}>{content.primaryCtaLabel}</Button>
           {showSecondary && <Button href={secondaryHref} variant="secondary">{content.secondaryCtaLabel}</Button>}
@@ -101,6 +113,10 @@ const {
     line-height: 1.1;
     margin: 0.75rem 0 0.9rem;
     max-width: 34rem;
+  }
+
+  .cta-desc__mobile {
+    display: none;
   }
 
   .editorial-cta__description {
@@ -188,30 +204,70 @@ const {
     }
   }
 
-  @media (max-width: 520px) {
+  @media (max-width: 639px) {
+    .editorial-cta,
+    .editorial-cta--home {
+      padding-block: var(--space-section-mobile);
+    }
+
+    .editorial-cta__card {
+      border-radius: var(--radius-card-mobile);
+    }
+
     .editorial-cta__copy {
-      padding: 1.5rem var(--space-card-mobile);
+      padding: 1.5rem 1.25rem;
+    }
+
+    .editorial-cta__copy .eyebrow,
+    .cta-desc__desktop {
+      display: none;
+    }
+
+    .cta-desc__mobile {
+      display: inline;
     }
 
     h2 {
       font-size: var(--text-section-mobile);
-      line-height: 1.15;
+      font-weight: 700;
+      letter-spacing: -0.022em;
+      line-height: 1.18;
+      margin: 0 0 0.75rem;
     }
 
     .editorial-cta__description {
       font-size: var(--text-body-mobile);
-      line-height: 1.6;
-      margin-bottom: 1.35rem;
+      line-height: 1.54;
+      margin: 0 0 1.25rem;
     }
 
     .editorial-cta__actions {
       flex-direction: column;
+      gap: 0.35rem;
       width: 100%;
     }
 
-    .editorial-cta__actions :global(.button) {
+    .editorial-cta__actions :global(.button--primary) {
       min-height: var(--button-height-mobile);
       width: 100%;
+    }
+
+    .editorial-cta__actions :global(.button--secondary) {
+      background: transparent;
+      border-color: transparent;
+      box-shadow: none;
+      color: #b8d3e8;
+      font-size: 0.875rem;
+      min-height: 44px;
+      padding: 0.5rem 0.75rem;
+      width: auto;
+    }
+
+    .editorial-cta__actions :global(.button--secondary:hover:not(:disabled)) {
+      background: transparent;
+      border-color: transparent;
+      color: var(--color-white);
+      transform: none;
     }
   }
 </style>
