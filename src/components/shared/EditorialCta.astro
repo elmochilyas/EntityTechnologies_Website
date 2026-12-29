@@ -173,27 +173,35 @@ const {
   }
 
   @media (max-width: 860px) {
+    .editorial-cta {
+      padding-block: var(--space-section-mobile);
+    }
+
     .editorial-cta__card {
+      border-radius: 16px;
       grid-template-columns: 1fr;
     }
 
+    /* Mobile: photography is hidden entirely; the card is sized by its copy alone. */
     .editorial-cta__media {
-      aspect-ratio: 16 / 10;
-      height: auto;
-    }
-
-    .editorial-cta__card--contain .editorial-cta__media {
-      aspect-ratio: 4 / 3;
-      margin-inline: auto;
-      max-height: clamp(15rem, 44svh, 25rem);
-      padding: 0 1rem 1.25rem;
-      width: 100%;
+      display: none;
     }
   }
 
   @media (max-width: 520px) {
     .editorial-cta__copy {
-      padding: 1.75rem 1.35rem;
+      padding: 1.5rem var(--space-card-mobile);
+    }
+
+    h2 {
+      font-size: var(--text-section-mobile);
+      line-height: 1.15;
+    }
+
+    .editorial-cta__description {
+      font-size: var(--text-body-mobile);
+      line-height: 1.6;
+      margin-bottom: 1.35rem;
     }
 
     .editorial-cta__actions {
@@ -202,6 +210,7 @@ const {
     }
 
     .editorial-cta__actions :global(.button) {
+      min-height: var(--button-height-mobile);
       width: 100%;
     }
   }

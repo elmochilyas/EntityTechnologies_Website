@@ -64,7 +64,16 @@
   --color-danger: #a52222;
   --content-width: 1280px;
   --gutter: 32px;
-  --mobile-gutter: 20px;
+  --mobile-gutter: clamp(1rem, 5.33vw, 1.25rem);
+  /* Mobile design tokens (<=959px refinements live below; desktop values unchanged) */
+  --space-section-mobile: clamp(3rem, 9.6vw, 4rem);
+  --space-card-mobile: clamp(1rem, 4.3vw, 1.25rem);
+  --radius-card-mobile: 14px;
+  --text-hero-mobile: clamp(2.125rem, 9.6vw, 2.5rem);
+  --text-section-mobile: clamp(1.75rem, 7.2vw, 2rem);
+  --text-card-mobile: clamp(1.25rem, 5.3vw, 1.375rem);
+  --text-body-mobile: clamp(0.9375rem, 4vw, 1rem);
+  --button-height-mobile: 3.25rem;
   --font-heading: Manrope, "Avenir Next", "Segoe UI", sans-serif;
   --header-height: 75px;
   --contact-footer-height: 43px; /* 42px slim legal bar plus its 1px top border */
@@ -132,8 +141,16 @@ img, svg, video { max-width: 100%; }
 @media (min-width: 768px) { .container { width: min(100% - (var(--gutter) * 2), var(--content-width)); } }
 @media (max-width: 767px) {
   :root {
-    --section-space: 3.25rem;
-    --section-gap: 1.5rem;
+    --section-space: var(--space-section-mobile);
+    --section-gap: 1.25rem;
+  }
+}
+
+@media (max-width: 639px) {
+  .button {
+    font-size: 0.95rem;
+    min-height: var(--button-height-mobile);
+    padding-inline: 1.35rem;
   }
 }
 

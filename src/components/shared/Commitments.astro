@@ -178,19 +178,29 @@ const visibleCommitments =
 
   @media (max-width: 767px) {
     .commitments {
-      padding-block: 3.25rem;
+      padding-block: var(--space-section-mobile);
+    }
+
+    h2 {
+      font-size: var(--text-section-mobile);
+      line-height: 1.15;
+    }
+
+    .why-intro__desc {
+      font-size: var(--text-body-mobile);
+      line-height: 1.6;
     }
 
     .why-grid {
       grid-template-columns: 1fr;
-      margin-top: 2rem;
+      margin-top: 1.5rem;
     }
 
     .why-col {
       align-items: flex-start;
       flex-direction: row;
       gap: 1rem;
-      padding: 1.15rem 0;
+      padding: 1rem 0;
       text-align: left;
     }
 
@@ -217,7 +227,13 @@ const visibleCommitments =
       justify-items: start;
     }
 
+    .why-col__body h3 {
+      font-size: var(--text-card-mobile);
+    }
+
     .why-col__body p {
+      font-size: 0.95rem;
+      line-height: 1.58;
       max-width: none;
     }
   }

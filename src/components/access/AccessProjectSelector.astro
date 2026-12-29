@@ -304,21 +304,19 @@ const contactHref = (type: string) => `/contact?service=access-control&type=${ty
     .selector-panel {
       grid-template-areas:
         'head'
-        'media'
         'body';
       grid-template-columns: minmax(0, 1fr);
     }
 
+    /* Mobile: selector photograph is hidden entirely; no layout space is reserved for desktop imagery. */
     .selector-media {
-      aspect-ratio: 16 / 10;
-      justify-self: center;
-      max-width: 30rem;
+      display: none;
     }
   }
 
   @media (max-width: 560px) {
-    .selector-media {
-      max-width: none;
+    .selector-section {
+      padding-block: var(--space-section-mobile);
     }
 
     .selector-choice, .selector-nojs-links a {

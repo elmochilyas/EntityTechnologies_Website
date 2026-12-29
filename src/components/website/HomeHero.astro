@@ -401,46 +401,51 @@ const accessibleHeadline = `${prefix} ${phrases.join(' ')}`;
 
   @media (max-width: 959px) {
     .hero {
-      display: grid;
-      min-height: calc(100svh - var(--header-height));
-      place-items: center;
+      padding: var(--space-section-mobile) 0;
     }
 
     .hero-eyebrow {
-      margin-bottom: clamp(1.6rem, 4svh, 2.25rem);
+      margin-bottom: 1.25rem;
     }
 
     .hero-title {
-      line-height: 1.11;
+      font-size: var(--text-hero-mobile);
+      line-height: 1.08;
     }
 
     .hero-title__prefix {
-      margin-bottom: 0.12em;
+      margin-bottom: 0.1em;
     }
 
     .hero-description {
-      margin-block: clamp(1.35rem, 3svh, 1.85rem) clamp(1.8rem, 4svh, 2.4rem);
+      font-size: var(--text-body-mobile);
+      line-height: 1.6;
+      margin: 1.1rem 0 1.5rem;
     }
 
     .hero-actions {
-      gap: 1rem;
+      gap: 0.75rem;
+    }
+
+    .hero-actions :global(.button) {
+      min-height: var(--button-height-mobile);
     }
   }
 
   @media (max-width: 520px) {
     .hero {
-      padding: 2.25rem 0 2.75rem;
+      padding: 3rem 0 3.25rem;
     }
 
     .hero-eyebrow {
-      font-size: 0.7rem;
-      letter-spacing: 0.04em;
-      padding: 0.38rem 0.78rem;
+      font-size: 0.68rem;
+      letter-spacing: 0.05em;
+      padding: 0.4rem 0.8rem;
     }
 
     .hero-title {
-      font-size: clamp(2rem, 8.4vw, 2.35rem);
-      letter-spacing: -0.035em;
+      font-size: var(--text-hero-mobile);
+      letter-spacing: -0.033em;
     }
 
     .hero-title__typed-stage {
@@ -449,8 +454,8 @@ const accessibleHeadline = `${prefix} ${phrases.join(' ')}`;
     }
 
     .hero-description {
-      font-size: 1rem;
-      max-width: 36ch;
+      font-size: var(--text-body-mobile);
+      max-width: 38ch;
     }
 
     .hero-actions {
@@ -479,21 +484,15 @@ const accessibleHeadline = `${prefix} ${phrases.join(' ')}`;
     }
   }
 
-  @media (min-width: 380px) and (max-width: 520px) and (min-height: 700px) {
-    .hero-inner {
-      translate: 0 -6svh;
-    }
-  }
-
   @media (max-width: 360px) {
     .hero {
-      padding-block: 1.6rem 2rem;
+      padding-block: 2.5rem 2.75rem;
     }
 
     .hero-eyebrow {
-      font-size: 0.61rem;
+      font-size: 0.64rem;
       gap: 0.4rem;
-      letter-spacing: 0.015em;
+      letter-spacing: 0.03em;
     }
   }
 

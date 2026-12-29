@@ -518,17 +518,17 @@ const projectOptions: Array<{
   }
 
   @media (max-width: 900px) {
+    .section-space {
+      padding-block: var(--space-section-mobile);
+    }
+
     .offer-studio {
       grid-template-columns: 1fr;
     }
 
+    /* Mobile: the consultation photograph is hidden entirely; no layout space is reserved for it. */
     .offer-studio__media {
-      aspect-ratio: 16 / 10;
-      padding: 0 1.25rem 1.25rem;
-    }
-
-    .offer-studio__media img {
-      border-radius: 12px;
+      display: none;
     }
 
     .offer-grid,
@@ -547,28 +547,69 @@ const projectOptions: Array<{
   }
 
   @media (max-width: 520px) {
+    .offer-studio {
+      border-radius: var(--radius-card-mobile);
+    }
+
     .offer-studio__content {
-      padding: 1.35rem 1.2rem;
+      padding: var(--space-card-mobile);
+    }
+
+    .offer-studio h2 {
+      font-size: var(--text-section-mobile);
+      line-height: 1.15;
+      max-width: none;
+    }
+
+    .offer-studio__intro {
+      font-size: var(--text-body-mobile);
+      line-height: 1.6;
+    }
+
+    .offer-studio__controls,
+    .offer-studio__nojs {
+      gap: 0.6rem;
+      margin: 1rem 0 1.1rem;
     }
 
     .offer-opt,
     .offer-nojs-row {
+      border-radius: var(--radius-card-mobile);
       gap: 0.7rem;
-      grid-template-columns: 2.15rem minmax(0, 1fr) 1.35rem;
-      padding: 0.68rem 0.75rem;
+      grid-template-columns: 2.35rem minmax(0, 1fr) 1.35rem;
+      min-height: 3.75rem;
+      padding: 0.65rem 0.8rem;
+    }
+
+    .offer-opt__copy strong {
+      font-size: 0.95rem;
+    }
+
+    .offer-opt__copy span {
+      font-size: 0.88rem;
+      line-height: 1.45;
     }
 
     .offer-opt__icon {
-      height: 2.15rem;
-      width: 2.15rem;
+      height: 2.35rem;
+      width: 2.35rem;
     }
 
-    .offer-studio__media {
-      padding: 0 1.2rem 1.2rem;
+    .offer-studio__footer {
+      margin-top: 0;
     }
 
     .offer-studio__footer :global(.button) {
+      min-height: var(--button-height-mobile);
       width: 100%;
+    }
+
+    .offer-card__body {
+      padding: var(--space-card-mobile);
+    }
+
+    .offer-card h3 {
+      font-size: var(--text-card-mobile);
     }
   }
 

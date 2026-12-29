@@ -271,14 +271,24 @@ const contactHref = (type: string) => `/contact?service=cloud-solutions&type=${t
       grid-template-columns: 1fr;
     }
 
+    /* Mobile: selector illustration is hidden entirely; options and CTA size the section. */
     .cloud-selector-media {
-      max-height: 17.5rem;
-      max-width: 28rem;
+      display: none;
     }
   }
 
   @media (max-width: 520px) {
+    .cloud-selector-section {
+      padding-block: var(--space-section-mobile);
+    }
+
+    .choice-help {
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
     .selector-action-row :global(.button) {
+      min-height: var(--button-height-mobile);
       width: 100%;
     }
   }

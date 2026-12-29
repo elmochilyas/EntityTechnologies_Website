@@ -330,8 +330,29 @@ const defaultFallback = '/images/access-control/equip-door-entry.webp';
       grid-template-columns: 1fr;
     }
 
+    /* Studio product photos sit on a #f8fafc ground in the source images; matching the
+       media ground to it removes the visible rectangle seam around contained products. */
+    .equipment-card__media--studio {
+      aspect-ratio: 4 / 3;
+      background: #f8fafc;
+    }
+
     .equipment-card__body {
-      padding: 1rem 1.1rem 0.85rem;
+      padding: 1rem 1.1rem 0.9rem;
+    }
+
+    .equipment-card__title {
+      font-size: var(--text-card-mobile);
+      line-height: 1.28;
+    }
+
+    .equipment-card__desc {
+      font-size: 0.95rem;
+      line-height: 1.58;
+    }
+
+    .equipment-card__link {
+      min-height: 48px;
     }
   }
 

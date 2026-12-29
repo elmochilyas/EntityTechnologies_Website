@@ -578,7 +578,7 @@ test('mobile heroes keep their action visible and artwork near the first screen'
   }
 });
 
-test('home hero fills the first mobile screen with readable spacing', async ({ page }, testInfo) => {
+test('home hero is compact on mobile with readable spacing', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'mobile', 'Checks representative narrow and medium mobile widths once.');
 
   for (const [width, height] of [[320, 568], [390, 844], [480, 800], [768, 900]] as const) {
@@ -587,13 +587,14 @@ test('home hero fills the first mobile screen with readable spacing', async ({ p
     const layout = await page.evaluate(() => {
       const box = (selector: string) => document.querySelector(selector)!.getBoundingClientRect();
       return {
+        heroHeight: box('[data-home-hero]').height,
         heroBottom: box('[data-home-hero]').bottom,
-        nextTop: box('#services').top,
         eyebrowGap: box('.hero-title').top - box('.hero-eyebrow').bottom,
         descriptionGap: box('.hero-description').top - box('.hero-title').bottom,
         actionGap: box('.hero-actions').top - box('.hero-description').bottom,
         actionBottom: box('.hero-actions').bottom,
         primaryWidth: box('.hero-actions .button--primary').width,
+        primaryHeight: box('.hero-actions .button--primary').height,
         secondaryHeight: box('.hero-actions .button--secondary').height,
         secondaryBackground: getComputedStyle(document.querySelector('.hero-actions .button--secondary')!).backgroundColor,
         phraseLineCounts: Array.from(document.querySelectorAll('.hero-title__sizer')).map((phrase) => {
@@ -604,18 +605,70 @@ test('home hero fills the first mobile screen with readable spacing', async ({ p
         overflow: document.documentElement.scrollWidth > innerWidth,
       };
     });
-    expect(layout.heroBottom, `${width}px hero fills viewport`).toBeGreaterThanOrEqual(height);
-    expect(layout.nextTop, `${width}px next section below fold`).toBeGreaterThanOrEqual(height);
-    expect(layout.eyebrowGap, `${width}px eyebrow gap`).toBeGreaterThanOrEqual(24);
-    expect(layout.descriptionGap, `${width}px description gap`).toBeGreaterThanOrEqual(20);
-    expect(layout.actionGap, `${width}px action gap`).toBeGreaterThanOrEqual(28);
+    // Compact hero: sized by content, never forced to fill the viewport.
+    expect(layout.heroHeight, `${width}px hero height is compact`).toBeLessThan(height * 0.92);
+    expect(layout.eyebrowGap, `${width}px eyebrow gap`).toBeGreaterThanOrEqual(12);
+    expect(layout.eyebrowGap, `${width}px eyebrow gap stays compact`).toBeLessThanOrEqual(36);
+    expect(layout.descriptionGap, `${width}px description gap`).toBeGreaterThanOrEqual(12);
+    expect(layout.actionGap, `${width}px action gap`).toBeGreaterThanOrEqual(16);
     expect(layout.actionBottom, `${width}px actions remain visible`).toBeLessThanOrEqual(height);
     expect(layout.overflow, `${width}px horizontal overflow`).toBe(false);
     if (width <= 520) {
-      expect(layout.phraseLineCounts, `${width}px rotating phrase sizing`).toEqual([2, 2, 2]);
+      const spread = Math.max(...layout.phraseLineCounts) - Math.min(...layout.phraseLineCounts);
+      expect(spread, `${width}px rotating phrase sizing stays even`).toBeLessThanOrEqual(1);
       expect(layout.primaryWidth, `${width}px primary action width`).toBeLessThanOrEqual(320);
+      expect(layout.primaryHeight, `${width}px primary touch target`).toBeGreaterThanOrEqual(48);
       expect(layout.secondaryHeight, `${width}px secondary touch target`).toBeGreaterThanOrEqual(44);
       expect(layout.secondaryBackground, `${width}px secondary action weight`).toBe('rgba(0, 0, 0, 0)');
     }
+  }
+});
+
+test('mobile refactor: about order, hidden selector/CTA media and compact footer', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'mobile', 'Runs once against explicit mobile viewports.');
+
+  for (const [width, height] of [[390, 844], [320, 568]] as const) {
+    const label = `${width}x${height}`;
+    await page.setViewportSize({ width, height });
+    await page.goto('/', { waitUntil: 'networkidle' });
+
+    const about = await page.evaluate(() => {
+      const box = (sel: string) => document.querySelector(sel)!.getBoundingClientRect();
+      const heading = box('#about .editorial-split__heading');
+      const visual = box('#about .editorial-split__visual');
+      const body = box('#about .editorial-split__body');
+      return {
+        headingBottom: heading.bottom + window.scrollY,
+        visualTop: visual.top + window.scrollY,
+        visualBottom: visual.bottom + window.scrollY,
+        bodyTop: body.top + window.scrollY,
+        menuButtonVisible: (() => { const el = document.querySelector<HTMLElement>('[data-menu-button]'); return el ? getComputedStyle(el).display !== 'none' : false; })(),
+      };
+    });
+    expect(about.visualTop, `${label}: about photo follows heading`).toBeGreaterThanOrEqual(about.headingBottom - 1);
+    expect(about.bodyTop, `${label}: about copy follows photo`).toBeGreaterThanOrEqual(about.visualBottom - 1);
+    expect(about.menuButtonVisible, `${label}: mobile menu button visible`).toBe(true);
+
+    // Home project-selector photograph and final-CTA photograph reserve no space on mobile.
+    await expect(page.locator('.offer-studio__media')).toBeHidden();
+    await expect(page.locator('.editorial-cta__media')).toBeHidden();
+    expect(await page.locator('.editorial-cta__media').evaluate((el) => el.getBoundingClientRect().height), `${label}: CTA media height`).toBe(0);
+
+    // Mobile navigation opens, shows the active page, and closes on Escape.
+    const menuButton = page.locator('[data-menu-button]');
+    await menuButton.click();
+    await expect(page.locator('[data-mobile-navigation]')).toBeVisible();
+    await expect(page.locator('[data-mobile-navigation] a.active')).toHaveCount(1);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('[data-mobile-navigation]')).toBeHidden();
+
+    // Service-page selectors hide their desktop illustration on mobile.
+    await page.goto('/cloud-solutions', { waitUntil: 'networkidle' });
+    await expect(page.locator('.cloud-selector-media')).toBeHidden();
+    await page.goto('/it-infrastructure', { waitUntil: 'networkidle' });
+    await expect(page.locator('.infra-selector-media')).toBeHidden();
+    await page.goto('/access-control', { waitUntil: 'networkidle' });
+    await expect(page.locator('.selector-media')).toBeHidden();
+    await expect(page.locator('.editorial-cta__media')).toBeHidden();
   }
 });

@@ -42,9 +42,25 @@ const headingId = id ? `${id}-heading` : 'editorial-split-heading';
 
 <section id={id} class:list={{ 'editorial-split': true, 'editorial-split--reverse': reverse }} aria-labelledby={headingId}>
   <div class="container editorial-split__grid">
-    <div class="editorial-split__copy">
+    <div class="editorial-split__heading">
       <p class="eyebrow">{eyebrow}</p>
       <h2 class="font-heading" id={headingId}>{heading}</h2>
+    </div>
+
+    <div class="editorial-split__visual">
+      <ResponsiveImage
+        image={image}
+        alt={imageAlt}
+        width={1200}
+        height={900}
+        fallbackLabel={imageFallback}
+        variant={variant}
+        fallbackSrc={fallbackSrc}
+        loading="lazy"
+      />
+    </div>
+
+    <div class="editorial-split__body">
       {paragraphs.map((paragraph) => <p class="body-copy">{paragraph}</p>)}
       {bullets.length > 0 && <ul class="editorial-split__bullets">{bullets.map((bullet) => <li>{bullet}</li>)}</ul>}
       {attributes.length > 0 && (
@@ -64,19 +80,6 @@ const headingId = id ? `${id}-heading` : 'editorial-split-heading';
         </a>
       </div>
     </div>
-
-    <div class="editorial-split__visual">
-      <ResponsiveImage
-        image={image}
-        alt={imageAlt}
-        width={1200}
-        height={900}
-        fallbackLabel={imageFallback}
-        variant={variant}
-        fallbackSrc={fallbackSrc}
-        loading="lazy"
-      />
-    </div>
   </div>
 </section>
 
@@ -89,16 +92,25 @@ const headingId = id ? `${id}-heading` : 'editorial-split-heading';
   .editorial-split__grid {
     align-items: center;
     display: grid;
-    gap: clamp(2.25rem, 5vw, 4.75rem);
+    gap: 0 clamp(2.25rem, 5vw, 4.75rem);
+    grid-template-areas:
+      'visual heading'
+      'visual body';
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto auto;
   }
+
+  .editorial-split--reverse .editorial-split__grid {
+    grid-template-areas:
+      'heading visual'
+      'body visual';
+  }
+
+  .editorial-split__heading { align-self: end; grid-area: heading; }
+  .editorial-split__body { align-self: start; grid-area: body; }
 
   .editorial-split__grid > * {
     min-width: 0;
-  }
-
-  .editorial-split:not(.editorial-split--reverse) .editorial-split__visual {
-    order: -1;
   }
 
   .editorial-split__visual {
@@ -251,20 +263,59 @@ const headingId = id ? `${id}-heading` : 'editorial-split-heading';
 
   @media (max-width: 860px) {
     .editorial-split {
-      padding-block: 3.25rem;
+      padding-block: var(--space-section-mobile);
     }
 
     .editorial-split__grid {
-      gap: 2rem;
+      gap: 1.5rem;
+      grid-template-areas:
+        'heading'
+        'visual'
+        'body';
       grid-template-columns: minmax(0, 1fr);
     }
 
-    .editorial-split:not(.editorial-split--reverse) .editorial-split__visual {
-      order: 0;
+    .editorial-split--reverse .editorial-split__grid {
+      grid-template-areas:
+        'heading'
+        'visual'
+        'body';
+    }
+
+    h2 {
+      font-size: var(--text-section-mobile);
+      line-height: 1.15;
+      margin: 0.5rem 0 0;
+      max-width: none;
+    }
+
+    .body-copy {
+      font-size: var(--text-body-mobile);
+      line-height: 1.62;
+      max-width: none;
     }
 
     .editorial-split__visual {
+      border-radius: var(--radius-card-mobile);
       width: 100%;
+    }
+
+    .editorial-split__visual :global(img),
+    .editorial-split__visual :global(.schematic-plate) {
+      aspect-ratio: 16 / 10;
+    }
+
+    .attribute-row strong {
+      font-size: 0.95rem;
+    }
+
+    .attribute-row span {
+      font-size: 0.92rem;
+      line-height: 1.55;
+    }
+
+    .editorial-link {
+      min-height: 48px;
     }
   }
 
