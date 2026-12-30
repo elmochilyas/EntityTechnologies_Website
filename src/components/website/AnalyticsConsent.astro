@@ -34,6 +34,8 @@ const { enabled, measurementId } = Astro.props;
     };
     const w = window as AnalyticsWindow;
     const isAdminRoute = window.location.pathname === '/admin' || window.location.pathname.startsWith('/admin/');
+    const debugMode = new URLSearchParams(window.location.search).get('ga_debug') === '1';
+    let contactViewedTracked = false;
 
     const getStoredConsent = () => {
       try {
@@ -56,20 +58,67 @@ const { enabled, measurementId } = Astro.props;
     const track = (name: string, params: Record<string, unknown> = {}) => {
       if (isAdminRoute) return;
       if (!accepted || !loaded) return;
-      w.gtag?.('event', name, { ...params, transport_type: 'beacon' });
+      w.gtag?.('event', name, { ...params, transport_type: 'beacon', ...(debugMode ? { debug_mode: true } : {}) });
+    };
+    const sanitizeFunnelParams = (detail: unknown) => {
+      if (!detail || typeof detail !== 'object' || Array.isArray(detail)) return {};
+      const record = detail as Record<string, unknown>;
+      const allowed: Record<string, unknown> = {};
+      if (Array.isArray(record.services)) {
+        allowed.services = record.services.filter((s): s is string => typeof s === 'string').slice(0, 4).join(',');
+      }
+      if (typeof record.serviceCount === 'number') allowed.service_count = record.serviceCount;
+      if (typeof record.hasType === 'boolean') allowed.has_type = record.hasType;
+      if (typeof record.hasContext === 'boolean') allowed.has_context = record.hasContext;
+      if (typeof record.hasCapability === 'boolean') allowed.has_capability = record.hasCapability;
+      if (typeof record.hasOffer === 'boolean') allowed.has_offer = record.hasOffer;
+      if (typeof record.hasMessage === 'boolean') allowed.has_message = record.hasMessage;
+      if (typeof record.hasCompany === 'boolean') allowed.has_company = record.hasCompany;
+      if (typeof record.hasPhone === 'boolean') allowed.has_phone = record.hasPhone;
+      if (typeof record.errorCode === 'string') allowed.error_code = record.errorCode.slice(0, 64);
+      if (typeof record.notificationPending === 'boolean') allowed.notification_pending = record.notificationPending;
+      return allowed;
+    };
+    const trackContactViewed = (detail: unknown) => {
+      if (isAdminRoute || contactViewedTracked || !accepted || !loaded) return;
+      contactViewedTracked = true;
+      track('contact_page_viewed', sanitizeFunnelParams(detail));
+    };
+    const emitContactViewedIfPresent = () => {
+      if (contactViewedTracked || !accepted || !loaded) return;
+      const form = document.querySelector<HTMLFormElement>('[data-enquiry-form]');
+      if (!form) return;
+      let parsed: { services?: unknown; hasType?: unknown; capabilityId?: unknown; offerSlug?: unknown } = {};
+      try {
+        const raw = JSON.parse(form.dataset.initialContext ?? '{}');
+        if (raw && typeof raw === 'object' && !Array.isArray(raw)) parsed = raw as typeof parsed;
+      } catch {
+        /* ignore malformed metadata */
+      }
+      const services = Array.isArray(parsed.services)
+        ? parsed.services.filter((s): s is string => typeof s === 'string')
+        : [];
+      trackContactViewed({
+        services,
+        serviceCount: services.length,
+        hasContext: Boolean(services.length || parsed.hasType || parsed.capabilityId || parsed.offerSlug),
+        hasCapability: Boolean(parsed.capabilityId),
+        hasOffer: Boolean(parsed.offerSlug),
+      });
     };
     const loadAnalytics = () => {
       if (isAdminRoute || loaded || !measurementId) return;
       loaded = true;
       w.gtag = gtag;
-      const debugMode = new URLSearchParams(window.location.search).get('ga_debug') === '1';
       gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'granted' });
       gtag('js', new Date());
-      gtag('config', measurementId, { anonymize_ip: true, allow_google_signals: false, allow_ad_personalization_signals: false, transport_type: 'beacon', ...(debugMode ? { debug_mode: true } : {}) });
+      gtag('config', measurementId, { anonymize_ip: true, allow_google_signals: false, allow_ad_personalization_signals: false, transport_type: 'beacon', ...(debugMode ? { debug_mode: true, send_page_view: false } : {}) });
       const script = document.createElement('script');
       script.async = true;
       script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(measurementId)}`;
       document.head.appendChild(script);
+      if (debugMode) track('page_view');
+      emitContactViewedIfPresent();
     };
     const updateVisibility = (showBanner: boolean) => {
       if (banner) banner.hidden = !showBanner;
@@ -116,26 +165,6 @@ const { enabled, measurementId } = Astro.props;
         track('email_click', { link_location: link.closest('header') ? 'header' : link.closest('footer') ? 'footer' : 'page' });
       }
     });
-    const sanitizeFunnelParams = (detail: unknown) => {
-      if (!detail || typeof detail !== 'object' || Array.isArray(detail)) return {};
-      const record = detail as Record<string, unknown>;
-      const allowed: Record<string, unknown> = {};
-      if (Array.isArray(record.services)) {
-        allowed.services = record.services.filter((s): s is string => typeof s === 'string').slice(0, 4).join(',');
-      }
-      if (typeof record.serviceCount === 'number') allowed.service_count = record.serviceCount;
-      if (typeof record.hasType === 'boolean') allowed.has_type = record.hasType;
-      if (typeof record.hasContext === 'boolean') allowed.has_context = record.hasContext;
-      if (typeof record.hasCapability === 'boolean') allowed.has_capability = record.hasCapability;
-      if (typeof record.hasOffer === 'boolean') allowed.has_offer = record.hasOffer;
-      if (typeof record.hasMessage === 'boolean') allowed.has_message = record.hasMessage;
-      if (typeof record.hasCompany === 'boolean') allowed.has_company = record.hasCompany;
-      if (typeof record.hasPhone === 'boolean') allowed.has_phone = record.hasPhone;
-      if (typeof record.errorCode === 'string') allowed.error_code = record.errorCode.slice(0, 64);
-      if (typeof record.notificationPending === 'boolean') allowed.notification_pending = record.notificationPending;
-      return allowed;
-    };
-
     const funnelEvents: ReadonlyArray<readonly [string, string]> = [
       ['entity:contact-viewed', 'contact_page_viewed'],
       ['entity:enquiry-started', 'enquiry_started'],
@@ -150,6 +179,10 @@ const { enabled, measurementId } = Astro.props;
     funnelEvents.forEach(([domEvent, gaEvent]) => {
       window.addEventListener(domEvent, (event) => {
         const detail = event instanceof CustomEvent ? event.detail : undefined;
+        if (domEvent === 'entity:contact-viewed') {
+          trackContactViewed(detail);
+          return;
+        }
         track(gaEvent, sanitizeFunnelParams(detail));
       });
     });
