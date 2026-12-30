@@ -99,7 +99,9 @@ Alternate Cloudflare `workers.dev` and preview URLs are disabled (`404`).
   - Strictly **opt-in**: zero GA4 scripts load and zero cookies are set until a visitor clicks **Accept analytics**.
   - Visitors can reopen or change their choice at any time via **Privacy choices** in the footer.
   - Admin routes (`/admin*`) are excluded; Google signals and ad personalisation are disabled; zero PII (names, emails, phones, messages) is sent.
-  - Events tracked: `page_view`, `service_cta_click`, `contact_cta_click`, `offer_enquiry_click`, `phone_click`, `email_click`, `contact_page_viewed`, `enquiry_started`, `enquiry_service_selected`, `enquiry_step_1_completed`, `enquiry_step_2_reached`, `enquiry_submission_attempted`, `enquiry_created`, `enquiry_submission_failed`.
+  - Events tracked and verified live: `page_view`, `service_cta_click`, `contact_cta_click`, `offer_enquiry_click`, `phone_click`, `email_click`, `contact_page_viewed`, `enquiry_started`, `enquiry_service_selected`, `enquiry_step_1_completed`, `enquiry_step_2_reached`, `enquiry_submission_attempted`, `enquiry_created`, `enquiry_submission_failed`.
+  - Both `contact_page_viewed` (ordered DOM fallback + deduplicated listener) and `?ga_debug=1` (`ep.debug_mode=true` on `g/collect` beacons) are verified live in production (`28be776`).
+  - Cloudflare's automatic edge RUM beacon (`static.cloudflareinsights.com/beacon.min.js`) is disabled on `entitytechnologiesltd.co.uk` via a zone Configuration Rule (`http_config_settings` ruleset `2ed238ef17cd40b1a7c213f8cc7b8300`, rule `b7b857613d7a4c7f9fc48513d955d169`, `disable_rum: true`), preserving strict CSP with zero console errors.
 - **Google Search Console:** Domain properties `entitytechnologiesltd.co.uk` and `entitytechnologiesltd.com` (both verified with `Shazad1210@googlemail.com` as Owner).
   - Sitemap submitted: `https://www.entitytechnologiesltd.co.uk/sitemap.xml` (**Success**, `5` discovered pages, last read 30 Dec 2026).
 
@@ -127,7 +129,10 @@ Alternate Cloudflare `workers.dev` and preview URLs are disabled (`404`).
 
 1. All code changes are committed to `main` in `elmochilyas/EntityTechnologies_Website`.
 2. **GitHub Actions CI** (`.github/workflows/ci.yml`) runs automatically on every push/PR: `npm ci`, env validation, Cloudflare typegen, `astro check`, ESLint, Vitest unit tests, production build, dependency audit (`high`/`critical`), isolated D1 seed, Worker smoke test, and full Chromium/WebKit Playwright E2E suite.
-3. **Production Deployment** (`.github/workflows/deploy-production.yml`) is triggered manually via **Actions → Deploy Production → Run workflow** (type `DEPLOY`). It validates production config, rebuilds, runs checks, and deploys via `cf deploy --mode prod --no-provision` using scoped GitHub Environment secrets (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`).
+3. **CI-Gated Automatic Production Deployment** (`.github/workflows/deploy-production.yml`):
+   - Triggers automatically (`workflow_run`) when **CI** succeeds on a same-repository push to `main`, deploying the exact verified `head_sha` via `cf deploy --mode prod --no-provision` using scoped GitHub Environment secrets (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`).
+   - Documentation-only commits touching only `docs/**` or `TASKS.md` pass CI and cleanly skip redundant Worker re-deployment (`skip_deploy=true`).
+   - Manual deployment and rollback triggers remain available anytime via **Actions → Deploy Production → Run workflow** (`workflow_dispatch`, type `DEPLOY`).
 4. Run post-deploy checks anytime:
    ```bash
    npm run test:hosted -- --origin https://www.entitytechnologiesltd.co.uk --mode production
@@ -147,10 +152,11 @@ Alternate Cloudflare `workers.dev` and preview URLs are disabled (`404`).
      ```bash
      CLOUDFLARE_ACCOUNT_ID=0889c04a9fcad0ef9d87251dc786440b npx --no-install cf d1 time-travel restore 94c97ca3-96bc-4851-be4b-1ad9370ad0e5 --bookmark <bookmark>
      ```
-  3. Recent verified pre-release bookmark (30 Dec 2026): `00000216-00000000-00005151-e4a365d4e0ae634124280fcf06118280`.
+  3. Latest verified clean production bookmark (30 Dec 2026): `00000223-00000000-00005151-0f0d22851779346e69f278604468a905`.
 - **Application rollback (Cloudflare Worker versions):**
   - List recent versions with `npx --no-install cf workers versions list --worker entity-technologies-website` (with `CLOUDFLARE_ACCOUNT_ID` set).
-  - Roll back immediately via the Cloudflare Dashboard (**Workers & Pages → entity-technologies-website → Deployments → Rollback**) or `cf workers deployments create`. Previous verified version: `d5bfc6dc-edad-479a-8ae0-2a898c44ce72` (v23).
+  - Roll back immediately via the Cloudflare Dashboard (**Workers & Pages → entity-technologies-website → Deployments → Rollback**) or `cf workers deployments create`.
+  - Current live version (commit `28be776`): `cae644e6-29c4-40bb-ba4a-218dd00cb5d8` (deployment `a7ba02ad-79d7-4edf-8db3-5784de83b051`); previous verified rollback version: `660dcdc7-4b78-4c3a-8129-83f3794177d5`.
 - **Email DNS protection:** Never enable Cloudflare proxy (orange cloud) on `MX`, SPF `TXT`, `_dmarc`, `MS=3968417`, `autodiscover`, `enterpriseenrollment`, `enterpriseregistration`, or Resend `send.` records.
 
 ---
@@ -159,10 +165,28 @@ Alternate Cloudflare `workers.dev` and preview URLs are disabled (`404`).
 
 These items require interactive account authentication, human verification, or client-side business input and cannot be bypassed automatically:
 
-1. **GA4 Administrator invitation:** In a standard signed-in Chrome tab at `https://analytics.google.com/analytics/web/#/a421859515p571461018/admin`, open **Property access management** and invite `Shazad1210@googlemail.com` as **Administrator** (embedded automation encountered Google HTTP `401` on the access-management API).
-2. **One human live Turnstile test submission:** Complete one real browser submission on `https://www.entitytechnologiesltd.co.uk/contact` (passing Cloudflare Turnstile manually) and confirm visual receipt in `Enquiry@entitytechnologiesltd.co.uk` (automated browser testing correctly stops at the Turnstile challenge; API negative controls and Resend delivery `01a2b77d-50fc-7443-bd91-a3672dd9604b` are already verified).
+1. **GA4 Administrator invitation & `enquiry_created` Key Event:** In a standard signed-in Google browser session at `https://analytics.google.com/analytics/web/#/a421859515p571461018/admin`, open **Property access management** to invite `Shazad1210@googlemail.com` as **Administrator**, mark `enquiry_created` as a **Key Event** under **Events**, and review Realtime/DebugView directly (automated sessions cannot clear Google account authentication).
+2. **One human live Turnstile test submission & `/admin` OTP walkthrough:** Complete one real browser submission on `https://www.entitytechnologiesltd.co.uk/contact` (passing Cloudflare Turnstile manually) to verify live positive submission, duplicate/replay idempotency, admin enquiry notification retry UI, and visual receipt in `Enquiry@entitytechnologiesltd.co.uk`; optionally sign in to `/admin` via Cloudflare Access One-Time PIN to perform a live CMS walkthrough (API negative controls, 70/70 unit/integration tests, 193/193 E2E tests, and Resend delivery `01a2b77d-50fc-7443-bd91-a3672dd9604b` are already verified).
 3. **Cloudflare 2FA:** Enable Two-Factor Authentication on both Cloudflare Super Administrator accounts (`Shazad1210@googlemail.com` and `elmochilyas@gmail.com`).
 4. **Optional business & legal details:** Confirm postal business address, company registration number, and opening hours if you wish to display them via `/admin/settings`, and confirm legal review of the published Privacy Policy wording and 365-day enquiry retention period.
 5. **Optional future Resend isolation:** Resend currently operates cleanly on the owner-authorised `elmochilyas` Free team (`send.entitytechnologiesltd.co.uk`). Migrate to a standalone client-owned Resend account only if strict single-organisation billing separation is later required.
 6. **Optional image licensing review:** Confirm continued use of manufacturer product photography (Paxton) and attribution preferences for the CC BY-SA 4.0 magnetic lock photo on `/access-control`.
-7. **Google indexing monitoring:** Check Google Search Console periodically over the next 1–2 weeks to confirm all five sitemap URLs reflect current indexing and favicon adoption across live Google search results.
+7. **Google indexing & Search Console inspection:** Google crawl/indexing across all five sitemap URLs is in progress externally; use Search Console URL Inspection in an authenticated Google session over the next 1–2 weeks to monitor indexing and favicon adoption.
+
+---
+
+## 11. Feature & Integration Status Matrix (30 December 2026)
+
+| Area | Feature / Integration | Status | Verified Evidence / Exact Reason |
+|---|---|---|---|
+| **Contact system** | Public form enabled, Turnstile UI, D1 persistence, Resend integration, `/privacy-policy`, 365-day retention purge, live negative API controls (`403`/`400`/`422`/`429`) | **COMPLETE** | `CONTACT_SUBMISSIONS_ENABLED=true`, `CONTACT_PRIVACY_APPROVED=true`, live `/api/contact` negative controls verified (`0` enquiries & `0` rate limits left in D1), prior Resend delivery `01a2b77d-50fc-7443-bd91-a3672dd9604b` (`Delivered`), unit/integration `70/70` pass |
+| **Contact system** | Live human Turnstile positive submission, live replay/conflict (`200`/`409`), live admin retry UI & `Enquiry@entitytechnologiesltd.co.uk` visual inbox confirmation | **BLOCKED** | Requires human Turnstile challenge completion on `/contact`, interactive Cloudflare Access OTP login for `/admin/enquiries`, and access to the Microsoft 365 mailbox `Enquiry@entitytechnologiesltd.co.uk` |
+| **Analytics** | GA4 consent banner (`Accept`/`Reject`/reopen), `/admin` exclusion, zero pre-consent requests/cookies, `page_view`, `service_cta_click`, `phone_click`, `email_click`, `contact_page_viewed`, pre-submission funnel events, `?ga_debug=1` (`ep.debug_mode=true`), Cloudflare `disable_rum` Configuration Rule (zero CSP errors) | **COMPLETE** | Verified live post-`28be776` on `https://www.entitytechnologiesltd.co.uk` (`ruleset 2ed238ef17cd40b1a7c213f8cc7b8300`, `rule b7b857613d7a4c7f9fc48513d955d169`); zero `static.cloudflareinsights.com` script, zero CSP/console errors, zero PII |
+| **Analytics** | GA4 `Shazad1210@googlemail.com` Admin invite, marking `enquiry_created` as Key Event, and Realtime/DebugView UI confirmation | **BLOCKED** | Requires interactive standard Google browser authentication (`https://analytics.google.com/analytics/web/#/a421859515p571461018/admin`) |
+| **SEO & GEO** | SSR metadata, canonical URLs, JSON-LD (`Organization`, `WebSite`, `Service`, `ContactPage`, `BreadcrumbList`), OG/Twitter tags, 11 icons/manifest/OG assets, `/sitemap.xml`, `/robots.txt`, 7 canonical `301` redirects, GSC verification & sitemap submission (monolingual `en-GB`, `hreflang` N/A) | **COMPLETE** | Verified live on `https://www.entitytechnologiesltd.co.uk` (`test:hosted` `31/31`, sitemap `Success` `5` discovered URLs last read 30 Dec 2026) |
+| **SEO & GEO** | Live Google Search Console URL Inspection UI check | **BLOCKED** | Requires interactive Google authentication (`sc-domain:entitytechnologiesltd.co.uk`) |
+| **SEO & GEO** | Google crawl & search indexing across all 5 principal URLs | **PENDING EXTERNAL PROCESSING** | Sitemap submitted (`Success`, 5 URLs); final crawl/index updates across all 5 URLs depend on Google's external processing schedule |
+| **CMS functionality** | 5 non-UI CMS functional fixes (`settings.astro` `.social-row`, `SectionEditor.astro` `heroImage` + array `setPath`, `media.astro` `data-approved` + `!archivedAt`, `repository.ts` `createOffer` audit `entity_type`), validation, CAS, preview/publish contracts | **COMPLETE** | Committed (`c0f49a9`), `npm run check` (`0` errors), `npm run lint` (`0` errors), `npm test` (`70/70`), Playwright E2E (`193 passed / 82 skipped / 0 failed`), deployed (`cae644e6`) |
+| **CMS functionality** | Live production `/admin` browser walkthrough (draft/preview/publish/media/offers/settings/enquiries) | **BLOCKED** | Protected by Cloudflare Access OTP (`d3c22d43-db4a-4dd9-9575-9dbe8cfbddb0`); requires interactive Access authentication |
+| **Infrastructure & security** | Workers (`cae644e6`), D1 (`94c97ca3`), R2 (`r2.dev` off), Access unauth `302`, Turnstile, Resend (`send.entitytechnologiesltd.co.uk`), 7 `301` redirects, `workers.dev` `404`, HSTS/CSP/headers, runtime secrets, Observability, D1 Time Travel bookmark (`00000223...`), Worker rollback versions, 12/12 M365/Resend DNS, CI + automatic `workflow_run` deployment (`52715628796` / `52717231296`), `test:hosted` `31/31` | **COMPLETE** | Verified live 30 Dec 2026 via Cloudflare API/CLI, DoH, GitHub Actions, and `hosted-acceptance` (`31/31`) |
+| **Infrastructure & security** | Cloudflare Super Administrator 2FA enforcement (`Shazad1210@googlemail.com`, `elmochilyas@gmail.com`) | **BLOCKED** | Requires each Cloudflare account owner to enable 2FA directly in their account profile |
