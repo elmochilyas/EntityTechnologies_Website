@@ -46,7 +46,7 @@ const imageFields = (value: unknown, path: string, relative = false) => {
 };
 
 const renderValue = (key: string, value: unknown, path: string, relative = false): string => {
-  if (key === 'image') return imageFields(value, path, relative);
+  if (key === 'image' || key === 'heroImage') return imageFields(value, path, relative);
   if (key === 'enabled') return `<label class="check-field"><input type="checkbox" ${relative ? 'data-relative' : 'data-path'}="${escape(path)}"${value === true ? ' checked' : ''} /> <span>${human(key)}</span></label>`;
   if (typeof value === 'boolean') return `<label class="check-field"><input type="checkbox" ${relative ? 'data-relative' : 'data-path'}="${escape(path)}"${value ? ' checked' : ''} /> <span>${human(key)}</span></label>`;
   if (typeof value === 'string' || typeof value === 'number') return input(key, value, path, relative);
@@ -80,8 +80,23 @@ const rendered = Object.entries(data).map(([key, value]) => renderValue(key, val
     let baseline = JSON.stringify(initial);
     let busy = false;
     const setPath = (target: Record<string, unknown>, path: string, value: unknown) => {
-      const parts = path.split('.'); let cursor: Record<string, unknown> = target;
-      parts.forEach((part, index) => { if (index === parts.length - 1) cursor[part] = value; else { if (!cursor[part] || typeof cursor[part] !== 'object') cursor[part] = {}; cursor = cursor[part] as Record<string, unknown>; } });
+      const parts = path.split('.');
+      let cursor: Record<string, unknown> | unknown[] = target;
+      parts.forEach((part, index) => {
+        const key = Array.isArray(cursor) && /^\d+$/.test(part) ? Number(part) : part;
+        if (index === parts.length - 1) {
+          (cursor as Record<string | number, unknown>)[key] = value;
+          return;
+        }
+        const nextIsIndex = /^\d+$/.test(parts[index + 1] ?? '');
+        const current = (cursor as Record<string | number, unknown>)[key];
+        if (nextIsIndex) {
+          if (!Array.isArray(current)) (cursor as Record<string | number, unknown>)[key] = [];
+        } else if (!current || typeof current !== 'object' || Array.isArray(current)) {
+          (cursor as Record<string | number, unknown>)[key] = {};
+        }
+        cursor = (cursor as Record<string | number, unknown>)[key] as Record<string, unknown> | unknown[];
+      });
     };
     const controlValue = (element: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement) => element instanceof HTMLInputElement && element.type === 'checkbox' ? element.checked : element.value;
     const readData = () => {

@@ -154,7 +154,7 @@ export async function createOffer(db: D1Database, options: { slug: string; data:
   try {
     const results = await db.batch([
       db.prepare('INSERT INTO offers (id, slug, draft_data, published_data, published_category, published_featured, published_position, status, revision, published_revision, created_at, updated_at, published_at, last_mutation_id) VALUES (?1, ?2, ?3, NULL, NULL, 0, 0, \'draft\', 0, 0, ?4, ?4, NULL, NULL)').bind(offerId, slug.data, toJson(data), createdAt),
-      db.prepare('INSERT INTO audit_logs (id, actor, action, entity_type, entity_id, revision, created_at) SELECT ?1, ?2, ?3, ?4, id, revision, ?5 FROM offers WHERE id = ?4').bind(id(), options.actor, 'offer.create', offerId, createdAt),
+      db.prepare('INSERT INTO audit_logs (id, actor, action, entity_type, entity_id, revision, created_at) SELECT ?1, ?2, ?3, ?4, id, revision, ?6 FROM offers WHERE id = ?5').bind(id(), options.actor, 'offer.create', 'offer', offerId, createdAt),
     ]);
     if (changes(results[0]) !== 1) throw new ContentError('INFRASTRUCTURE', 'The offer could not be created');
   } catch (error) {

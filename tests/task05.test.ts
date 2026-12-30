@@ -1,9 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
 import { inspectImage, stripImageMetadata } from '../src/server/media/image';
-import { purgeExpiredEnquiries } from '../src/server/contact/repository';
+import { claimNotification, deleteEnquiry, getEnquiry, insertEnquiry, purgeExpiredEnquiries, updateEnquiryStatus } from '../src/server/contact/repository';
+import { CONTACT_RATE_LIMIT, CONTACT_RATE_WINDOW_SECONDS, consumeContactRateLimit } from '../src/server/contact/rate-limit';
 import { createSqliteD1 } from './helpers/sqlite-d1';
 import { handleContactSubmission } from '../src/server/contact/service';
-import { buildEmail } from '../src/server/email/resend';
+import { attemptEnquiryNotification, buildEmail, notificationFingerprint } from '../src/server/email/resend';
 import type { AdminEnquiry, AppEnv } from '../src/server/db/types';
 import { archiveMedia, createMedia, getMedia, listMedia, updateMedia } from '../src/server/media/repository';
 
@@ -286,5 +287,268 @@ describe('Task 05 media and contact foundations', () => {
     expect(response.status).toBe(429);
     expect((await response.json() as { error: { code: string } }).error.code).toBe('RATE_LIMITED');
     expect((await adapter.prepare('SELECT COUNT(*) AS count FROM enquiries').first<{ count: number }>())?.count).toBe(100);
+  });
+
+  it('allows updating altText and sourceNote on already-published media when approve is true while rejecting unapproval', async () => {
+    const { adapter } = createSqliteD1();
+    const mediaId = crypto.randomUUID();
+    await createMedia(adapter, {
+      id: mediaId,
+      storageKey: `media/${mediaId}.png`,
+      mimeType: 'image/png',
+      byteSize: 33,
+      width: 2,
+      height: 3,
+      altText: 'Initial published alt',
+      sourceNote: 'Initial source note',
+      createdBy: 'admin@example.com',
+    });
+    await updateMedia(adapter, {
+      id: mediaId,
+      expectedRevision: 0,
+      altText: 'Initial published alt',
+      sourceNote: 'Initial source note',
+      approve: true,
+      rightsAcknowledged: true,
+      confidentialityAcknowledged: true,
+      publicationAcknowledged: true,
+      actor: 'admin@example.com',
+    });
+    await adapter.prepare("UPDATE media SET public_at = '2026-06-01T12:00:00.000Z' WHERE id = ?1").bind(mediaId).run();
+
+    const updated = await updateMedia(adapter, {
+      id: mediaId,
+      expectedRevision: 1,
+      altText: 'Refined accessible alt text',
+      sourceNote: 'Confirmed client-owned site photograph',
+      approve: true,
+      rightsAcknowledged: true,
+      confidentialityAcknowledged: true,
+      publicationAcknowledged: true,
+      actor: 'admin@example.com',
+    });
+    expect(updated).toEqual({ revision: 2 });
+
+    const persisted = await getMedia(adapter, mediaId);
+    expect(persisted).toMatchObject({
+      altText: 'Refined accessible alt text',
+      sourceNote: 'Confirmed client-owned site photograph',
+      approvalState: 'approved',
+      publicAt: '2026-06-01T12:00:00.000Z',
+      revision: 2,
+    });
+
+    await expect(
+      updateMedia(adapter, {
+        id: mediaId,
+        expectedRevision: 2,
+        altText: 'Should reject unapproval',
+        sourceNote: 'Should reject unapproval',
+        approve: false,
+        actor: 'admin@example.com',
+      }),
+    ).rejects.toMatchObject({ code: 'CONFLICT' });
+  });
+
+  it('retries failed enquiry notifications to accepted and guards active, stale sending, and unknown states', async () => {
+    const { adapter } = createSqliteD1();
+    const appEnv = envFor(adapter);
+    const createdAt = new Date().toISOString();
+    const enquiryId = crypto.randomUUID();
+    const draft = {
+      id: enquiryId,
+      submissionKey: crypto.randomUUID(),
+      fullName: 'Retry Visitor',
+      company: 'Entity Client Ltd',
+      email: 'retry@example.com',
+      phone: null,
+      location: 'Birmingham',
+      services: ['access-control'],
+      type: 'new-installation',
+      offerId: null,
+      offerName: null,
+      message: 'Please quote for door entry.',
+      createdAt,
+    };
+    const fingerprint = await notificationFingerprint(draft, appEnv);
+    const inserted = await insertEnquiry(adapter, {
+      ...draft,
+      payloadHash: 'hash-retry',
+      notificationFingerprint: fingerprint,
+    });
+
+    const failFetch = vi.fn(async () => new Response(JSON.stringify({ message: 'Too many requests' }), { status: 429 }));
+    const firstOutcome = await attemptEnquiryNotification(adapter, inserted, appEnv, { fetchImpl: failFetch });
+    expect(firstOutcome).toMatchObject({ status: 'failed', errorCode: 'provider_rate_limited' });
+
+    const failedRecord = await getEnquiry(adapter, enquiryId);
+    expect(failedRecord.emailStatus).toBe('failed');
+    expect(failedRecord.emailAttempts).toBe(1);
+    expect(failedRecord.emailAttemptKey).toBeTruthy();
+
+    let retryIdempotencyKey: string | null = null;
+    const retryFetch = vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => {
+      const headers = new Headers(init?.headers);
+      retryIdempotencyKey = headers.get('Idempotency-Key');
+      return new Response(JSON.stringify({ id: 'resend_msg_accepted_99' }), { status: 200 });
+    });
+    const retryOutcome = await attemptEnquiryNotification(adapter, failedRecord, appEnv, { fetchImpl: retryFetch });
+    expect(retryOutcome).toEqual({ status: 'accepted', providerId: 'resend_msg_accepted_99' });
+    expect(retryIdempotencyKey).toBe(failedRecord.emailAttemptKey);
+
+    const acceptedRecord = await getEnquiry(adapter, enquiryId);
+    expect(acceptedRecord).toMatchObject({
+      emailStatus: 'accepted',
+      emailAttempts: 2,
+      providerId: 'resend_msg_accepted_99',
+      emailErrorCode: null,
+    });
+
+    await expect(claimNotification(adapter, enquiryId, fingerprint)).rejects.toMatchObject({ code: 'CONFLICT' });
+
+    // Guard active and stale sending -> unknown transitions
+    const staleId = crypto.randomUUID();
+    const staleDraft = { ...draft, id: staleId, submissionKey: crypto.randomUUID() };
+    const staleFingerprint = await notificationFingerprint(staleDraft, appEnv);
+    await insertEnquiry(adapter, { ...staleDraft, payloadHash: 'hash-stale', notificationFingerprint: staleFingerprint });
+    await adapter
+      .prepare("UPDATE enquiries SET email_status = 'sending', email_last_attempt_at = ?1 WHERE id = ?2")
+      .bind(new Date().toISOString(), staleId)
+      .run();
+    await expect(claimNotification(adapter, staleId, staleFingerprint)).resolves.toBeNull();
+
+    await adapter
+      .prepare("UPDATE enquiries SET email_status = 'sending', email_last_attempt_at = ?1 WHERE id = ?2")
+      .bind(new Date(Date.now() - 15 * 60 * 1000).toISOString(), staleId)
+      .run();
+    await expect(claimNotification(adapter, staleId, staleFingerprint)).rejects.toMatchObject({ code: 'CONFLICT' });
+    expect(await getEnquiry(adapter, staleId)).toMatchObject({
+      emailStatus: 'unknown',
+      emailErrorCode: 'stale_attempt',
+    });
+    await expect(claimNotification(adapter, staleId, staleFingerprint)).rejects.toMatchObject({ code: 'CONFLICT' });
+  });
+
+  it('enforces 5 contact requests per IP within 600s and returns 429 RATE_LIMITED with Retry-After', async () => {
+    const { adapter } = createSqliteD1();
+    const appEnv = envFor(adapter);
+    const fixedNowMs = Math.floor(Date.now() / (CONTACT_RATE_WINDOW_SECONDS * 1000)) * (CONTACT_RATE_WINDOW_SECONDS * 1000) + 10_000;
+    const rateRequest = new Request('https://example.com/api/contact', {
+      method: 'POST',
+      headers: { 'CF-Connecting-IP': '198.51.100.42' },
+    });
+
+    for (let attempt = 1; attempt <= CONTACT_RATE_LIMIT; attempt += 1) {
+      const result = await consumeContactRateLimit(adapter, rateRequest, appEnv, fixedNowMs);
+      expect(result.allowed).toBe(true);
+      expect(result.count).toBe(attempt);
+    }
+
+    const sixth = await consumeContactRateLimit(adapter, rateRequest, appEnv, fixedNowMs);
+    expect(sixth.allowed).toBe(false);
+    expect(sixth.count).toBe(CONTACT_RATE_LIMIT + 1);
+    expect(sixth.retryAfterSeconds).toBeGreaterThan(0);
+    expect(sixth.retryAfterSeconds).toBeLessThanOrEqual(CONTACT_RATE_WINDOW_SECONDS);
+
+    // Exhaust live-clock window for a dedicated IP and assert handleContactSubmission returns 429 + Retry-After
+    const liveIp = '198.51.100.43';
+    const liveRequest = () =>
+      new Request('https://example.com/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Origin: 'https://example.com', 'CF-Connecting-IP': liveIp },
+        body: JSON.stringify({
+          fullName: 'Rate Limit Visitor',
+          company: '',
+          email: 'rate@example.com',
+          phone: '',
+          location: 'Birmingham',
+          services: ['cloud-solutions'],
+          type: 'consultation',
+          offerSlug: '',
+          message: 'Testing rate limit enforcement.',
+          submissionKey: crypto.randomUUID(),
+          turnstileToken: 'turnstile-token',
+          website: '',
+        }),
+      });
+    for (let attempt = 1; attempt <= CONTACT_RATE_LIMIT; attempt += 1) {
+      await consumeContactRateLimit(adapter, liveRequest(), appEnv);
+    }
+    const throttled = await handleContactSubmission(liveRequest(), appEnv, { allowTestCollection: true });
+    expect(throttled.status).toBe(429);
+    const retryAfter = Number(throttled.headers.get('Retry-After'));
+    expect(Number.isFinite(retryAfter)).toBe(true);
+    expect(retryAfter).toBeGreaterThan(0);
+    expect((await throttled.json() as { error: { code: string } }).error.code).toBe('RATE_LIMITED');
+  });
+
+  it('updates enquiry status with audit logs and deletes non-sending enquiries while rejecting sending conflicts', async () => {
+    const { adapter, database } = createSqliteD1();
+    const enquiryId = crypto.randomUUID();
+    await insertEnquiry(adapter, {
+      id: enquiryId,
+      submissionKey: crypto.randomUUID(),
+      payloadHash: 'hash-status',
+      fullName: 'Lifecycle Visitor',
+      company: 'Entity Client Ltd',
+      email: 'lifecycle@example.com',
+      phone: null,
+      location: 'Leeds',
+      services: ['it-infrastructure'],
+      type: 'upgrade',
+      offerId: null,
+      offerName: null,
+      message: 'Upgrading switching and Wi-Fi.',
+      notificationFingerprint: 'fp-status',
+    });
+
+    const inProgress = await updateEnquiryStatus(adapter, { id: enquiryId, status: 'in_progress', actor: 'owner@example.test' });
+    expect(inProgress.status).toBe('in_progress');
+    const resolved = await updateEnquiryStatus(adapter, { id: enquiryId, status: 'resolved', actor: 'owner@example.test' });
+    expect(resolved.status).toBe('resolved');
+
+    const statusLogs = database
+      .prepare("SELECT actor, action, entity_type, entity_id FROM audit_logs WHERE entity_id = ? AND action = 'enquiry.status.update' ORDER BY rowid ASC")
+      .all(enquiryId) as Array<{ actor: string; action: string; entity_type: string; entity_id: string }>;
+    expect(statusLogs).toHaveLength(2);
+    expect(statusLogs[0]).toEqual({
+      actor: 'owner@example.test',
+      action: 'enquiry.status.update',
+      entity_type: 'enquiry',
+      entity_id: enquiryId,
+    });
+
+    const sendingId = crypto.randomUUID();
+    await insertEnquiry(adapter, {
+      id: sendingId,
+      submissionKey: crypto.randomUUID(),
+      payloadHash: 'hash-sending',
+      fullName: 'Sending Visitor',
+      company: null,
+      email: 'sending@example.com',
+      phone: null,
+      location: null,
+      services: ['access-control'],
+      type: 'support',
+      offerId: null,
+      offerName: null,
+      message: 'Active email attempt.',
+      notificationFingerprint: 'fp-sending',
+    });
+    await adapter.prepare("UPDATE enquiries SET email_status = 'sending' WHERE id = ?1").bind(sendingId).run();
+    await expect(deleteEnquiry(adapter, { id: sendingId, actor: 'owner@example.test' })).rejects.toMatchObject({ code: 'CONFLICT' });
+
+    await expect(deleteEnquiry(adapter, { id: enquiryId, actor: 'owner@example.test' })).resolves.toEqual({ deleted: true });
+    await expect(getEnquiry(adapter, enquiryId)).rejects.toMatchObject({ code: 'NOT_FOUND' });
+
+    const deleteLog = database
+      .prepare("SELECT actor, action, entity_type, entity_id FROM audit_logs WHERE entity_id = ? AND action = 'enquiry.delete'")
+      .get(enquiryId) as { actor: string; action: string; entity_type: string; entity_id: string } | undefined;
+    expect(deleteLog).toEqual({
+      actor: 'owner@example.test',
+      action: 'enquiry.delete',
+      entity_type: 'enquiry',
+      entity_id: enquiryId,
+    });
   });
 });
