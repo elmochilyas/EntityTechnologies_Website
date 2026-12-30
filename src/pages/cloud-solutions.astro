@@ -2,16 +2,17 @@
 import { env } from 'cloudflare:workers';
 import CloudPage from '../components/cloud/CloudPage.astro';
 import PublicLayout from '../layouts/PublicLayout.astro';
-import { ContentError, getPublishedCloudSolutions } from '../server/content/repository';
+import { ContentError, getPublishedCloudSolutions, getPublishedCompanySettings } from '../server/content/repository';
 import type { AppEnv } from '../server/db/types';
 import { buildStructuredData } from '../server/seo';
 
 export const prerender = false;
 const appEnv = env as unknown as AppEnv;
 let cloud;
+let company = null;
 let unavailable = false;
 try {
-  cloud = await getPublishedCloudSolutions(appEnv.DB);
+  [cloud, company] = await Promise.all([getPublishedCloudSolutions(appEnv.DB), getPublishedCompanySettings(appEnv.DB)]);
 } catch (error) {
   if (!(error instanceof ContentError)) throw error;
   unavailable = true;
@@ -20,7 +21,7 @@ try {
 }
 ---
 
-{unavailable || !cloud ? <PublicLayout title="Cloud Solutions unavailable" description="Cloud Solutions content is not available." currentPath="/cloud-solutions"><section class="unavailable container"><p class="eyebrow">CLOUD SOLUTIONS</p><h1 class="font-heading">This page is temporarily unavailable.</h1><p>Published page content could not be loaded. Please return to the homepage or try again later.</p></section></PublicLayout> : <PublicLayout seo={cloud.page.publishedSeo} title={cloud.page.publishedSeo.title} description={cloud.page.publishedSeo.description} currentPath="/cloud-solutions" structuredData={buildStructuredData({ env: appEnv, slug: 'cloud-solutions', seo: cloud.page.publishedSeo, heroDescription: cloud.content.hero.description })}>
+{unavailable || !cloud ? <PublicLayout title="Cloud Solutions unavailable" description="Cloud Solutions content is not available." currentPath="/cloud-solutions"><section class="unavailable container"><p class="eyebrow">CLOUD SOLUTIONS</p><h1 class="font-heading">This page is temporarily unavailable.</h1><p>Published page content could not be loaded. Please return to the homepage or try again later.</p></section></PublicLayout> : <PublicLayout seo={cloud.page.publishedSeo} title={cloud.page.publishedSeo.title} description={cloud.page.publishedSeo.description} currentPath="/cloud-solutions" company={company} structuredData={buildStructuredData({ env: appEnv, slug: 'cloud-solutions', seo: cloud.page.publishedSeo, heroDescription: cloud.content.hero.description, company })}>
   {!cloud.content.hero.image && (
     <link
       slot="head"
@@ -28,7 +29,7 @@ try {
       as="image"
       href="/images/cloud-solutions/photo-cloud-hero.webp"
       imagesrcset="/images/cloud-solutions/photo-cloud-hero-480w.webp 480w, /images/cloud-solutions/photo-cloud-hero-640w.webp 640w, /images/cloud-solutions/photo-cloud-hero-960w.webp 960w, /images/cloud-solutions/photo-cloud-hero.webp 1280w"
-      imagesizes="(min-width: 1280px) 620px, (min-width: 960px) 50vw, calc(100vw - 40px)"
+      imagesizes="(min-width: 1280px) 660px, (min-width: 960px) 52vw, calc(100vw - 32px)"
       fetchpriority="high"
     />
   )}

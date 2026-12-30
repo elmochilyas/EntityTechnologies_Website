@@ -2,16 +2,17 @@
 import { env } from 'cloudflare:workers';
 import AccessPage from '../components/access/AccessPage.astro';
 import PublicLayout from '../layouts/PublicLayout.astro';
-import { ContentError, getPublishedAccessControl } from '../server/content/repository';
+import { ContentError, getPublishedAccessControl, getPublishedCompanySettings } from '../server/content/repository';
 import { buildStructuredData } from '../server/seo';
 import type { AppEnv } from '../server/db/types';
 
 export const prerender = false;
 const appEnv = env as unknown as AppEnv;
 let access;
+let company = null;
 let unavailable = false;
 try {
-  access = await getPublishedAccessControl(appEnv.DB);
+  [access, company] = await Promise.all([getPublishedAccessControl(appEnv.DB), getPublishedCompanySettings(appEnv.DB)]);
 } catch (error) {
   if (error instanceof ContentError) unavailable = true;
   else throw error;
@@ -34,11 +35,13 @@ try {
     title={access.page.publishedSeo.title}
     description={access.page.publishedSeo.description}
     currentPath="/access-control"
+    company={company}
     structuredData={buildStructuredData({
       env: appEnv,
       slug: 'access-control',
       seo: access.page.publishedSeo,
       heroDescription: access.content.hero.description,
+      company,
     })}
   >
     <AccessPage content={access.content} offers={access.offers} />

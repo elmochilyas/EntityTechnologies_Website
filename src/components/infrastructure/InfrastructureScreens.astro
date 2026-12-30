@@ -23,8 +23,8 @@ const envMeta: Record<
     fallbackSrc: '/images/it-infrastructure/photo-screens-meeting.webp',
     srcset:
       '/images/it-infrastructure/photo-screens-meeting-480w.webp 480w, /images/it-infrastructure/photo-screens-meeting-640w.webp 640w, /images/it-infrastructure/photo-screens-meeting-960w.webp 960w, /images/it-infrastructure/photo-screens-meeting.webp 1280w',
-    alt: 'Colleagues collaborating around a bright meeting room table in front of a wall-mounted flat-panel display.',
-    focalPosition: '42% 38%',
+    alt: 'Contemporary slate-walled corporate boardroom with a neatly wall-mounted large-format display and concealed cabling.',
+    focalPosition: '50% 45%',
   },
   classrooms: {
     fallbackSrc: '/images/it-infrastructure/screens-classroom.webp',
@@ -54,7 +54,7 @@ const envMeta: Record<
           ))}
         </ul>
         <div class="screens-action">
-          <Button href="/contact?service=it-infrastructure&capability=interactive-screens">{content.ctaLabel}</Button>
+          <Button href="/contact?service=it-infrastructure&capability=interactive-screens" analyticsEvent="service_cta_click" analyticsLabel="infrastructure-screens-cta">{content.ctaLabel}</Button>
         </div>
       </div>
 
@@ -63,13 +63,13 @@ const envMeta: Record<
           image={content.heroImage}
           fallbackSrc="/images/it-infrastructure/photo-screens-main.webp"
           srcset="/images/it-infrastructure/photo-screens-main-480w.webp 480w, /images/it-infrastructure/photo-screens-main-640w.webp 640w, /images/it-infrastructure/photo-screens-main-960w.webp 960w, /images/it-infrastructure/photo-screens-main.webp 1280w"
-          sizes="(min-width: 960px) 620px, calc(100vw - 40px)"
-          fallbackLabel="Presenter annotating a wall-mounted interactive display"
-          alt="Presenter annotating live diagrams with a stylus on a large wall-mounted interactive flat-panel display in a bright workplace."
+          sizes="(min-width: 1280px) 660px, (min-width: 960px) 54vw, calc(100vw - 32px)"
+          fallbackLabel="Stylus interaction on a wall-mounted interactive whiteboard display"
+          alt="User selecting drawing tools with a stylus on a large wall-mounted interactive touchscreen display toolbar."
           width={1280}
           height={800}
           loading="lazy"
-          focalPosition="48% 35%"
+          focalPosition="52% 55%"
         />
       </div>
     </div>
@@ -84,7 +84,7 @@ const envMeta: Record<
                 image={envItem.image}
                 fallbackSrc={meta.fallbackSrc}
                 srcset={meta.srcset}
-                sizes="(min-width: 768px) 600px, calc(100vw - 40px)"
+                sizes="(min-width: 960px) 280px, (min-width: 768px) calc(50vw - 44px), calc(100vw - 32px)"
                 fallbackLabel={envItem.title}
                 alt={meta.alt}
                 width={1280}
@@ -106,9 +106,9 @@ const envMeta: Record<
 
 <style>
   .infra-screens {
-    background: var(--color-white);
+    background: linear-gradient(180deg, #ffffff 0%, #f7fafd 100%);
     color: var(--color-graphite);
-    padding-block: var(--page-section-pad, clamp(4.25rem, 5.5vw, 5.5rem));
+    padding-block: var(--page-section-pad, clamp(4.5rem, 5.6vw, 5.5rem));
   }
 
   .screens-showcase {
@@ -206,18 +206,19 @@ const envMeta: Record<
   .screens-environments {
     border-top: 1px solid #e4edf5;
     display: grid;
-    gap: var(--page-card-gap, clamp(1.5rem, 2.2vw, 2rem));
+    gap: var(--page-card-gap, clamp(1.5rem, 2vw, 1.85rem));
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    margin-top: clamp(2.25rem, 3.6vw, 3rem);
-    padding-top: clamp(2rem, 3vw, 2.75rem);
+    margin-top: clamp(2rem, 3vw, 2.5rem);
+    padding-top: clamp(1.75rem, 2.5vw, 2.25rem);
   }
 
   .screen-env {
-    background: #f7fafd;
-    border: 1px solid #dce6f0;
+    background: var(--color-white);
+    border: 1px solid #d5e2ee;
     border-radius: var(--page-radius, 14px);
-    display: flex;
-    flex-direction: column;
+    box-shadow: 0 4px 14px -10px rgb(15 40 66 / 12%);
+    display: grid;
+    grid-template-columns: minmax(0, 44%) minmax(0, 56%);
     min-width: 0;
     overflow: hidden;
   }
@@ -225,18 +226,20 @@ const envMeta: Record<
   .screen-env__media {
     aspect-ratio: 16 / 10;
     background: #e9eff3;
-    border-bottom: 1px solid #e4edf5;
+    border-inline-end: 1px solid #e4edf5;
+    height: 100%;
     overflow: hidden;
     width: 100%;
   }
 
   .screen-env__copy {
-    padding: clamp(1.25rem, 1.8vw, 1.55rem);
+    align-self: center;
+    padding: clamp(1.1rem, 1.8vw, 1.45rem);
   }
 
   .screen-env h3 {
     color: var(--color-graphite);
-    font-size: clamp(1.12rem, 1.4vw, 1.28rem);
+    font-size: clamp(1.06rem, 1.25vw, 1.2rem);
     font-weight: 700;
     letter-spacing: -0.02em;
     line-height: 1.24;
@@ -245,16 +248,26 @@ const envMeta: Record<
 
   .screen-env p {
     color: var(--color-supporting);
-    font-size: 0.94rem;
-    line-height: 1.56;
-    margin: 0.45rem 0 0;
-    max-width: 52ch;
+    font-size: 0.9rem;
+    line-height: 1.54;
+    margin: 0.4rem 0 0;
+    max-width: 44ch;
   }
 
   @media (max-width: 959px) {
     .screens-showcase {
       gap: 1.5rem;
       grid-template-columns: 1fr;
+    }
+
+    .screen-env {
+      grid-template-columns: 1fr;
+    }
+
+    .screen-env__media {
+      border-bottom: 1px solid #e4edf5;
+      border-inline-end: 0;
+      height: auto;
     }
   }
 

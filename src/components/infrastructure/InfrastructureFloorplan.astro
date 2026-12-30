@@ -50,7 +50,7 @@ const layerMedia: Record<
   },
 };
 
-const imageSizes = '(max-width: 960px) min(92vw, 576px), min(58vw, 760px)';
+const imageSizes = '(max-width: 960px) calc(100vw - 32px), 780px';
 
 const layers: Array<{
   id: LayerId;
@@ -436,7 +436,7 @@ const layers: Array<{
     border-radius: 16px;
     box-shadow: inset 0 1px 0 rgb(255 255 255 / 6%), 0 20px 44px -26px rgb(0 0 0 / 55%);
     margin-inline: auto;
-    max-height: min(60svh, 34rem);
+    max-height: min(62svh, 36rem);
     overflow: hidden;
     position: relative;
     width: 100%;
@@ -453,7 +453,7 @@ const layers: Array<{
     font-size: 0.74rem;
     font-weight: 600;
     gap: 0.45rem;
-    left: 0.9rem;
+    inset-inline-start: 0.9rem;
     letter-spacing: 0.02em;
     padding: 0.32rem 0.75rem;
     pointer-events: none;
@@ -529,7 +529,7 @@ const layers: Array<{
     gap: 0.6rem;
     min-height: 52px;
     padding: 0.65rem 0.85rem;
-    text-align: left;
+    text-align: start;
     transition: background-color 160ms ease, border-color 160ms ease, box-shadow 180ms ease, color 160ms ease, transform 150ms ease;
   }
 

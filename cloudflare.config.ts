@@ -62,7 +62,7 @@ export default defineConfig((ctx) => {
               TURNSTILE_SITE_KEY: bindings.text('0x4AAAAAAG-Gqvh0mGJJlfsW'),
               CONTACT_SUBMISSIONS_ENABLED: bindings.text('true'),
               CONTACT_PRIVACY_APPROVED: bindings.text('true'),
-              ANALYTICS_ENABLED: bindings.text('false'),
+              ANALYTICS_ENABLED: bindings.text('true'),
               GA_MEASUREMENT_ID: bindings.text('G-JWKG5PX0XM'),
             }
           : {

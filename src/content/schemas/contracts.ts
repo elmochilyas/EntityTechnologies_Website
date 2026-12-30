@@ -917,5 +917,5 @@ export const pageSeoDefaults: Record<PageSlug, SeoMetadata> = {
   'access-control': { title: 'Access Control Solutions | Entity Technologies Ltd.', description: 'Structured access control solutions for modern organisations.', indexable: true },
   'cloud-solutions': { title: 'Cloud & Microsoft 365 Solutions | Entity Technologies Ltd.', description: 'Cloud, Microsoft 365 and identity solutions for connected organisations.', indexable: true },
   'it-infrastructure': { title: 'IT Infrastructure & Networking | Entity Technologies Ltd.', description: 'Reliable networking, Wi-Fi, cabling and infrastructure solutions.', indexable: true },
-  contact: { title: 'Contact & Request a Quotation | Entity Technologies Ltd.', description: 'Discuss your requirements and arrange a technology solution quotation.', indexable: true },
+  contact: { title: 'Contact & Request a Quotation | Entity Technologies Ltd.', description: 'Request a quotation from Entity Technologies Ltd. for UK Paxton access control, commercial CCTV, Microsoft 365 cloud solutions, Wi-Fi and IT infrastructure.', indexable: true },
 };

@@ -68,7 +68,7 @@ const featureMeta: Record<
               <h3 class="solution-feature__title font-heading">{item.title}</h3>
               <p class="solution-feature__desc">{item.description}</p>
               <div class="solution-feature__action">
-                <a class="solution-feature__cta" href={meta.href}>
+                <a class="solution-feature__cta" href={meta.href} data-analytics-event="service_cta_click" data-analytics-label={`access-solution-${item.id}`}>
                   <span>{item.ctaLabel}</span>
                   <Icon name="arrow-right" size={16} strokeWidth={2} />
                 </a>

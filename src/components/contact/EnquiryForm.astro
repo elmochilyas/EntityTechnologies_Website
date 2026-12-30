@@ -255,9 +255,11 @@ const phoneDisplay = rawPhone.replace(/^(\+\d{2})(\d{4})(\d{6})$/, '$1 $2 $3');
 
           <div class="step-footer">
             <div class="step-actions step-actions--single" data-step-continue-wrap>
-              <button type="button" class="button button--primary step-continue-btn" data-step-next>
-                <span>Continue</span>
-                <Icon name="arrow-right" size={16} />
+              <button type="button" class="button button--primary button--has-icon step-continue-btn" data-step-next>
+                <span class="button__label">Continue</span>
+                <span class="button__icon" aria-hidden="true">
+                  <Icon name="arrow-right" size={15} strokeWidth={2.15} />
+                </span>
               </button>
             </div>
           </div>
@@ -431,20 +433,25 @@ const phoneDisplay = rawPhone.replace(/^(\+\d{2})(\d{4})(\d{6})$/, '$1 $2 $3');
                 </p>
               )}
               <div class="step-actions step-actions--split">
-                <button type="button" class="button button--secondary step-back-btn" data-step-back>
-                  <span class="icon-flip" aria-hidden="true">
-                    <Icon name="arrow-right" size={16} />
+                <button type="button" class="button button--secondary button--has-icon step-back-btn" data-step-back>
+                  <span class="button__icon" aria-hidden="true">
+                    <span class="icon-flip">
+                      <Icon name="arrow-right" size={15} strokeWidth={2.15} />
+                    </span>
                   </span>
-                  <span>Back</span>
+                  <span class="button__label">Back</span>
                 </button>
                 <button
                   type="submit"
-                  class="button button--primary step-submit-btn"
+                  class="button button--primary button--has-icon step-submit-btn"
                   data-submit-button
                   disabled={previewMode || !submissionAvailable}
                   aria-describedby={!submissionEnabled ? 'submission-blocker-note' : undefined}
                 >
-                  {previewMode ? 'Preview only' : 'Send your enquiry'}
+                  <span class="button__label" data-submit-label>{previewMode ? 'Preview only' : 'Send your enquiry'}</span>
+                  <span class="button__icon" aria-hidden="true">
+                    <Icon name="arrow-right" size={15} strokeWidth={2.15} />
+                  </span>
                 </button>
               </div>
             </div>
@@ -523,6 +530,7 @@ const phoneDisplay = rawPhone.replace(/^(\+\d{2})(\d{4})(\d{6})$/, '$1 $2 $3');
     const stepBackBtn = form.querySelector<HTMLButtonElement>('[data-step-back]');
     const stepEditBtn = form.querySelector<HTMLButtonElement>('[data-step-edit]');
     const submitBtn = form.querySelector<HTMLButtonElement>('[data-submit-button]');
+    const submitLabel = submitBtn?.querySelector<HTMLElement>('[data-submit-label]');
     const statusBox = form.querySelector<HTMLElement>('[data-form-status]');
     const summaryTextEl = form.querySelector<HTMLElement>('[data-summary-text]');
     const stepAnnouncer = formContainer.querySelector<HTMLElement>('[data-step-announcer]');
@@ -1098,7 +1106,8 @@ const phoneDisplay = rawPhone.replace(/^(\+\d{2})(\d{4})(\d{6})$/, '$1 $2 $3');
       isSubmitting = true;
       if (submitBtn) {
         submitBtn.disabled = true;
-        submitBtn.textContent = 'Sending your enquiry...';
+        if (submitLabel) submitLabel.textContent = 'Sending your enquiry...';
+        else submitBtn.textContent = 'Sending your enquiry...';
       }
       if (stepBackBtn) stepBackBtn.disabled = true;
 
@@ -1189,7 +1198,9 @@ const phoneDisplay = rawPhone.replace(/^(\+\d{2})(\d{4})(\d{6})$/, '$1 $2 $3');
         isSubmitting = false;
         if (submitBtn) {
           submitBtn.disabled = form.dataset.submissionEnabled !== 'true';
-          submitBtn.textContent = form.dataset.previewMode === 'true' ? 'Preview only' : 'Send your enquiry';
+          const restoredText = form.dataset.previewMode === 'true' ? 'Preview only' : 'Send your enquiry';
+          if (submitLabel) submitLabel.textContent = restoredText;
+          else submitBtn.textContent = restoredText;
         }
         if (stepBackBtn) stepBackBtn.disabled = false;
       }
@@ -1280,6 +1291,12 @@ const phoneDisplay = rawPhone.replace(/^(\+\d{2})(\d{4})(\d{6})$/, '$1 $2 $3');
 
   .stepper__btn {
     cursor: pointer;
+    transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+  }
+
+  .stepper__btn:hover:not([aria-current='step']) {
+    background: rgb(255 255 255 / 72%);
+    color: var(--color-graphite);
   }
 
   .stepper__btn:focus-visible {
@@ -1784,22 +1801,35 @@ const phoneDisplay = rawPhone.replace(/^(\+\d{2})(\d{4})(\d{6})$/, '$1 $2 $3');
   }
 
   .project-summary__edit {
-    background: var(--color-white);
-    border: 1px solid #cbdae7;
-    border-radius: 6px;
-    color: var(--color-blue);
+    background-color: var(--color-white);
+    background-image: linear-gradient(180deg, #ffffff 0%, #f4f8fc 100%);
+    border: 1px solid #bfd3e3;
+    border-radius: 7px;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 90%),
+      0 1px 2px rgb(25 42 52 / 6%);
+    color: var(--color-blue-dark);
     cursor: pointer;
     flex-shrink: 0;
     font: inherit;
     font-size: 0.74rem;
     font-weight: 600;
     min-height: 32px;
-    padding: 0.2rem 0.62rem;
+    padding: 0.2rem 0.72rem;
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 150ms ease, transform 140ms ease;
   }
 
   .project-summary__edit:hover {
-    background: #eff7fc;
+    background-color: #edf5fc;
+    background-image: linear-gradient(180deg, #ffffff 0%, #e7f2fb 100%);
     border-color: var(--color-blue);
+    box-shadow: 0 3px 8px -4px rgb(0 109 184 / 30%);
+    color: var(--color-blue-dark);
+    transform: translateY(-1px);
+  }
+
+  .project-summary__edit:active {
+    transform: translateY(0.5px);
   }
 
   .step-footer {
@@ -1884,6 +1914,14 @@ const phoneDisplay = rawPhone.replace(/^(\+\d{2})(\d{4})(\d{6})$/, '$1 $2 $3');
 
   .step-continue-btn {
     min-width: 10rem;
+  }
+
+  .step-back-btn {
+    padding-inline: 0.65rem 1.2rem;
+  }
+
+  .step-back-btn:hover:not(:disabled) .button__icon svg {
+    transform: translateX(2px);
   }
 
   .icon-flip {

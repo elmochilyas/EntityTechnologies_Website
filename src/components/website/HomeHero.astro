@@ -1,5 +1,6 @@
 ---
 import Button from '../shared/Button.astro';
+import Icon from '../shared/Icon.astro';
 import type { HeroContent } from '../../content/schemas/contracts';
 
 interface Props { content: HeroContent; }
@@ -11,6 +12,10 @@ const accessibleHeadline = `${prefix} ${phrases.join(' ')}`;
 const BASELINE_DESCRIPTION =
   'From intelligent access control to cloud workspaces and core infrastructure, delivered through one considered conversation.';
 const useConciseMobileDescription = content.description === BASELINE_DESCRIPTION;
+const useConciseMobileEyebrow =
+  content.eyebrow === 'ACCESS CONTROL · CLOUD SOLUTIONS · IT INFRASTRUCTURE' ||
+  content.eyebrow === 'INTEGRATED WORKPLACE TECHNOLOGY' ||
+  content.eyebrow.length > 34;
 ---
 
 <section
@@ -21,10 +26,23 @@ const useConciseMobileDescription = content.description === BASELINE_DESCRIPTION
   data-phrases={JSON.stringify(phrases)}
   data-active-index="0"
 >
+  <div class="hero-architecture" aria-hidden="true">
+    <span class="hero-stripe hero-stripe--1"></span>
+    <span class="hero-stripe hero-stripe--2"></span>
+    <span class="hero-stripe hero-stripe--3"></span>
+  </div>
+
   <div class="container hero-inner">
     <p class="eyebrow hero-eyebrow">
       <span class="hero-eyebrow__dot" aria-hidden="true"></span>
-      <span>{content.eyebrow}</span>
+      {useConciseMobileEyebrow ? (
+        <>
+          <span class="hero-eyebrow__desktop">{content.eyebrow}</span>
+          <span class="hero-eyebrow__mobile">UK workplace technology</span>
+        </>
+      ) : (
+        <span>{content.eyebrow}</span>
+      )}
     </p>
 
     <h1 class="font-heading hero-title" id="home-title">
@@ -33,7 +51,7 @@ const useConciseMobileDescription = content.description === BASELINE_DESCRIPTION
       <span class="hero-title__typed-stage" aria-hidden="true">
         {phrases.map((phrase) => <span class="hero-title__sizer">{phrase}</span>)}
         <span class="hero-title__live">
-          <span class="hero-title__typed" data-typed-text>{phrases[0]}</span><span class="hero-title__caret" data-typed-caret></span>
+          <span class="hero-title__typed" data-typed-text><span class="hero-title__before" data-typed-before>{phrases[0]}</span><span class="hero-title__word" data-typed-word data-ghost=""><span class="hero-title__word-vis" data-typed-word-vis></span><span class="hero-title__caret-slot"><span class="hero-title__caret" data-typed-caret></span></span></span></span>
         </span>
       </span>
     </h1>
@@ -42,7 +60,7 @@ const useConciseMobileDescription = content.description === BASELINE_DESCRIPTION
       {useConciseMobileDescription ? (
         <>
           <span class="hero-description__desktop">{content.description}</span>
-          <span class="hero-description__mobile">Access control, cloud and IT infrastructure.</span>
+          <span class="hero-description__mobile">Access control, cloud workspaces and IT infrastructure, delivered by one team.</span>
         </>
       ) : (
         content.description
@@ -64,6 +82,35 @@ const useConciseMobileDescription = content.description === BASELINE_DESCRIPTION
       </Button>
     </div>
   </div>
+
+  <nav class="hero-dock" aria-label="Core services">
+    <div class="container hero-dock__grid">
+      <a class="hero-dock__item" href="/access-control" data-analytics-event="service_cta_click" data-analytics-label="home-dock-access-control">
+        <span class="hero-dock__icon" aria-hidden="true"><Icon name="shield-check" size={18} strokeWidth={1.75} /></span>
+        <span class="hero-dock__copy">
+          <strong>Access Control</strong>
+          <span class="hero-dock__sub">Door entry &amp; CCTV</span>
+        </span>
+        <span class="hero-dock__arrow" aria-hidden="true"><Icon name="arrow-right" size={15} strokeWidth={2} /></span>
+      </a>
+      <a class="hero-dock__item" href="/cloud-solutions" data-analytics-event="service_cta_click" data-analytics-label="home-dock-cloud-solutions">
+        <span class="hero-dock__icon" aria-hidden="true"><Icon name="cloud" size={18} strokeWidth={1.75} /></span>
+        <span class="hero-dock__copy">
+          <strong>Cloud Solutions</strong>
+          <span class="hero-dock__sub">Microsoft 365 &amp; cloud</span>
+        </span>
+        <span class="hero-dock__arrow" aria-hidden="true"><Icon name="arrow-right" size={15} strokeWidth={2} /></span>
+      </a>
+      <a class="hero-dock__item" href="/it-infrastructure" data-analytics-event="service_cta_click" data-analytics-label="home-dock-it-infrastructure">
+        <span class="hero-dock__icon" aria-hidden="true"><Icon name="network" size={18} strokeWidth={1.75} /></span>
+        <span class="hero-dock__copy">
+          <strong>IT Infrastructure</strong>
+          <span class="hero-dock__sub">Networks, Wi-Fi &amp; cabling</span>
+        </span>
+        <span class="hero-dock__arrow" aria-hidden="true"><Icon name="arrow-right" size={15} strokeWidth={2} /></span>
+      </a>
+    </div>
+  </nav>
 </section>
 
 <script>
@@ -84,9 +131,28 @@ const useConciseMobileDescription = content.description === BASELINE_DESCRIPTION
     }
 
     const typedEl = hero.querySelector<HTMLElement>('[data-typed-text]');
-    if (!typedEl || phrases.length === 0) return;
+    const beforeEl = hero.querySelector<HTMLElement>('[data-typed-before]');
+    const wordEl = hero.querySelector<HTMLElement>('[data-typed-word]');
+    const wordVisEl = hero.querySelector<HTMLElement>('[data-typed-word-vis]');
+    if (!typedEl || !beforeEl || !wordEl || !wordVisEl || phrases.length === 0) return;
 
     const getPhrase = (index: number): string => phrases[index] ?? phrases[0] ?? '';
+
+    const renderTypedState = (target: string, count: number) => {
+      const safeCount = Math.max(0, Math.min(count, target.length));
+      let wordStart = safeCount;
+      while (wordStart > 0 && target[wordStart - 1] !== ' ') {
+        wordStart -= 1;
+      }
+      let wordEnd = safeCount;
+      while (wordEnd < target.length && target[wordEnd] !== ' ') {
+        wordEnd += 1;
+      }
+      beforeEl.textContent = target.slice(0, wordStart);
+      wordVisEl.textContent = target.slice(wordStart, safeCount);
+      wordEl.dataset.ghost = target.slice(safeCount, wordEnd);
+      wordEl.dataset.nowrap = wordEnd - wordStart > 0 && wordEnd - wordStart <= 18 ? 'true' : 'false';
+    };
 
     const isHeroInViewport = (): boolean => {
       const rect = hero.getBoundingClientRect();
@@ -112,7 +178,7 @@ const useConciseMobileDescription = content.description === BASELINE_DESCRIPTION
       hero.dataset.activeIndex = String(safeIndex);
       const phrase = getPhrase(safeIndex);
       charIndex = phrase.length;
-      typedEl.textContent = phrase;
+      renderTypedState(phrase, charIndex);
       hero.dataset.typingIdle = 'true';
     };
 
@@ -154,13 +220,14 @@ const useConciseMobileDescription = content.description === BASELINE_DESCRIPTION
 
       if (charIndex > 0) {
         charIndex -= 1;
-        typedEl.textContent = getPhrase(activeIndex).slice(0, charIndex);
+        renderTypedState(getPhrase(activeIndex), charIndex);
         schedule(stepDelete, 24);
         return;
       }
 
       activeIndex = (activeIndex + 1) % phrases.length;
       hero.dataset.activeIndex = String(activeIndex);
+      renderTypedState(getPhrase(activeIndex), 0);
       schedule(stepType, 200);
     };
 
@@ -174,7 +241,7 @@ const useConciseMobileDescription = content.description === BASELINE_DESCRIPTION
 
       if (charIndex < target.length) {
         charIndex += 1;
-        typedEl.textContent = target.slice(0, charIndex);
+        renderTypedState(target, charIndex);
         const cadence = 38 + (charIndex % 3) * 6;
         schedule(stepType, cadence);
         return;
@@ -364,18 +431,42 @@ const useConciseMobileDescription = content.description === BASELINE_DESCRIPTION
     color: var(--color-blue);
   }
 
+  .hero-title__word {
+    display: inline;
+  }
+
+  .hero-title__word[data-nowrap='true'] {
+    white-space: nowrap;
+  }
+
+  .hero-title__word::after {
+    content: attr(data-ghost);
+    pointer-events: none;
+    user-select: none;
+    visibility: hidden;
+  }
+
+  .hero-title__caret-slot {
+    display: inline-block;
+    height: 0;
+    position: relative;
+    vertical-align: baseline;
+    width: 0;
+  }
+
   .hero-title__caret {
     background: var(--color-blue);
     border-radius: 2px;
+    bottom: -0.07em;
     display: none;
     height: 0.82em;
-    margin-left: 0.07em;
-    vertical-align: -0.07em;
+    left: 0.05em;
+    position: absolute;
     width: max(3px, 0.045em);
   }
 
   .hero[data-js-ready='true'] .hero-title__caret {
-    display: inline-block;
+    display: block;
   }
 
   .hero[data-js-ready='true'][data-typing-idle='true'] .hero-title__caret {
@@ -396,6 +487,9 @@ const useConciseMobileDescription = content.description === BASELINE_DESCRIPTION
     text-wrap: balance;
   }
 
+  .hero-architecture,
+  .hero-dock,
+  .hero-eyebrow__mobile,
   .hero-description__mobile {
     display: none;
   }
@@ -410,137 +504,392 @@ const useConciseMobileDescription = content.description === BASELINE_DESCRIPTION
   }
 
   .hero-actions :global(.button) {
-    font-size: 0.92rem;
-    min-height: 48px;
-    padding: 0.8rem 1.5rem;
+    font-size: 0.94rem;
+    min-height: 50px;
+    padding-block: 0.72rem;
+    padding-inline: 1.45rem 0.85rem;
   }
 
-  @media (min-width: 768px) and (max-width: 959px) {
+  @media (max-width: 959px) {
     .hero {
-      padding: var(--space-section-mobile) 0;
+      background:
+        radial-gradient(95% 55% at 88% 8%, rgb(0 109 184 / 9.5%), transparent 66%),
+        linear-gradient(to right, rgb(25 42 52 / 3.4%) 1px, transparent 1px),
+        linear-gradient(to bottom, rgb(25 42 52 / 3.4%) 1px, transparent 1px),
+        linear-gradient(180deg, #ffffff 0%, #f5f9fd 100%);
+      background-size: 100% 100%, 40px 40px, 40px 40px, 100% 100%;
+      border-bottom: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: calc(100svh - var(--header-height));
+      padding: 0;
+    }
+
+    .hero-architecture {
+      display: block;
+      height: 15rem;
+      overflow: hidden;
+      pointer-events: none;
+      position: absolute;
+      right: 0;
+      top: 0;
+      width: 15rem;
+      z-index: 0;
+    }
+
+    .hero-stripe {
+      border-radius: 999px;
+      position: absolute;
+      transform: rotate(-38deg);
+    }
+
+    .hero-stripe--1 {
+      background: linear-gradient(90deg, rgb(0 109 184 / 14%), rgb(0 109 184 / 2%));
+      height: 7px;
+      right: -2.5rem;
+      top: 1.75rem;
+      width: 13rem;
+    }
+
+    .hero-stripe--2 {
+      background: linear-gradient(90deg, rgb(0 109 184 / 22%), rgb(0 109 184 / 4%));
+      height: 7px;
+      right: -1.2rem;
+      top: 3.1rem;
+      width: 11.5rem;
+    }
+
+    .hero-stripe--3 {
+      background: linear-gradient(90deg, rgb(25 42 52 / 11%), rgb(25 42 52 / 2%));
+      height: 6px;
+      right: -0.2rem;
+      top: 4.4rem;
+      width: 9.5rem;
+    }
+
+    .hero-inner {
+      align-items: flex-start;
+      display: flex;
+      flex: 1 0 auto;
+      flex-direction: column;
+      justify-content: center;
+      padding-block: clamp(1.75rem, 4.5svh, 2.75rem) clamp(2.5rem, 7.5svh, 4.25rem);
+      text-align: left;
     }
 
     .hero-eyebrow {
-      margin-bottom: 1.25rem;
+      background: rgb(234 244 251 / 92%);
+      border: 1px solid #c6dff2;
+      border-radius: 999px;
+      box-shadow: none;
+      color: #005896;
+      display: inline-flex;
+      font-size: 0.72rem;
+      font-weight: 700;
+      gap: 0.45rem;
+      letter-spacing: 0.08em;
+      margin: 0 0 1.25rem;
+      padding: 0.36rem 0.8rem;
+    }
+
+    .hero-eyebrow__desktop,
+    .hero-description__desktop {
+      display: none;
+    }
+
+    .hero-eyebrow__mobile,
+    .hero-description__mobile {
+      display: inline;
     }
 
     .hero-title {
-      font-size: clamp(2.25rem, 6vw, 2.75rem);
-      line-height: 1.08;
+      font-size: clamp(2.15rem, 8.6vw, 3.05rem);
+      font-weight: 800;
+      letter-spacing: -0.036em;
+      line-height: 1.09;
+      max-width: 18ch;
+      text-align: left;
     }
 
     .hero-title__prefix {
       margin-bottom: 0.08em;
     }
 
-    .hero-description {
-      font-size: var(--text-body-mobile);
-      line-height: 1.6;
-      margin: 1.1rem 0 1.5rem;
-    }
-
-    .hero-actions {
-      gap: 0.75rem;
-    }
-  }
-
-  @media (max-width: 767px) {
-    .hero {
-      padding: 2.75rem 0 2.5rem;
-    }
-
-    .hero-eyebrow {
-      display: none;
-    }
-
-    .hero-title {
-      font-size: var(--text-hero-mobile);
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      line-height: 1.12;
-    }
-
-    .hero-title__prefix {
-      margin-bottom: 0.06em;
-    }
-
     .hero-title__typed-stage {
-      margin-inline: auto;
-      max-width: 14.5ch;
+      justify-items: start;
+      margin-inline: 0;
+      max-width: 100%;
     }
 
     .hero-title__sizer,
     .hero-title__live {
-      padding-inline: 0.12em;
+      padding-inline: 0 0.16em;
     }
 
     .hero-description {
-      color: #5b6c7a;
-      font-size: clamp(0.8125rem, 3.4vw, 0.875rem);
+      color: #435461;
+      font-size: clamp(0.95rem, 3.4vw, 1.0625rem);
       font-weight: 400;
-      line-height: 1.5;
-      margin: 0.875rem 0 0;
-      max-width: 30ch;
-      text-wrap: balance;
-    }
-
-    .hero-description__desktop {
-      display: none;
-    }
-
-    .hero-description__mobile {
-      display: inline;
+      line-height: 1.58;
+      margin: 1.2rem 0 0;
+      max-width: 38ch;
+      text-align: left;
+      text-wrap: pretty;
     }
 
     .hero-actions {
       align-items: center;
-      flex-direction: column;
-      gap: 0.3rem;
-      margin-top: 1.5rem;
+      display: flex;
+      flex-direction: row;
+      flex-wrap: nowrap;
+      gap: 0.8rem;
+      justify-content: flex-start;
+      margin-top: 1.85rem;
       width: 100%;
     }
 
     .hero-actions :global(.button--primary) {
-      border-radius: 8px;
-      box-shadow: 0 2px 8px rgb(0 109 184 / 15%);
-      font-size: 0.9rem;
-      font-weight: 600;
-      max-width: 15.5rem;
-      min-height: 48px;
-      min-width: min(100%, 13.5rem);
-      padding: 0.72rem 1.45rem;
-      width: auto;
+      font-size: 0.95rem;
+      min-height: 50px;
+      padding-block: 0.72rem;
+      padding-inline: 1.35rem 0.82rem;
     }
 
     .hero-actions :global(.button--secondary) {
-      background: transparent;
-      border-color: transparent;
-      box-shadow: none;
-      color: #53636e;
-      font-size: 0.8125rem;
-      font-weight: 500;
-      min-height: 44px;
-      padding: 0.35rem 0.75rem;
-      width: auto;
+      font-size: 0.92rem;
+      min-height: 50px;
+      padding-block: 0.72rem;
+      padding-inline: 1.25rem 0.75rem;
     }
 
-    .hero-actions :global(.button--secondary svg) {
-      height: 14px;
-      opacity: 0.75;
-      width: 14px;
+    .hero-dock {
+      background: linear-gradient(180deg, #13232d 0%, #172b37 100%);
+      border-top: 1px solid rgb(143 208 255 / 20%);
+      color: var(--color-white);
+      display: block;
+      position: relative;
+      width: 100%;
+      z-index: 1;
     }
 
-    .hero-actions :global(.button--secondary:hover) {
-      background: transparent;
-      border-color: transparent;
-      color: var(--color-blue);
-      transform: none;
+    .hero-dock__grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .hero-dock__item {
+      align-items: center;
+      color: var(--color-white);
+      display: flex;
+      gap: 0.65rem;
+      min-height: 76px;
+      min-width: 0;
+      padding: 0.9rem 0.85rem;
+      position: relative;
+      text-decoration: none;
+      transition: background-color 150ms ease;
+    }
+
+    .hero-dock__item:first-child {
+      padding-left: 0;
+    }
+
+    .hero-dock__item:last-child {
+      padding-right: 0;
+    }
+
+    .hero-dock__item + .hero-dock__item {
+      border-left: 1px solid rgb(255 255 255 / 11%);
+    }
+
+    .hero-dock__item:hover,
+    .hero-dock__item:focus-visible {
+      background: rgb(255 255 255 / 5%);
+    }
+
+    .hero-dock__item:focus-visible {
+      outline: 3px solid #8fd0ff;
+      outline-offset: -3px;
+    }
+
+    .hero-dock__icon {
+      align-items: center;
+      background: rgb(143 208 255 / 12%);
+      border: 1px solid rgb(143 208 255 / 24%);
+      border-radius: 9px;
+      color: #8fd0ff;
+      display: inline-flex;
+      flex: 0 0 auto;
+      height: 2.2rem;
+      justify-content: center;
+      width: 2.2rem;
+    }
+
+    .hero-dock__copy {
+      display: grid;
+      gap: 0.12rem;
+      min-width: 0;
+    }
+
+    .hero-dock__copy strong {
+      color: var(--color-white);
+      font-family: var(--font-heading);
+      font-size: 0.875rem;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .hero-dock__sub {
+      color: #b4cad9;
+      font-size: 0.74rem;
+      line-height: 1.3;
+      overflow-wrap: anywhere;
+    }
+
+    .hero-dock__arrow {
+      color: #8fd0ff;
+      flex: 0 0 auto;
+      margin-left: auto;
+      opacity: 0.8;
     }
   }
 
-  @media (max-width: 360px) {
-    .hero {
-      padding: 2.5rem 0 2.25rem;
+  @media (max-width: 767px) {
+    .hero-dock__item,
+    .hero-dock__item:first-child,
+    .hero-dock__item:last-child {
+      align-items: center;
+      flex-direction: column;
+      gap: 0.5rem;
+      justify-content: flex-start;
+      min-height: 88px;
+      padding: 0.95rem 0.5rem 1.05rem;
+      text-align: center;
+    }
+
+    .hero-dock__icon {
+      height: 2.25rem;
+      width: 2.25rem;
+    }
+
+    .hero-dock__copy strong {
+      font-size: 0.84rem;
+      line-height: 1.24;
+      overflow-wrap: normal;
+      word-break: keep-all;
+    }
+
+    .hero-dock__sub,
+    .hero-dock__arrow {
+      display: none;
+    }
+  }
+
+  @media (max-width: 559px) {
+    .hero-title {
+      font-size: clamp(2rem, 8.6vw, 2.6rem);
+      max-width: 100%;
+    }
+
+    .hero-actions {
+      align-items: stretch;
+      flex-direction: column;
+      gap: 0.7rem;
+      margin-top: 1.75rem;
+      max-width: 24rem;
+      width: 100%;
+    }
+
+    .hero-actions :global(.button--primary) {
+      max-width: none;
+      min-height: 50px;
+      width: 100%;
+    }
+
+    .hero-actions :global(.button--secondary) {
+      justify-content: center;
+      min-height: 48px;
+      width: 100%;
+    }
+  }
+
+  @media (max-width: 479px) {
+    .hero-dock__icon {
+      height: 2rem;
+      width: 2rem;
+    }
+
+    .hero-dock__copy strong {
+      font-size: 0.78rem;
+    }
+  }
+
+  @media (max-width: 360px), (max-height: 620px) and (max-width: 767px) {
+    .hero-architecture {
+      height: 10.5rem;
+      opacity: 0.6;
+      width: 10.5rem;
+    }
+
+    .hero-stripe--1 {
+      right: -3.2rem;
+      top: 1.2rem;
+      width: 9.5rem;
+    }
+
+    .hero-stripe--2 {
+      right: -2.2rem;
+      top: 2.35rem;
+      width: 8.5rem;
+    }
+
+    .hero-stripe--3 {
+      right: -1.3rem;
+      top: 3.45rem;
+      width: 7rem;
+    }
+
+    .hero-inner {
+      padding-block: 1.25rem 1.5rem;
+    }
+
+    .hero-eyebrow {
+      font-size: 0.68rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .hero-title {
+      font-size: clamp(1.92rem, 8.5vw, 2.15rem);
+    }
+
+    .hero-description {
+      font-size: 0.9rem;
+      margin-top: 0.75rem;
+    }
+
+    .hero-actions {
+      gap: 0.55rem;
+      margin-top: 1.2rem;
+    }
+
+    .hero-actions :global(.button--primary) {
+      min-height: 48px;
+    }
+
+    .hero-actions :global(.button--secondary) {
+      min-height: 46px;
+    }
+
+    .hero-dock__item,
+    .hero-dock__item:first-child,
+    .hero-dock__item:last-child {
+      min-height: 76px;
+      padding: 0.7rem 0.25rem 0.75rem;
+    }
+
+    .hero-dock__copy strong {
+      font-size: 0.73rem;
     }
   }
 

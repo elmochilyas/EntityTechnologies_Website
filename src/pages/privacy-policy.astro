@@ -1,11 +1,13 @@
 ---
 import { env } from 'cloudflare:workers';
 import PublicLayout from '../layouts/PublicLayout.astro';
-import { contactSubmissionsEnabled } from '../server/config';
+import { analyticsConfig, contactSubmissionsEnabled } from '../server/config';
 import type { AppEnv } from '../server/db/types';
 
 export const prerender = false;
-const submissionsEnabled = contactSubmissionsEnabled(env as unknown as AppEnv);
+const appEnv = env as unknown as AppEnv;
+const submissionsEnabled = contactSubmissionsEnabled(appEnv);
+const analytics = analyticsConfig(appEnv);
 ---
 
 <PublicLayout title="Privacy policy | Entity Technologies Ltd." description="Privacy information for the Entity Technologies Ltd. website and online quotation enquiries." currentPath="/privacy-policy" indexable={submissionsEnabled}>
@@ -23,6 +25,12 @@ const submissionsEnabled = contactSubmissionsEnabled(env as unknown as AppEnv);
         <p>{submissionsEnabled ? 'The contact form stores a validated enquiry after the approved submission and privacy controls succeed. Notification acceptance is tracked separately from mailbox delivery. Enquiry records marked resolved or archived are automatically deleted 365 days after they were submitted; unresolved enquiries are kept until they are handled. We use Cloudflare for hosting and database services and Resend for email delivery when operating this form.' : 'The contact form is visible in this environment but submission is disabled until the approved privacy and provider configuration is enabled. No enquiry is stored while that gate is closed. Short-lived hashed security rate-limit records may be created when the form endpoint is contacted; they contain no enquiry content and are deleted within two days.'}</p>
         <h2 class="font-heading">Contact details</h2>
         <p>{submissionsEnabled ? 'To ask about an enquiry you have submitted or request deletion of your details, email enquiry@entitytechnologiesltd.co.uk or call 01213141218.' : 'Public email, telephone, address and service-area details will only appear when they have been verified and approved for publication.'}</p>
+        {analytics.enabled && (
+          <>
+            <h2 class="font-heading">Optional website analytics</h2>
+            <p>With your permission, this website uses Google Analytics 4 to understand which pages and service links are useful. Analytics stays off until you choose &ldquo;Accept analytics&rdquo; in the Privacy choices control. Advertising signals and personal contact form details are never sent to Google Analytics, and you can change or withdraw your choice at any time using the Privacy choices button.</p>
+          </>
+        )}
         <h2 class="font-heading">Updates</h2>
         <p>{submissionsEnabled ? 'Entity Technologies reviews this notice periodically to reflect the services used to operate this website and handle customer enquiries.' : 'This provisional page will be reviewed with the owner when the live contact, security and retention arrangements are approved. It is not indexed while those details remain incomplete.'}</p>
       </div>

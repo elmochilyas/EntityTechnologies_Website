@@ -21,6 +21,8 @@ for (const [route] of routes) {
     await expect(page.locator('meta[property="og:description"]')).toHaveAttribute('content', /.+/);
     await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute('content', 'summary_large_image');
     await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', 'http://localhost:8787/brand/entity-og-default.png');
+    await expect(page.locator('meta[property="og:image:alt"]')).toHaveAttribute('content', /Entity Technologies/);
+    await expect(page.locator('link[rel="manifest"]')).toHaveAttribute('href', '/site.webmanifest');
     await expect(page.locator('link[rel="icon"][type="image/svg+xml"]')).toHaveAttribute('href', '/favicon.svg');
     const structuredData = await page.locator('script[type="application/ld+json"]').textContent();
     expect(structuredData).toBeTruthy();

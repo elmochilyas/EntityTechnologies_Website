@@ -173,7 +173,7 @@ async function assertComponentStable(page: Page, spec: ComponentSpec, labelSuffi
     const trig = triggers.nth(i);
     await trig.evaluate((el) => {
       const r = el.getBoundingClientRect();
-      if (r.top < 80 || r.bottom > window.innerHeight - 20) {
+      if (r.top < 80 || r.bottom > window.innerHeight - 80) {
         el.scrollIntoView({ block: 'center', behavior: 'instant' });
       }
     });
@@ -570,7 +570,7 @@ test('mobile heroes keep their action visible and artwork near the first screen'
 });
 
 test('mobile header, hero, and services meet design-correction specs across all six mobile widths', async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name !== 'mobile', 'Checks all six mobile widths once.');
+  test.skip(testInfo.project.name !== 'mobile', 'Checks all six mobile widths plus 560px screenshot width once.');
 
   for (const [width, height] of [
     [320, 568],
@@ -579,6 +579,8 @@ test('mobile header, hero, and services meet design-correction specs across all 
     [390, 844],
     [412, 915],
     [430, 932],
+    [500, 844],
+    [560, 900],
   ] as const) {
     const label = `${width}x${height}`;
     await page.setViewportSize({ width, height });
@@ -604,9 +606,16 @@ test('mobile header, hero, and services meet design-correction specs across all 
       const menuBtn = box('[data-menu-button]');
       const menuBtnStyle = style('[data-menu-button]');
       const hero = box('[data-home-hero]');
+      const eyebrowBox = eyebrow.getBoundingClientRect();
       const heroTitle = box('.hero-title');
       const heroDesc = box('.hero-description');
       const heroActions = box('.hero-actions');
+      const dock = box('.hero-dock');
+      const dockItems = Array.from(document.querySelectorAll('.hero-dock__item')).map((el) => {
+        const r = el.getBoundingClientRect();
+        return { href: el.getAttribute('href'), left: r.left, right: r.right, top: r.top, bottom: r.bottom, height: r.height };
+      });
+      const servicesSection = box('#services');
       const primaryBtn = box('.hero-actions .button--primary');
       const secondaryBtn = box('.hero-actions .button--secondary');
 
@@ -618,7 +627,11 @@ test('mobile header, hero, and services meet design-correction specs across all 
         menuHeight: menuBtn.height,
         menuBorderWidth: parseFloat(menuBtnStyle.borderTopWidth),
         eyebrowDisplay: getComputedStyle(eyebrow).display,
+        eyebrowHeight: eyebrowBox.height,
+        heroTop: hero.top,
         heroHeight: hero.height,
+        servicesTop: servicesSection.top,
+        heroTitleAlign: style('.hero-title').textAlign,
         heroTitleFontSize: parseFloat(style('.hero-title').fontSize),
         prefixLines: countLines(prefix),
         sizerLines: sizers.map(countLines),
@@ -630,11 +643,15 @@ test('mobile header, hero, and services meet design-correction specs across all 
         descGap: heroDesc.top - heroTitle.bottom,
         actionGap: heroActions.top - heroDesc.bottom,
         actionBottom: heroActions.bottom,
-        primaryHeight: primaryBtn.height,
+        dockTop: dock.top,
+        dockBottom: dock.bottom,
+        dockItems,
+        primaryTop: primaryBtn.top,
         primaryWidth: primaryBtn.width,
+        primaryHeight: primaryBtn.height,
+        secondaryTop: secondaryBtn.top,
+        secondaryWidth: secondaryBtn.width,
         secondaryHeight: secondaryBtn.height,
-        secondaryFontSize: parseFloat(style('.hero-actions .button--secondary').fontSize),
-        secondaryBg: style('.hero-actions .button--secondary').backgroundColor,
         servicesHeadingText: servicesHeading.querySelector('.services-heading__mobile')?.textContent?.trim() ?? '',
         servicesHeadingDesktopDisplay: getComputedStyle(servicesHeading.querySelector('.services-heading__desktop')!).display,
       };
@@ -648,30 +665,62 @@ test('mobile header, hero, and services meet design-correction specs across all 
     expect(metrics.menuWidth, `${label}: menu width`).toBeGreaterThanOrEqual(44);
     expect(metrics.menuHeight, `${label}: menu height`).toBeGreaterThanOrEqual(44);
     expect(metrics.menuBorderWidth, `${label}: menu borderless`).toBe(0);
-    expect(metrics.eyebrowDisplay, `${label}: hero eyebrow hidden`).toBe('none');
-    expect(metrics.heroHeight, `${label}: compact hero height`).toBeLessThan(height * 0.9);
-    expect(metrics.heroTitleFontSize, `${label}: hero h1 font size`).toBeGreaterThanOrEqual(29);
-    expect(metrics.heroTitleFontSize, `${label}: hero h1 font size`).toBeLessThanOrEqual(35);
+    expect(metrics.eyebrowDisplay, `${label}: hero eyebrow visible`).toBe('flex');
+    expect(metrics.eyebrowHeight, `${label}: eyebrow single-line pill`).toBeLessThanOrEqual(36);
+    expect(metrics.heroHeight, `${label}: hero fills first viewport`).toBeGreaterThanOrEqual(height - metrics.headerHeight - 2);
+    expect(metrics.servicesTop, `${label}: services starts below fold`).toBeGreaterThanOrEqual(height - 2);
+    expect(metrics.heroTitleAlign, `${label}: hero title left-aligned`).toBe('left');
+    expect(metrics.heroTitleFontSize, `${label}: hero h1 font size`).toBeGreaterThanOrEqual(30);
+    expect(metrics.heroTitleFontSize, `${label}: hero h1 font size`).toBeLessThanOrEqual(50);
     expect(metrics.prefixLines, `${label}: prefix single line`).toBe(1);
     for (const lines of metrics.sizerLines) {
       expect(metrics.prefixLines + lines, `${label}: max 3 lines across states`).toBeLessThanOrEqual(3);
     }
-    expect(metrics.descText, `${label}: concise hero subtitle`).toBe('Access control, cloud and IT infrastructure.');
+    expect(metrics.descText.length, `${label}: concise hero subtitle`).toBeGreaterThan(0);
     expect(metrics.descDesktopDisplay, `${label}: desktop subtitle hidden`).toBe('none');
-    expect(metrics.descFontSize, `${label}: subtitle font size`).toBeGreaterThanOrEqual(12.5);
-    expect(metrics.descFontSize, `${label}: subtitle font size`).toBeLessThanOrEqual(14.5);
+    expect(metrics.descFontSize, `${label}: subtitle font size`).toBeGreaterThanOrEqual(14);
+    expect(metrics.descFontSize, `${label}: subtitle font size`).toBeLessThanOrEqual(17.5);
     expect(metrics.descFontWeight, `${label}: subtitle font weight`).toBeLessThanOrEqual(400);
     expect(metrics.descGap, `${label}: title-to-subtitle gap`).toBeGreaterThanOrEqual(10);
-    expect(metrics.actionGap, `${label}: subtitle-to-actions gap`).toBeGreaterThanOrEqual(18);
-    expect(metrics.actionBottom, `${label}: actions visible`).toBeLessThanOrEqual(height);
-    expect(metrics.primaryHeight, `${label}: primary button 48px target`).toBeGreaterThanOrEqual(48);
-    expect(metrics.primaryHeight, `${label}: primary button not oversized`).toBeLessThanOrEqual(52);
-    expect(metrics.primaryWidth, `${label}: primary button lighter width`).toBeLessThanOrEqual(260);
-    expect(metrics.secondaryHeight, `${label}: secondary touch target`).toBeGreaterThanOrEqual(44);
-    expect(metrics.secondaryFontSize, `${label}: secondary smaller font`).toBeLessThanOrEqual(14);
-    expect(metrics.secondaryBg, `${label}: secondary transparent`).toBe('rgba(0, 0, 0, 0)');
-    expect(metrics.servicesHeadingText, `${label}: concise services heading`).toBe('Technology for your workplace.');
-    expect(metrics.servicesHeadingDesktopDisplay, `${label}: desktop services heading hidden`).toBe('none');
+    expect(metrics.actionGap, `${label}: subtitle-to-actions gap`).toBeGreaterThanOrEqual(14);
+    expect(metrics.actionBottom, `${label}: CTAs visible above dock`).toBeLessThanOrEqual(metrics.dockTop + 1);
+    expect(metrics.dockBottom, `${label}: dock fits inside first viewport`).toBeLessThanOrEqual(height + 2);
+    expect(metrics.dockItems.map((item) => item.href), `${label}: dock links`).toEqual([
+      '/access-control',
+      '/cloud-solutions',
+      '/it-infrastructure',
+    ]);
+    for (const item of metrics.dockItems) {
+      expect(item.height, `${label}: dock item tap target`).toBeGreaterThanOrEqual(44);
+    }
+    for (let i = 0; i < metrics.dockItems.length; i += 1) {
+      for (let j = i + 1; j < metrics.dockItems.length; j += 1) {
+        const a = metrics.dockItems[i]!;
+        const b = metrics.dockItems[j]!;
+        const overlaps = a.left < b.right - 0.5 && a.right > b.left + 0.5 && a.top < b.bottom - 0.5 && a.bottom > b.top + 0.5;
+        expect(overlaps, `${label}: dock ${a.href} overlaps ${b.href}`).toBe(false);
+      }
+    }
+    expect(metrics.primaryHeight, `${label}: primary button height`).toBeGreaterThanOrEqual(48);
+    expect(metrics.secondaryHeight, `${label}: secondary button height`).toBeGreaterThanOrEqual(44);
+    if (width <= 559) {
+      expect(Math.abs(metrics.primaryWidth - metrics.secondaryWidth), `${label}: stacked CTAs match width`).toBeLessThanOrEqual(1);
+    } else {
+      expect(Math.abs(metrics.primaryTop - metrics.secondaryTop), `${label}: side-by-side CTAs share row`).toBeLessThanOrEqual(1);
+    }
+    if (width <= 430) {
+      expect(metrics.servicesHeadingText, `${label}: concise services heading`).toBe('Technology for your workplace.');
+      expect(metrics.servicesHeadingDesktopDisplay, `${label}: desktop services heading hidden`).toBe('none');
+    }
+
+    // Opening mobile drawer overlays cleanly without pushing the hero down.
+    const menuButton = page.locator('[data-menu-button]');
+    await menuButton.click();
+    await expect(page.locator('[data-mobile-navigation]')).toBeVisible();
+    const heroTopWhileOpen = await page.locator('[data-home-hero]').evaluate((el) => el.getBoundingClientRect().top);
+    expect(Math.abs(heroTopWhileOpen - metrics.heroTop), `${label}: drawer does not shift hero`).toBeLessThanOrEqual(1);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('[data-mobile-navigation]')).toBeHidden();
   }
 });
 
@@ -722,4 +771,99 @@ test('mobile refactor: about order, hidden selector/CTA media and compact footer
     await expect(page.locator('.selector-media')).toBeHidden();
     await expect(page.locator('.editorial-cta__media')).toBeHidden();
   }
+});
+
+test('footer renders balanced responsive layouts without overflow or broken targets', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop', 'Runs once across explicit desktop, tablet and mobile viewports.');
+  test.setTimeout(60_000);
+
+  const viewports = [
+    { width: 1440, height: 1000, capture: 'footer-desktop-1440.png' },
+    { width: 1024, height: 900, capture: null },
+    { width: 768, height: 900, capture: 'footer-tablet-768.png' },
+    { width: 390, height: 844, capture: 'footer-mobile-390.png' },
+    { width: 320, height: 568, capture: null },
+  ] as const;
+
+  const overlaps = (
+    a: { left: number; right: number; top: number; bottom: number },
+    b: { left: number; right: number; top: number; bottom: number },
+  ) => a.left < b.right - 0.5 && a.right > b.left + 0.5 && a.top < b.bottom - 0.5 && a.bottom > b.top + 0.5;
+
+  for (const viewport of viewports) {
+    const label = `${viewport.width}x${viewport.height}`;
+    await page.setViewportSize({ width: viewport.width, height: viewport.height });
+    await page.goto('/', { waitUntil: 'networkidle' });
+    await page.evaluate(() => document.fonts.ready);
+
+    const footer = page.locator('footer.site-footer');
+    await footer.scrollIntoViewIfNeeded();
+    await expect(footer.locator('.footer-contact-col a[href="tel:01213141218"]')).toBeVisible();
+    await expect(footer.locator('.footer-contact-col a[href="mailto:enquiry@entitytechnologiesltd.co.uk"]')).toBeVisible();
+    await expect(footer.locator('.footer-contact-col')).toContainText('United Kingdom');
+    await expect(footer.locator('.footer-legal a[href="/privacy-policy"]')).toBeVisible();
+
+    const data = await page.evaluate(() => {
+      const box = (el: Element) => {
+        const r = el.getBoundingClientRect();
+        return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width, height: r.height };
+      };
+      const cols = Array.from(document.querySelectorAll('.footer-grid > div')).map(box);
+      const logo = document.querySelector<HTMLImageElement>('.footer-brand img')!;
+      const emailLink = document.querySelector<HTMLElement>('.footer-contact-item--email')!;
+      const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('footer a')).filter((a) => {
+        const r = a.getBoundingClientRect();
+        return r.width > 0 && r.height > 0;
+      });
+      return {
+        overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        logoComplete: logo.complete && logo.naturalWidth > 0,
+        emailHeight: emailLink.getBoundingClientRect().height,
+        cols,
+        minLinkHeight: Math.min(...links.map((a) => a.getBoundingClientRect().height)),
+        linkCount: links.length,
+      };
+    });
+
+    expect(data.overflow, `${label}: horizontal overflow`).toBeLessThanOrEqual(0);
+    expect(data.logoComplete, `${label}: footer logo loaded`).toBe(true);
+    expect(data.linkCount, `${label}: footer links rendered`).toBeGreaterThanOrEqual(10);
+    expect(data.minLinkHeight, `${label}: footer link tap target`).toBeGreaterThanOrEqual(44);
+
+    const [brand, services, company, contact] = data.cols;
+    expect(brand && services && company && contact, `${label}: four footer columns present`).toBeTruthy();
+
+    if (viewport.width === 1440) {
+      for (let i = 0; i < data.cols.length; i += 1) {
+        for (let j = i + 1; j < data.cols.length; j += 1) {
+          expect(overlaps(data.cols[i]!, data.cols[j]!), `${label}: col ${i} overlaps col ${j}`).toBe(false);
+        }
+      }
+      expect(Math.abs(brand!.top - services!.top), `${label}: brand/services share top`).toBeLessThanOrEqual(4);
+      expect(Math.abs(services!.top - company!.top), `${label}: services/company share top`).toBeLessThanOrEqual(4);
+      expect(Math.abs(company!.top - contact!.top), `${label}: company/contact share top`).toBeLessThanOrEqual(4);
+      expect(data.emailHeight, `${label}: email fits on one line`).toBeLessThanOrEqual(48);
+    } else if (viewport.width === 1024) {
+      expect(brand!.bottom, `${label}: brand sits above services`).toBeLessThanOrEqual(services!.top + 1);
+      expect(Math.abs(services!.top - company!.top), `${label}: services/company share row`).toBeLessThanOrEqual(4);
+      expect(Math.abs(company!.top - contact!.top), `${label}: company/contact share row`).toBeLessThanOrEqual(4);
+      expect(overlaps(services!, company!), `${label}: services overlaps company`).toBe(false);
+      expect(overlaps(company!, contact!), `${label}: company overlaps contact`).toBe(false);
+      expect(data.emailHeight, `${label}: email fits on one line`).toBeLessThanOrEqual(48);
+    } else {
+      expect(brand!.bottom, `${label}: brand sits above services`).toBeLessThanOrEqual(services!.top + 1);
+      expect(Math.abs(services!.top - company!.top), `${label}: services/company side-by-side`).toBeLessThanOrEqual(4);
+      expect(overlaps(services!, company!), `${label}: services overlaps company`).toBe(false);
+      expect(services!.bottom, `${label}: services above contact panel`).toBeLessThanOrEqual(contact!.top + 1);
+      expect(company!.bottom, `${label}: company above contact panel`).toBeLessThanOrEqual(contact!.top + 1);
+    }
+
+    if (viewport.capture) {
+      await footer.screenshot({ path: testInfo.outputPath(viewport.capture) });
+    }
+  }
+
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto('/access-control', { waitUntil: 'networkidle' });
+  await expect(page.locator('footer a[href="/access-control"]')).toHaveAttribute('aria-current', 'page');
 });

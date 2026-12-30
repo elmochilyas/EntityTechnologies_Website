@@ -225,6 +225,78 @@ test('home hero cycles typed phrases without shifting CTAs', async ({ page }) =>
   expect(Math.abs(actionsAfter!.y - actionsBefore!.y)).toBeLessThanOrEqual(1);
 });
 
+test('home hero wrapped words start directly on their target line without jumping mid-word', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'mobile', 'Tests narrow mobile line-wrap behaviour in WebKit.');
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto('/');
+  const hero = page.locator('[data-home-hero]');
+  await expect(hero).toHaveAttribute('data-js-ready', 'true');
+
+  const actionsBefore = await page.locator('.hero-actions').boundingBox();
+  const samplesPromise = page.evaluate(() => new Promise<{
+    beforeTop: number;
+    wordSamples: Array<{ text: string; top: number; left: number; ghost: string }>;
+  }>((resolve, reject) => {
+    const heroEl = document.querySelector<HTMLElement>('[data-home-hero]');
+    const typedEl = document.querySelector<HTMLElement>('[data-typed-text]');
+    const beforeEl = document.querySelector<HTMLElement>('[data-typed-before]');
+    const wordEl = document.querySelector<HTMLElement>('[data-typed-word]');
+    if (!heroEl || !typedEl || !beforeEl || !wordEl) {
+      reject(new Error('Missing typed hero nodes'));
+      return;
+    }
+
+    const target = 'modernise your cloud.';
+    const wordSamples: Array<{ text: string; top: number; left: number; ghost: string }> = [];
+    let beforeTop = 0;
+    let done = false;
+
+    const record = () => {
+      if (done || heroEl.dataset.activeIndex !== '1') return;
+      const text = typedEl.textContent ?? '';
+      if (text.startsWith('modernise your ') && text.length > 'modernise your '.length && target.startsWith(text)) {
+        if (!beforeTop) {
+          beforeTop = beforeEl.getBoundingClientRect().top;
+        }
+        const rect = wordEl.getBoundingClientRect();
+        wordSamples.push({ text, top: rect.top, left: rect.left, ghost: wordEl.dataset.ghost ?? '' });
+        if (text === target) {
+          done = true;
+          observer.disconnect();
+          window.clearTimeout(timer);
+          resolve({ beforeTop, wordSamples });
+        }
+      }
+    };
+
+    const observer = new MutationObserver(record);
+    observer.observe(typedEl, {
+      childList: true,
+      characterData: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['data-ghost'],
+    });
+    const timer = window.setTimeout(() => {
+      observer.disconnect();
+      reject(new Error(`Timed out waiting for wrapped word samples (collected ${wordSamples.length})`));
+    }, 9000);
+  }));
+
+  const { beforeTop, wordSamples } = await samplesPromise;
+  const actionsAfter = await page.locator('.hero-actions').boundingBox();
+
+  expect(wordSamples.length, 'captured every character of cloud.').toBe(6);
+  expect(wordSamples[0]!.text).toBe('modernise your c');
+  expect(wordSamples[0]!.ghost).toBe('loud.');
+  expect(wordSamples[0]!.top, 'first character starts on the wrapped line below modernise your').toBeGreaterThan(beforeTop + 10);
+
+  const tops = wordSamples.map((sample) => sample.top);
+  expect(Math.max(...tops) - Math.min(...tops), 'word never jumps lines mid-typing').toBeLessThanOrEqual(1);
+  expect(actionsBefore && actionsAfter).toBeTruthy();
+  expect(Math.abs(actionsAfter!.y - actionsBefore!.y), 'CTA row stays stationary').toBeLessThanOrEqual(1);
+});
+
 test('home hero respects reduced motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');

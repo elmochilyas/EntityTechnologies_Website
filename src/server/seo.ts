@@ -90,6 +90,7 @@ export function buildStructuredData(options: { env: AppEnv; slug: PageSlug; seo:
     '@id': `${origin}/#website`,
     url: origin,
     name: options.company?.displayName ?? 'Entity Technologies Ltd.',
+    alternateName: ['Entity Technologies', 'Entity Technologies Ltd'],
     publisher: { '@id': `${origin}/#organization` },
   };
   let graph: JsonLdDocument[];

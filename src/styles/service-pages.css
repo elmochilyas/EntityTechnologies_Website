@@ -1,0 +1,174 @@
+/* Shared layout system for Cloud Solutions and IT Infrastructure pages. */
+.cloud-page,
+.infra-page {
+  --page-section-pad: clamp(4.5rem, 5.6vw, 5.5rem);
+  --page-heading-gap: clamp(1.75rem, 2.5vw, 2.35rem);
+  --page-card-gap: clamp(1.5rem, 2vw, 1.85rem);
+  --page-radius: 14px;
+  --page-heading: clamp(2.25rem, 3.05vw, 2.75rem);
+}
+
+.cloud-page > section,
+.infra-page > section {
+  scroll-margin-top: calc(var(--header-height) + env(safe-area-inset-top));
+}
+
+/* Unify H2 scale across SectionHeading, Timeline, FAQ and EditorialCta. */
+.cloud-page .section-heading h2,
+.infra-page .section-heading h2,
+.cloud-page #approach .approach-heading,
+.infra-page #approach .approach-heading,
+.cloud-page .editorial-cta h2,
+.infra-page .editorial-cta h2 {
+  font-size: var(--page-heading);
+  letter-spacing: -0.028em;
+  line-height: 1.1;
+}
+
+.cloud-page .faq-section,
+.infra-page .faq-section {
+  border-top: 0;
+  padding-block: var(--page-section-pad);
+}
+
+.cloud-page .faq-section .faq-layout,
+.infra-page .faq-section .faq-layout {
+  gap: clamp(2rem, 5vw, 4.5rem);
+}
+
+.cloud-page .faq-section summary,
+.infra-page .faq-section summary {
+  padding-block: clamp(1.05rem, 1.5vw, 1.25rem);
+}
+
+.cloud-page .editorial-cta,
+.infra-page .editorial-cta {
+  padding-block: var(--page-section-pad);
+}
+
+/* Shared Timeline (connectorStyle="cable") visual refinements. */
+.cloud-page #approach.approach-section,
+.infra-page #approach.approach-section {
+  padding-block: var(--page-section-pad);
+}
+
+.cloud-page #approach .approach-header,
+.infra-page #approach .approach-header {
+  margin-bottom: var(--page-heading-gap);
+}
+
+.cloud-page #approach .approach-cta,
+.infra-page #approach .approach-cta {
+  margin-top: var(--page-heading-gap);
+}
+
+@media (min-width: 1024px) {
+  .cloud-page #approach .track-lead,
+  .infra-page #approach .track-lead {
+    flex: 0 0 clamp(48px, 4.4vw, 84px);
+  }
+
+  .cloud-page #approach .track-bridge,
+  .infra-page #approach .track-bridge {
+    flex: 0 0 clamp(24px, 2.6vw, 48px);
+  }
+
+  .cloud-page #approach .track-tail,
+  .infra-page #approach .track-tail {
+    flex: 0 0 clamp(54px, 4.8vw, 96px);
+  }
+
+  .cloud-page #approach .stage-item,
+  .infra-page #approach .stage-item {
+    display: flex;
+    max-width: 280px;
+  }
+
+  .cloud-page #approach .stage-card,
+  .infra-page #approach .stage-card {
+    height: 100%;
+    padding: clamp(20px, 1.9vw, 24px);
+  }
+
+  .cloud-page #approach .rj45-anchor--desk-tail,
+  .infra-page #approach .rj45-anchor--desk-tail {
+    top: 86%;
+  }
+}
+
+/* Tablet 2x2 paired stage cards with subtle engineered top accent. */
+@media (min-width: 700px) and (max-width: 1023px) {
+  .cloud-page #approach .stage-card,
+  .infra-page #approach .stage-card {
+    border-top: 3px solid var(--color-blue);
+    height: 100%;
+    padding: 1.25rem 1.35rem;
+  }
+}
+
+/* Mobile vertical Ethernet cable rail — single crisp bulkhead port per bridge gap. */
+@media (max-width: 699px) {
+  .cloud-page #approach .approach-track,
+  .infra-page #approach .approach-track {
+    --mob-spine-x: 34px;
+  }
+
+  .cloud-page #approach .track-bridge,
+  .infra-page #approach .track-bridge {
+    height: 26px;
+  }
+
+  .cloud-page #approach .stage-item:not(:first-of-type) .stage-card::after,
+  .infra-page #approach .stage-item:not(:first-of-type) .stage-card::after {
+    content: none;
+    display: none;
+  }
+
+  .cloud-page #approach .track-bridge::before,
+  .infra-page #approach .track-bridge::before {
+    bottom: -2px;
+    top: -2px;
+  }
+
+  .cloud-page #approach .track-bridge::after,
+  .infra-page #approach .track-bridge::after {
+    bottom: 50%;
+    height: 8px;
+    transform: translateY(50%);
+  }
+}
+
+/* Keep decorative Ethernet cable direction consistent under RTL while card copy mirrors naturally. */
+[dir="rtl"] .cloud-page #approach .approach-canvas,
+[dir="rtl"] .infra-page #approach .approach-canvas {
+  direction: ltr;
+}
+
+[dir="rtl"] .cloud-page #approach .stage-card,
+[dir="rtl"] .infra-page #approach .stage-card {
+  direction: rtl;
+  text-align: right;
+}
+
+@media (max-width: 767px) {
+  .cloud-page,
+  .infra-page {
+    --page-section-pad: clamp(2.75rem, 11vw, 3.25rem);
+    --page-heading-gap: 1.25rem;
+    --page-card-gap: 1rem;
+    --page-heading: clamp(1.625rem, 6.6vw, 1.875rem);
+  }
+}
+
+@media (max-width: 639px) {
+  .cloud-page .section-heading h2,
+  .infra-page .section-heading h2,
+  .cloud-page #approach .approach-heading,
+  .infra-page #approach .approach-heading,
+  .cloud-page .editorial-cta h2,
+  .infra-page .editorial-cta h2 {
+    font-size: var(--page-heading);
+    letter-spacing: -0.022em;
+    line-height: 1.18;
+  }
+}

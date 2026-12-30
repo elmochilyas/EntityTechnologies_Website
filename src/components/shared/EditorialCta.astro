@@ -53,8 +53,8 @@ const useConciseDescription = homepage && content.description === BASELINE_HOME_
           )}
         </p>
         <div class="editorial-cta__actions">
-          <Button href={primaryHref}>{content.primaryCtaLabel}</Button>
-          {showSecondary && <Button href={secondaryHref} variant="secondary">{content.secondaryCtaLabel}</Button>}
+          <Button href={primaryHref} analyticsEvent="service_cta_click" analyticsLabel={homepage ? 'home-editorial-cta-primary' : 'service-editorial-cta-primary'}>{content.primaryCtaLabel}</Button>
+          {showSecondary && <Button href={secondaryHref} variant="secondary" analyticsEvent="service_cta_click" analyticsLabel={homepage ? 'home-editorial-cta-secondary' : 'service-editorial-cta-secondary'}>{content.secondaryCtaLabel}</Button>}
         </div>
       </div>
       <div class="editorial-cta__media">
@@ -136,15 +136,57 @@ const useConciseDescription = homepage && content.description === BASELINE_HOME_
     gap: 0.75rem;
   }
 
+  .editorial-cta__actions :global(.button:focus-visible) {
+    outline-color: #8fd0ff;
+  }
+
+  .editorial-cta__actions :global(.button--primary) {
+    border-color: #2490dd;
+    box-shadow:
+      inset 0 1px 0 rgb(186 229 255 / 42%),
+      inset 0 -1px 0 rgb(0 38 71 / 28%),
+      0 2px 6px rgb(0 0 0 / 28%),
+      0 10px 26px -8px rgb(0 130 220 / 56%);
+  }
+
+  .editorial-cta__actions :global(.button--primary:hover:not(:disabled)) {
+    border-color: #6bc4ff;
+    box-shadow:
+      inset 0 1px 0 rgb(210 238 255 / 50%),
+      inset 0 -1px 0 rgb(0 38 71 / 28%),
+      0 4px 10px rgb(0 0 0 / 32%),
+      0 14px 30px -8px rgb(20 150 238 / 65%);
+  }
+
   .editorial-cta__actions :global(.button--secondary) {
-    background: rgb(255 255 255 / 7%);
-    border-color: rgb(255 255 255 / 28%);
+    background-color: rgb(255 255 255 / 8%);
+    background-image: linear-gradient(180deg, rgb(255 255 255 / 12%) 0%, rgb(255 255 255 / 5%) 100%);
+    border-color: rgb(143 208 255 / 32%);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 16%),
+      0 8px 20px -12px rgb(0 0 0 / 45%);
     color: var(--color-white);
   }
 
+  .editorial-cta__actions :global(.button--secondary .button__icon) {
+    background: rgb(143 208 255 / 16%);
+    border-color: rgb(143 208 255 / 26%);
+    color: #8fd0ff;
+  }
+
   .editorial-cta__actions :global(.button--secondary:hover:not(:disabled)) {
-    background: rgb(255 255 255 / 14%);
-    border-color: rgb(255 255 255 / 45%);
+    background-color: rgb(255 255 255 / 14%);
+    background-image: linear-gradient(180deg, rgb(255 255 255 / 18%) 0%, rgb(255 255 255 / 9%) 100%);
+    border-color: rgb(143 208 255 / 56%);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 24%),
+      0 10px 24px -12px rgb(0 109 184 / 45%);
+    color: var(--color-white);
+  }
+
+  .editorial-cta__actions :global(.button--secondary:hover:not(:disabled) .button__icon) {
+    background: var(--color-blue);
+    border-color: #56b8f5;
     color: var(--color-white);
   }
 
@@ -217,10 +259,17 @@ const useConciseDescription = homepage && content.description === BASELINE_HOME_
     }
 
     .editorial-cta__copy {
-      padding: 1.5rem 1.25rem;
+      padding: 1.65rem 1.25rem;
     }
 
-    .editorial-cta__copy .eyebrow,
+    .editorial-cta__copy .eyebrow {
+      color: #8fd0ff;
+      display: block;
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      margin-bottom: 0.45rem;
+    }
+
     .cta-desc__desktop {
       display: none;
     }
@@ -250,26 +299,45 @@ const useConciseDescription = homepage && content.description === BASELINE_HOME_
     }
 
     .editorial-cta__actions :global(.button--primary) {
+      border-radius: 8px;
       min-height: var(--button-height-mobile);
       width: 100%;
     }
 
     .editorial-cta__actions :global(.button--secondary) {
       background: transparent;
+      background-image: none;
       border-color: transparent;
       box-shadow: none;
       color: #b8d3e8;
       font-size: 0.875rem;
+      gap: 0.4rem;
       min-height: 44px;
       padding: 0.5rem 0.75rem;
       width: auto;
     }
 
+    .editorial-cta__actions :global(.button--secondary .button__icon) {
+      background: transparent;
+      border-color: transparent;
+      color: #8fd0ff;
+      height: auto;
+      width: auto;
+    }
+
     .editorial-cta__actions :global(.button--secondary:hover:not(:disabled)) {
+      background: transparent;
+      background-image: none;
+      border-color: transparent;
+      box-shadow: none;
+      color: var(--color-white);
+      transform: none;
+    }
+
+    .editorial-cta__actions :global(.button--secondary:hover:not(:disabled) .button__icon) {
       background: transparent;
       border-color: transparent;
       color: var(--color-white);
-      transform: none;
     }
   }
 </style>

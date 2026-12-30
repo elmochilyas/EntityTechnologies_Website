@@ -55,6 +55,7 @@ Astro.response.headers.set('Cache-Control', draftPreview || staging || Astro.res
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
     <link rel="preload" href="/fonts/manrope-700.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin />
     <slot name="head" />
@@ -70,7 +71,7 @@ Astro.response.headers.set('Cache-Control', draftPreview || staging || Astro.res
     <meta name="twitter:card" content={socialImage ? 'summary_large_image' : 'summary'} />
     <meta name="twitter:title" content={pageTitle} />
     <meta name="twitter:description" content={pageDescription} />
-    {socialImage && <><meta property="og:image" content={socialImage.url} /><meta property="og:image:width" content={String(socialImage.width)} /><meta property="og:image:height" content={String(socialImage.height)} /><meta property="og:image:type" content={socialImage.mimeType} /><meta name="twitter:image" content={socialImage.url} /></>}
+    {socialImage && <><meta property="og:image" content={socialImage.url} /><meta property="og:image:width" content={String(socialImage.width)} /><meta property="og:image:height" content={String(socialImage.height)} /><meta property="og:image:type" content={socialImage.mimeType} /><meta property="og:image:alt" content="Entity Technologies Ltd. — UK Access Control, CCTV, Cloud Solutions and IT Infrastructure" /><meta name="twitter:image" content={socialImage.url} /></>}
     {structuredData && <script type="application/ld+json" set:html={safeJsonLd(structuredData)} />}
     <title>{pageTitle}</title>
   </head>
@@ -79,7 +80,7 @@ Astro.response.headers.set('Cache-Control', draftPreview || staging || Astro.res
     <a class="skip-link" href="#main-content">Skip to content</a>
     <Header currentPath={currentPath} />
     <main id="main-content"><slot /></main>
-    <Footer company={company ?? null} compact={compactFooter} />
+    <Footer company={company ?? null} compact={compactFooter} currentPath={currentPath} />
     <AnalyticsConsent enabled={analytics.enabled && !draftPreview} measurementId={analytics.measurementId} />
   </body>
 </html>

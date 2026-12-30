@@ -17,8 +17,9 @@ const applySecurityHeaders = (response: Response, request: Request, env: AppEnv)
   try { analyticsEnabled = analyticsConfig(env).enabled; } catch { analyticsEnabled = false; }
   const inlineScriptPolicy = environment === 'local' || environment === 'test' ? " 'unsafe-inline'" : '';
   const analyticsScriptPolicy = analyticsEnabled ? ' https://www.googletagmanager.com' : '';
-  const analyticsConnectPolicy = analyticsEnabled ? ' https://www.google-analytics.com https://region1.google-analytics.com' : '';
-  headers.set('Content-Security-Policy', `default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' https://challenges.cloudflare.com${analyticsScriptPolicy}${inlineScriptPolicy}; connect-src 'self' https://challenges.cloudflare.com${analyticsConnectPolicy}; frame-src https://challenges.cloudflare.com; img-src 'self' data:; font-src 'self'; style-src 'self' 'unsafe-inline'`);
+  const analyticsConnectPolicy = analyticsEnabled ? ' https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com' : '';
+  const analyticsImgPolicy = analyticsEnabled ? ' https://www.google-analytics.com https://*.google-analytics.com https://www.googletagmanager.com' : '';
+  headers.set('Content-Security-Policy', `default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' https://challenges.cloudflare.com${analyticsScriptPolicy}${inlineScriptPolicy}; connect-src 'self' https://challenges.cloudflare.com${analyticsConnectPolicy}; frame-src https://challenges.cloudflare.com; img-src 'self' data:${analyticsImgPolicy}; font-src 'self'; style-src 'self' 'unsafe-inline'`);
   const pathname = new URL(request.url).pathname;
   if (isAdminPath(pathname) || pathname.startsWith('/admin/preview')) { headers.set('Cache-Control', 'no-store'); headers.set('X-Robots-Tag', 'noindex, nofollow'); }
   if (environment === 'staging') headers.set('X-Robots-Tag', 'noindex, nofollow');

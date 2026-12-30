@@ -1,4 +1,5 @@
 ---
+import '../../styles/service-pages.css';
 import type { CloudSolutionsPageContent } from '../../content/schemas/contracts';
 import type { PublishedOffer } from '../../server/db/types';
 import EditorialCta from '../shared/EditorialCta.astro';
@@ -37,58 +38,12 @@ const contactHref = '/contact?service=cloud-solutions';
     secondaryHref="#approach"
     imageSrc="/images/cloud-solutions/photo-cloud-final-cta.webp"
     imageSrcset="/images/cloud-solutions/photo-cloud-final-cta-480w.webp 480w, /images/cloud-solutions/photo-cloud-final-cta-640w.webp 640w, /images/cloud-solutions/photo-cloud-final-cta-960w.webp 960w, /images/cloud-solutions/photo-cloud-final-cta.webp 1280w"
-    imageSizes="(max-width: 860px) 100vw, 48vw"
-    imageAlt="Contemporary glass-walled commercial conference room with colleagues working on laptops around a shared table."
-    imageFocalPosition="50% 45%"
+    imageSizes="(min-width: 1280px) 580px, (min-width: 861px) 46vw, 100vw"
+    imageAlt="Sunlit contemporary commercial conference room with glass walls, white table and ergonomic chairs."
+    imageFocalPosition="50% 48%"
   />
 </div>
 
 <style>
-  .cloud-page {
-    --page-section-pad: clamp(4.25rem, 5.5vw, 5.5rem);
-    --page-heading-gap: clamp(1.75rem, 2.6vw, 2.5rem);
-    --page-card-gap: clamp(1.5rem, 2.2vw, 2rem);
-    --page-radius: 14px;
-    --page-heading: clamp(2rem, 3vw, 2.75rem);
-  }
-
-  .cloud-page > :global(section) {
-    scroll-margin-top: calc(var(--header-height) + env(safe-area-inset-top));
-  }
-
-  .cloud-page :global(#approach.approach-section) {
-    padding-block: var(--page-section-pad);
-  }
-
-  .cloud-page :global(#approach .approach-header) {
-    margin-bottom: var(--page-heading-gap);
-  }
-
-  .cloud-page :global(#approach .approach-heading) {
-    font-size: var(--page-heading);
-    letter-spacing: -0.028em;
-    line-height: 1.1;
-  }
-
-  .cloud-page :global(.faq-section) {
-    border-top: 0;
-    padding-block: var(--page-section-pad);
-  }
-
-  .cloud-page :global(.editorial-cta) {
-    padding-block: var(--page-section-pad);
-  }
-
-  .cloud-page :global(.editorial-cta h2) {
-    font-size: var(--page-heading);
-  }
-
-  @media (max-width: 767px) {
-    .cloud-page {
-      --page-section-pad: var(--space-section-mobile);
-      --page-heading-gap: 1.25rem;
-      --page-card-gap: 1rem;
-      --page-heading: var(--text-section-mobile);
-    }
-  }
+  /* Shared tokens, headings, Timeline cable, FAQ and CTA rhythm live in src/styles/service-pages.css. */
 </style>

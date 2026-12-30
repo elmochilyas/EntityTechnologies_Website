@@ -339,13 +339,14 @@ const useConciseEyebrow = eyebrow === 'ABOUT ENTITY TECHNOLOGIES' || eyebrow ===
     }
 
     .editorial-split__grid {
-      gap: 1.25rem;
+      gap: 1.15rem;
     }
 
     .eyebrow {
-      font-size: 0.75rem;
-      font-weight: 600;
-      letter-spacing: 0.03em;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
     }
 
     .eyebrow__desktop {
@@ -375,18 +376,28 @@ const useConciseEyebrow = eyebrow === 'ABOUT ENTITY TECHNOLOGIES' || eyebrow ===
     }
 
     .editorial-split__attributes {
-      gap: 0.65rem;
-      margin-top: 1.1rem;
-      padding-top: 1rem;
+      background: #f6f9fc;
+      border: 1px solid #e1ebf3;
+      border-radius: 12px;
+      gap: 0;
+      margin-top: 1.15rem;
+      padding: 0.25rem 1rem;
     }
 
     .attribute-row {
-      gap: 0.15rem;
-      padding-bottom: 0.65rem;
+      border-bottom: 1px solid #e4edf5;
+      gap: 0.2rem;
+      padding: 0.75rem 0;
+    }
+
+    .attribute-row:last-child {
+      border-bottom: 0;
     }
 
     .attribute-row strong {
+      border-left: 2.5px solid var(--color-blue);
       font-size: 0.9375rem;
+      padding-left: 0.55rem;
     }
 
     .attribute-row span {

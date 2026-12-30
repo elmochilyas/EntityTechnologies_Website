@@ -25,8 +25,8 @@ const mediaById: Record<
     src: '/images/it-infrastructure/photo-scenario-upgrade.webp',
     srcset:
       '/images/it-infrastructure/photo-scenario-upgrade-480w.webp 480w, /images/it-infrastructure/photo-scenario-upgrade-640w.webp 640w, /images/it-infrastructure/photo-scenario-upgrade-960w.webp 960w, /images/it-infrastructure/photo-scenario-upgrade.webp 1280w',
-    alt: 'IT engineer reviewing an existing operational server cabinet enclosure using a tablet in a commercial office corridor.',
-    focalPosition: '55% 28%',
+    alt: 'Technician inspecting and updating patch cable connections on an operational network switch rack.',
+    focalPosition: '50% 45%',
   },
 };
 ---
@@ -50,7 +50,7 @@ const mediaById: Record<
               <img
                 src={media.src}
                 srcset={media.srcset}
-                sizes="(min-width: 780px) 600px, calc(100vw - 40px)"
+                sizes="(min-width: 780px) 660px, calc(100vw - 32px)"
                 alt={media.alt}
                 width="1280"
                 height="800"
@@ -110,7 +110,7 @@ const mediaById: Record<
   }
 
   .scenario-media {
-    aspect-ratio: 16 / 10;
+    aspect-ratio: 16 / 9;
     background: #142630;
     border-bottom: 1px solid #dce6f0;
     overflow: hidden;
@@ -128,7 +128,7 @@ const mediaById: Record<
     display: flex;
     flex: 1 1 auto;
     flex-direction: column;
-    padding: clamp(1.4rem, 2.2vw, 1.85rem);
+    padding: clamp(1.25rem, 1.9vw, 1.65rem);
   }
 
   .scenario-body .eyebrow {

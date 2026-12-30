@@ -32,9 +32,9 @@ const nodeMeta: Record<
     rx: 120,
     ry: 102,
     role: 'People & access',
-    labelY: 342,
+    labelY: 344,
     shortLabel: 'Users',
-    labelW: 94,
+    labelW: 108,
   },
   devices: {
     icon: 'settings-2',
@@ -45,7 +45,7 @@ const nodeMeta: Record<
     role: 'Workplace endpoints',
     labelY: 758,
     shortLabel: 'Devices',
-    labelW: 112,
+    labelW: 126,
   },
   'identity-management': {
     icon: 'key-round',
@@ -54,9 +54,9 @@ const nodeMeta: Record<
     rx: 122,
     ry: 105,
     role: 'Permissions hub',
-    labelY: 274,
+    labelY: 276,
     shortLabel: 'Identity',
-    labelW: 112,
+    labelW: 126,
   },
   'cloud-environment': {
     icon: 'cloud',
@@ -65,9 +65,9 @@ const nodeMeta: Record<
     rx: 185,
     ry: 122,
     role: 'Connected core',
-    labelY: 610,
+    labelY: 612,
     shortLabel: 'Cloud Environment',
-    labelW: 196,
+    labelW: 218,
   },
   'microsoft-365': {
     icon: 'layers',
@@ -76,9 +76,9 @@ const nodeMeta: Record<
     rx: 126,
     ry: 112,
     role: 'Productivity suite',
-    labelY: 344,
+    labelY: 346,
     shortLabel: 'Microsoft 365',
-    labelW: 152,
+    labelW: 170,
   },
   'business-email': {
     icon: 'mail',
@@ -87,9 +87,9 @@ const nodeMeta: Record<
     rx: 122,
     ry: 96,
     role: 'Messaging',
-    labelY: 562,
+    labelY: 564,
     shortLabel: 'Business Email',
-    labelW: 146,
+    labelW: 168,
   },
   sharepoint: {
     icon: 'file-text',
@@ -98,9 +98,9 @@ const nodeMeta: Record<
     rx: 120,
     ry: 100,
     role: 'Shared information',
-    labelY: 778,
+    labelY: 774,
     shortLabel: 'SharePoint',
-    labelW: 128,
+    labelW: 144,
   },
 };
 ---
@@ -129,7 +129,7 @@ const nodeMeta: Record<
           <img
             src="/images/cloud-solutions/cloud-ecosystem.webp"
             srcset="/images/cloud-solutions/cloud-ecosystem-480w.webp 480w, /images/cloud-solutions/cloud-ecosystem-640w.webp 640w, /images/cloud-solutions/cloud-ecosystem-800w.webp 800w, /images/cloud-solutions/cloud-ecosystem-960w.webp 960w, /images/cloud-solutions/cloud-ecosystem.webp 1280w"
-            sizes="(max-width: 960px) min(92vw, 544px), min(56vw, 720px)"
+            sizes="(max-width: 960px) calc(100vw - 32px), 780px"
             alt="Conceptual flat-vector cloud workplace architecture showing users and devices connected through identity management to a central cloud environment, Microsoft 365, business email, and SharePoint."
             width="1280"
             height="800"
@@ -169,15 +169,15 @@ const nodeMeta: Record<
                 <g class:list={['eco-node-label', { 'is-active': index === 0 }]} data-eco-label={item.id}>
                   <rect
                     x={meta.cx - meta.labelW / 2}
-                    y={meta.labelY - 19}
+                    y={meta.labelY - 21}
                     width={meta.labelW}
-                    height="32"
-                    rx="16"
+                    height="36"
+                    rx="18"
                     class="eco-label-pill"
                   />
                   <text
                     x={meta.cx}
-                    y={meta.labelY + 2}
+                    y={meta.labelY + 3}
                     text-anchor="middle"
                     class="eco-label-text"
                   >
@@ -405,7 +405,7 @@ const nodeMeta: Record<
     border-radius: 16px;
     box-shadow: inset 0 1px 0 rgb(255 255 255 / 6%), 0 20px 44px -26px rgb(0 0 0 / 55%);
     margin-inline: auto;
-    max-height: min(58svh, 34rem);
+    max-height: min(62svh, 36rem);
     overflow: hidden;
     position: relative;
     width: 100%;
@@ -436,18 +436,18 @@ const nodeMeta: Record<
   }
 
   .eco-beam {
-    stroke: #80c4ec;
-    stroke-dasharray: 7 7;
-    stroke-opacity: 0.72;
-    stroke-width: 3;
+    stroke: #8fd0ff;
+    stroke-dasharray: 8 6;
+    stroke-opacity: 0.85;
+    stroke-width: 3.5;
   }
 
   .eco-ring {
-    fill: rgb(128 196 236 / 8%);
-    stroke: #80c4ec;
+    fill: rgb(128 196 236 / 10%);
+    stroke: #8fd0ff;
     stroke-dasharray: 6 6;
-    stroke-opacity: 0.85;
-    stroke-width: 2.5;
+    stroke-opacity: 0.92;
+    stroke-width: 3;
   }
 
   .eco-pin {
@@ -457,18 +457,18 @@ const nodeMeta: Record<
   }
 
   .eco-label-pill {
-    fill: rgb(14 29 38 / 90%);
-    stroke: rgb(128 196 236 / 34%);
-    stroke-width: 1.5;
+    fill: rgb(14 29 38 / 92%);
+    stroke: rgb(143 208 255 / 42%);
+    stroke-width: 1.75;
     transition: fill 180ms ease, stroke 180ms ease;
   }
 
   .eco-label-text {
-    fill: #d6e4ef;
+    fill: #e2edf6;
     font-family: Inter, "Avenir Next", sans-serif;
-    font-size: 17px;
+    font-size: 19px;
     font-weight: 600;
-    letter-spacing: 0.01em;
+    letter-spacing: 0.005em;
     transition: fill 180ms ease;
   }
 
@@ -532,7 +532,7 @@ const nodeMeta: Record<
     gap: 0.5rem;
     min-height: 44px;
     padding: 0.45rem 0.7rem;
-    text-align: left;
+    text-align: start;
     transition: background-color 160ms ease, border-color 160ms ease, box-shadow 180ms ease, color 160ms ease, transform 150ms ease;
   }
 

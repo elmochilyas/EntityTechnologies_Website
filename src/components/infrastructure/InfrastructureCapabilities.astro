@@ -32,15 +32,15 @@ const mediaById: Record<
     src: '/images/it-infrastructure/photo-cap-wifi.webp',
     srcset:
       '/images/it-infrastructure/photo-cap-wifi-480w.webp 480w, /images/it-infrastructure/photo-cap-wifi-640w.webp 640w, /images/it-infrastructure/photo-cap-wifi-960w.webp 960w, /images/it-infrastructure/photo-cap-wifi.webp 1280w',
-    alt: 'Bright commercial open-plan office workspace with ceiling acoustic panels and exposed structured cable trays.',
-    focalPosition: '50% 45%',
+    alt: 'Bright open-plan commercial office with teams working across wireless desks and laptops.',
+    focalPosition: '50% 50%',
     variant: 'infra-wifi',
   },
   'structured-cabling': {
     src: '/images/it-infrastructure/photo-cap-cabling.webp',
     srcset:
       '/images/it-infrastructure/photo-cap-cabling-480w.webp 480w, /images/it-infrastructure/photo-cap-cabling-640w.webp 640w, /images/it-infrastructure/photo-cap-cabling-960w.webp 960w, /images/it-infrastructure/photo-cap-cabling.webp 1280w',
-    alt: 'Close-up of neatly terminated structured patch cables seated securely into a commercial patch panel.',
+    alt: 'Neatly combed blue Ethernet patch cables connected cleanly into a commercial network switch panel.',
     focalPosition: '50% 50%',
     variant: 'infra-cabling',
   },
@@ -88,7 +88,7 @@ const mediaById: Record<
                 image={item.image}
                 fallbackSrc={media.src}
                 srcset={media.srcset}
-                sizes="(min-width: 1024px) 280px, (min-width: 768px) calc(50vw - 44px), calc(100vw - 40px)"
+                sizes="(min-width: 1121px) 320px, (min-width: 768px) calc(50vw - 44px), calc(100vw - 32px)"
                 fallbackLabel={`${item.label} installation`}
                 alt={media.alt}
                 width={1280}
@@ -132,8 +132,9 @@ const mediaById: Record<
   }
 
   .capabilities-grid {
+    align-items: stretch;
     display: grid;
-    gap: var(--page-card-gap, clamp(1.5rem, 2.2vw, 2rem));
+    gap: var(--page-card-gap, clamp(1.5rem, 2vw, 1.85rem));
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 

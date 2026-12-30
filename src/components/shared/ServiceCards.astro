@@ -113,9 +113,11 @@ const mobileDescriptions: Partial<Record<keyof typeof destinations, { baseline: 
                   item.description
                 )}
               </p>
-              <a class="service-card__link" href={destinations[item.id]}>
+              <a class="service-card__link" href={destinations[item.id]} data-analytics-event="service_cta_click" data-analytics-label={`home-service-card-${item.id}`}>
                 <span>{item.ctaLabel}</span>
-                <Icon name="arrow-right" size={16} strokeWidth={2} />
+                <span class="service-card__link-icon" aria-hidden="true">
+                  <Icon name="arrow-right" size={14} strokeWidth={2.2} />
+                </span>
               </a>
             </div>
           </article>
@@ -266,7 +268,21 @@ const mobileDescriptions: Partial<Record<keyof typeof destinations, { baseline: 
     outline: none;
   }
 
-  .service-card__link :global(svg) {
+  .service-card__link-icon {
+    align-items: center;
+    background: #eaf4fb;
+    border: 1px solid #cde2f3;
+    border-radius: 6px;
+    color: var(--color-blue);
+    display: inline-flex;
+    flex: 0 0 auto;
+    height: 24px;
+    justify-content: center;
+    transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, transform 180ms ease;
+    width: 24px;
+  }
+
+  .service-card__link-icon :global(svg) {
     flex: 0 0 auto;
     transition: transform 180ms ease;
   }
@@ -276,9 +292,16 @@ const mobileDescriptions: Partial<Record<keyof typeof destinations, { baseline: 
     color: var(--color-blue-dark);
   }
 
-  .service-card:hover .service-card__link :global(svg),
-  .service-card__link:focus-visible :global(svg) {
-    transform: translateX(3px);
+  .service-card:hover .service-card__link-icon,
+  .service-card__link:focus-visible .service-card__link-icon {
+    background: var(--color-blue);
+    border-color: var(--color-blue);
+    color: var(--color-white);
+  }
+
+  .service-card:hover .service-card__link-icon :global(svg),
+  .service-card__link:focus-visible .service-card__link-icon :global(svg) {
+    transform: translateX(2px);
   }
 
   @media (min-width: 640px) and (max-width: 959px) {
@@ -308,7 +331,13 @@ const mobileDescriptions: Partial<Record<keyof typeof destinations, { baseline: 
       margin-bottom: 1.25rem;
     }
 
-    .services-header .eyebrow,
+    .services-header .eyebrow {
+      display: block;
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      margin-bottom: 0.35rem;
+    }
+
     .services-intro,
     .services-heading__desktop,
     .service-desc__desktop {
@@ -329,27 +358,27 @@ const mobileDescriptions: Partial<Record<keyof typeof destinations, { baseline: 
     }
 
     .service-grid {
-      gap: 1rem;
+      gap: 1.125rem;
       grid-template-columns: 1fr;
     }
 
     .service-card {
       background: var(--color-white);
-      border: 1px solid #e1e9f0;
+      border: 1px solid #dce6ef;
       border-radius: var(--radius-card-mobile);
-      box-shadow: 0 4px 14px -8px rgb(25 42 52 / 10%);
+      box-shadow: 0 6px 20px -12px rgb(25 42 52 / 14%);
       overflow: hidden;
     }
 
     .service-card__media {
-      aspect-ratio: 16 / 10;
+      aspect-ratio: 16 / 9;
       border: 0;
       border-bottom: 1px solid #edf2f7;
       border-radius: 0;
     }
 
     .service-card__body {
-      padding: 1rem 1rem 0.5rem;
+      padding: 1.05rem 1.1rem 0.65rem;
     }
 
     .service-card h3 {
@@ -365,26 +394,28 @@ const mobileDescriptions: Partial<Record<keyof typeof destinations, { baseline: 
     }
 
     .service-card__link {
-      border-top: 1px solid #eef3f7;
+      background: #f7fafd;
+      border-top: 1px solid #e6eff6;
       font-size: 0.9rem;
       justify-content: space-between;
-      margin-top: 0.85rem;
-      min-height: 44px;
-      padding: 0.55rem 0 0.35rem;
-      width: 100%;
+      margin: 0.85rem -1.1rem -0.65rem;
+      min-height: 46px;
+      padding: 0.65rem 1.1rem;
+      width: calc(100% + 2.2rem);
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
     .service-card__media :global(img),
     .service-card__link,
-    .service-card__link :global(svg) {
+    .service-card__link-icon,
+    .service-card__link-icon :global(svg) {
       transition: none;
     }
 
     .service-card:hover .service-card__media :global(img),
-    .service-card:hover .service-card__link :global(svg),
-    .service-card__link:focus-visible :global(svg) {
+    .service-card:hover .service-card__link-icon :global(svg),
+    .service-card__link:focus-visible .service-card__link-icon :global(svg) {
       transform: none;
     }
   }

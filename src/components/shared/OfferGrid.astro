@@ -572,10 +572,16 @@ const projectOptions: Array<{
     }
 
     .offer-studio__content {
-      padding: 1.25rem 1rem;
+      padding: 1.35rem 1.1rem;
     }
 
-    .offer-studio__content .eyebrow,
+    .offer-studio__content .eyebrow {
+      display: block;
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      margin-bottom: 0.35rem;
+    }
+
     .offer-intro__desktop {
       display: none;
     }
@@ -639,6 +645,7 @@ const projectOptions: Array<{
     }
 
     .offer-studio__footer :global(.button) {
+      border-radius: 8px;
       min-height: var(--button-height-mobile);
       width: 100%;
     }

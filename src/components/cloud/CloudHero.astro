@@ -55,8 +55,8 @@ const tailSentence = secondPeriod >= 0 ? content.heading.slice(secondPeriod + 2)
         <p class="description">{content.description}</p>
 
         <div class="actions">
-          <Button href={primaryHref}>{content.primaryCtaLabel}</Button>
-          <Button href={secondaryHref} variant="secondary">{content.secondaryCtaLabel}</Button>
+          <Button href={primaryHref} analyticsEvent="service_cta_click" analyticsLabel="cloud-hero-primary">{content.primaryCtaLabel}</Button>
+          <Button href={secondaryHref} variant="secondary" analyticsEvent="service_cta_click" analyticsLabel="cloud-hero-secondary">{content.secondaryCtaLabel}</Button>
         </div>
       </div>
 
@@ -65,7 +65,7 @@ const tailSentence = secondPeriod >= 0 ? content.heading.slice(secondPeriod + 2)
           image={content.image}
           fallbackSrc="/images/cloud-solutions/photo-cloud-hero.webp"
           srcset="/images/cloud-solutions/photo-cloud-hero-480w.webp 480w, /images/cloud-solutions/photo-cloud-hero-640w.webp 640w, /images/cloud-solutions/photo-cloud-hero-960w.webp 960w, /images/cloud-solutions/photo-cloud-hero.webp 1280w"
-          sizes="(min-width: 1280px) 620px, (min-width: 960px) 50vw, calc(100vw - 40px)"
+          sizes="(min-width: 1280px) 660px, (min-width: 960px) 52vw, calc(100vw - 32px)"
           fallbackLabel="Connected modern commercial office workspace"
           alt="Professionals collaborating across desktop monitors, laptops and tablets in a bright contemporary commercial office."
           width={1280}

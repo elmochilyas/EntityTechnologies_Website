@@ -42,7 +42,7 @@ const metaById: Record<
     sublabel: 'Dependable communication',
     imageSrc: '/images/cloud-solutions/photo-cap-business-email.webp',
     imageSrcset: '/images/cloud-solutions/photo-cap-business-email-480w.webp 480w, /images/cloud-solutions/photo-cap-business-email-640w.webp 640w, /images/cloud-solutions/photo-cap-business-email-960w.webp 960w, /images/cloud-solutions/photo-cap-business-email.webp 1280w',
-    imageAlt: 'Professional coordinating business communications across a smartphone and laptop at a minimalist white desk.',
+    imageAlt: 'Overhead view of a professional typing on a laptop at a clean white daylight desk beside a notebook.',
     focalPosition: '50% 50%',
   },
   sharepoint: {
@@ -50,28 +50,28 @@ const metaById: Record<
     sublabel: 'Structured shared files',
     imageSrc: '/images/cloud-solutions/photo-cap-sharepoint.webp',
     imageSrcset: '/images/cloud-solutions/photo-cap-sharepoint-480w.webp 480w, /images/cloud-solutions/photo-cap-sharepoint-640w.webp 640w, /images/cloud-solutions/photo-cap-sharepoint-960w.webp 960w, /images/cloud-solutions/photo-cap-sharepoint.webp 1280w',
-    imageAlt: 'Colleagues reviewing shared documents, charts and digital project files together on a tablet and laptop.',
-    focalPosition: '50% 45%',
+    imageAlt: 'Colleagues collaborating around shared digital presentations and documents on laptops and tablets.',
+    focalPosition: '50% 42%',
   },
   'identity-management': {
     icon: 'key-round',
     sublabel: 'Accounts & permissions',
     imageSrc: '/images/cloud-solutions/photo-cap-identity-management.webp',
     imageSrcset: '/images/cloud-solutions/photo-cap-identity-management-480w.webp 480w, /images/cloud-solutions/photo-cap-identity-management-640w.webp 640w, /images/cloud-solutions/photo-cap-identity-management-960w.webp 960w, /images/cloud-solutions/photo-cap-identity-management.webp 1280w',
-    imageAlt: 'Professional verifying account access across a connected mobile phone and laptop at a daylight desk.',
-    focalPosition: '50% 45%',
+    imageAlt: 'Professional accessing connected business systems on a smartphone and laptop in a bright window-lit office.',
+    focalPosition: '50% 42%',
   },
   'cloud-support': {
     icon: 'life-buoy',
     sublabel: 'Ongoing technical help',
     imageSrc: '/images/cloud-solutions/photo-cap-cloud-support.webp',
     imageSrcset: '/images/cloud-solutions/photo-cap-cloud-support-480w.webp 480w, /images/cloud-solutions/photo-cap-cloud-support-640w.webp 640w, /images/cloud-solutions/photo-cap-cloud-support-960w.webp 960w, /images/cloud-solutions/photo-cap-cloud-support.webp 1280w',
-    imageAlt: 'IT support specialist working at a bright dual-monitor workstation assisting with cloud systems.',
-    focalPosition: '50% 25%',
+    imageAlt: 'Service desk specialists wearing headsets assisting business users at a bright modern multi-screen office desk.',
+    focalPosition: '48% 28%',
   },
 };
 
-const capabilitySizes = '(max-width: 680px) calc(100vw - 48px), (max-width: 1023px) min(46vw, 460px), min(38vw, 480px)';
+const capabilitySizes = '(max-width: 639px) calc(100vw - 48px), (max-width: 1023px) calc(100vw - 64px), 840px';
 ---
 
 <section class="cloud-capabilities" id="capabilities" aria-labelledby="cloud-capabilities-heading" data-cloud-capabilities>
@@ -278,24 +278,25 @@ const capabilitySizes = '(max-width: 680px) calc(100vw - 48px), (max-width: 1023
   }
 
   .capabilities-explorer {
-    align-items: center;
+    align-items: stretch;
     display: grid;
     gap: clamp(1.35rem, 2.6vw, 2.25rem);
-    grid-template-columns: minmax(17rem, 0.35fr) minmax(0, 0.65fr);
-    margin-top: var(--page-heading-gap, clamp(1.75rem, 2.6vw, 2.5rem));
+    grid-template-columns: minmax(17.5rem, 0.36fr) minmax(0, 0.64fr);
+    margin-top: var(--page-heading-gap, clamp(1.75rem, 2.5vw, 2.35rem));
   }
 
   .capability-tabs {
     display: grid;
-    gap: 0.55rem;
+    gap: 0.6rem;
+    grid-auto-rows: 1fr;
   }
 
   .capability-tab {
     align-items: center;
     background: var(--color-white);
     border: 1px solid #d7e4ef;
-    border-left: 3px solid transparent;
-    border-radius: 10px;
+    border-inline-start: 3px solid transparent;
+    border-radius: 12px;
     box-shadow: 0 1px 2px rgb(25 42 52 / 4%);
     color: var(--color-supporting);
     cursor: pointer;
@@ -303,9 +304,9 @@ const capabilitySizes = '(max-width: 680px) calc(100vw - 48px), (max-width: 1023
     font: inherit;
     gap: 0.75rem;
     grid-template-columns: auto minmax(0, 1fr) auto;
-    min-height: 58px;
-    padding: 0.7rem 0.9rem;
-    text-align: left;
+    min-height: 64px;
+    padding: 0.78rem 0.95rem;
+    text-align: start;
     transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease, color 150ms ease;
   }
 
@@ -315,9 +316,9 @@ const capabilitySizes = '(max-width: 680px) calc(100vw - 48px), (max-width: 1023
     border-radius: 8px;
     color: var(--color-blue);
     display: inline-flex;
-    height: 2.1rem;
+    height: 2.25rem;
     justify-content: center;
-    width: 2.1rem;
+    width: 2.25rem;
   }
 
   .capability-tab__text {
@@ -328,14 +329,14 @@ const capabilitySizes = '(max-width: 680px) calc(100vw - 48px), (max-width: 1023
 
   .capability-tab__text strong {
     color: var(--color-graphite);
-    font-size: 0.94rem;
+    font-size: 0.95rem;
     font-weight: 600;
     line-height: 1.25;
   }
 
   .capability-tab__text small {
     color: var(--color-supporting);
-    font-size: 0.77rem;
+    font-size: 0.78rem;
     line-height: 1.25;
   }
 
@@ -343,6 +344,10 @@ const capabilitySizes = '(max-width: 680px) calc(100vw - 48px), (max-width: 1023
     color: var(--color-blue);
     opacity: 0.35;
     transition: opacity 150ms ease, transform 150ms ease;
+  }
+
+  :global([dir="rtl"]) .capability-tab__arrow :global(svg) {
+    transform: scaleX(-1);
   }
 
   .capability-tab:hover {
@@ -358,7 +363,7 @@ const capabilitySizes = '(max-width: 680px) calc(100vw - 48px), (max-width: 1023
   .capability-tab.is-active {
     background: #edf5fc;
     border-color: #88bae0;
-    border-left-color: var(--color-blue);
+    border-inline-start-color: var(--color-blue);
     box-shadow: 0 6px 16px -10px rgb(0 109 184 / 26%);
   }
 
@@ -382,16 +387,15 @@ const capabilitySizes = '(max-width: 680px) calc(100vw - 48px), (max-width: 1023
   }
 
   .capability-panel {
-    align-items: center;
     background: var(--color-white);
     border: 1px solid #d5e4ef;
     border-radius: var(--page-radius, 14px);
-    box-shadow: 0 10px 26px -18px rgb(15 40 66 / 16%);
-    display: grid;
-    gap: clamp(1.35rem, 2.6vw, 2.25rem);
-    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+    box-shadow: 0 12px 30px -20px rgb(15 40 66 / 18%);
+    display: flex;
+    flex-direction: column;
+    height: 100%;
     min-width: 0;
-    padding: clamp(1.3rem, 2.2vw, 1.85rem);
+    overflow: hidden;
   }
 
   [data-cloud-capabilities]:not([data-enhanced="true"]) .capability-panel + .capability-panel {
@@ -399,10 +403,9 @@ const capabilitySizes = '(max-width: 680px) calc(100vw - 48px), (max-width: 1023
   }
 
   .capability-panel__media {
-    aspect-ratio: 16 / 10;
+    aspect-ratio: 16 / 9;
     background: #e9eff3;
-    border: 1px solid rgb(25 42 52 / 8%);
-    border-radius: 12px;
+    border-bottom: 1px solid #e4edf5;
     overflow: hidden;
     width: 100%;
   }
@@ -424,10 +427,12 @@ const capabilitySizes = '(max-width: 680px) calc(100vw - 48px), (max-width: 1023
   }
 
   .capability-panel__copy {
-    align-self: stretch;
+    align-items: flex-start;
     display: flex;
+    flex: 1 1 auto;
     flex-direction: column;
     min-width: 0;
+    padding: clamp(1.35rem, 2.2vw, 1.85rem);
   }
 
   .capability-panel__copy :global(.button) {
@@ -466,19 +471,19 @@ const capabilitySizes = '(max-width: 680px) calc(100vw - 48px), (max-width: 1023
 
   .capability-panel h3 {
     color: var(--color-graphite);
-    font-size: clamp(1.32rem, 2.2vw, 1.78rem);
+    font-size: clamp(1.35rem, 2.1vw, 1.75rem);
     font-weight: 700;
     letter-spacing: -0.025em;
-    line-height: 1.15;
-    margin: 0.55rem 0 0.7rem;
+    line-height: 1.16;
+    margin: 0.5rem 0 0.65rem;
   }
 
   .capability-panel__desc {
     color: var(--color-supporting);
-    font-size: 0.94rem;
+    font-size: 0.96rem;
     line-height: 1.6;
     margin: 0 0 1.25rem;
-    max-width: 36ch;
+    max-width: 58ch;
     text-wrap: pretty;
   }
 
@@ -488,36 +493,30 @@ const capabilitySizes = '(max-width: 680px) calc(100vw - 48px), (max-width: 1023
       grid-template-columns: 1fr;
     }
 
+    /* Tablet: 3x2 grid of clear interactive cards — zero clipping, zero horizontal scroll. */
     .capability-tabs {
-      border-top: 0;
-      display: flex;
-      gap: 0.5rem;
-      overflow-x: auto;
-      overscroll-behavior-inline: contain;
-      padding-bottom: 0.35rem;
-      padding-inline-end: 0.35rem;
-      scroll-padding-inline: 0.35rem;
-      scroll-snap-type: x proximity;
-      scrollbar-width: thin;
-      -webkit-overflow-scrolling: touch;
+      display: grid;
+      gap: 0.6rem;
+      grid-auto-rows: 1fr;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      overflow-x: visible;
     }
 
     .capability-tab {
-      background: #f4f8fb;
       border: 1px solid #d5e4ef;
-      border-left: 1px solid #d5e4ef;
-      border-radius: 999px;
-      flex: 0 0 auto;
-      grid-template-columns: auto auto;
-      min-height: 44px;
-      padding: 0.45rem 0.95rem 0.45rem 0.55rem;
-      scroll-snap-align: start;
-      white-space: nowrap;
+      border-inline-start: 1px solid #d5e4ef;
+      border-radius: 10px;
+      gap: 0.6rem;
+      grid-template-columns: auto minmax(0, 1fr);
+      min-height: 52px;
+      padding: 0.6rem 0.8rem;
+      white-space: normal;
     }
 
     .capability-tab.is-active {
       background: var(--color-blue);
       border-color: var(--color-blue);
+      border-inline-start-color: var(--color-blue);
     }
 
     .capability-tab.is-active .capability-tab__icon {
@@ -537,31 +536,21 @@ const capabilitySizes = '(max-width: 680px) calc(100vw - 48px), (max-width: 1023
 
   @media (max-width: 680px) {
     .capability-tabs {
-      display: grid;
       gap: 0.5rem;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      overflow-x: visible;
-      padding-bottom: 0;
     }
 
     .capability-tab {
-      border-radius: 10px;
       min-height: 48px;
-      min-width: 0;
       padding: 0.5rem 0.65rem;
-      white-space: normal;
-      width: 100%;
     }
 
-    .capability-panel {
-      gap: 1rem;
-      grid-template-columns: 1fr;
-      padding: 1rem;
+    .capability-panel__copy {
+      padding: 1.05rem;
     }
 
     .capability-panel__media {
       aspect-ratio: 16 / 10;
-      max-height: none;
     }
   }
 

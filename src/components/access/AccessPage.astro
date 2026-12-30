@@ -63,7 +63,7 @@ const contactHref = '/contact?service=access-control';
   }
 
   .access-page > :global(section) {
-    scroll-margin-top: calc(75px + env(safe-area-inset-top));
+    scroll-margin-top: calc(var(--header-height) + env(safe-area-inset-top));
   }
 
   /* Shared components used on this page follow the same vertical rhythm and heading scale. */

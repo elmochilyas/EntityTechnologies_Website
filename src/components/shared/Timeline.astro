@@ -1359,7 +1359,13 @@ const goldPins = [14.3, 16.9, 19.5, 22.1, 24.7];
       margin-bottom: 1.375rem;
     }
 
-    .approach-section--home .approach-eyebrow,
+    .approach-section--home .approach-eyebrow {
+      display: block;
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      margin-bottom: 0.35rem;
+    }
+
     .approach-section--home .approach-intro {
       display: none;
     }
@@ -1370,6 +1376,13 @@ const goldPins = [14.3, 16.9, 19.5, 22.1, 24.7];
 
     .approach-section--neutral .approach-cta {
       margin-top: 1.375rem;
+    }
+
+    .approach-cta :global(.button) {
+      justify-content: center;
+      max-width: 100%;
+      min-height: var(--button-height-mobile);
+      width: 100%;
     }
 
     .approach-section--neutral .approach-track {

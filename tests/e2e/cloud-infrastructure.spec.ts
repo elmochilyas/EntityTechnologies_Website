@@ -182,3 +182,70 @@ test('cloud solutions and IT infrastructure remain stable under Arabic RTL direc
     expect(overflow, `${route} RTL overflow`).toBeLessThanOrEqual(0);
   }
 });
+
+test('cloud capability tabs fit without horizontal clipping at 768px tablet', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop', 'Runs once at explicit 768px tablet width.');
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await page.goto('/cloud-solutions', { waitUntil: 'networkidle' });
+  const tabs = page.locator('[data-cloud-capabilities] [data-capability-tab]');
+  await expect(tabs).toHaveCount(6);
+  const report = await tabs.evaluateAll((els) => {
+    const tablist = document.querySelector('[data-capability-tablist]');
+    const listRect = tablist ? tablist.getBoundingClientRect() : null;
+    const clipped = els
+      .map((el) => {
+        const r = el.getBoundingClientRect();
+        return {
+          id: el.getAttribute('data-capability-tab'),
+          right: Math.round(r.right),
+          listRight: listRect ? Math.round(listRect.right) : 0,
+        };
+      })
+      .filter((item) => item.right > item.listRight + 1);
+    return {
+      overflowX: tablist ? tablist.scrollWidth - tablist.clientWidth : 0,
+      clipped,
+    };
+  });
+  expect(report.overflowX, 'tablet tablist horizontal overflow').toBeLessThanOrEqual(1);
+  expect(report.clipped, 'clipped tablet capability tabs').toEqual([]);
+});
+
+test('desktop visible images on cloud and infrastructure avoid low-resolution upscaling', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop', 'Runs once at 1440x900 desktop.');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  for (const route of ['/cloud-solutions', '/it-infrastructure'] as const) {
+    await page.goto(route, { waitUntil: 'networkidle' });
+    await page.evaluate(async () => {
+      for (let y = 0; y <= document.documentElement.scrollHeight; y += 500) {
+        window.scrollTo({ top: y, behavior: 'instant' });
+        await new Promise((r) => setTimeout(r, 40));
+      }
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    });
+    const upscaled = await page.evaluate(() =>
+      Array.from(document.querySelectorAll<HTMLImageElement>('main img'))
+        .filter((img) => {
+          if (img.classList.contains('is-deferred') && img.dataset.loaded !== 'true') return false;
+          let cur: Element | null = img;
+          while (cur) {
+            const cs = getComputedStyle(cur);
+            if (cs.display === 'none' || cs.visibility === 'hidden' || cur.hasAttribute('hidden')) return false;
+            cur = cur.parentElement;
+          }
+          return img.getBoundingClientRect().width > 0;
+        })
+        .map((img) => {
+          const w = img.getBoundingClientRect().width;
+          return {
+            src: img.currentSrc || img.getAttribute('src'),
+            rendered: Math.round(w),
+            natural: img.naturalWidth,
+            ratio: Number((img.naturalWidth / w).toFixed(2)),
+          };
+        })
+        .filter((item) => item.natural < item.rendered * 0.95),
+    );
+    expect(upscaled, `${route} upscaled images`).toEqual([]);
+  }
+});

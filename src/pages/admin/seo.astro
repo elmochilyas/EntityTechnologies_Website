@@ -20,8 +20,18 @@ const publicPath = slug === 'home' ? '/' : `/${slug}`;
   const seoForm = document.querySelector<HTMLFormElement>('#seo-form');
   const seoFeedback = document.querySelector<HTMLElement>('#seo-feedback');
   if (seoForm) {
+    const titleInput = seoForm.querySelector<HTMLInputElement>('input[name="title"]');
+    const descInput = seoForm.querySelector<HTMLTextAreaElement>('textarea[name="description"]');
+    const previewTitle = seoForm.querySelector<HTMLElement>('.search-preview a');
+    const previewDesc = seoForm.querySelector<HTMLElement>('.search-preview p:not(.eyebrow)');
+    const syncPreview = () => {
+      if (previewTitle && titleInput) previewTitle.textContent = titleInput.value.trim() || 'Untitled page';
+      if (previewDesc && descInput) previewDesc.textContent = descInput.value.trim();
+    };
+    titleInput?.addEventListener('input', syncPreview);
+    descInput?.addEventListener('input', syncPreview);
     const read = () => { const form = new FormData(seoForm); const share = String(form.get('shareImageId') ?? '').trim(); return { title: String(form.get('title') ?? ''), description: String(form.get('description') ?? ''), indexable: form.get('indexable') === 'on', ...(share ? { shareImageId: share } : {}) }; };
-    const call = async (path: string, method: string, body: unknown) => { if (seoFeedback) seoFeedback.textContent = 'Working…'; const response = await fetch(path, { method, headers: { 'Content-Type': 'application/json', Origin: window.location.origin }, body: JSON.stringify(body) }); const result = await response.json() as { ok: boolean; data?: { revision?: number; publishedRevision?: number }; error?: { message?: string } }; if (!response.ok || !result.ok) throw new Error(result.error?.message ?? 'The SEO operation failed.'); if (result.data?.revision !== undefined) seoForm.dataset.revision = String(result.data.revision); if (seoFeedback) seoFeedback.textContent = 'Saved successfully.'; return result; };
+    const call = async (path: string, method: string, body: unknown) => { if (seoFeedback) seoFeedback.textContent = 'Working…'; const response = await fetch(path, { method, headers: { 'Content-Type': 'application/json', Origin: window.location.origin }, body: JSON.stringify(body) }); const result = await response.json() as { ok: boolean; data?: { revision?: number; publishedRevision?: number }; error?: { message?: string } }; if (!response.ok || !result.ok) throw new Error(result.error?.message ?? 'The SEO operation failed.'); if (result.data?.revision !== undefined) { seoForm.dataset.revision = String(result.data.revision); const chip = document.querySelector('.seo-card .status-chip'); if (chip) chip.textContent = `Draft revision ${result.data.revision}`; const topRev = document.querySelector('[data-admin-revision]'); if (topRev) topRev.textContent = `Revision ${result.data.revision}`; } if (seoFeedback) seoFeedback.textContent = 'Saved successfully.'; return result; };
     seoForm.addEventListener('submit', async (event) => { event.preventDefault(); try { await call(`/api/admin/pages/${seoForm.dataset.slug}/seo`, 'PATCH', { expectedRevision: Number(seoForm.dataset.revision), data: read() }); } catch (error) { if (seoFeedback) seoFeedback.textContent = error instanceof Error ? error.message : 'The SEO operation failed.'; } });
     document.querySelector<HTMLButtonElement>('#seo-publish')?.addEventListener('click', async () => { if (!window.confirm('Publish the complete saved page draft, including SEO metadata?')) return; try { await call(`/api/admin/pages/${seoForm.dataset.slug}/publish`, 'POST', { expectedRevision: Number(seoForm.dataset.revision) }); if (seoFeedback) seoFeedback.textContent = 'Page published.'; } catch (error) { if (seoFeedback) seoFeedback.textContent = error instanceof Error ? error.message : 'The page could not be published.'; } });
   }

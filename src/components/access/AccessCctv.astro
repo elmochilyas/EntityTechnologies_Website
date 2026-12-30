@@ -111,7 +111,7 @@ const ctaSupport = content.ctaSupport ?? 'Tell us about your premises and we wil
 
     <div class="cctv-footer">
       <p class="cctv-footer__note">{ctaSupport}</p>
-      <Button href="/contact?service=access-control&capability=cctv">{content.ctaLabel}</Button>
+      <Button href="/contact?service=access-control&capability=cctv" analyticsEvent="service_cta_click" analyticsLabel="access-cctv-cta">{content.ctaLabel}</Button>
     </div>
   </div>
 </section>
