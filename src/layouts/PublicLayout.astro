@@ -80,7 +80,7 @@ Astro.response.headers.set('Cache-Control', draftPreview || staging || Astro.res
     <a class="skip-link" href="#main-content">Skip to content</a>
     <Header currentPath={currentPath} />
     <main id="main-content"><slot /></main>
-    <Footer company={company ?? null} compact={compactFooter} currentPath={currentPath} />
+    <Footer company={company ?? null} compact={compactFooter} currentPath={currentPath} showPrivacyChoices={analytics.enabled && !draftPreview} />
     <AnalyticsConsent enabled={analytics.enabled && !draftPreview} measurementId={analytics.measurementId} />
   </body>
 </html>

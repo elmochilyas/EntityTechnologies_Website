@@ -7,9 +7,10 @@ interface Props {
   company: CompanySettings | null;
   compact?: boolean;
   currentPath?: string;
+  showPrivacyChoices?: boolean;
 }
 
-const { company, compact = false, currentPath } = Astro.props;
+const { company, compact = false, currentPath, showPrivacyChoices = false } = Astro.props;
 
 const displayName = company?.displayName?.trim() || 'Entity Technologies Ltd.';
 const description =
@@ -40,6 +41,7 @@ const year = new Date().getFullYear();
       <span class="footer-slim__copy">© {year} Entity Technologies Ltd.</span>
       <span class="footer-slim__disciplines">Access Control · Cloud Solutions · IT Infrastructure</span>
       <nav aria-label="Legal">
+        {showPrivacyChoices && <button class="footer-privacy-btn" type="button" data-analytics-preferences hidden>Privacy choices</button>}
         <a href="/privacy-policy">Privacy policy</a>
       </nav>
     </div>
@@ -202,6 +204,7 @@ const year = new Date().getFullYear();
         </span>
       </div>
       <nav class="footer-legal" aria-label="Footer legal">
+        {showPrivacyChoices && <button class="footer-privacy-btn" type="button" data-analytics-preferences hidden>Privacy choices</button>}
         <a
           href="/privacy-policy"
           class:list={{ 'is-active': currentPath === '/privacy-policy' }}
@@ -591,10 +594,41 @@ const year = new Date().getFullYear();
   }
 
   .footer-legal a:hover,
-  .footer-legal a.is-active {
+  .footer-legal a.is-active,
+  .footer-privacy-btn:hover {
     color: var(--color-white);
     text-decoration: underline;
     text-underline-offset: 0.24em;
+  }
+
+  .footer-privacy-btn {
+    align-items: center;
+    background: transparent;
+    border: 0;
+    color: #c9d8e4;
+    cursor: pointer;
+    display: inline-flex;
+    font: inherit;
+    font-weight: 500;
+    min-height: 44px;
+    padding: 0;
+    transition: color 150ms ease;
+    white-space: nowrap;
+  }
+
+  .footer-privacy-btn[hidden] {
+    display: none;
+  }
+
+  .footer-slim .footer-privacy-btn {
+    min-height: calc(var(--contact-footer-height) - 1px);
+    padding-inline: 0.25rem;
+  }
+
+  .footer-slim nav {
+    align-items: center;
+    display: inline-flex;
+    gap: 1rem;
   }
 
   /* Contact desktop: slim legal bar keeps the single-screen workspace inside 100svh. */
