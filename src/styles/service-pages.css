@@ -1,11 +1,11 @@
 /* Shared layout system for Cloud Solutions and IT Infrastructure pages. */
 .cloud-page,
 .infra-page {
-  --page-section-pad: clamp(4.5rem, 5.6vw, 5.5rem);
-  --page-heading-gap: clamp(1.75rem, 2.5vw, 2.35rem);
-  --page-card-gap: clamp(1.5rem, 2vw, 1.85rem);
+  --page-section-pad: clamp(4rem, 5vw, 5rem);
+  --page-heading-gap: clamp(1.5rem, 2.2vw, 2rem);
+  --page-card-gap: clamp(1.5rem, 2vw, 1.75rem);
   --page-radius: 14px;
-  --page-heading: clamp(2.25rem, 3.05vw, 2.75rem);
+  --page-heading: clamp(2rem, 2.35vw, 2.375rem);
 }
 
 .cloud-page > section,
@@ -21,12 +21,13 @@
 .cloud-page .editorial-cta h2,
 .infra-page .editorial-cta h2 {
   font-size: var(--page-heading);
-  letter-spacing: -0.028em;
-  line-height: 1.1;
+  letter-spacing: -0.026em;
+  line-height: 1.12;
+  text-wrap: balance;
 }
 
-.cloud-page .faq-section,
-.infra-page .faq-section {
+.cloud-page > .faq-section.section-space,
+.infra-page > .faq-section.section-space {
   border-top: 0;
   padding-block: var(--page-section-pad);
 }
@@ -41,8 +42,8 @@
   padding-block: clamp(1.05rem, 1.5vw, 1.25rem);
 }
 
-.cloud-page .editorial-cta,
-.infra-page .editorial-cta {
+.cloud-page > .editorial-cta,
+.infra-page > .editorial-cta {
   padding-block: var(--page-section-pad);
 }
 
@@ -86,13 +87,9 @@
 
   .cloud-page #approach .stage-card,
   .infra-page #approach .stage-card {
+    box-shadow: 0 2px 8px -2px rgb(15 35 54 / 6%), 0 10px 22px -14px rgb(12 46 80 / 12%);
     height: 100%;
     padding: clamp(20px, 1.9vw, 24px);
-  }
-
-  .cloud-page #approach .rj45-anchor--desk-tail,
-  .infra-page #approach .rj45-anchor--desk-tail {
-    top: 86%;
   }
 }
 
@@ -150,17 +147,23 @@
   text-align: right;
 }
 
-@media (max-width: 767px) {
+@media (max-width: 1023px) {
   .cloud-page,
   .infra-page {
-    --page-section-pad: clamp(2.75rem, 11vw, 3.25rem);
-    --page-heading-gap: 1.25rem;
-    --page-card-gap: 1rem;
-    --page-heading: clamp(1.625rem, 6.6vw, 1.875rem);
+    --page-section-pad: clamp(3rem, 5.5vw, 4rem);
+    --page-heading: clamp(1.75rem, 3.6vw, 2.125rem);
   }
 }
 
 @media (max-width: 639px) {
+  .cloud-page,
+  .infra-page {
+    --page-section-pad: clamp(2.25rem, 8vw, 2.75rem);
+    --page-heading-gap: 1.25rem;
+    --page-card-gap: 1rem;
+    --page-heading: clamp(1.625rem, 6.2vw, 1.875rem);
+  }
+
   .cloud-page .section-heading h2,
   .infra-page .section-heading h2,
   .cloud-page #approach .approach-heading,

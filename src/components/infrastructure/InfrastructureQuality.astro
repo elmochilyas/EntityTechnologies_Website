@@ -27,8 +27,8 @@ const iconsById: Record<string, IconName> = {
         fallbackSrc="/images/it-infrastructure/photo-infra-quality.webp"
         srcset="/images/it-infrastructure/photo-infra-quality-480w.webp 480w, /images/it-infrastructure/photo-infra-quality-640w.webp 640w, /images/it-infrastructure/photo-infra-quality-960w.webp 960w, /images/it-infrastructure/photo-infra-quality.webp 1280w"
         sizes="(min-width: 1280px) 600px, (min-width: 960px) 48vw, calc(100vw - 32px)"
-        fallbackLabel="Labelled Ethernet ports with connected patch cables"
-        alt="Close-up of labelled commercial Ethernet switch ports with cleanly seated patch connectors and active link indicators."
+        fallbackLabel="Commercial SFP network switch connectors with active link LEDs"
+        alt="Sharp close-up of commercial network switch SFP connectors with clean aqua cabling and active green link indicators."
         width={1280}
         height={960}
         loading="lazy"
@@ -109,13 +109,13 @@ const iconsById: Record<string, IconName> = {
   .quality-cell {
     align-items: flex-start;
     background: #f7fafd;
-    border: 1px solid #dce6f0;
+    border: 1px solid #d5e2ee;
     border-radius: 12px;
     display: flex;
     flex-direction: column;
     gap: 0.7rem;
     min-width: 0;
-    padding: clamp(1.1rem, 1.6vw, 1.35rem);
+    padding: 1.125rem 1.25rem;
   }
 
   .quality-cell__icon {
@@ -125,9 +125,9 @@ const iconsById: Record<string, IconName> = {
     border-radius: 9px;
     color: var(--color-blue);
     display: inline-flex;
-    height: 2.25rem;
+    height: 2.375rem;
     justify-content: center;
-    width: 2.25rem;
+    width: 2.375rem;
   }
 
   h3 {

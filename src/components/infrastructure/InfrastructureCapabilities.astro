@@ -140,20 +140,21 @@ const mediaById: Record<
 
   .capability-card {
     background: var(--color-white);
-    border: 1px solid #d9e4ee;
+    border: 1px solid #d5e2ee;
     border-radius: var(--page-radius, 14px);
-    box-shadow: 0 2px 8px -4px rgb(25 42 52 / 7%);
+    box-shadow: 0 2px 8px -4px rgb(15 40 66 / 8%);
     display: grid;
     grid-template-columns: minmax(0, 44%) minmax(0, 56%);
     min-width: 0;
     overflow: hidden;
     position: relative;
-    transition: border-color 180ms ease, box-shadow 200ms ease;
+    transition: border-color 180ms ease, box-shadow 200ms ease, transform 180ms ease;
   }
 
   .capability-card:hover {
-    border-color: #b5cfe4;
-    box-shadow: 0 12px 28px -16px rgb(15 40 66 / 18%);
+    border-color: #a9c7e2;
+    box-shadow: 0 12px 26px -16px rgb(15 40 66 / 18%);
+    transform: translateY(-2px);
   }
 
   .capability-card:has(.capability-link:focus-visible) {
@@ -186,7 +187,7 @@ const mediaById: Record<
     display: flex;
     flex-direction: column;
     min-width: 0;
-    padding: clamp(1.25rem, 2vw, 1.6rem);
+    padding: clamp(1.25rem, 1.8vw, 1.5rem);
   }
 
   .capability-label {
@@ -201,19 +202,19 @@ const mediaById: Record<
 
   .capability-title {
     color: var(--color-graphite);
-    font-size: clamp(1.12rem, 1.4vw, 1.32rem);
+    font-size: clamp(1.125rem, 1.3vw, 1.3125rem);
     font-weight: 700;
     letter-spacing: -0.02em;
     line-height: 1.22;
-    margin: 0 0 0.55rem;
+    margin: 0 0 0.5rem;
     text-wrap: balance;
   }
 
   .capability-desc {
     color: var(--color-supporting);
-    font-size: 0.92rem;
+    font-size: 0.9375rem;
     line-height: 1.56;
-    margin: 0 0 1rem;
+    margin: 0 0 0.95rem;
     text-wrap: pretty;
   }
 
@@ -324,6 +325,10 @@ const mediaById: Record<
     .capability-link__icon,
     .capability-link__icon :global(svg) {
       transition: none;
+    }
+
+    .capability-card:hover {
+      transform: none;
     }
   }
 </style>
