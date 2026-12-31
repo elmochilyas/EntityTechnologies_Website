@@ -135,11 +135,6 @@ const defaultFallback = '/images/access-control/equip-door-entry.webp';
         );
       })}
     </div>
-    {content.items.some((item) => item.id === 'magnetic-locks' && !item.image) && (
-      <p class="equipment-credit">
-        Magnetic lock photo by <a href="https://commons.wikimedia.org/wiki/File:Door_Access_Control.jpg" rel="noreferrer">Artechvideo</a>, cropped and colour adjusted. <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noreferrer">CC BY-SA 4.0</a>.
-      </p>
-    )}
   </div>
 </section>
 
@@ -158,19 +153,6 @@ const defaultFallback = '/images/access-control/equip-door-entry.webp';
     display: grid;
     gap: var(--access-card-gap);
     grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .equipment-credit {
-    color: var(--color-supporting);
-    font-size: 0.78rem;
-    line-height: 1.5;
-    margin: 1rem 0 0;
-  }
-
-  .equipment-credit a {
-    color: var(--color-blue-dark);
-    text-decoration: underline;
-    text-underline-offset: 0.15em;
   }
 
   .equipment-card {

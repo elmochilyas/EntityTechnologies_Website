@@ -94,8 +94,6 @@ test('access control renders the redesigned hero, benefits strip and interactive
   }
 
   await expect(page.locator('#solutions')).toHaveCount(1);
-  await expect(page.locator('.equipment-credit')).toContainText('Artechvideo');
-  await expect(page.locator('.equipment-credit a[href="https://creativecommons.org/licenses/by-sa/4.0/"]')).toBeVisible();
   await expect(page.locator('#solutions')).toBeVisible();
   await expect(page.locator('#solutions .eyebrow')).toContainText('OUR SECURITY SOLUTIONS');
   await expect(page.locator('#solutions h2')).toContainText('Protect your premises from every angle.');

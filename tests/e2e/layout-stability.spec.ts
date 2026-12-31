@@ -773,6 +773,39 @@ test('mobile refactor: about order, hidden selector/CTA media and compact footer
   }
 });
 
+test('home about split aligns photo and text block vertically on desktop and tablet', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop', 'Runs once across explicit desktop and tablet viewports.');
+
+  for (const [width, height] of [[1440, 1000], [1280, 900], [1024, 900], [900, 900], [861, 900]] as const) {
+    const label = `${width}x${height}`;
+    await page.setViewportSize({ width, height });
+    await page.goto('/', { waitUntil: 'networkidle' });
+
+    const about = await page.evaluate(() => {
+      const box = (sel: string) => {
+        const r = document.querySelector(sel)!.getBoundingClientRect();
+        return { top: r.top + window.scrollY, bottom: r.bottom + window.scrollY, left: r.left, right: r.right };
+      };
+      const heading = box('#about .editorial-split__heading');
+      const visual = box('#about .editorial-split__visual');
+      const body = box('#about .editorial-split__body');
+      return {
+        heading,
+        visual,
+        body,
+        textCenter: (heading.top + body.bottom) / 2,
+        visualCenter: (visual.top + visual.bottom) / 2,
+        topGap: visual.top - heading.top,
+        bottomGap: body.bottom - visual.bottom,
+      };
+    });
+
+    expect(about.visual.left, `${label}: about photo sits in the right column`).toBeGreaterThanOrEqual(about.heading.right - 1);
+    expect(Math.abs(about.visualCenter - about.textCenter), `${label}: about photo and text share vertical centre`).toBeLessThanOrEqual(1.5);
+    expect(Math.abs(about.topGap - about.bottomGap), `${label}: about photo is vertically balanced against text`).toBeLessThanOrEqual(2);
+  }
+});
+
 test('footer renders balanced responsive layouts without overflow or broken targets', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop', 'Runs once across explicit desktop, tablet and mobile viewports.');
   test.setTimeout(60_000);

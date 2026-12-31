@@ -106,6 +106,136 @@ test('access premises keeps its gallery and action inside a laptop viewport', as
   }
 });
 
+test('access security solutions fits a laptop viewport and binds copy to each card', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop', 'Runs once across explicit desktop, tablet and mobile viewports.');
+
+  for (const [width, height] of [[1366, 768], [1440, 900], [1920, 1080], [1024, 768], [768, 1024], [390, 844]] as const) {
+    const label = `${width}x${height}`;
+    await page.setViewportSize({ width, height });
+    await page.goto('/access-control');
+    await page.evaluate(() => document.fonts.ready);
+
+    const metrics = await page.evaluate(() => {
+      const header = document.querySelector('header.site-header')!.getBoundingClientRect().height;
+      const section = document.querySelector<HTMLElement>('[data-access-solutions]')!;
+      const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-access-solutions] .solution-feature')).map((card) => {
+        const cardBox = card.getBoundingClientRect();
+        const media = card.querySelector('.solution-feature__media')!.getBoundingClientRect();
+        const body = card.querySelector('.solution-feature__body')!.getBoundingClientRect();
+        const cta = card.querySelector('.solution-feature__cta')!.getBoundingClientRect();
+        return {
+          card: { top: cardBox.top, bottom: cardBox.bottom, left: cardBox.left, right: cardBox.right, height: cardBox.height },
+          media: { top: media.top, bottom: media.bottom, left: media.left, right: media.right },
+          body: { top: body.top, bottom: body.bottom, left: body.left, right: body.right },
+          cta: { top: cta.top, bottom: cta.bottom },
+        };
+      });
+      return {
+        available: innerHeight - header,
+        sectionHeight: section.getBoundingClientRect().height,
+        overflow: document.documentElement.scrollWidth - window.innerWidth,
+        cards,
+      };
+    });
+
+    expect(metrics.overflow, `${label}: no horizontal overflow`).toBeLessThanOrEqual(0);
+    expect(metrics.cards, `${label}: both solution cards render`).toHaveLength(2);
+    if (width >= 768) {
+      expect(metrics.sectionHeight, `${label}: security solutions fits below the sticky header`).toBeLessThanOrEqual(metrics.available);
+    }
+    expect(Math.abs(metrics.cards[0]!.card.height - metrics.cards[1]!.card.height), `${label}: solution cards match height`).toBeLessThanOrEqual(1);
+
+    for (const [index, card] of metrics.cards.entries()) {
+      expect(card.media.top, `${label}: card ${index + 1} media starts inside card`).toBeGreaterThanOrEqual(card.card.top - 1);
+      expect(card.media.left, `${label}: card ${index + 1} media stays inside card`).toBeGreaterThanOrEqual(card.card.left - 1);
+      expect(card.media.right, `${label}: card ${index + 1} media stays inside card`).toBeLessThanOrEqual(card.card.right + 1);
+      expect(Math.abs(card.body.top - card.media.bottom), `${label}: card ${index + 1} copy attaches to its image`).toBeLessThanOrEqual(2);
+      expect(card.body.left, `${label}: card ${index + 1} copy stays inside card`).toBeGreaterThanOrEqual(card.card.left - 1);
+      expect(card.body.right, `${label}: card ${index + 1} copy stays inside card`).toBeLessThanOrEqual(card.card.right + 1);
+      expect(card.body.bottom, `${label}: card ${index + 1} copy stays inside card`).toBeLessThanOrEqual(card.card.bottom + 1);
+      expect(card.cta.top, `${label}: card ${index + 1} CTA sits inside its body`).toBeGreaterThanOrEqual(card.body.top - 1);
+      expect(card.cta.bottom, `${label}: card ${index + 1} CTA stays inside its card`).toBeLessThanOrEqual(card.card.bottom + 1);
+    }
+  }
+});
+
+test('access cctv installation fits a laptop viewport and binds copy to each card', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop', 'Runs once across explicit desktop, tablet and mobile viewports.');
+
+  for (const [width, height] of [[1366, 768], [1440, 900], [1920, 1080], [1024, 768], [768, 1024], [390, 844]] as const) {
+    const label = `${width}x${height}`;
+    await page.setViewportSize({ width, height });
+    await page.goto('/access-control');
+    await page.evaluate(() => document.fonts.ready);
+
+    const metrics = await page.evaluate(() => {
+      const header = document.querySelector('header.site-header')!.getBoundingClientRect().height;
+      const section = document.querySelector<HTMLElement>('#cctv-installation')!;
+      const cards = Array.from(document.querySelectorAll<HTMLElement>('#cctv-installation .cctv-card')).map((card) => {
+        const cardBox = card.getBoundingClientRect();
+        const media = card.querySelector('.cctv-card__media')!.getBoundingClientRect();
+        const body = card.querySelector('.cctv-card__body')!.getBoundingClientRect();
+        const heading = card.querySelector('h3')!.getBoundingClientRect();
+        const paragraph = card.querySelector('p')!.getBoundingClientRect();
+        return {
+          card: { top: cardBox.top, bottom: cardBox.bottom, left: cardBox.left, right: cardBox.right, height: cardBox.height },
+          media: { top: media.top, bottom: media.bottom, left: media.left, right: media.right },
+          body: { top: body.top, bottom: body.bottom, left: body.left, right: body.right },
+          heading: { top: heading.top, bottom: heading.bottom },
+          paragraph: { top: paragraph.top, bottom: paragraph.bottom },
+        };
+      });
+      const benefitTops = Array.from(document.querySelectorAll<HTMLElement>('#cctv-installation .cctv-benefit')).map((item) => item.getBoundingClientRect().top);
+      const footer = document.querySelector<HTMLElement>('#cctv-installation .cctv-footer')!.getBoundingClientRect();
+      const note = document.querySelector<HTMLElement>('#cctv-installation .cctv-footer__note')!.getBoundingClientRect();
+      const cta = document.querySelector<HTMLElement>('#cctv-installation .cctv-footer .button')!.getBoundingClientRect();
+      return {
+        available: innerHeight - header,
+        sectionHeight: section.getBoundingClientRect().height,
+        overflow: document.documentElement.scrollWidth - window.innerWidth,
+        cards,
+        benefitTops,
+        footer: { top: footer.top, bottom: footer.bottom },
+        note: { top: note.top, bottom: note.bottom, left: note.left, right: note.right },
+        cta: { top: cta.top, bottom: cta.bottom, left: cta.left, right: cta.right },
+      };
+    });
+
+    expect(metrics.overflow, `${label}: no horizontal overflow`).toBeLessThanOrEqual(0);
+    expect(metrics.cards, `${label}: all three CCTV cards render`).toHaveLength(3);
+    if (width >= 1024) {
+      expect(metrics.sectionHeight, `${label}: CCTV section fits below the sticky header`).toBeLessThanOrEqual(metrics.available);
+    }
+
+    for (const [index, card] of metrics.cards.entries()) {
+      const isHorizontalThird = width >= 640 && width < 1024 && index === 2;
+      expect(card.media.top, `${label}: card ${index + 1} media starts inside card`).toBeGreaterThanOrEqual(card.card.top - 1);
+      expect(card.media.left, `${label}: card ${index + 1} media stays inside card`).toBeGreaterThanOrEqual(card.card.left - 1);
+      expect(card.media.right, `${label}: card ${index + 1} media stays inside card`).toBeLessThanOrEqual(card.card.right + 1);
+      if (isHorizontalThird) {
+        expect(Math.abs(card.body.left - card.media.right), `${label}: card ${index + 1} copy attaches to its image`).toBeLessThanOrEqual(2);
+      } else {
+        expect(Math.abs(card.body.top - card.media.bottom), `${label}: card ${index + 1} copy attaches to its image`).toBeLessThanOrEqual(2);
+      }
+      expect(card.body.left, `${label}: card ${index + 1} copy stays inside card`).toBeGreaterThanOrEqual(card.card.left - 1);
+      expect(card.body.right, `${label}: card ${index + 1} copy stays inside card`).toBeLessThanOrEqual(card.card.right + 1);
+      expect(card.body.bottom, `${label}: card ${index + 1} copy stays inside card`).toBeLessThanOrEqual(card.card.bottom + 1);
+      expect(card.heading.top, `${label}: card ${index + 1} heading sits in its body`).toBeGreaterThanOrEqual(card.body.top - 1);
+      expect(card.paragraph.bottom, `${label}: card ${index + 1} description sits in its body`).toBeLessThanOrEqual(card.body.bottom + 1);
+    }
+
+    expect(metrics.benefitTops, `${label}: four CCTV benefits render`).toHaveLength(4);
+    if (width >= 1024) {
+      expect(Math.max(...metrics.benefitTops) - Math.min(...metrics.benefitTops), `${label}: CCTV benefits share one row`).toBeLessThanOrEqual(1);
+    }
+    expect(metrics.cta.top, `${label}: CCTV CTA sits inside the footer`).toBeGreaterThanOrEqual(metrics.footer.top - 1);
+    expect(metrics.cta.bottom, `${label}: CCTV CTA stays inside the footer`).toBeLessThanOrEqual(metrics.footer.bottom + 1);
+    expect(metrics.note.left, `${label}: CCTV note starts inside viewport`).toBeGreaterThanOrEqual(0);
+    expect(metrics.note.right, `${label}: CCTV note stays inside viewport`).toBeLessThanOrEqual(width);
+    expect(metrics.cta.right, `${label}: CCTV CTA stays inside viewport`).toBeLessThanOrEqual(width);
+  }
+});
+
 test('it-infrastructure editorial capabilities have balanced proportions and spacing', async ({ page }) => {
   await page.goto('/it-infrastructure');
   const ids = ['networking', 'wifi', 'structured-cabling', 'cctv'] as const;

@@ -85,11 +85,11 @@ const featureMeta: Record<
   .access-solutions {
     background: var(--color-white);
     color: var(--color-graphite);
-    padding-block: var(--access-section-pad);
+    padding-block: clamp(2rem, 4svh, 3.5rem);
   }
 
   .solutions-header {
-    margin-bottom: var(--access-heading-gap);
+    margin-bottom: clamp(1.1rem, 2.2svh, 1.75rem);
     max-width: 44rem;
   }
 
@@ -120,17 +120,38 @@ const featureMeta: Record<
   }
 
   .solution-feature {
+    background: var(--color-white);
+    border: 1px solid #d9e4ee;
+    border-radius: var(--access-radius);
+    box-shadow: 0 1px 2px rgb(25 42 52 / 4%);
     display: flex;
     flex-direction: column;
     min-width: 0;
+    overflow: hidden;
+    transition:
+      border-color 180ms ease,
+      box-shadow 180ms ease;
+  }
+
+  @media (hover: hover) {
+    .solution-feature:hover {
+      border-color: #b9d0e2;
+      box-shadow: 0 12px 26px -18px rgb(0 109 184 / 26%);
+    }
+  }
+
+  .solution-feature:focus-within {
+    border-color: #b9d0e2;
   }
 
   .solution-feature__media {
-    aspect-ratio: 16 / 10;
+    aspect-ratio: 16 / 9;
     background: #e9eff3;
-    border: 1px solid rgb(25 42 52 / 8%);
-    border-radius: var(--access-radius);
+    border: 0;
+    border-bottom: 1px solid #e7eff6;
+    border-radius: 0;
     display: block;
+    max-height: 20rem;
     overflow: hidden;
     width: 100%;
   }
@@ -153,7 +174,7 @@ const featureMeta: Record<
     display: flex;
     flex: 1 1 auto;
     flex-direction: column;
-    padding-top: 1.15rem;
+    padding: clamp(0.95rem, 1.1vw, 1.1rem) clamp(1.1rem, 1.3vw, 1.3rem) clamp(1rem, 1.2vw, 1.15rem);
   }
 
   .solution-feature__title {
@@ -176,7 +197,7 @@ const featureMeta: Record<
 
   .solution-feature__action {
     margin-top: auto;
-    padding-top: 0.9rem;
+    padding-top: 0.55rem;
   }
 
   .solution-feature__cta {
@@ -220,16 +241,12 @@ const featureMeta: Record<
     }
 
     .solution-feature {
-      background: var(--color-white);
-      border: 1px solid #e1e9f0;
       border-radius: var(--radius-card-mobile);
-      overflow: hidden;
     }
 
     .solution-feature__media {
-      border: 0;
-      border-bottom: 1px solid #edf2f7;
-      border-radius: 0;
+      aspect-ratio: 16 / 10;
+      max-height: none;
     }
 
     .solution-feature__body {
@@ -253,6 +270,7 @@ const featureMeta: Record<
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .solution-feature,
     .solution-feature__media :global(img),
     .solution-feature__cta,
     .solution-feature__cta :global(svg) {
