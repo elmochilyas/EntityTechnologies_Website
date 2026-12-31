@@ -1,0 +1,89 @@
+---
+import { env } from 'cloudflare:workers';
+import PublicLayout from '../layouts/PublicLayout.astro';
+import ServiceSpokePage from '../components/cms/ServiceSpokePage.astro';
+import Button from '../components/shared/Button.astro';
+import { getPublishedCmsEntry } from '../server/cms/entries-repository';
+import { getPublishedCompanySettings } from '../server/content/repository';
+import { buildServiceSpokeStructuredData } from '../server/seo';
+import type { ServiceEntryData } from '../content/schemas/cms-entries';
+import type { AppEnv } from '../server/db/types';
+
+export const prerender = false;
+const appEnv = env as unknown as AppEnv;
+const slug = Astro.params.slug ?? '';
+
+const [entry, company] = await Promise.all([
+  getPublishedCmsEntry<ServiceEntryData>(appEnv.DB, 'service', slug),
+  getPublishedCompanySettings(appEnv.DB).catch(() => null),
+]);
+
+if (!entry || !entry.publishedData || !entry.publishedSeo) {
+  Astro.response.status = 404;
+  Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+  Astro.response.headers.set('Cache-Control', 'private, no-store');
+}
+
+const pillarLabels = {
+  'access-control': 'Access Control & CCTV',
+  'cloud-solutions': 'Cloud Solutions',
+  'it-infrastructure': 'IT Infrastructure',
+} as const;
+
+const heroPreloadPath = entry?.publishedData?.heroImagePath;
+const heroPreloadSrcset = heroPreloadPath && heroPreloadPath.endsWith('.webp') && !heroPreloadPath.includes('-480w')
+  ? `${heroPreloadPath.replace(/\.webp$/, '-480w.webp')} 480w, ${heroPreloadPath.replace(/\.webp$/, '-640w.webp')} 640w, ${heroPreloadPath.replace(/\.webp$/, '-960w.webp')} 960w, ${heroPreloadPath} 1280w`
+  : undefined;
+---
+
+{!entry || !entry.publishedData || !entry.publishedSeo ? (
+  <PublicLayout title="Page not found | Entity Technologies Ltd." description="The requested Entity Technologies page could not be found." currentPath="/404" indexable={false} company={company}>
+    <section class="not-found container">
+      <p class="eyebrow">404 / PAGE NOT FOUND</p>
+      <h1 class="font-heading">That page is not part of the route.</h1>
+      <p>The address may have changed, or the page may not be available yet. Use the navigation to continue exploring the published site.</p>
+      <div class="actions">
+        <Button href="/">Return home</Button>
+        <Button href="/contact" variant="secondary">Contact Entity Technologies</Button>
+      </div>
+    </section>
+  </PublicLayout>
+) : (
+  <PublicLayout
+    seo={entry.publishedSeo}
+    title={entry.publishedSeo.title}
+    description={entry.publishedSeo.description}
+    currentPath={`/${entry.slug}`}
+    company={company}
+    structuredData={buildServiceSpokeStructuredData({
+      env: appEnv,
+      slug: entry.slug,
+      pillarSlug: entry.publishedData.serviceKey,
+      pillarLabel: pillarLabels[entry.publishedData.serviceKey],
+      name: entry.publishedData.breadcrumbLabel,
+      description: entry.publishedSeo.description,
+      company,
+      faqs: entry.publishedData.faqs,
+    })}
+  >
+    {!entry.publishedData.image && heroPreloadPath && (
+      <link
+        slot="head"
+        rel="preload"
+        as="image"
+        href={heroPreloadPath}
+        imagesrcset={heroPreloadSrcset}
+        imagesizes="(min-width: 1280px) 600px, (min-width: 960px) 48vw, calc(100vw - 32px)"
+        fetchpriority="high"
+      />
+    )}
+    <ServiceSpokePage data={entry.publishedData} company={company} />
+  </PublicLayout>
+)}
+
+<style>
+  .not-found { padding: var(--section-space) 0; }
+  .not-found h1 { font-size: clamp(2.4rem, 5vw, 4.25rem); font-weight: 700; letter-spacing: -.028em; line-height: 1.06; margin: .8rem 0 1.25rem; max-width: 46rem; }
+  .not-found p:not(.eyebrow) { color: var(--color-supporting); font-size: 1.05rem; line-height: 1.68; max-width: 34rem; }
+  .actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2rem; }
+</style>

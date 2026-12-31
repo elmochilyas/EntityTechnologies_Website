@@ -42,8 +42,20 @@ try {
       seo: access.page.publishedSeo,
       heroDescription: access.content.hero.description,
       company,
+      faqs: access.content.faq.items,
     })}
   >
+    {!access.content.hero.image && (
+      <link
+        slot="head"
+        rel="preload"
+        as="image"
+        href="/images/access-control/access-cctv-hero.webp"
+        imagesrcset="/images/access-control/access-cctv-hero-480w.webp 480w, /images/access-control/access-cctv-hero-640w.webp 640w, /images/access-control/access-cctv-hero-960w.webp 960w, /images/access-control/access-cctv-hero.webp 1280w"
+        imagesizes="(min-width: 1280px) 620px, (min-width: 960px) 50vw, calc(100vw - 40px)"
+        fetchpriority="high"
+      />
+    )}
     <AccessPage content={access.content} offers={access.offers} />
   </PublicLayout>
 ) : null}

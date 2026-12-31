@@ -64,6 +64,8 @@ export default defineConfig((ctx) => {
               CONTACT_PRIVACY_APPROVED: bindings.text('true'),
               ANALYTICS_ENABLED: bindings.text('true'),
               GA_MEASUREMENT_ID: bindings.text('G-JWKG5PX0XM'),
+              INDEXNOW_KEY: bindings.text('e7a4c91f2b8d406ea3519c8d72f6b04a'),
+              AI_TRAINING_CRAWLERS_DISALLOW: bindings.text('false'),
             }
           : {
               DB: bindings.d1({ name: 'entity-local', id: '11111111-1111-4111-8111-111111111111' }),

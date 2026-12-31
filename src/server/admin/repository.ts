@@ -98,7 +98,17 @@ export async function assertApprovedMedia(db: D1Database, values: unknown[]) {
   if (result.results.length !== ids.size) throw new ContentError('VALIDATION', 'Every referenced image must be approved and available');
 }
 
-export async function saveSeoDraft(db: D1Database, options: { slug: PageSlug; data: unknown; expectedRevision: number; actor: string }) {
+export async function saveSeoDraft(
+  db: D1Database,
+  options: {
+    slug: PageSlug;
+    data: unknown;
+    expectedRevision: number;
+    actor: string;
+    targetKeyword?: string | null;
+    secondaryKeywords?: string[] | null;
+  },
+) {
   const parsed = seoSchema.safeParse(options.data);
   if (!parsed.success) throw new ContentError('VALIDATION', parsed.error.issues[0]?.message ?? 'Invalid SEO metadata');
   if (!Number.isInteger(options.expectedRevision) || options.expectedRevision < 0) throw new ContentError('VALIDATION', 'A nonnegative expected revision is required');
@@ -106,8 +116,27 @@ export async function saveSeoDraft(db: D1Database, options: { slug: PageSlug; da
   const mutationId = id();
   const changedAt = now();
   const nextRevision = options.expectedRevision + 1;
+  const updateKeywords = options.targetKeyword !== undefined || options.secondaryKeywords !== undefined;
+  const updateStatement = updateKeywords
+    ? db
+        .prepare(
+          'UPDATE pages SET draft_seo = ?1, target_keyword = COALESCE(?2, target_keyword), secondary_keywords = COALESCE(?3, secondary_keywords), revision = revision + 1, updated_at = ?4, updated_by = ?5, last_mutation_id = ?6 WHERE slug = ?7 AND revision = ?8',
+        )
+        .bind(
+          toJson(parsed.data),
+          options.targetKeyword !== undefined ? (options.targetKeyword?.trim() || '') : null,
+          options.secondaryKeywords !== undefined ? toJson(options.secondaryKeywords ?? []) : null,
+          changedAt,
+          options.actor,
+          mutationId,
+          options.slug,
+          options.expectedRevision,
+        )
+    : db
+        .prepare('UPDATE pages SET draft_seo = ?1, revision = revision + 1, updated_at = ?2, updated_by = ?3, last_mutation_id = ?4 WHERE slug = ?5 AND revision = ?6')
+        .bind(toJson(parsed.data), changedAt, options.actor, mutationId, options.slug, options.expectedRevision);
   const results = await db.batch([
-    db.prepare('UPDATE pages SET draft_seo = ?1, revision = revision + 1, updated_at = ?2, updated_by = ?3, last_mutation_id = ?4 WHERE slug = ?5 AND revision = ?6').bind(toJson(parsed.data), changedAt, options.actor, mutationId, options.slug, options.expectedRevision),
+    updateStatement,
     db.prepare('INSERT INTO audit_logs (id, actor, action, entity_type, entity_id, revision, created_at) SELECT ?1, ?2, ?3, ?4, ?5, revision, ?6 FROM pages WHERE slug = ?5 AND revision = ?7 AND last_mutation_id = ?8').bind(id(), options.actor, 'page.seo.save', 'page', options.slug, changedAt, nextRevision, mutationId),
   ]);
   if (changes(results[0]) !== 1) throw new ContentError('CONFLICT', 'The page changed; reload before saving SEO');

@@ -19,6 +19,8 @@ export interface AppEnv {
   CONTACT_PRIVACY_APPROVED?: string;
   ANALYTICS_ENABLED?: string;
   GA_MEASUREMENT_ID?: string;
+  INDEXNOW_KEY?: string;
+  AI_TRAINING_CRAWLERS_DISALLOW?: string;
 }
 
 export interface StoredPage {
@@ -30,6 +32,29 @@ export interface StoredPage {
   updatedAt: string | null;
   publishedAt: string | null;
   updatedBy: string | null;
+  targetKeyword?: string | null;
+  secondaryKeywords?: string[] | null;
+}
+
+export interface SeoRedirectRecord {
+  id: string;
+  sourcePath: string;
+  targetPath: string;
+  statusCode: 301 | 302;
+  enabled: boolean;
+  note: string | null;
+  createdAt: string;
+  updatedAt: string;
+  updatedBy: string | null;
+}
+
+export interface IndexNowSubmissionRecord {
+  id: string;
+  urls: string[];
+  triggerAction: string;
+  httpStatus: number | null;
+  responseExcerpt: string | null;
+  createdAt: string;
 }
 
 export interface StoredSection {

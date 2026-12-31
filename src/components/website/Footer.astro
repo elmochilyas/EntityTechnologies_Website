@@ -85,7 +85,7 @@ const year = new Date().getFullYear();
       </div>
 
       <div class="footer-nav-col">
-        <h2>Services</h2>
+        <p class="footer-col-heading">Services</p>
         <nav aria-label="Footer services">
           {navigation.slice(1).map((item) => (
             <a
@@ -96,14 +96,16 @@ const year = new Date().getFullYear();
               {item.label}
             </a>
           ))}
+          <a href="/cctv-installation" class:list={{ 'is-active': currentPath === '/cctv-installation' }} aria-current={currentPath === '/cctv-installation' ? 'page' : undefined}>CCTV Installation</a>
+          <a href="/interactive-screens" class:list={{ 'is-active': currentPath === '/interactive-screens' }} aria-current={currentPath === '/interactive-screens' ? 'page' : undefined}>Interactive Screens</a>
         </nav>
       </div>
 
       <div class="footer-nav-col">
-        <h2>Company</h2>
+        <p class="footer-col-heading">Company</p>
         <nav aria-label="Footer company">
-          <a href="/#about">About us</a>
-          <a href="/#solutions">Solutions</a>
+          <a href="/about" class:list={{ 'is-active': currentPath === '/about' }} aria-current={currentPath === '/about' ? 'page' : undefined}>About us</a>
+          <a href="/insights" class:list={{ 'is-active': currentPath === '/insights' }} aria-current={currentPath === '/insights' ? 'page' : undefined}>Insights &amp; guides</a>
           <a href="/#approach">Our approach</a>
           <a
             href="/contact"
@@ -116,7 +118,7 @@ const year = new Date().getFullYear();
       </div>
 
       <div class="footer-contact-col">
-        <h2>Get in touch</h2>
+        <p class="footer-col-heading">Get in touch</p>
         <div class="footer-contact-list">
           {phoneHref && (
             <a
@@ -200,7 +202,7 @@ const year = new Date().getFullYear();
         <span>© {year} Entity Technologies Ltd.</span>
         <span class="footer-meta__sep" aria-hidden="true">·</span>
         <span class="footer-meta__disciplines">
-          Access Control · Cloud Solutions · IT Infrastructure
+          Company No. 17415524 · Registered in England &amp; Wales
         </span>
       </div>
       <nav class="footer-legal" aria-label="Footer legal">
@@ -421,7 +423,8 @@ const year = new Date().getFullYear();
     transform: translateX(2px);
   }
 
-  .footer-grid h2 {
+  .footer-grid h2,
+  .footer-grid .footer-col-heading {
     color: #8fd0ff;
     font-family: var(--font-heading);
     font-size: 0.72rem;
@@ -788,7 +791,8 @@ const year = new Date().getFullYear();
       margin-top: 0.15rem;
     }
 
-    .footer-grid h2 {
+    .footer-grid h2,
+    .footer-grid .footer-col-heading {
       letter-spacing: 0.08em;
       margin-bottom: 0.35rem;
     }

@@ -2,49 +2,75 @@
 import { env } from 'cloudflare:workers';
 import PublicLayout from '../layouts/PublicLayout.astro';
 import { analyticsConfig, contactSubmissionsEnabled } from '../server/config';
+import { getPublishedCompanySettings } from '../server/content/repository';
+import { buildWebPageStructuredData } from '../server/seo';
 import type { AppEnv } from '../server/db/types';
 
 export const prerender = false;
 const appEnv = env as unknown as AppEnv;
 const submissionsEnabled = contactSubmissionsEnabled(appEnv);
 const analytics = analyticsConfig(appEnv);
+const company = await getPublishedCompanySettings(appEnv.DB).catch(() => null);
+const description = 'Privacy notice for Entity Technologies Ltd. (Company No. 17415524) covering website content, quotation enquiries, data retention and optional analytics.';
+const structuredData = buildWebPageStructuredData({
+  env: appEnv,
+  path: '/privacy-policy',
+  pageType: 'WebPage',
+  name: 'Privacy Policy | Entity Technologies Ltd.',
+  description,
+  breadcrumbLabel: 'Privacy policy',
+  company,
+});
+const publicEmail = company?.publicEmail ?? 'enquiry@entitytechnologiesltd.co.uk';
+const publicPhone = company?.publicPhone ?? '01213141218';
+const phoneHref = `tel:${publicPhone.replace(/[^+\d]/g, '')}`;
 ---
 
-<PublicLayout title="Privacy policy | Entity Technologies Ltd." description="Privacy information for the Entity Technologies Ltd. website and online quotation enquiries." currentPath="/privacy-policy" indexable={submissionsEnabled}>
+<PublicLayout
+  title="Privacy policy | Entity Technologies Ltd."
+  description={description}
+  currentPath="/privacy-policy"
+  indexable={submissionsEnabled}
+  company={company}
+  structuredData={structuredData}
+>
   <article class="privacy-page section-space">
     <div class="container privacy-layout">
       <div>
         <p class="eyebrow">LEGAL</p>
         <h1 class="font-heading">Privacy policy</h1>
-        <p class="lead">This page explains how Entity Technologies handles website content and enquiry details.</p>
+        <p class="lead">This notice explains how Entity Technologies Ltd. handles website content, quotation enquiries and optional analytics.</p>
       </div>
       <div class="privacy-copy">
+        <h2 class="font-heading">Who we are</h2>
+        <p>Entity Technologies Ltd. is registered in England and Wales (Company No. 17415524). Registered office: 108 Solihull Lane, Birmingham, England, B28 9LX. This address is our Companies House registered office, not a walk-in customer premises.</p>
         <h2 class="font-heading">Website content</h2>
-        <p>The public pages display approved content managed by Entity Technologies. Draft content is not intended to be publicly accessible.</p>
+        <p>The public pages display approved content managed by Entity Technologies Ltd. Draft content is restricted behind server-side authentication and is not publicly accessible.</p>
         <h2 class="font-heading">Enquiry form</h2>
         <p>{submissionsEnabled ? 'The contact form stores a validated enquiry after the approved submission and privacy controls succeed. Notification acceptance is tracked separately from mailbox delivery. Enquiry records marked resolved or archived are automatically deleted 365 days after they were submitted; unresolved enquiries are kept until they are handled. We use Cloudflare for hosting and database services and Resend for email delivery when operating this form.' : 'The contact form is visible in this environment but submission is disabled until the approved privacy and provider configuration is enabled. No enquiry is stored while that gate is closed. Short-lived hashed security rate-limit records may be created when the form endpoint is contacted; they contain no enquiry content and are deleted within two days.'}</p>
         <h2 class="font-heading">Contact details</h2>
-        <p>{submissionsEnabled ? 'To ask about an enquiry you have submitted or request deletion of your details, email enquiry@entitytechnologiesltd.co.uk or call 01213141218.' : 'Public email, telephone, address and service-area details will only appear when they have been verified and approved for publication.'}</p>
+        <p>{submissionsEnabled ? <>To ask about an enquiry you have submitted or request deletion of your details, email <a href={`mailto:${publicEmail}`}>{publicEmail}</a> or call <a href={phoneHref}>{publicPhone}</a>.</> : 'Public email, telephone, address and service-area details will only appear when they have been verified and approved for publication.'}</p>
         {analytics.enabled && (
           <>
             <h2 class="font-heading">Optional website analytics</h2>
-            <p>With your permission, this website uses Google Analytics 4 to understand which pages and service links are useful. Analytics stays off until you choose &ldquo;Accept analytics&rdquo; in the Privacy choices control. Advertising signals and personal contact form details are never sent to Google Analytics, and you can change or withdraw your choice at any time using the Privacy choices button.</p>
+            <p>With your permission, this website uses Google Analytics 4 to understand which pages and service links are useful. Analytics stays off until you choose &ldquo;Accept analytics&rdquo; in the Privacy choices control. Advertising signals and personal contact form details are never sent to Google Analytics, and you can change or withdraw your choice at any time using the Privacy choices button in the footer.</p>
           </>
         )}
         <h2 class="font-heading">Updates</h2>
-        <p>{submissionsEnabled ? 'Entity Technologies reviews this notice periodically to reflect the services used to operate this website and handle customer enquiries.' : 'This provisional page will be reviewed with the owner when the live contact, security and retention arrangements are approved. It is not indexed while those details remain incomplete.'}</p>
+        <p>{submissionsEnabled ? 'Entity Technologies Ltd. reviews this notice periodically to reflect the services used to operate this website and handle customer enquiries.' : 'This provisional page will be reviewed with the owner when the live contact, security and retention arrangements are approved. It is not indexed while those details remain incomplete.'}</p>
       </div>
     </div>
   </article>
 </PublicLayout>
 
 <style>
-  .section-space { padding: var(--section-space-compact) 0; }
+  .section-space { padding: clamp(1.5rem, 3vw, 2.25rem) 0; }
   .privacy-layout { display: grid; gap: clamp(2.5rem, 8vw, 6.5rem); grid-template-columns: minmax(14rem, .7fr) minmax(0, 1.3fr); }
   h1 { font-size: clamp(2.35rem, 4.5vw, 3.85rem); font-weight: 700; letter-spacing: -.026em; line-height: 1.06; margin: .75rem 0 1.25rem; }
   .lead { color: var(--color-supporting); font-size: 1.05rem; line-height: 1.65; max-width: 28rem; }
   .privacy-copy { border-top: 1px solid var(--color-border); }
-  .privacy-copy h2 { font-size: clamp(1.3rem, 2vw, 1.65rem); font-weight: 600; letter-spacing: -.02em; margin: 1.5rem 0 .5rem; }
-  .privacy-copy p { color: var(--color-supporting); font-size: .98rem; line-height: 1.72; margin: 0 0 1.3rem; max-width: 48rem; }
+  .privacy-copy h2 { font-size: clamp(1.15rem, 1.8vw, 1.4rem); font-weight: 600; letter-spacing: -.02em; margin: .85rem 0 .25rem; }
+  .privacy-copy p { color: var(--color-supporting); font-size: .92rem; line-height: 1.52; margin: 0 0 .65rem; max-width: 48rem; }
+  .privacy-copy a { color: var(--color-blue); font-weight: 600; }
   @media (max-width: 760px) { .privacy-layout { grid-template-columns: 1fr; } }
 </style>

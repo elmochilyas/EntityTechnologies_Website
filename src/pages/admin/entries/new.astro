@@ -1,0 +1,112 @@
+---
+import { env } from 'cloudflare:workers';
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import { requireAdmin } from '../../../server/auth/require-admin';
+import type { AppEnv } from '../../../server/db/types';
+
+export const prerender = false;
+const appEnv = env as unknown as AppEnv;
+const identity = await requireAdmin(Astro.request, appEnv);
+---
+<AdminLayout title="Create CMS page" active="entries" identity={identity}>
+  <section class="form-card">
+    <form id="new-entry-form">
+      <div class="grid-2">
+        <label>Entry type
+          <select name="entryType" required>
+            <option value="service">Service spoke (/slug)</option>
+            <option value="guide">Guide / Insight (/insights/slug)</option>
+            <option value="case_study">Case study (/case-studies/slug)</option>
+            <option value="company">Company page (/about)</option>
+          </select>
+        </label>
+        <label>URL slug <small>Lowercase letters, numbers, single hyphens.</small>
+          <input name="slug" placeholder="e.g. paxton-access-control" pattern="^[a-z0-9]+(?:-[a-z0-9]+)*$" required />
+        </label>
+      </div>
+      <div class="grid-2">
+        <label>Parent pillar (for service spokes)
+          <select name="parentPillar">
+            <option value="">None</option>
+            <option value="access-control">Access Control &amp; CCTV</option>
+            <option value="cloud-solutions">Cloud Solutions</option>
+            <option value="it-infrastructure">IT Infrastructure</option>
+          </select>
+        </label>
+        <label>Target keyword
+          <input name="targetKeyword" maxlength="120" placeholder="Primary UK search query" />
+        </label>
+      </div>
+      <label>SEO title
+        <input name="seoTitle" maxlength="160" required />
+      </label>
+      <label>Meta description
+        <textarea name="seoDescription" rows="3" maxlength="320" required></textarea>
+      </label>
+      <label>Structured content JSON <small>Validated against the Zod content schema on save. No raw HTML allowed.</small>
+        <textarea name="dataJson" rows="16" spellcheck="false" required>{}</textarea>
+      </label>
+      <div class="actions">
+        <span id="feedback" role="status" aria-live="polite"></span>
+        <button class="button button--primary" type="submit">Create draft</button>
+        <a class="button button--secondary" href="/admin/entries">Cancel</a>
+      </div>
+    </form>
+  </section>
+</AdminLayout>
+<script>
+  const form = document.querySelector<HTMLFormElement>('#new-entry-form');
+  const feedback = document.querySelector<HTMLElement>('#feedback');
+  form?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!form) return;
+    const fd = new FormData(form);
+    let data: unknown;
+    try {
+      data = JSON.parse(String(fd.get('dataJson') ?? '{}'));
+    } catch {
+      if (feedback) feedback.textContent = 'Structured content must be valid JSON.';
+      return;
+    }
+    const pillar = String(fd.get('parentPillar') ?? '').trim();
+    const targetKeyword = String(fd.get('targetKeyword') ?? '').trim();
+    const payload = {
+      entryType: String(fd.get('entryType')),
+      slug: String(fd.get('slug')).trim(),
+      parentPillar: pillar || null,
+      targetKeyword: targetKeyword || null,
+      secondaryKeywords: [],
+      seo: {
+        title: String(fd.get('seoTitle')).trim(),
+        description: String(fd.get('seoDescription')).trim(),
+        indexable: true,
+      },
+      data,
+    };
+    if (feedback) feedback.textContent = 'Creating draft…';
+    try {
+      const res = await fetch('/api/admin/entries', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Origin: window.location.origin },
+        body: JSON.stringify(payload),
+      });
+      const result = await res.json() as { ok: boolean; data?: { id?: string }; error?: { message?: string } };
+      if (!res.ok || !result.ok || !result.data?.id) throw new Error(result.error?.message ?? 'Could not create draft.');
+      window.location.href = `/admin/entries/${result.data.id}`;
+    } catch (error) {
+      if (feedback) feedback.textContent = error instanceof Error ? error.message : 'Could not create draft.';
+    }
+  });
+</script>
+<style>
+  .form-card { background: var(--color-white); border: 1px solid var(--color-border); border-radius: var(--radius-card); max-width: 62rem; padding: 1.5rem; }
+  form { display: grid; gap: 1rem; }
+  .grid-2 { display: grid; gap: 1rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  label { display: grid; gap: .35rem; font-size: .82rem; font-weight: 700; }
+  label small { color: var(--color-supporting); font-size: .72rem; font-weight: 400; }
+  input, select, textarea { border: 1px solid var(--color-border); border-radius: var(--radius-button); font: inherit; padding: .65rem; width: 100%; }
+  textarea[name="dataJson"] { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .78rem; }
+  .actions { align-items: center; border-top: 1px solid var(--color-border); display: flex; flex-wrap: wrap; gap: .6rem; padding-top: 1rem; }
+  #feedback { color: var(--color-supporting); flex: 1 1 100%; font-size: .82rem; min-height: 1.2em; }
+  @media (max-width: 700px) { .grid-2 { grid-template-columns: 1fr; } }
+</style>

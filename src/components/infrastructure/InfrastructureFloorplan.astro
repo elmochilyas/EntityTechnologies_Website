@@ -50,6 +50,7 @@ const layerMedia: Record<
   },
 };
 
+const DEFERRED_PLACEHOLDER = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1280' height='800'/%3E";
 const imageSizes = '(max-width: 960px) calc(100vw - 32px), 780px';
 
 const layers: Array<{
@@ -110,6 +111,7 @@ const layers: Array<{
   aria-labelledby="floorplan-heading"
   data-connected-building
 >
+  <noscript><style>.connected-building img.is-deferred{display:none!important;}</style></noscript>
   <div class="container">
     <div class="building-intro">
       <div class="building-intro__title">
@@ -154,16 +156,31 @@ const layers: Array<{
                     decoding="async"
                   />
                 ) : (
-                  <img
-                    class="is-deferred"
-                    data-deferred-src={media.src}
-                    data-deferred-srcset={media.srcset}
-                    sizes={media.srcset ? imageSizes : undefined}
-                    alt={media.alt}
-                    width="1280"
-                    height="800"
-                    decoding="async"
-                  />
+                  <>
+                    <img
+                      class="is-deferred"
+                      src={DEFERRED_PLACEHOLDER}
+                      data-deferred-src={media.src}
+                      data-deferred-srcset={media.srcset}
+                      sizes={media.srcset ? imageSizes : undefined}
+                      alt={media.alt}
+                      width="1280"
+                      height="800"
+                      decoding="async"
+                    />
+                    <noscript>
+                      <img
+                        src={media.src}
+                        srcset={media.srcset}
+                        sizes={media.srcset ? imageSizes : undefined}
+                        alt={media.alt}
+                        width="1280"
+                        height="800"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </noscript>
+                  </>
                 )}
               </div>
             );
@@ -228,7 +245,7 @@ const layers: Array<{
         <ul class="layer-nojs-list">
           {layers.map((layer) => (
             <li>
-              <h3 class="font-heading">{layer.label} — {layer.heading}</h3>
+              <p class="font-heading layer-nojs-heading">{layer.label} — {layer.heading}</p>
               <p>{layer.description}</p>
             </li>
           ))}
@@ -677,9 +694,10 @@ const layers: Array<{
     padding: 0;
   }
 
-  .layer-nojs-list h3 {
+  .layer-nojs-list .layer-nojs-heading {
     color: var(--color-white);
     font-size: 0.96rem;
+    font-weight: 700;
     margin: 0 0 0.25rem;
   }
 

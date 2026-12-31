@@ -11,7 +11,7 @@ const { enabled, measurementId } = Astro.props;
   <aside class="analytics-consent" data-analytics-consent data-measurement-id={measurementId} hidden aria-labelledby="analytics-consent-heading">
     <div>
       <p class="eyebrow">Privacy choices</p>
-      <h2 id="analytics-consent-heading">Help us improve this website</h2>
+      <p class="font-heading analytics-consent__heading" id="analytics-consent-heading">Help us improve this website</p>
       <p>Optional analytics helps us understand which pages are useful. It is off until you choose.</p>
     </div>
     <div class="analytics-consent__actions">
@@ -21,6 +21,10 @@ const { enabled, measurementId } = Astro.props;
   </aside>
   <script>
     const consentKey = 'entity-analytics-consent-v1';
+    const attributionKey = 'entity-analytics-attrib-v1';
+    const piiQueryKeys = new Set(['email', 'e-mail', 'name', 'fullname', 'full_name', 'firstname', 'first_name', 'lastname', 'last_name', 'phone', 'tel', 'telephone', 'mobile', 'message', 'company', 'address']);
+    const utmKeys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'gclid', 'msclkid'];
+
     const banner = document.querySelector<HTMLElement>('[data-analytics-consent]');
     const measurementId = banner?.dataset.measurementId ?? '';
     const preferencesButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-analytics-preferences]'));
@@ -36,6 +40,7 @@ const { enabled, measurementId } = Astro.props;
     const isAdminRoute = window.location.pathname === '/admin' || window.location.pathname.startsWith('/admin/');
     const debugMode = new URLSearchParams(window.location.search).get('ga_debug') === '1';
     let contactViewedTracked = false;
+    let pageViewTracked = false;
 
     const getStoredConsent = () => {
       try {
@@ -48,6 +53,82 @@ const { enabled, measurementId } = Astro.props;
     const storeConsent = (value: 'accepted' | 'rejected') => {
       try { window.localStorage.setItem(consentKey, value); } catch { /* Continue without persistence. */ }
     };
+    const clearGaCookies = () => {
+      try {
+        const host = window.location.hostname;
+        const domainParts = host.split('.');
+        const domains = [''];
+        if (domainParts.length >= 2) domains.push(`.${domainParts.slice(-2).join('.')}`);
+        if (domainParts.length >= 3) domains.push(`.${domainParts.slice(-3).join('.')}`);
+        domains.push(`.${host}`);
+        const cookieNames = document.cookie
+          .split(';')
+          .map((c) => c.trim().split('=')[0] ?? '')
+          .filter((name) => name === '_ga' || name.startsWith('_ga_') || name === '_gid' || name.startsWith('_gat'));
+        for (const name of cookieNames) {
+          for (const domain of domains) {
+            const domainAttr = domain ? `; domain=${domain}` : '';
+            document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/${domainAttr}; SameSite=Lax`;
+          }
+        }
+      } catch {
+        /* ignore cookie clearing issues */
+      }
+    };
+    const captureSessionAttribution = () => {
+      try {
+        if (window.sessionStorage.getItem(attributionKey)) return;
+        const params = new URLSearchParams(window.location.search);
+        const utms: Record<string, string> = {};
+        for (const key of utmKeys) {
+          const val = params.get(key);
+          if (val) utms[key] = val.slice(0, 120);
+        }
+        let externalReferrer = '';
+        if (document.referrer) {
+          try {
+            const refUrl = new URL(document.referrer);
+            if (refUrl.hostname !== window.location.hostname && !refUrl.hostname.endsWith('entitytechnologiesltd.co.uk') && !refUrl.hostname.endsWith('entitytechnologiesltd.com')) {
+              externalReferrer = refUrl.origin + refUrl.pathname;
+            }
+          } catch { /* ignore invalid referrer */ }
+        }
+        if (Object.keys(utms).length || externalReferrer) {
+          window.sessionStorage.setItem(attributionKey, JSON.stringify({ utms, referrer: externalReferrer }));
+        }
+      } catch {
+        /* sessionStorage unavailable */
+      }
+    };
+    const readSessionAttribution = (): { utms: Record<string, string>; referrer: string } => {
+      try {
+        const raw = window.sessionStorage.getItem(attributionKey);
+        if (!raw) return { utms: {}, referrer: '' };
+        const parsed = JSON.parse(raw) as { utms?: Record<string, string>; referrer?: string };
+        return {
+          utms: parsed.utms && typeof parsed.utms === 'object' ? parsed.utms : {},
+          referrer: typeof parsed.referrer === 'string' ? parsed.referrer : '',
+        };
+      } catch {
+        return { utms: {}, referrer: '' };
+      }
+    };
+    const clearSessionAttribution = () => {
+      try { window.sessionStorage.removeItem(attributionKey); } catch { /* ignore */ }
+    };
+    const buildSanitizedPageLocation = () => {
+      const url = new URL(window.location.href);
+      for (const key of [...url.searchParams.keys()]) {
+        if (piiQueryKeys.has(key.toLowerCase())) url.searchParams.delete(key);
+      }
+      // Preserve initial campaign params across same-tab navigation only if not already present.
+      const attrib = readSessionAttribution();
+      for (const [k, v] of Object.entries(attrib.utms)) {
+        if (!url.searchParams.has(k)) url.searchParams.set(k, v);
+      }
+      return url.toString();
+    };
+
     function gtag(..._args: unknown[]) {
       const dataLayer = w.dataLayer ?? [];
       // gtag.js requires Arguments objects rather than plain Arrays.
@@ -56,8 +137,7 @@ const { enabled, measurementId } = Astro.props;
       w.dataLayer = dataLayer;
     }
     const track = (name: string, params: Record<string, unknown> = {}) => {
-      if (isAdminRoute) return;
-      if (!accepted || !loaded) return;
+      if (isAdminRoute || !accepted || !loaded) return;
       w.gtag?.('event', name, { ...params, transport_type: 'beacon', ...(debugMode ? { debug_mode: true } : {}) });
     };
     const sanitizeFunnelParams = (detail: unknown) => {
@@ -110,14 +190,48 @@ const { enabled, measurementId } = Astro.props;
       if (isAdminRoute || loaded || !measurementId) return;
       loaded = true;
       w.gtag = gtag;
-      gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'granted' });
+      // Establish strict Consent Mode v2 defaults first, then explicitly apply visitor's granted analytics choice.
+      gtag('consent', 'default', {
+        ad_storage: 'denied',
+        ad_user_data: 'denied',
+        ad_personalization: 'denied',
+        analytics_storage: 'denied',
+        functionality_storage: 'denied',
+        personalization_storage: 'denied',
+        security_storage: 'granted',
+      });
+      gtag('consent', 'update', {
+        analytics_storage: 'granted',
+        ad_storage: 'denied',
+        ad_user_data: 'denied',
+        ad_personalization: 'denied',
+      });
+      const attrib = readSessionAttribution();
+      const cleanLocation = buildSanitizedPageLocation();
       gtag('js', new Date());
-      gtag('config', measurementId, { anonymize_ip: true, allow_google_signals: false, allow_ad_personalization_signals: false, transport_type: 'beacon', ...(debugMode ? { debug_mode: true, send_page_view: false } : {}) });
+      // Use send_page_view: false so page_view fires exactly once in both normal and ?ga_debug=1 modes.
+      gtag('config', measurementId, {
+        anonymize_ip: true,
+        allow_google_signals: false,
+        allow_ad_personalization_signals: false,
+        send_page_view: false,
+        page_location: cleanLocation,
+        ...(attrib.referrer ? { page_referrer: attrib.referrer } : {}),
+        transport_type: 'beacon',
+        ...(debugMode ? { debug_mode: true } : {}),
+      });
       const script = document.createElement('script');
       script.async = true;
       script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(measurementId)}`;
       document.head.appendChild(script);
-      if (debugMode) track('page_view');
+      if (!pageViewTracked) {
+        pageViewTracked = true;
+        track('page_view', {
+          page_location: cleanLocation,
+          page_title: document.title,
+          ...(attrib.referrer ? { page_referrer: attrib.referrer } : {}),
+        });
+      }
       emitContactViewedIfPresent();
     };
     const updateVisibility = (showBanner: boolean) => {
@@ -128,19 +242,38 @@ const { enabled, measurementId } = Astro.props;
       accepted = value === 'accepted';
       storeConsent(value);
       if (accepted) {
-        if (loaded) gtag('consent', 'update', { analytics_storage: 'granted', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
-        loadAnalytics();
-      } else if (loaded) {
-        gtag('consent', 'update', { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
+        if (loaded) {
+          gtag('consent', 'update', {
+            analytics_storage: 'granted',
+            ad_storage: 'denied',
+            ad_user_data: 'denied',
+            ad_personalization: 'denied',
+          });
+        } else {
+          loadAnalytics();
+        }
+      } else {
+        if (loaded) {
+          gtag('consent', 'update', {
+            analytics_storage: 'denied',
+            ad_storage: 'denied',
+            ad_user_data: 'denied',
+            ad_personalization: 'denied',
+          });
+        }
+        clearSessionAttribution();
+        clearGaCookies();
       }
       updateVisibility(false);
     };
 
     if (!isAdminRoute) {
       const stored = getStoredConsent();
+      if (stored !== 'rejected') captureSessionAttribution();
       if (stored) {
         accepted = stored === 'accepted';
         if (accepted) loadAnalytics();
+        else clearGaCookies();
         updateVisibility(false);
       } else {
         updateVisibility(true);
@@ -189,8 +322,8 @@ const { enabled, measurementId } = Astro.props;
   </script>
   <style>
     .analytics-consent { align-items: end; background: var(--color-graphite); border: 1px solid rgb(143 208 255 / 20%); border-radius: 12px; bottom: 1rem; box-shadow: 0 18px 36px -14px rgb(10 22 30 / 48%); color: var(--color-white); display: flex; gap: 1rem; justify-content: space-between; left: 1rem; max-width: 42rem; padding: 1rem 1.2rem; position: fixed; right: 1rem; z-index: 40; }
-    .analytics-consent h2 { font-size: 1rem; margin: .2rem 0 .35rem; }
-    .analytics-consent p:not(.eyebrow) { color: rgb(255 255 255 / 75%); font-size: .78rem; line-height: 1.5; margin: 0; max-width: 30rem; }
+    .analytics-consent__heading { font-size: 1rem; font-weight: 700; margin: .2rem 0 .35rem; }
+    .analytics-consent p:not(.eyebrow):not(.analytics-consent__heading) { color: rgb(255 255 255 / 75%); font-size: .78rem; line-height: 1.5; margin: 0; max-width: 30rem; }
     .analytics-consent .eyebrow { color: #aad7f2; margin: 0; }
     .analytics-consent__actions { display: flex; flex: 0 0 auto; gap: .55rem; }
     .analytics-consent__actions button { background-color: rgb(255 255 255 / 8%); background-image: linear-gradient(180deg, rgb(255 255 255 / 12%) 0%, rgb(255 255 255 / 5%) 100%); border: 1px solid rgb(143 208 255 / 32%); border-radius: var(--radius-button); box-shadow: inset 0 1px 0 rgb(255 255 255 / 16%); color: inherit; cursor: pointer; font: inherit; font-size: .78rem; font-weight: 600; min-height: 40px; padding: .52rem .9rem; transition: background-color 160ms ease, border-color 160ms ease, box-shadow 180ms ease, transform 150ms ease; }

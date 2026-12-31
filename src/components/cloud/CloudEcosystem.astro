@@ -245,7 +245,7 @@ const nodeMeta: Record<
                   <span class="eco-readout__badge">{String(index + 1).padStart(2, '0')}</span>
                   <span class="eco-readout__role">{meta.role}</span>
                 </div>
-                <h3 class="font-heading">{item.label}</h3>
+                <p class="font-heading eco-nojs-title">{item.label}</p>
                 <p class="eco-readout__desc">{item.description}</p>
               </div>
             );
@@ -257,7 +257,7 @@ const nodeMeta: Record<
             <li>
               <span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
               <div>
-                <h3 class="font-heading">{item.label}</h3>
+                <p class="font-heading eco-nojs-title">{item.label}</p>
                 <p>{item.description}</p>
               </div>
             </li>
@@ -647,9 +647,10 @@ const nodeMeta: Record<
     font-weight: 700;
   }
 
-  .eco-nojs-list h3 {
+  .eco-nojs-list .eco-nojs-title {
     color: var(--color-white);
     font-size: 0.92rem;
+    font-weight: 700;
     margin: 0;
   }
 

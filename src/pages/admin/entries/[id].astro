@@ -1,0 +1,172 @@
+---
+import { env } from 'cloudflare:workers';
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import { entryCanonicalPath } from '../../../content/schemas/cms-entries';
+import { requireAdmin } from '../../../server/auth/require-admin';
+import { getAdminCmsEntry } from '../../../server/cms/entries-repository';
+import type { AppEnv } from '../../../server/db/types';
+
+export const prerender = false;
+const appEnv = env as unknown as AppEnv;
+const identity = await requireAdmin(Astro.request, appEnv);
+const entry = await getAdminCmsEntry(appEnv.DB, Astro.params.id ?? '').catch(() => null);
+if (!entry) Astro.response.status = 404;
+const publicPath = entry ? entryCanonicalPath(entry.entryType, entry.slug) : '/';
+---
+<AdminLayout title={entry ? `Edit ${entry.slug}` : 'Entry not found'} active="entries" identity={identity} {...(entry ? { revision: entry.revision } : {})}>
+  {!entry ? (
+    <section class="form-card"><p>That CMS entry could not be found.</p><a class="button button--secondary" href="/admin/entries">Back to entries</a></section>
+  ) : (
+    <section class="form-card">
+      <div class="meta-bar">
+        <span><strong>Type:</strong> {entry.entryType}</span>
+        <span><strong>Path:</strong> {publicPath}</span>
+        <span><strong>Status:</strong> {entry.status}</span>
+        <span><strong>Published revision:</strong> {entry.publishedRevision}</span>
+      </div>
+      <form id="entry-form" data-id={entry.id} data-revision={entry.revision}>
+        <div class="grid-2">
+          <label>Parent pillar
+            <select name="parentPillar">
+              <option value="" selected={!entry.parentPillar}>None</option>
+              <option value="access-control" selected={entry.parentPillar === 'access-control'}>Access Control &amp; CCTV</option>
+              <option value="cloud-solutions" selected={entry.parentPillar === 'cloud-solutions'}>Cloud Solutions</option>
+              <option value="it-infrastructure" selected={entry.parentPillar === 'it-infrastructure'}>IT Infrastructure</option>
+            </select>
+          </label>
+          <label>Target keyword
+            <input name="targetKeyword" maxlength="120" value={entry.targetKeyword ?? ''} />
+          </label>
+        </div>
+        <label>Secondary keywords <small>Comma-separated list.</small>
+          <input name="secondaryKeywords" value={entry.secondaryKeywords.join(', ')} />
+        </label>
+        <label>SEO title
+          <input name="seoTitle" maxlength="160" value={entry.draftSeo.title} required />
+        </label>
+        <label>Meta description
+          <textarea name="seoDescription" rows="3" maxlength="320" required>{entry.draftSeo.description}</textarea>
+        </label>
+        <label class="check">
+          <input name="indexable" type="checkbox" checked={entry.draftSeo.indexable} /> Allow indexing after publication
+        </label>
+        <label>Structured content JSON <small>Validated server-side via Zod before saving or publishing.</small>
+          <textarea name="dataJson" rows="22" spellcheck="false" required>{JSON.stringify(entry.draftData, null, 2)}</textarea>
+        </label>
+        <div class="actions">
+          <span id="feedback" role="status" aria-live="polite"></span>
+          <button class="button button--primary" type="submit">Save draft</button>
+          <button class="button button--dark" type="button" id="publish-btn">Publish &amp; notify IndexNow</button>
+          <a class="button button--secondary" href={`/admin/preview/entry/${entry.id}`}>Preview draft</a>
+          {entry.status === 'published' && (
+            <button class="button button--secondary" type="button" id="unpublish-btn">Unpublish to draft</button>
+          )}
+          {entry.status !== 'archived' && (
+            <button class="button button--secondary" type="button" id="archive-btn">Archive</button>
+          )}
+          {entry.status === 'published' && <a class="button button--secondary" href={publicPath} target="_blank" rel="noopener">View live</a>}
+        </div>
+      </form>
+    </section>
+  )}
+</AdminLayout>
+<script>
+  const form = document.querySelector<HTMLFormElement>('#entry-form');
+  const feedback = document.querySelector<HTMLElement>('#feedback');
+  if (form) {
+    const id = form.dataset.id ?? '';
+    const setRev = (rev: number) => {
+      form.dataset.revision = String(rev);
+      const top = document.querySelector('[data-admin-revision]');
+      if (top) top.textContent = `Revision ${rev}`;
+    };
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const fd = new FormData(form);
+      let data: unknown;
+      try {
+        data = JSON.parse(String(fd.get('dataJson') ?? '{}'));
+      } catch {
+        if (feedback) feedback.textContent = 'Structured content must be valid JSON.';
+        return;
+      }
+      const pillar = String(fd.get('parentPillar') ?? '').trim();
+      const secondary = String(fd.get('secondaryKeywords') ?? '').split(',').map((k) => k.trim()).filter(Boolean);
+      if (feedback) feedback.textContent = 'Saving draft…';
+      try {
+        const res = await fetch(`/api/admin/entries/${id}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json', Origin: window.location.origin },
+          body: JSON.stringify({
+            expectedRevision: Number(form.dataset.revision),
+            parentPillar: pillar || null,
+            targetKeyword: String(fd.get('targetKeyword') ?? '').trim() || null,
+            secondaryKeywords: secondary,
+            seo: {
+              title: String(fd.get('seoTitle') ?? '').trim(),
+              description: String(fd.get('seoDescription') ?? '').trim(),
+              indexable: fd.get('indexable') === 'on',
+            },
+            data,
+          }),
+        });
+        const result = await res.json() as { ok: boolean; data?: { revision?: number }; error?: { message?: string } };
+        if (!res.ok || !result.ok) throw new Error(result.error?.message ?? 'Could not save draft.');
+        if (result.data?.revision !== undefined) setRev(result.data.revision);
+        if (feedback) feedback.textContent = 'Draft saved.';
+      } catch (err) {
+        if (feedback) feedback.textContent = err instanceof Error ? err.message : 'Save failed.';
+      }
+    });
+    document.querySelector('#publish-btn')?.addEventListener('click', async () => {
+      if (!window.confirm('Publish this saved draft to the live website and notify IndexNow?')) return;
+      if (feedback) feedback.textContent = 'Publishing…';
+      try {
+        const res = await fetch(`/api/admin/entries/${id}/publish`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Origin: window.location.origin },
+          body: JSON.stringify({ expectedRevision: Number(form.dataset.revision) }),
+        });
+        const result = await res.json() as { ok: boolean; data?: { indexNow?: { submitted?: boolean; httpStatus?: number | null } }; error?: { message?: string } };
+        if (!res.ok || !result.ok) throw new Error(result.error?.message ?? 'Publish failed.');
+        if (feedback) feedback.textContent = `Published. IndexNow: ${result.data?.indexNow?.httpStatus ?? 'skipped'}.`;
+      } catch (err) {
+        if (feedback) feedback.textContent = err instanceof Error ? err.message : 'Publish failed.';
+      }
+    });
+    const statusAction = async (status: 'draft' | 'archived', confirmMsg: string) => {
+      if (!window.confirm(confirmMsg)) return;
+      try {
+        const res = await fetch(`/api/admin/entries/${id}/status`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Origin: window.location.origin },
+          body: JSON.stringify({ expectedRevision: Number(form.dataset.revision), status }),
+        });
+        const result = await res.json() as { ok: boolean; data?: { revision?: number }; error?: { message?: string } };
+        if (!res.ok || !result.ok) throw new Error(result.error?.message ?? 'Status update failed.');
+        if (result.data?.revision !== undefined) setRev(result.data.revision);
+        if (feedback) feedback.textContent = `Status updated to ${status}. Reloading…`;
+        window.location.reload();
+      } catch (err) {
+        if (feedback) feedback.textContent = err instanceof Error ? err.message : 'Status update failed.';
+      }
+    };
+    document.querySelector('#unpublish-btn')?.addEventListener('click', () => statusAction('draft', 'Remove this page from the live website and return it to draft?'));
+    document.querySelector('#archive-btn')?.addEventListener('click', () => statusAction('archived', 'Archive this page and remove it from the live website?'));
+  }
+</script>
+<style>
+  .form-card { background: var(--color-white); border: 1px solid var(--color-border); border-radius: var(--radius-card); max-width: 68rem; padding: 1.5rem; }
+  .meta-bar { background: var(--color-neutral); border: 1px solid var(--color-border); border-radius: var(--radius-button); display: flex; flex-wrap: wrap; font-size: .8rem; gap: 1rem; margin-bottom: 1.25rem; padding: .75rem 1rem; }
+  form { display: grid; gap: 1rem; }
+  .grid-2 { display: grid; gap: 1rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  label { display: grid; gap: .35rem; font-size: .82rem; font-weight: 700; }
+  label small { color: var(--color-supporting); font-size: .72rem; font-weight: 400; }
+  input, select, textarea { border: 1px solid var(--color-border); border-radius: var(--radius-button); font: inherit; padding: .65rem; width: 100%; }
+  .check { align-items: center; display: flex !important; gap: .5rem; }
+  .check input { width: 1rem !important; }
+  textarea[name="dataJson"] { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .78rem; }
+  .actions { align-items: center; border-top: 1px solid var(--color-border); display: flex; flex-wrap: wrap; gap: .5rem; padding-top: 1rem; }
+  #feedback { color: var(--color-supporting); flex: 1 1 100%; font-size: .82rem; min-height: 1.2em; }
+  @media (max-width: 700px) { .grid-2 { grid-template-columns: 1fr; } }
+</style>

@@ -1,12 +1,19 @@
 ---
+import { env } from 'cloudflare:workers';
 import Button from '../components/shared/Button.astro';
 import PublicLayout from '../layouts/PublicLayout.astro';
+import { getPublishedCompanySettings } from '../server/content/repository';
+import type { AppEnv } from '../server/db/types';
 
 export const prerender = false;
 Astro.response.status = 404;
+Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+Astro.response.headers.set('Cache-Control', 'private, no-store');
+const appEnv = env as unknown as AppEnv;
+const company = await getPublishedCompanySettings(appEnv.DB).catch(() => null);
 ---
 
-<PublicLayout title="Page not found | Entity Technologies Ltd." description="The requested Entity Technologies page could not be found." currentPath="/404" indexable={false}>
+<PublicLayout title="Page not found | Entity Technologies Ltd." description="The requested Entity Technologies page could not be found." currentPath="/404" indexable={false} company={company}>
   <section class="not-found section-space" aria-labelledby="not-found-heading">
     <div class="container">
       <p class="eyebrow">404 / PAGE NOT FOUND</p>

@@ -71,10 +71,12 @@ const metaById: Record<
   },
 };
 
+const DEFERRED_PLACEHOLDER = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1280' height='800'/%3E";
 const capabilitySizes = '(max-width: 639px) calc(100vw - 48px), (max-width: 1023px) calc(100vw - 64px), 840px';
 ---
 
 <section class="cloud-capabilities" id="capabilities" aria-labelledby="cloud-capabilities-heading" data-cloud-capabilities>
+  <noscript><style>.cloud-capabilities img.is-deferred{display:none!important;}</style></noscript>
   <div class="container">
     <SectionHeading
       id="cloud-capabilities-heading"
@@ -142,6 +144,7 @@ const capabilitySizes = '(max-width: 639px) calc(100vw - 48px), (max-width: 1023
                   <>
                     <img
                       class="is-deferred"
+                      src={DEFERRED_PLACEHOLDER}
                       data-deferred-src={meta.imageSrc}
                       data-deferred-srcset={meta.imageSrcset}
                       sizes={capabilitySizes}

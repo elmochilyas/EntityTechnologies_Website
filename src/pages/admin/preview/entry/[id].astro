@@ -1,0 +1,77 @@
+---
+import { env } from 'cloudflare:workers';
+import PublicLayout from '../../../../layouts/PublicLayout.astro';
+import ServiceSpokePage from '../../../../components/cms/ServiceSpokePage.astro';
+import { requireAdmin } from '../../../../server/auth/require-admin';
+import { getAdminCmsEntry } from '../../../../server/cms/entries-repository';
+import { getPublishedCompanySettings } from '../../../../server/content/repository';
+import type { ServiceEntryData, GuideEntryData, CompanyEntryData, CaseStudyEntryData } from '../../../../content/schemas/cms-entries';
+import type { AppEnv } from '../../../../server/db/types';
+
+export const prerender = false;
+const appEnv = env as unknown as AppEnv;
+await requireAdmin(Astro.request, appEnv);
+
+Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+Astro.response.headers.set('Cache-Control', 'private, no-store');
+
+const [entry, company] = await Promise.all([
+  getAdminCmsEntry(appEnv.DB, Astro.params.id ?? '').catch(() => null),
+  getPublishedCompanySettings(appEnv.DB).catch(() => null),
+]);
+if (!entry) Astro.response.status = 404;
+---
+<PublicLayout
+  title={entry ? `[PREVIEW] ${entry.draftSeo.title}` : '[PREVIEW] Entry not found'}
+  description={entry?.draftSeo.description ?? 'Draft preview.'}
+  currentPath={`/admin/preview/entry/${Astro.params.id ?? ''}`}
+  indexable={false}
+  robotsDirective="noindex, nofollow"
+  company={company}
+>
+  <div class="preview-banner">
+    <strong>Draft preview</strong> — visible to authenticated administrators only. Not indexed by search engines.
+    {entry && <a href={`/admin/entries/${entry.id}`}>Back to editor</a>}
+  </div>
+  {!entry ? (
+    <section class="container" style="padding: 4rem 0;"><h1 class="font-heading">Entry not found</h1></section>
+  ) : entry.entryType === 'service' ? (
+    <ServiceSpokePage data={entry.draftData as ServiceEntryData} company={company} />
+  ) : entry.entryType === 'guide' ? (
+    <article class="container preview-doc">
+      <p class="eyebrow">{(entry.draftData as GuideEntryData).eyebrow}</p>
+      <h1 class="font-heading">{(entry.draftData as GuideEntryData).heading}</h1>
+      <p class="lead">{(entry.draftData as GuideEntryData).summary}</p>
+      {(entry.draftData as GuideEntryData).sections.map((s) => (
+        <section>
+          <h2 class="font-heading">{s.heading}</h2>
+          {s.paragraphs.map((p) => <p>{p}</p>)}
+        </section>
+      ))}
+    </article>
+  ) : entry.entryType === 'company' ? (
+    <article class="container preview-doc">
+      <p class="eyebrow">{(entry.draftData as CompanyEntryData).eyebrow}</p>
+      <h1 class="font-heading">{(entry.draftData as CompanyEntryData).heading}</h1>
+      <p class="lead">{(entry.draftData as CompanyEntryData).intro}</p>
+      {(entry.draftData as CompanyEntryData).storyParagraphs.map((p) => <p>{p}</p>)}
+    </article>
+  ) : (
+    <article class="container preview-doc">
+      <p class="eyebrow">{(entry.draftData as CaseStudyEntryData).eyebrow}</p>
+      <h1 class="font-heading">{(entry.draftData as CaseStudyEntryData).heading}</h1>
+      <p class="lead">{(entry.draftData as CaseStudyEntryData).summary}</p>
+      <h2 class="font-heading">Challenge</h2>
+      <p>{(entry.draftData as CaseStudyEntryData).challenge}</p>
+      <h2 class="font-heading">Solution</h2>
+      <p>{(entry.draftData as CaseStudyEntryData).solution}</p>
+    </article>
+  )}
+</PublicLayout>
+<style>
+  .preview-banner { background: #192a34; color: #fff; font-size: .84rem; padding: .7rem 1.25rem; text-align: center; }
+  .preview-banner a { color: #8fc9ee; font-weight: 700; margin-left: .75rem; }
+  .preview-doc { max-width: 52rem; padding: 3.5rem 0; }
+  .preview-doc .lead { color: var(--color-supporting); font-size: 1.1rem; line-height: 1.6; }
+  .preview-doc h2 { margin-top: 2rem; }
+</style>

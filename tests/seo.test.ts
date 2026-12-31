@@ -41,18 +41,30 @@ describe('buildStructuredData', () => {
     const website = graph.find((node) => node['@type'] === 'WebSite');
     expect(org).toMatchObject({
       name: 'Entity Technologies',
-      telephone: '01213141218',
+      legalName: 'Entity Technologies Ltd',
+      foundingDate: '2026-08-24',
+      telephone: '+441213141218',
       email: 'enquiry@entitytechnologiesltd.co.uk',
       areaServed: ['United Kingdom'],
+      identifier: {
+        '@type': 'PropertyValue',
+        propertyID: 'Companies House',
+        value: '17415524',
+      },
+      sameAs: expect.arrayContaining([
+        'https://find-and-update.company-information.service.gov.uk/company/17415524',
+      ]),
       contactPoint: {
         '@type': 'ContactPoint',
         contactType: 'sales',
-        telephone: '01213141218',
+        telephone: '+441213141218',
         email: 'enquiry@entitytechnologiesltd.co.uk',
         availableLanguage: 'en-GB',
         areaServed: ['United Kingdom'],
       },
     });
+    expect(org?.hasOfferCatalog).toEqual({ '@id': 'https://www.entitytechnologiesltd.co.uk/#services' });
+    expect(graph.some((node) => node['@type'] === 'OfferCatalog')).toBe(true);
     expect(website).toMatchObject({
       '@type': 'WebSite',
       name: 'Entity Technologies',
@@ -60,23 +72,35 @@ describe('buildStructuredData', () => {
     });
   });
 
-  it('includes Organization contact details and areaServed on service pages', () => {
+  it('includes Organization contact details, areaServed, and FAQPage on service pages', () => {
     const doc = buildStructuredData({
       env: prodEnv,
       slug: 'access-control',
       seo: {
-        title: 'Access Control | Entity Technologies Ltd.',
+        title: 'Access Control & CCTV Installation | Entity Technologies',
         description: 'Paxton access control and CCTV.',
         indexable: true,
       },
       heroDescription: 'Door entry and commercial CCTV systems.',
       company,
+      faqs: [{ question: 'Can existing doors be used?', answer: 'Yes, subject to survey.' }],
     });
     const graph = doc['@graph'] as Array<Record<string, unknown>>;
     const org = graph.find((node) => node['@type'] === 'Organization');
     const service = graph.find((node) => node['@type'] === 'Service');
-    expect(org?.telephone).toBe('01213141218');
+    const faq = graph.find((node) => node['@type'] === 'FAQPage');
+    expect(org?.telephone).toBe('+441213141218');
     expect(org?.email).toBe('enquiry@entitytechnologiesltd.co.uk');
     expect(service?.areaServed).toEqual(['United Kingdom']);
+    expect(faq).toMatchObject({
+      '@type': 'FAQPage',
+      mainEntity: [
+        {
+          '@type': 'Question',
+          name: 'Can existing doors be used?',
+          acceptedAnswer: { '@type': 'Answer', text: 'Yes, subject to survey.' },
+        },
+      ],
+    });
   });
 });

@@ -1,0 +1,112 @@
+---
+import { env } from 'cloudflare:workers';
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { entryCanonicalPath } from '../../content/schemas/cms-entries';
+import { requireAdmin } from '../../server/auth/require-admin';
+import { listAdminCmsEntries } from '../../server/cms/entries-repository';
+import type { AppEnv } from '../../server/db/types';
+
+export const prerender = false;
+const appEnv = env as unknown as AppEnv;
+const identity = await requireAdmin(Astro.request, appEnv);
+
+const typeFilter = Astro.url.searchParams.get('type') ?? 'all';
+const statusFilter = Astro.url.searchParams.get('status') ?? 'all';
+const entries = await listAdminCmsEntries(appEnv.DB, {
+  ...(typeFilter !== 'all' ? { entryType: typeFilter } : {}),
+  ...(statusFilter !== 'all' ? { status: statusFilter } : {}),
+});
+
+const typeLabels: Record<string, string> = {
+  service: 'Service spoke',
+  guide: 'Guide / Insight',
+  case_study: 'Case study',
+  company: 'Company page',
+};
+const fmtDate = (iso: string | null) =>
+  iso ? new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium' }).format(new Date(iso)) : '—';
+---
+<AdminLayout title="Service & guide pages" active="entries" identity={identity}>
+  <div class="toolbar">
+    <p class="intro">Manage commercial service spokes, technical guides, case studies, and company pages backed by D1.</p>
+    <a class="button button--primary" href="/admin/entries/new">Create new page</a>
+  </div>
+
+  <nav class="filters" aria-label="Filter entries">
+    {(['all', 'service', 'guide', 'case_study', 'company'] as const).map((t) => (
+      <a class:list-active={typeFilter === t} href={`/admin/entries?type=${t}&status=${statusFilter}`}>
+        {t === 'all' ? 'All types' : typeLabels[t]}
+      </a>
+    ))}
+    <span class="divider" aria-hidden="true"></span>
+    {(['all', 'published', 'draft', 'archived'] as const).map((s) => (
+      <a class:list-active={statusFilter === s} href={`/admin/entries?type=${typeFilter}&status=${s}`}>
+        {s === 'all' ? 'All statuses' : s[0]!.toUpperCase() + s.slice(1)}
+      </a>
+    ))}
+  </nav>
+
+  <section class="table-card">
+    {entries.length === 0 ? (
+      <p class="empty">No entries match the current filter.</p>
+    ) : (
+      <table>
+        <thead>
+          <tr>
+            <th>Title / Path</th>
+            <th>Type</th>
+            <th>Target keyword</th>
+            <th>Status</th>
+            <th>Modified</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {entries.map((entry) => {
+            const path = entryCanonicalPath(entry.entryType, entry.slug);
+            return (
+              <tr>
+                <td>
+                  <a class="row-title" href={`/admin/entries/${entry.id}`}>{entry.draftSeo.title}</a>
+                  <small>{path}</small>
+                </td>
+                <td>{typeLabels[entry.entryType] ?? entry.entryType}</td>
+                <td>{entry.targetKeyword || '—'}</td>
+                <td><span class={`badge badge--${entry.status}`}>{entry.status}</span></td>
+                <td>{fmtDate(entry.contentModifiedAt ?? entry.updatedAt)}</td>
+                <td class="row-actions">
+                  <a href={`/admin/entries/${entry.id}`}>Edit</a>
+                  <a href={`/admin/preview/entry/${entry.id}`}>Preview</a>
+                  {entry.status === 'published' && <a href={path} target="_blank" rel="noopener">View</a>}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    )}
+  </section>
+</AdminLayout>
+<style>
+  .toolbar { align-items: center; display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; margin: -.8rem 0 1.25rem; }
+  .intro { color: var(--color-supporting); margin: 0; max-width: 44rem; }
+  .filters { align-items: center; display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: 1.25rem; }
+  .filters a { background: var(--color-white); border: 1px solid var(--color-border); border-radius: 999px; color: var(--color-graphite); font-size: .78rem; padding: .4rem .8rem; text-decoration: none; }
+  .filters a.list-active { background: var(--color-blue); border-color: var(--color-blue); color: var(--color-white); font-weight: 700; }
+  .divider { background: var(--color-border); height: 1.2rem; margin: 0 .35rem; width: 1px; }
+  .table-card { background: var(--color-white); border: 1px solid var(--color-border); border-radius: var(--radius-card); overflow-x: auto; }
+  table { border-collapse: collapse; font-size: .84rem; width: 100%; }
+  th, td { border-bottom: 1px solid var(--color-border); padding: .85rem 1rem; text-align: left; vertical-align: top; }
+  th { background: var(--color-neutral); color: var(--color-supporting); font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; }
+  tbody tr:last-child td { border-bottom: 0; }
+  .row-title { color: var(--color-graphite); display: block; font-weight: 700; text-decoration: none; }
+  .row-title:hover { color: var(--color-blue); }
+  td small { color: var(--color-supporting); display: block; font-size: .74rem; margin-top: .2rem; }
+  .badge { border-radius: 999px; display: inline-block; font-size: .7rem; font-weight: 700; padding: .2rem .6rem; text-transform: uppercase; }
+  .badge--published { background: #e6f4ea; color: #1b5e20; }
+  .badge--draft { background: var(--color-light-blue); color: var(--color-blue); }
+  .badge--archived { background: #f1f3f4; color: #5f6368; }
+  .row-actions { display: flex; gap: .75rem; white-space: nowrap; }
+  .row-actions a { color: var(--color-blue); font-weight: 600; text-decoration: none; }
+  .empty { color: var(--color-supporting); padding: 2rem; text-align: center; }
+</style>
