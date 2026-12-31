@@ -42,7 +42,7 @@
     "@types/better-sqlite3": "7.6.13",
     "@types/node": "26.6.12",
     "better-sqlite3": "13.2.0",
-    "cf": "1.1.0",
+    "cf": "1.4.0",
     "eslint": "10.17.0",
     "eslint-plugin-astro": "3.2.3",
     "playwright": "1.66.0",
