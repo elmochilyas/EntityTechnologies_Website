@@ -3,65 +3,45 @@
 **Date:** 31 December 2026 (UTC)  
 **Client:** Entity Technologies Ltd (`ENTITY TECHNOLOGIES LTD`, CRN `17415524`)  
 **Production URL:** `https://www.entitytechnologiesltd.co.uk/`  
-**Live Worker Version:** `03c391b7-d6f4-4994-bea2-18e72bcb5aa6` (CI-deployed commit `6270a0f`, `0` vulnerabilities)  
+**Live Worker Version:** `3b36f0a9-fe07-4eac-84ab-105cbac34e01` (CI-deployed commit `97353be`, includes Phase 02 SEO/AEO/GEO + `ws`/`minimatch` remediation + UI refinements `D80–D84`; `0` `npm audit` vulnerabilities)
+**Latest GitHub Actions:** `CI` `52956651163` (`success`, `0e21a4a`), `Deploy Production` `52958403686` (`success`, docs-only skip; last code deploy `52949711891` `success`)
 **Allowed Classifications:** `COMPLETED_AND_VERIFIED` · `PENDING_SEARCH_ENGINE_PROCESSING` · `BLOCKED_ACCESS` · `REQUIRES_OWNER_VERIFICATION`
 
 ---
 
 ## Executive Summary
 
-All accessible SEO, AEO, GEO, GA4, GTM, Google Search Console, IndexNow, TLS and Cloudflare configuration tasks are **complete and verified** before client handover:
+Every accessible technical, SEO, AEO, GEO, GA4, GTM, GSC, IndexNow, TLS, DNSSEC (authoritative signing), CAA, and Resend configuration/verification task is **complete and verified** before client handover:
 
-- **Google Search Console (`sc-domain:entitytechnologiesltd.co.uk`):** **`19 of 22` canonical URLs are ALREADY Indexed** (`URL is on Google / Page is indexed`, exact self-canonicals, valid `HTTPS` & `Breadcrumbs`). The remaining **`3/22`** (`/door-entry-systems`, `/structured-cabling`, `/privacy-policy`) all passed Live Test (`Available`, `Page can be indexed`, `Breadcrumbs: 1 valid`), sit inside `sitemap.xml` (`Success`, **`22`** discovered URLs), and were pinged via IndexNow (`HTTP 202`). **Status:** `COMPLETED_AND_VERIFIED` (19 indexed) / `PENDING_SEARCH_ENGINE_PROCESSING` (3 awaiting crawl).
-- **Early Search Traction:** Search impressions rose `14` → **`20`** (`4` clicks, avg CTR `20%`, avg position improved `47.4` → **`37.6`**); Generative AI features impressions `3` → **`4`**; new non-branded query **`paxton security`** observed.
-- **Expected Exclusions:** The **`9`** parameterised `/contact?...` rows (`Alternate page with proper canonical tag`) and `2` redirect rows remain untouched. Live Test confirmed `/contact?type=upgrade` emits **`Excluded by 'noindex' tag`**.
+- **Google Search Console (`sc-domain:entitytechnologiesltd.co.uk`):** **`20 of 22` canonical URLs are NOW Indexed** (**`/structured-cabling` newly indexed `31 Dec 2026, 11:46:40 AM`** — up from `19/22` earlier today). Only **`2/22`** remain (`/door-entry-systems`, `/privacy-policy`); both passed Live Test (`Available`, `Page can be indexed`, `Breadcrumbs: 1 valid`), sit inside `sitemap.xml` (`Success`, **`22`** discovered URLs), and were submitted via IndexNow (`HTTP 202`). Clicking **Request indexing** on `/privacy-policy` hit reCAPTCHA and was stopped immediately without bypassing. **Status:** `COMPLETED_AND_VERIFIED` (20 indexed) / `PENDING_SEARCH_ENGINE_PROCESSING` (2 awaiting crawl).
+- **Early Search Traction:** `20` impressions (`4` clicks, avg CTR `20%`, avg position `37.6`), Generative AI impressions `4`; active queries include `entity technology`, `paxton security`, `paxton door access system`, and `cctv systems saxton`.
+- **Cloudflare CAA (`COMPLETED_AND_VERIFIED`):** Created **`24` explicit CAA records (`12` per zone)** on `entitytechnologiesltd.co.uk` and `entitytechnologiesltd.com`, resolving across both Cloudflare (`1.1.1.1`) and Google (`8.8.8.8`) DoH as **`14` live CAA records per zone** (`amazon.com`, `comodoca.com`, `digicert.com; cansignhttpexchanges=yes`, `letsencrypt.org`, `pki.goog; cansignhttpexchanges=yes`, `sectigo.com`, `ssl.com` for both `issue` and `issuewild`). Protects Google Trust Services (`WE6`), Let's Encrypt (`YE1`), Cloudflare Universal/Backup SSL, and Resend/AWS SES.
+- **Cloudflare DNSSEC (`COMPLETED_AND_VERIFIED` authoritative / `REQUIRES_OWNER_VERIFICATION` GoDaddy parent `DS`):** Authoritative DNSSEC signing is **enabled and live** on both zones (`status: pending`, `2` `DNSKEY` records each on Cloudflare & Google DoH). No resolution impact until the exact matching `DS` records are pasted at GoDaddy (`sso.godaddy.com` required login):
+  - `entitytechnologiesltd.co.uk`: `2371 13 2 44FD023BE9D38EDE6527BBFE500E8F747C9B12480D27A12A7B81D2966D088F7B`
+  - `entitytechnologiesltd.com`: `2371 13 2 B1C8BB264A44FB48C80B9656D00D5296B3604487012DC66E87BB3E16EBCF8977`
+- **DNS, Email, TLS & Resend Post-Change Verification (`COMPLETED_AND_VERIFIED`):**
+  - Pre- and post-change `npm run test:hosted` = **`31/31 PASS`**.
+  - M365 DNS (`MX`, `TXT`, `_dmarc`, `autodiscover`, `enterpriseenrollment`, `enterpriseregistration`) and Resend DNS (`send.send.entitytechnologiesltd.co.uk` `MX`/`TXT`, `rsend.send.entitytechnologiesltd.co.uk` `CNAME`, `resend._domainkey.send.entitytechnologiesltd.co.uk` `TXT`) all resolve `status=0` on Cloudflare and Google DoH.
+  - Resend dashboard (`https://resend.com/domains`) visually confirmed **`send.entitytechnologiesltd.co.uk` = `Verified`** post-CAA/DNSSEC.
+  - TLSv1.3 `authorized=true`: `www.entitytechnologiesltd.co.uk` & `entitytechnologiesltd.co.uk` (`Google Trust Services WE6`, valid to `24 Feb 2027`); `entitytechnologiesltd.com` (`Let's Encrypt YE1`, valid to `26 Mar 2027`).
+- **Live SEO, Crawler & Security Acceptance (`2026-12-31T11:51:33Z`, `COMPLETED_AND_VERIFIED`):**
+  - `22/22` canonical URLs `HTTP 200`, exact self-canonical, `index, follow`, `0` duplicate `GTM-` tags in HTML.
+  - `11/11` search & AI crawlers (`Googlebot`, `Bingbot`, `OAI-SearchBot`, `ChatGPT-User`, `GPTBot`, `PerplexityBot`, `Claude-SearchBot`, `ClaudeBot`, `Applebot`, `Google-Extended`, `DuckDuckBot`) = `HTTP 200`, `cf-mitigated: null`.
+  - Special routes verified: `/contact?type=upgrade` (`200`, `noindex, follow`, `private, no-store`), draft `/birmingham-west-midlands` (`404`, `noindex, nofollow`, `private, no-store`), unknown URL (`404`, `noindex, nofollow`, `private, no-store`), `/admin` & `/api/admin/offers` (`302` Cloudflare Access).
+  - Redirects verified (`301`): `http`/apex `.co.uk`, `http`/`https`/`www` `.com` → `https://www.entitytechnologiesltd.co.uk/`; `/access-control/` → `/access-control`; `/guides` → `/insights` (single hop); note minor P3 observation: `/guides/` takes 2 hops (`/guides/` → `/guides` → `/insights`).
 - **GA4 (`571461018` / `G-JWKG5PX0XM`) & GTM (`GTM-MBBVHJT8`):**
-  - GSC linked (`No pending requests`) and GA4 **Search Console report collection published to all** (`COMPLETED_AND_VERIFIED`).
-  - **Event data retention upgraded `2 months` → `14 months`** (`COMPLETED_AND_VERIFIED`).
-  - `Form interactions` OFF; **7** PII query redaction keys + email redaction ON; `close_convert_lead` & `qualify_lead` unmarked; **`enquiry_created`** active Key Event (`COMPLETED_AND_VERIFIED`).
-  - Confirmed `GTM-MBBVHJT8` is the Google Tag wrapper serving **`G-JWKG5PX0XM`** (**1 tag total, `0` duplicates**, `0` `GTM-` snippet in HTML); **Version 2 published live** with all 3 unwanted-referral exclusions (`COMPLETED_AND_VERIFIED`).
-  - Non-polluting Playwright funnel proof passed (`page_view`, `contact_page_viewed`, `phone_click`, `email_click`, `enquiry_started`, `enquiry_created`, **`piiCompletelyExcluded: true`**, `0` synthetic hits sent to GA4).
-  - Live `g/collect` confirmed **`gcs=G101`** (`analytics_storage=granted`, `ad_storage=denied`); historical `0%` consent warning awaits Google batch aggregation (`PENDING_SEARCH_ENGINE_PROCESSING`).
-- **IndexNow & Edge/Crawler Accessibility:** `/e7a4c91f2b8d406ea3519c8d72f6b04a.txt` (`200`), `POST 22 URLs → HTTP 202` logged in production D1 (`phase02-initial-deploy`), **`11/11` search & AI crawlers `HTTP 200`** (`cf-mitigated: null`), Cloudflare Bot Management non-blocking (`fight_mode: false`, `ai_bots_protection: disabled`, `is_robots_txt_managed: false`) (`COMPLETED_AND_VERIFIED`).
-- **Live TLSv1.3 Verified:** `.co.uk` / `www` issued by **Google Trust Services (`WE6`, valid to `24 Feb 2027`)**; `.com` issued by **Let's Encrypt (`YE1`, valid to `26 Mar 2027`)**.
-- **Bing Webmaster Tools:** `BLOCKED_ACCESS` — `https://www.bing.com/toolbox/WebmasterNew?error=oauth_failure` (`accounts.google.com` OAuth blocked for agent actions). Exact 60-second manual step documented in `REMAINING_OWNER_ACTIONS.md`.
+  - GSC linked (`No pending requests`), **Search Console collection published to all**, **Event data retention `14 months`**, `Form interactions` OFF, email redaction ON + `7` PII query keys, `enquiry_created` active Key Event, `GTM-MBBVHJT8` Version 2 live (`1` tag, `0` duplicates, 3 unwanted-referral exclusions).
+  - Non-polluting Playwright funnel proof re-verified at `11:51Z`: `page_view`, `contact_page_viewed`, `phone_click`, `email_click`, `enquiry_started`, `enquiry_created`, `productionHitsSent: 0`, **`piiCompletelyExcluded: true`**.
+  - **Admin invite (`BLOCKED_ACCESS`):** `Property access management` returned **`HTTP 401`** (`analyticssuitefrontend-pa.clients6.google.com/v1/access/gaProperties/571461018/accessEntries/users/me/detailed`) — `Shazad1210@googlemail.com` was **NOT** added and **NO** email was sent.
+  - **Consent banner note:** GA4 UI displays `"0% consent rate detected in some regions"` / inactive ad signals because `AnalyticsConsent.astro` strictly loads `gtag.js` only after explicit opt-in and keeps `ad_storage`/`ad_user_data`/`ad_personalization` permanently `denied` (no Google Ads on this site). Live `g/collect` emits **`gcs=G101`** (`analytics_storage=granted`, `ad_storage=denied`). Do NOT weaken consent to silence this banner.
+- **Bing Webmaster Tools (`BLOCKED_ACCESS`):** Tab remains at `https://www.bing.com/toolbox/WebmasterNew?error=oauth_failure` (`accounts.google.com` blocked).
+- **Cloudflare 2FA (`REQUIRES_OWNER_VERIFICATION`):** Read-only check confirmed `elmochilyas@gmail.com` uses Google social login (`Two-Factor Authentication: Inactive`, `enforce_twofactor: false`). Enrolling requires human password + authenticator QR scan / security key; never enable `enforce_twofactor` until both Super Admins enrol.
 
 ---
 
-## 1. Google Search Console Audit Details (`sc-domain:entitytechnologiesltd.co.uk`)
-
-- **Coverage / Page Indexing (`Last update: 12/28/26`, batch lags today's 19/22 live URL inspections):** `9` Indexed, `12` Not indexed (`9` `Alternate page with proper canonical tag`, `2` `Page with redirect`, `1` `Excluded by 'noindex' tag` — stale Dec 27 `/privacy-policy`).
-- **Sitemap:** `https://www.entitytechnologiesltd.co.uk/sitemap.xml` — Submitted & last read `31 Dec 2026`, Status **`Success`**, **`22` discovered pages**, `0` videos.
-- **HTTPS:** `10` HTTPS URLs, `0` Non-HTTPS URLs (no issues).
-- **Breadcrumbs:** `1` valid, `0` invalid in aggregate report; individual live URL inspections confirmed **`Breadcrumbs (1 valid item detected)`** on every service/about/insights/guide/contact/privacy page.
-- **Core Web Vitals (Field):** Insufficient 90-day traffic data yet (`PENDING_SEARCH_ENGINE_PROCESSING`).
-- **Manual Actions / Security Issues:** `No issues detected` on both.
-- **Crawl Stats (90 days):** `249` requests, `1.83 MB`, `200 ms` avg response (`95%` `200`, `4%` `301`, `2%` `404`; `89%` refresh / `11%` discovery; `robots.txt` valid).
-- **Settings:** Verified Domain Owner (`elmochilyas@gmail.com`, `shazad1210@googlemail.com`); GA4 association active; Search generative AI set to `Include`.
-- **Daily Request Indexing / reCAPTCHA:** `8` priority URLs requested earlier today (`31 Dec 2026`, `6` already indexed!); `/door-entry-systems` triggered reCAPTCHA, which was **not bypassed** per policy. Full per-URL ledger: [URL_INDEXING_TRACKER.csv](file:///c:/Users/elmoc/Desktop/entity%20technologies%20website/docs/audits/phase-02-seo-implementation/URL_INDEXING_TRACKER.csv).
-
----
-
-## 2. GA4 Real Traffic & Diagnostics Snapshot
-
-- **Last 28 days (`Dec 3–30, 2026`):** `15` views, `1` active user, `39` events across `14` event names (including `page_view: 15`, `contact_page_viewed: 5`, `enquiry_created: 1`, `service_cta_click: 1`, `form_start: 1` historical pre-fix).
-- **Today (`Dec 31, 2026`):** `10` views, `2` active users, `17` events (`/`: `6` views / `11` events; `/access-control`: `4` views / `6` events).
-- **No duplicate tags:** `0` `GTM-` snippets in SSR HTML across all 22 live URLs; `GTM-MBBVHJT8` contains exactly `1` tag (`Google Analytics G-JWKG5PX0XM`).
-
----
-
-## 3. Cloudflare Security & DNS Readiness (No Risky Live DNS Changes Made)
-
-- **Bot & AI Crawler Access:** `COMPLETED_AND_VERIFIED` — `fight_mode: false`, `ai_bots_protection: disabled`, `crawler_protection: disabled`, `is_robots_txt_managed: false`; `11/11` crawlers `200`.
-- **2FA (`REQUIRES_OWNER_VERIFICATION`):** `enforce_twofactor: false`; both Super Admins (`elmochilyas@gmail.com`, `shazad1210@googlemail.com`) have `two_factor_authentication_enabled: false`. Enrol personal 2FA first before enforcing.
-- **DNSSEC (`REQUIRES_OWNER_VERIFICATION`):** `disabled` on both `.co.uk` and `.com` (both at GoDaddy.com, LLC). Coordinate Cloudflare enable + GoDaddy `DS` record entry.
-- **CAA (`REQUIRES_OWNER_VERIFICATION`):** `0` CAA records currently published. Any future CAA policy MUST include **`pki.goog`**, **`letsencrypt.org`**, **`ssl.com`**, and **`digicert.com`** (`issue` + `issuewild`) because live TLS uses Google Trust Services (`WE6`) on `.co.uk` and Let's Encrypt (`YE1`) on `.com`.
-
----
-
-## 4. Closeout Deliverable Set
+## Closeout Deliverable Set
 
 1. [FINAL_SEO_CONFIGURATION_REPORT.md](file:///c:/Users/elmoc/Desktop/entity%20technologies%20website/docs/audits/phase-02-seo-implementation/FINAL_SEO_CONFIGURATION_REPORT.md) *(this report)*
-2. [URL_INDEXING_TRACKER.csv](file:///c:/Users/elmoc/Desktop/entity%20technologies%20website/docs/audits/phase-02-seo-implementation/URL_INDEXING_TRACKER.csv) *(`22` canonical URLs × `17` cols)*
-3. [SEARCH_PLATFORM_STATUS.md](file:///c:/Users/elmoc/Desktop/entity%20technologies%20website/docs/audits/phase-02-seo-implementation/SEARCH_PLATFORM_STATUS.md) *(complete platform matrix)*
-4. [REMAINING_OWNER_ACTIONS.md](file:///c:/Users/elmoc/Desktop/entity%20technologies%20website/docs/audits/phase-02-seo-implementation/REMAINING_OWNER_ACTIONS.md) *(minimal unavoidable owner-only steps)*
+2. [URL_INDEXING_TRACKER.csv](file:///c:/Users/elmoc/Desktop/entity%20technologies%20website/docs/audits/phase-02-seo-implementation/URL_INDEXING_TRACKER.csv) *(`22` canonical URLs × `17` cols — **`20/22` indexed**)*
+3. [SEARCH_PLATFORM_STATUS.md](file:///c:/Users/elmoc/Desktop/entity%20technologies%20website/docs/audits/phase-02-seo-implementation/SEARCH_PLATFORM_STATUS.md) *(complete platform & security matrix)*
+4. [REMAINING_OWNER_ACTIONS.md](file:///c:/Users/elmoc/Desktop/entity%20technologies%20website/docs/audits/phase-02-seo-implementation/REMAINING_OWNER_ACTIONS.md) *(minimal unavoidable owner-only steps with exact GoDaddy `DS` records)*
