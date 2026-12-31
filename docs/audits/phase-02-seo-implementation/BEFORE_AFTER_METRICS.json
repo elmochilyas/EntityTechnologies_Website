@@ -1,13 +1,20 @@
 {
   "metadata": {
     "phase": "PHASE_02_COMPLETE_SEO_IMPLEMENTATION",
-    "comparison_date_utc": "2026-12-31T05:59:53Z",
+    "comparison_date_utc": "2026-12-31T07:15:30Z",
     "baseline_source": "docs/audits/phase-01-search-visibility-audit/SEO_BASELINE_METRICS.json",
-    "live_evidence_source": "phase02-live-results.json + ga4-live-proof.json + GSC/GA4 browser verification",
+    "live_evidence_source": "phase02-live-results.json + ga4-live-proof.json + GSC/GA4 browser verification + CI 52920149734 / Deploy 52921797574",
     "production_url": "https://www.entitytechnologiesltd.co.uk/",
     "worker_version_before": "cae644e6-29c4-40bb-ba4a-218dd00cb5d8",
-    "worker_version_after": "389b43d0-427a-4c17-afdd-5f5dca099006",
-    "git_commit_after": "348ccec",
+    "worker_version_phase02_initial": "389b43d0-427a-4c17-afdd-5f5dca099006",
+    "worker_version_after": "03c391b7-d6f4-4994-bea2-18e72bcb5aa6",
+    "git_commit_phase02": "348ccec",
+    "git_commit_after": "6270a0f",
+    "ci_run_id": 52920149734,
+    "ci_run_conclusion": "success",
+    "deploy_run_id": 52921797574,
+    "deploy_run_conclusion": "success",
+    "npm_audit_vulnerabilities": { "before_closeout": { "high": 6, "moderate": 2, "total": 8 }, "after_closeout": { "critical": 0, "high": 0, "moderate": 0, "low": 0, "total": 0 } },
     "data_integrity_note": "Zero fabricated keyword volumes, rankings, reviews or traffic forecasts. Lab CWV clearly separated from CrUX field data."
   },
   "technical_seo": {

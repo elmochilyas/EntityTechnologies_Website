@@ -1,9 +1,10 @@
 # Production Validation Report — Phase 02
 
-**Audit timestamp (UTC):** `2026-12-31T05:41:05Z`  
+**Audit timestamp (UTC):** `2026-12-31T05:41:05Z` (initial full crawl) · `2026-12-31T07:15Z` (closeout re-verification post-CI deploy)  
 **Production URL:** `https://www.entitytechnologiesltd.co.uk/`  
-**Deployed Worker Version ID:** `389b43d0-427a-4c17-afdd-5f5dca099006` (replaces `cae644e6-29c4-40bb-ba4a-218dd00cb5d8`)  
-**Git Commit:** `348ccec` (pushed to `origin/main`)  
+**Deployed Worker Version ID:** `03c391b7-d6f4-4994-bea2-18e72bcb5aa6` (CI-deployed via run `52921797574` on `6270a0f`; supersedes `389b43d0-427a-4c17-afdd-5f5dca099006` and `cae644e6-29c4-40bb-ba4a-218dd00cb5d8`)  
+**Git Commits:** `348ccec` (Phase 02 code) · `6270a0f` (`ws`/`minimatch` dependency security remediation, pushed to `origin/main`)  
+**GitHub Actions:** `CI` [`52920149734`](https://github.com/elmochilyas/EntityTechnologies_Website/actions/runs/52920149734) (`success`, `12m36s`) · `Deploy Production` [`52921797574`](https://github.com/elmochilyas/EntityTechnologies_Website/actions/runs/52921797574) (`success`, `51s`)  
 **D1 Databases Migrated & Synced:** Preview (`5e17f3c9-ba13-43bf-813c-62f2c1c415fc`) & Production (`94c97ca3-96bc-4851-be4b-1ad9370ad0e5`) via `migrations/0004_phase02_seo_cms.sql`
 
 ---
@@ -117,10 +118,21 @@ Result: **31 / 31 PASS** (`0` failures)
 
 ---
 
-## 6. Local CI & Test Suite Results
+## 6. Local CI, Dependency Security & GitHub Actions Results
 
-- `npm run cf:typegen`: PASS
+- **Dependency vulnerability remediation (`6270a0f`, resolving failed CI run `#71` / `52912634779`):**
+  - `ws`: `8.23.1` → **`8.23.4`** via `package.json` `"overrides"` (`GHSA-rx28-c24h-x234`, `GHSA-w7p6-25gg-jppr`, `GHSA-8862-65x6-997w`, `GHSA-25qv-j4h4-x525`). Upstream `@cloudflare/vite-plugin` and `miniflare` exact-pin `8.23.1`; override must remain until Cloudflare updates upstream pins.
+  - `minimatch`: `11.0.13` → **`11.0.31`** (`GHSA-p9q2-3w37-w9wr`, `GHSA-69rp-mmxg-f33g`, `GHSA-x3pc-7mcg-p4r2`).
+  - `@isaacs/nonrecursive-glob-match`: `1.1.0` → **`1.1.14`** (`GHSA-69rp-mmxg-f33g`).
+  - `npm audit` / `npm audit --audit-level=high` / `npm audit --omit=dev --audit-level=high`: **`0 vulnerabilities`** (`0 low, 0 moderate, 0 high, 0 critical`).
+- Clean `npm ci`: **PASS** (`found 0 vulnerabilities`)
+- `npm run env:validate` & `--mode production`: **PASS** (`READY`)
+- `npm run cf:typegen`: **PASS**
 - `npm run check` (`astro check`): **0 errors, 0 warnings** (15 pre-existing Zod deprecation hints)
 - `npm run lint` (`eslint .`): **0 errors, 0 warnings**
 - `npm test` (Vitest): **13 / 13 files, 77 / 77 tests PASS** (incl. `tests/phase02-seo-cms.test.ts` & updated `tests/seo.test.ts`)
-- `npm run test:e2e` (initial full 5-viewport run): **220 / 228 PASS**; fixed 3 tiny issues (`/privacy-policy` laptop height & title casing, `.guide-body` mobile grid overflow on comparison table); targeted re-run of `public-services.spec.ts` + `seo-regressions.spec.ts`: **67 / 67 PASS, 0 failed**.
+- `npm run test:e2e -- --workers=4 --timeout=60000` (full 5-viewport Chromium + WebKit): **228 passed, 87 intended skips, 0 failed**
+- Local Worker preview smoke test: **7/7 public routes `200`, `/admin` & `/api/admin/offers` `401`**
+- GitHub Actions `CI` (`52920149734`, SHA `6270a0f`): **PASS (`success`, `12m36s`)**
+- GitHub Actions `Deploy Production` (`52921797574`, SHA `6270a0f`): **PASS (`success`, `51s`, `skip_deploy=false`, Worker `03c391b7-d6f4-4994-bea2-18e72bcb5aa6`)**
+- Post-deploy live spot checks on `03c391b7-d6f4-4994-bea2-18e72bcb5aa6`: `test:hosted` **`31/31 PASS`**, `/`, `/access-control`, `/paxton-access-control`, `/cctv-installation`, `/interactive-screens`, `/about`, `/insights`, `/e7a4c91f2b8d406ea3519c8d72f6b04a.txt` all `200`, `/contact?type=upgrade` `200` + `noindex, follow`, `/access-control/` `301`, `/closeout-404-check` `404` + `noindex, nofollow` + `private, no-store`, `/sitemap.xml` `200` (`22` URLs).

@@ -2,7 +2,7 @@
 
 **Prepared for:** Mohammed Shahzad (Director, `ENTITY TECHNOLOGIES LTD`, Company No. `17415524`)  
 **Date:** 31 December 2026  
-**Note:** Everything that could be implemented, migrated, deployed, verified and configured autonomously is live (`Worker v389b43d0-427a-4c17-afdd-5f5dca099006`). The items below require **owner authentication, physical verification, or business facts** that must not be invented.
+**Note:** Everything that could be implemented, migrated, security-patched (`npm audit` = `0 vulnerabilities`), deployed via green GitHub Actions CI (`52920149734` / `52921797574`, Worker **`03c391b7-d6f4-4994-bea2-18e72bcb5aa6`**), verified and configured autonomously is live. The items below require **owner authentication, physical verification, or business facts** that must not be invented.
 
 ---
 
@@ -50,3 +50,8 @@
     - Schedule a brief Cloudflare DNS hygiene update to enable DNSSEC and add CAA records on both `.co.uk` and `.com` zones (zero email impact).
 13. **Genuine Review Collection & Approved Directory Listings:**
     - Once GBP is live, send the drafted review request in `CONTENT_AND_BACKLINK_ROADMAP.md` to satisfied clients and approve free listings (Paxton directory if eligible, Yell, Trustpilot, Birmingham Chamber if joined).
+14. **Account Security & Maintenance Limitations:**
+    - Enable **Cloudflare Super Admin 2FA** (currently `two_factor_authentication_enabled: false` per `D78`).
+    - Complete formal client legal sign-off on Privacy Policy wording and 365-day enquiry retention (`D78`).
+    - Keep the `"ws": "^8.23.4"` override in `package.json` until Cloudflare updates upstream `ws` pins in `@cloudflare/vite-plugin` and `miniflare`.
+    - Pre-upload EXIF sanitisation remains required for R2 media uploads (`D34`).

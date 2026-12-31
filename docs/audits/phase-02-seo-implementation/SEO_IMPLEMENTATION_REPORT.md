@@ -3,8 +3,9 @@
 **Client:** Entity Technologies Ltd (`ENTITY TECHNOLOGIES LTD`, Company No. `17415524`)  
 **Production URL:** `https://www.entitytechnologiesltd.co.uk/`  
 **Deployment Date:** 31 December 2026  
-**Deployed Worker Version:** `389b43d0-427a-4c17-afdd-5f5dca099006` (replaces `cae644e6-29c4-40bb-ba4a-218dd00cb5d8`)  
-**Git Commit (Code):** `348ccec` (pushed to `origin/main`)
+**Deployed Worker Version:** `03c391b7-d6f4-4994-bea2-18e72bcb5aa6` (CI-deployed on `6270a0f`; supersedes Phase 02 initial deploy `389b43d0-427a-4c17-afdd-5f5dca099006` and Phase 01 baseline `cae644e6-29c4-40bb-ba4a-218dd00cb5d8`)  
+**Commits:** `348ccec` (Phase 02 code/migration/images/tests) · `1af56b6` (Phase 01/02 deliverables) · `6270a0f` (`ws`/`minimatch` dependency security remediation)  
+**GitHub Actions:** `CI` run [`52920149734`](https://github.com/elmochilyas/EntityTechnologies_Website/actions/runs/52920149734) (**`success`**, `12m36s`) · `Deploy Production` run [`52921797574`](https://github.com/elmochilyas/EntityTechnologies_Website/actions/runs/52921797574) (**`success`**, `51s`)
 
 ---
 
@@ -41,14 +42,28 @@ Phase 02 transitioned Entity Technologies Ltd from a 5-URL brochure site with cr
 
 ## Verification Gate Summary
 
-- `npm run cf:typegen`: PASS
-- `npm run check`: **0 errors, 0 warnings**
+- `npm ci` (clean install): **PASS** (`found 0 vulnerabilities`)
+- `npm audit` / `npm audit --audit-level=high` / `npm audit --omit=dev --audit-level=high`: **PASS** (`0` vulnerabilities — remediated `ws@8.23.1 → 8.23.4`, `minimatch@11.0.13 → 11.0.31`, `@isaacs/nonrecursive-glob-match@1.1.0 → 1.1.14` after CI run `#71` / `52912634779` flagged 6 high + 2 moderate transitive advisories)
+- `npm run env:validate` & `--mode production`: **PASS** (`READY` across all 4 environments)
+- `npm run cf:typegen`: **PASS**
+- `npm run check`: **0 errors, 0 warnings** (15 pre-existing hints)
 - `npm run lint`: **0 errors, 0 warnings**
 - `npm test` (Vitest): **13/13 files, 77/77 tests PASS**
-- `npm run test:e2e`: Full 5-viewport run `220/228` → fixed `/privacy-policy` laptop height/title casing & `.guide-body`/`.table-wrap` CSS Grid mobile overflow → targeted re-run **`67/67 PASS, 0 failed`**
-- `npm run test:hosted` (production): **`31/31 PASS`** (incl. all 12 M365/Resend/MDM DNS records)
-- Live crawl + redirects + 11 bots + no-JS + Slow 4G CWV: **`22/22` `200`, `10/10` `301`, `11/11` crawlers `200`, `0` broken no-JS images, `10/10` mobile Slow 4G LCP `<= 2.5s`**
+- `npm run test:e2e -- --workers=4 --timeout=60000` (all 5 viewports, Chromium + WebKit): **228 passed, 87 intended skips, 0 failed**
+- Local Worker preview smoke test: **7/7 public routes `200`, `/admin` & `/api/admin/offers` `401`**
+- GitHub Actions `CI` (`52920149734`): **PASS (`success`, `12m36s`)**
+- GitHub Actions `Deploy Production` (`52921797574`): **PASS (`success`, `51s`, Worker `03c391b7-d6f4-4994-bea2-18e72bcb5aa6`)**
+- `npm run test:hosted` (production post-deploy): **`31/31 PASS`** (incl. all 12 M365/Resend/MDM DNS records) + Phase 02 endpoint/redirect/404/sitemap spot checks **PASS**
+- Live crawl + redirects + 11 bots + no-JS + Slow 4G CWV (`389b43d0` baseline, zero app code change in `6270a0f`): **`22/22` `200`, `10/10` `301`, `11/11` crawlers `200`, `0` broken no-JS images, `10/10` mobile Slow 4G LCP `<= 2.5s`**
 - Live GA4 Consent Mode v2 proof: **100% PASS** across pre-consent, reject, accept, withdraw.
+
+## Remaining Security & Configuration Limitations
+
+1. **Transitive `ws` override maintenance:** Upstream `@cloudflare/vite-plugin` and `miniflare` (dev/build simulator dependencies, not bundled into production Worker runtime) exact-pin `ws@8.23.1`; `package.json` `"overrides"` pins `"ws": "^8.23.4"` until Cloudflare releases updated upstream pins.
+2. **Cloudflare Super Admin 2FA (`two_factor_authentication_enabled: false`):** Must be enabled by the account owner in Cloudflare profile settings (`D78`).
+3. **DNSSEC & CAA records (`B-27`):** Deferred to an owner-approved DNS maintenance window on `.co.uk` and `.com`.
+4. **Worker-side EXIF stripping (`D34`):** R2 uploads require pre-upload EXIF sanitisation and admin approval (`approval_state = 'approved'`).
+5. **External/owner-gated items:** Bing Webmaster Tools Google sign-in & GSC import (`BLOCKED_ACCESS` at `accounts.google.com`), Service-Area Google Business Profile creation/verification hiding registered office `108 Solihull Lane, B28 9LX` (`BLOCKED_CLIENT_DECISION`), GA4 Admin invite for `Shazad1210@googlemail.com` in desktop Chrome, GA4 historical `0%` consent banner clearing window (24–72h after live `gcs=G101` signals), formal legal sign-off on Privacy Policy / 365-day retention (`D78`), and optional `AI_TRAINING_CRAWLERS_DISALLOW` policy toggle.
 
 ---
 
