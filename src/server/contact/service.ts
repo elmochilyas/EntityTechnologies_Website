@@ -17,7 +17,7 @@ function normaliseInput(value: unknown) {
   const input = value as Record<string, unknown>;
   const optional = (key: string) => { const item = input[key]; return typeof item === 'string' && item.trim() ? item.trim() : ''; };
   const capabilityRaw = optional('capability');
-  return { fullName: typeof input.fullName === 'string' ? input.fullName.trim() : input.fullName, company: optional('company'), email: typeof input.email === 'string' ? input.email.trim().toLowerCase() : input.email, phone: optional('phone'), location: optional('location'), services: Array.isArray(input.services) ? input.services.map((item) => typeof item === 'string' ? item.trim() : item) : input.services, type: optional('type') || null, capability: capabilityRaw || null, offerSlug: optional('offerSlug') || null, message: typeof input.message === 'string' ? input.message.trim() : '', submissionKey: input.submissionKey, turnstileToken: input.turnstileToken, website: input.website };
+  return { fullName: typeof input.fullName === 'string' ? input.fullName.trim() : input.fullName, company: optional('company'), email: typeof input.email === 'string' ? input.email.trim().toLowerCase() : input.email, phone: optional('phone'), location: optional('location'), services: Array.isArray(input.services) ? input.services.map((item) => typeof item === 'string' ? item.trim() : item) : input.services, type: optional('type') || null, capability: capabilityRaw || null, offerSlug: optional('offerSlug') || null, preferredContact: optional('preferredContact') || null, message: typeof input.message === 'string' ? input.message.trim() : '', submissionKey: input.submissionKey, turnstileToken: input.turnstileToken, website: input.website };
 }
 
 function toHex(bytes: ArrayBuffer) {
@@ -38,7 +38,7 @@ async function payloadFingerprint(value: string, env: AppEnv) {
 export const CONTACT_GLOBAL_DAILY_LIMIT = 100;
 
 function canonicalPayload(data: z.infer<typeof enquirySubmissionSchema>) {
-  return JSON.stringify({ fullName: data.fullName, company: data.company, email: data.email, phone: data.phone, location: data.location, services: [...data.services].sort(), type: data.type, capability: data.capability ?? null, offerSlug: data.offerSlug, message: data.message, submissionKey: data.submissionKey });
+  return JSON.stringify({ fullName: data.fullName, company: data.company, email: data.email, phone: data.phone, location: data.location, services: [...data.services].sort(), type: data.type, capability: data.capability ?? null, offerSlug: data.offerSlug, preferredContact: data.preferredContact ?? null, message: data.message, submissionKey: data.submissionKey });
 }
 
 async function verifyTurnstile(token: string, request: Request, env: AppEnv, fetchImpl: typeof fetch = fetch) {
@@ -98,11 +98,22 @@ export async function handleContactSubmission(request: Request, env: AppEnv, opt
     parsed.data.services.includes(CAPABILITY_CATALOG[parsed.data.capability].service)
       ? CAPABILITY_CATALOG[parsed.data.capability]
       : null;
-  const formattedMessage = capabilityMeta
-    ? parsed.data.message
-      ? `Selected topic: ${capabilityMeta.label}\n\n${parsed.data.message}`
-      : `Selected topic: ${capabilityMeta.label}`
-    : parsed.data.message;
+  const preferredContactLabels: Record<string, string> = {
+    email: 'Email',
+    phone: 'Telephone',
+    either: 'Email or telephone',
+  };
+  const headerLines: string[] = [];
+  if (capabilityMeta) headerLines.push(`Selected topic: ${capabilityMeta.label}`);
+  if (parsed.data.preferredContact && preferredContactLabels[parsed.data.preferredContact]) {
+    headerLines.push(`Preferred contact method: ${preferredContactLabels[parsed.data.preferredContact]}`);
+  }
+  const formattedMessage =
+    headerLines.length > 0
+      ? parsed.data.message
+        ? `${headerLines.join('\n')}\n\n${parsed.data.message}`
+        : headerLines.join('\n')
+      : parsed.data.message;
   const draftEnquiry = { id: crypto.randomUUID(), submissionKey: parsed.data.submissionKey, fullName: parsed.data.fullName, company: parsed.data.company || null, email: parsed.data.email, phone: parsed.data.phone || null, location: parsed.data.location || null, services: parsed.data.services, type: parsed.data.type, offerId: offer?.id ?? null, offerName: offer?.content.name ?? null, message: formattedMessage, createdAt: new Date().toISOString() };
   const fingerprint = await notificationFingerprint(draftEnquiry, env);
   let saved;

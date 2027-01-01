@@ -7,38 +7,47 @@ interface Props { content: HomeWhyContent; }
 const { content } = Astro.props;
 
 const iconById: Record<string, IconName> = {
+  'professional-expertise': 'shield-check',
   'professional-installations': 'shield-check',
   'reliable-solutions': 'layers',
   'tailored-approach': 'settings-2',
-  'end-to-end-service': 'network',
-  'ongoing-support': 'life-buoy',
+  'solutions-designed-around-you': 'settings-2',
   'designed-for-your-needs': 'shield-check',
+  'designed-around-you': 'settings-2',
   'built-to-work-together': 'network',
-  'beyond-installation': 'life-buoy',
   'one-connected-approach': 'network',
-  'designed-around-you': 'shield-check',
+  'end-to-end-service': 'network',
+  'support-beyond-installation': 'life-buoy',
+  'beyond-installation': 'life-buoy',
+  'ongoing-support': 'life-buoy',
 };
 
-const fallbackIcons: readonly IconName[] = ['shield-check', 'layers', 'settings-2', 'network', 'life-buoy'];
+const fallbackIcons: readonly IconName[] = ['shield-check', 'settings-2', 'life-buoy'];
 const getIconName = (id: string, index: number): IconName =>
   iconById[id] ?? fallbackIcons[index % fallbackIcons.length] ?? 'check';
+
+// Legacy D1 seeds store 5 commitments; surface 3 balanced editorial columns in both cases.
+const visibleCommitments =
+  content.commitments.length === 5
+    ? [content.commitments[0]!, content.commitments[2]!, content.commitments[4]!]
+    : content.commitments.slice(0, 3);
 ---
 
 <section class="commitments" id="why-entity" aria-labelledby="commitments-heading">
-  <div class="container why-layout">
+  <div class="container">
     <div class="why-intro">
       {content.eyebrow && <p class="eyebrow">{content.eyebrow}</p>}
       <h2 class="font-heading" id="commitments-heading">{content.heading}</h2>
       <p class="why-intro__desc">{content.intro}</p>
     </div>
 
-    <ul class="why-list">
-      {content.commitments.map((commitment, index) => (
-        <li class="why-row">
-          <span class="why-row__icon" aria-hidden="true">
-            <Icon name={getIconName(commitment.id, index)} size={20} strokeWidth={1.7} />
+    <ul class="why-grid">
+      {visibleCommitments.map((commitment, index) => (
+        <li class="why-col">
+          <span class="why-col__icon" aria-hidden="true">
+            <Icon name={getIconName(commitment.id, index)} size={24} strokeWidth={1.65} />
           </span>
-          <div class="why-row__body">
+          <div class="why-col__body">
             <h3 class="font-heading">{commitment.label}</h3>
             <p>{commitment.description}</p>
           </div>
@@ -51,24 +60,16 @@ const getIconName = (id: string, index: number): IconName =>
 <style>
   .commitments {
     background:
-      radial-gradient(62% 56% at 84% 22%, rgb(0 109 184 / 16%) 0%, transparent 72%),
-      radial-gradient(48% 42% at 14% 85%, rgb(77 178 247 / 7%) 0%, transparent 72%),
-      linear-gradient(180deg, #0d1a23 0%, #132531 58%, #0f1e29 100%);
+      radial-gradient(58% 60% at 50% 0%, rgb(0 109 184 / 18%) 0%, transparent 72%),
+      linear-gradient(180deg, #0d1a24 0%, #122533 55%, #0e1d28 100%);
     color: var(--color-white);
-    padding-block: clamp(3.5rem, 5vw, 4.75rem);
-  }
-
-  .why-layout {
-    align-items: start;
-    display: grid;
-    gap: clamp(2rem, 4.5vw, 4.75rem);
-    grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+    padding-block: clamp(3.75rem, 5.5vw, 5rem);
   }
 
   .why-intro {
-    max-width: 30rem;
-    position: sticky;
-    top: 6.5rem;
+    margin-inline: auto;
+    max-width: 44rem;
+    text-align: center;
   }
 
   .eyebrow {
@@ -83,98 +84,174 @@ const getIconName = (id: string, index: number): IconName =>
 
   h2 {
     color: var(--color-white);
-    font-size: clamp(2rem, 3vw, 2.75rem);
+    font-size: clamp(1.95rem, 3vw, 2.65rem);
     font-weight: 800;
-    letter-spacing: -0.025em;
-    line-height: 1.1;
-    margin: 0.75rem 0 0;
+    letter-spacing: -0.026em;
+    line-height: 1.12;
+    margin: 0.65rem 0 0;
+    text-wrap: balance;
   }
 
   .why-intro__desc {
     color: #cddae5;
-    font-size: clamp(0.98rem, 1.1vw, 1.08rem);
+    font-size: clamp(0.98rem, 1.1vw, 1.04rem);
     line-height: 1.62;
-    margin: 1rem 0 0;
-    max-width: 38ch;
+    margin: 0.85rem auto 0;
+    max-width: 52ch;
     text-wrap: pretty;
   }
 
-  .why-list {
-    border-top: 1px solid rgb(143 208 255 / 16%);
+  .why-grid {
     display: grid;
+    gap: 0;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     list-style: none;
-    margin: 0;
+    margin: clamp(2.1rem, 3.2vw, 2.85rem) 0 0;
     padding: 0;
   }
 
-  .why-row {
-    align-items: flex-start;
-    border-bottom: 1px solid rgb(143 208 255 / 16%);
+  .why-col {
+    align-items: center;
     display: flex;
-    gap: 1.1rem;
-    padding-block: 1.15rem;
+    flex-direction: column;
+    min-width: 0;
+    padding: 0.35rem clamp(1.25rem, 2.6vw, 2.5rem);
+    position: relative;
+    text-align: center;
   }
 
-  .why-row__icon {
+  .why-col + .why-col::before {
+    background: linear-gradient(
+      180deg,
+      transparent 0%,
+      rgb(143 208 255 / 24%) 20%,
+      rgb(143 208 255 / 24%) 80%,
+      transparent 100%
+    );
+    content: '';
+    height: 62%;
+    left: 0;
+    position: absolute;
+    top: 19%;
+    width: 1px;
+  }
+
+  .why-col__icon {
     align-items: center;
-    background: linear-gradient(180deg, rgb(143 208 255 / 14%) 0%, rgb(143 208 255 / 5%) 100%);
-    border: 1px solid rgb(143 208 255 / 22%);
+    background: linear-gradient(180deg, rgb(143 208 255 / 15%) 0%, rgb(143 208 255 / 5%) 100%);
+    border: 1px solid rgb(143 208 255 / 24%);
     border-radius: 999px;
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 12%);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 14%);
     color: #8fd0ff;
     display: inline-flex;
     flex: 0 0 auto;
-    height: 2.5rem;
+    height: 3.5rem;
     justify-content: center;
-    margin-top: 0.08rem;
-    width: 2.5rem;
+    margin-bottom: 1.15rem;
+    width: 3.5rem;
   }
 
-  .why-row__body {
+  .why-col__body {
     display: grid;
-    gap: 0.28rem;
+    gap: 0.45rem;
+    justify-items: center;
     min-width: 0;
   }
 
-  .why-row__body h3 {
+  .why-col__body h3 {
     color: var(--color-white);
-    font-size: clamp(1.06rem, 1.15vw, 1.18rem);
+    font-size: clamp(1.12rem, 1.2vw, 1.22rem);
     font-weight: 700;
-    letter-spacing: -0.014em;
+    letter-spacing: -0.015em;
     line-height: 1.28;
     margin: 0;
   }
 
-  .why-row__body p {
-    color: #cddae5;
+  .why-col__body p {
+    color: #c7d6e3;
     font-size: 0.94rem;
-    line-height: 1.55;
+    line-height: 1.58;
     margin: 0;
-    max-width: 50ch;
+    max-width: 30ch;
     text-wrap: pretty;
   }
 
-  @media (max-width: 900px) {
-    .why-layout {
-      gap: 2rem;
-      grid-template-columns: 1fr;
+  @media (max-width: 767px) {
+    .commitments {
+      padding-block: var(--space-section-mobile);
     }
 
     .why-intro {
-      max-width: 42rem;
-      position: static;
-    }
-  }
-
-  @media (max-width: 480px) {
-    .why-row {
-      gap: 0.85rem;
-      padding-block: 1rem;
+      text-align: left;
     }
 
-    .why-row__icon {
-      height: 2.25rem;
-      width: 2.25rem;
+    .why-intro .eyebrow {
+      color: #8fd0ff;
+      display: block;
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      margin-bottom: 0.4rem;
+    }
+
+    .why-intro__desc {
+      display: none;
+    }
+
+    h2 {
+      font-size: var(--text-section-mobile);
+      font-weight: 700;
+      letter-spacing: -0.022em;
+      line-height: 1.18;
+      margin: 0;
+    }
+
+    .why-grid {
+      grid-template-columns: 1fr;
+      margin-top: 1.25rem;
+    }
+
+    .why-col {
+      align-items: flex-start;
+      flex-direction: row;
+      gap: 0.875rem;
+      padding: 1.05rem 0;
+      text-align: left;
+    }
+
+    .why-col + .why-col {
+      border-top: 1px solid rgb(143 208 255 / 14%);
+    }
+
+    .why-col + .why-col::before {
+      display: none;
+    }
+
+    .why-col__icon {
+      height: 2.5rem;
+      margin-bottom: 0;
+      margin-top: 0.1rem;
+      width: 2.5rem;
+    }
+
+    .why-col__icon :global(svg) {
+      height: 19px;
+      width: 19px;
+    }
+
+    .why-col__body {
+      gap: 0.25rem;
+      justify-items: start;
+    }
+
+    .why-col__body h3 {
+      font-size: 1.0625rem;
+      font-weight: 700;
+    }
+
+    .why-col__body p {
+      font-size: 0.9rem;
+      line-height: 1.5;
+      max-width: none;
     }
   }
 </style>

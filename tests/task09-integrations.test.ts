@@ -100,7 +100,7 @@ describe('Task 09 integration edge cases', () => {
     expect(component).toContain('anonymize_ip: true');
     expect(component).toContain('allow_google_signals: false');
     expect(component).toContain('allow_ad_personalization_signals: false');
-    expect(component).toContain('if (!accepted || !loaded) return;');
+    expect(component).toContain('if (isAdminRoute || !accepted || !loaded) return;');
     expect(component).not.toMatch(/detail\.(email|fullName|phone|message)/);
 
     const layout = readFileSync(resolve('src/layouts/PublicLayout.astro'), 'utf8');

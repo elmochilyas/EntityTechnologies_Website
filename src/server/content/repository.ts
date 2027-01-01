@@ -41,6 +41,15 @@ async function assertApprovedMedia(db: D1Database, values: unknown[]) {
 
 function rowToPage(row: Record<string, unknown>): StoredPage {
   const slug = pageSlugSchema.parse(row.slug);
+  let secondaryKeywords: string[] | null = null;
+  if (typeof row.secondary_keywords === 'string' && row.secondary_keywords.trim()) {
+    try {
+      const parsed = parseJson(row.secondary_keywords);
+      if (Array.isArray(parsed)) secondaryKeywords = parsed.filter((k): k is string => typeof k === 'string');
+    } catch {
+      secondaryKeywords = null;
+    }
+  }
   return {
     slug,
     draftSeo: parseJson(row.draft_seo as string),
@@ -50,6 +59,8 @@ function rowToPage(row: Record<string, unknown>): StoredPage {
     updatedAt: (row.updated_at as string | null) ?? null,
     publishedAt: (row.published_at as string | null) ?? null,
     updatedBy: (row.updated_by as string | null) ?? null,
+    targetKeyword: row.target_keyword == null ? null : String(row.target_keyword),
+    secondaryKeywords,
   };
 }
 

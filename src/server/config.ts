@@ -17,6 +17,8 @@ const configSchema = z.object({
   CONTACT_PRIVACY_APPROVED: z.string().optional(),
   ANALYTICS_ENABLED: z.string().optional(),
   GA_MEASUREMENT_ID: z.string().optional(),
+  INDEXNOW_KEY: z.string().optional(),
+  AI_TRAINING_CRAWLERS_DISALLOW: z.string().optional(),
 });
 
 export function readConfig(env: AppEnv) {
@@ -36,6 +38,8 @@ export function readConfig(env: AppEnv) {
     CONTACT_PRIVACY_APPROVED: env.CONTACT_PRIVACY_APPROVED,
     ANALYTICS_ENABLED: env.ANALYTICS_ENABLED,
     GA_MEASUREMENT_ID: env.GA_MEASUREMENT_ID,
+    INDEXNOW_KEY: env.INDEXNOW_KEY,
+    AI_TRAINING_CRAWLERS_DISALLOW: env.AI_TRAINING_CRAWLERS_DISALLOW,
   });
   if (!parsed.success) throw new Error('Invalid application configuration');
   if (parsed.data.ENVIRONMENT === 'production') {
@@ -70,6 +74,15 @@ export function contactSubmissionsEnabled(env: AppEnv) {
     && config.CONTACT_SUBMISSIONS_ENABLED === 'true'
     && config.CONTACT_PRIVACY_APPROVED === 'true'
     && Boolean(config.TURNSTILE_SECRET_KEY && config.RESEND_API_KEY && config.RESEND_API_KEY !== 're_local_placeholder' && config.MAIL_FROM && config.ENQUIRY_RECIPIENT && config.RATE_LIMIT_SECRET);
+}
+
+export function indexNowKey(env: AppEnv): string | null {
+  try {
+    const key = readConfig(env).INDEXNOW_KEY?.trim() ?? '';
+    return /^[a-z0-9-]{8,128}$/i.test(key) ? key : null;
+  } catch {
+    return null;
+  }
 }
 
 export function trustedOrigin(env: AppEnv) {

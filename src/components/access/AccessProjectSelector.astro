@@ -2,6 +2,7 @@
 import type { OfferHeaderContent } from '../../content/schemas/contracts';
 import type { PublishedOffer } from '../../server/db/types';
 import Button from '../shared/Button.astro';
+import ResponsiveImage from '../shared/ResponsiveImage.astro';
 import SectionHeading from '../shared/SectionHeading.astro';
 import OfferGrid from '../shared/OfferGrid.astro';
 
@@ -42,17 +43,35 @@ const contactHref = (type: string) => `/contact?service=access-control&type=${ty
     consultationImageSrc="/images/access-control/access-control-planning.webp"
   />
 ) : (
-  <section class="selector-section section-space" id={id} aria-labelledby={headingId} data-access-selector>
+  <section class="selector-section" id={id} aria-labelledby={headingId} data-access-selector>
     <div class="container">
       <div class="selector-panel">
-        <div class="selector-copy">
+        <div class="selector-head">
           <SectionHeading
             id={headingId}
             eyebrow={content.eyebrow}
             heading={content.heading}
             intro={content.intro}
           />
+        </div>
 
+        <div class="selector-media">
+          <ResponsiveImage
+            image={null}
+            fallbackSrc="/images/access-control/access-control-planning.webp"
+            srcset="/images/access-control/access-control-planning-480w.webp 480w, /images/access-control/access-control-planning-640w.webp 640w, /images/access-control/access-control-planning-960w.webp 960w, /images/access-control/access-control-planning.webp 1280w"
+            sizes="(min-width: 1024px) 600px, (min-width: 640px) 480px, calc(100vw - 40px)"
+            fallbackLabel="Access control controller installation"
+            alt="Access control engineer connecting wiring inside a controller cabinet during an installation."
+            width={1280}
+            height={960}
+            loading="lazy"
+            focalPosition="50% 45%"
+            variant="access-reader"
+          />
+        </div>
+
+        <div class="selector-body">
           <div class="selector-controls" hidden>
             <fieldset>
               <legend class="font-heading">Choose your project type</legend>
@@ -95,16 +114,6 @@ const contactHref = (type: string) => `/contact?service=access-control&type=${ty
 
           <p class="selector-note">{content.emptyState}</p>
         </div>
-
-        <img
-          class="selector-image"
-          src="/images/access-control/access-control-planning.webp"
-          alt="A specialist and client reviewing entrance plans, an access card and a reader."
-          width="1200"
-          height="900"
-          loading="lazy"
-          decoding="async"
-        />
       </div>
     </div>
   </section>
@@ -144,42 +153,71 @@ const contactHref = (type: string) => `/contact?service=access-control&type=${ty
     background: var(--color-light-blue);
     color: #122b3d;
     overflow-wrap: anywhere;
-    padding-block: var(--section-space-compact);
+    padding-block: var(--access-section-pad);
   }
 
   .selector-panel {
     align-items: center;
+    column-gap: clamp(2rem, 4.5vw, 4rem);
     display: grid;
-    gap: clamp(2rem, 5vw, 5rem);
-    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    grid-template-areas:
+      'head media'
+      'body media';
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    row-gap: clamp(1.25rem, 2vw, 1.75rem);
   }
 
-  .selector-image {
-    border-radius: var(--radius-card);
-    height: auto;
-    width: 100%;
-  }
-
-  .selector-controls, .selector-nojs-links {
-    margin-top: 1.2rem;
-  }
-
-  fieldset {
+  .selector-head {
+    grid-area: head;
     min-width: 0;
   }
 
+  .selector-body {
+    grid-area: body;
+    min-width: 0;
+  }
+
+  .selector-media {
+    align-self: center;
+    aspect-ratio: 4 / 3;
+    background: #dcebf5;
+    border: 1px solid rgb(25 42 52 / 8%);
+    border-radius: var(--access-radius);
+    grid-area: media;
+    overflow: hidden;
+    width: 100%;
+  }
+
+  .selector-media :global(img) {
+    display: block;
+    height: 100%;
+    object-fit: cover;
+    width: 100%;
+  }
+
+  fieldset {
+    border: 0;
+    margin: 0;
+    min-width: 0;
+    padding: 0;
+  }
+
   legend, h3 {
-    font-size: 1.25rem;
+    color: #122b3d;
+    font-size: 1.2rem;
     font-weight: 700;
-    letter-spacing: -.015em;
-    margin-bottom: .875rem;
+    letter-spacing: -0.015em;
+    line-height: 1.3;
+    margin-bottom: 0.85rem;
+    padding: 0;
   }
 
   .selector-choice, .selector-nojs-links a {
     border-top: 1px solid #b9d4e6;
     cursor: pointer;
     display: block;
-    padding: .6rem .85rem;
+    padding: 0.7rem 0.9rem;
+    transition: background-color 150ms ease;
   }
 
   .selector-choice:last-child, .selector-nojs-links a:last-child {
@@ -189,15 +227,15 @@ const contactHref = (type: string) => `/contact?service=access-control&type=${ty
   .selector-choice {
     align-items: start;
     display: grid;
-    gap: .875rem;
-    grid-template-columns: 1.25rem 1fr;
+    gap: 0.875rem;
+    grid-template-columns: 1.25rem minmax(0, 1fr);
   }
 
   .selector-choice input {
     accent-color: var(--color-blue);
     cursor: pointer;
     height: 1.25rem;
-    margin-top: .125rem;
+    margin-top: 0.125rem;
     width: 1.25rem;
   }
 
@@ -205,10 +243,23 @@ const contactHref = (type: string) => `/contact?service=access-control&type=${ty
     background: rgb(255 255 255 / 55%);
   }
 
+  .selector-choice:has(input:focus-visible) {
+    outline: 3px solid var(--color-blue);
+    outline-offset: -3px;
+  }
+
+  .selector-choice input:focus-visible {
+    outline: none;
+  }
+
   .selector-choice:has(:checked) {
     background: var(--color-white);
     box-shadow: inset 3px 0 var(--color-blue);
     color: var(--color-blue-dark);
+  }
+
+  .selector-nojs-links a {
+    text-decoration: none;
   }
 
   .choice-title {
@@ -221,19 +272,19 @@ const contactHref = (type: string) => `/contact?service=access-control&type=${ty
   .selector-nojs-links .choice-title {
     color: var(--color-blue-dark);
     text-decoration: underline;
-    text-underline-offset: .2em;
+    text-underline-offset: 0.2em;
   }
 
   .choice-help, .selector-note {
     color: var(--color-supporting);
-    font-size: .9375rem;
+    font-size: 0.9375rem;
     line-height: 1.55;
     text-wrap: pretty;
   }
 
   .choice-help {
     display: block;
-    margin-top: .2rem;
+    margin-top: 0.2rem;
   }
 
   .selector-controls :global(.selector-cta) {
@@ -244,29 +295,56 @@ const contactHref = (type: string) => `/contact?service=access-control&type=${ty
   }
 
   .selector-note {
-    font-size: .875rem;
-    margin-top: .6rem;
+    font-size: 0.875rem;
+    margin: 0.65rem 0 0;
     max-width: 65ch;
   }
 
-  @media (max-width: 54rem) {
+  @media (max-width: 864px) {
     .selector-panel {
+      grid-template-areas:
+        'head'
+        'body';
       grid-template-columns: minmax(0, 1fr);
     }
 
-    .selector-image {
-      justify-self: center;
-      max-width: 20rem;
+    /* Mobile: selector photograph is hidden entirely; no layout space is reserved for desktop imagery. */
+    .selector-media {
+      display: none;
     }
   }
 
-  @media (max-width: 35rem) {
+  @media (max-width: 560px) {
+    .selector-section {
+      padding-block: var(--space-section-mobile);
+    }
+
+    legend, h3 {
+      font-size: 1rem;
+      margin-bottom: 0.6rem;
+    }
+
     .selector-choice, .selector-nojs-links a {
-      padding-inline: .75rem;
+      padding: 0.65rem 0.75rem;
+    }
+
+    .choice-title {
+      font-size: 0.96875rem;
+    }
+
+    .choice-help {
+      font-size: 0.875rem;
+      line-height: 1.48;
     }
 
     .selector-controls :global(.selector-cta) {
+      font-size: 0.9375rem;
+      min-height: var(--button-height-mobile);
       width: 100%;
+    }
+
+    .selector-note {
+      font-size: 0.8125rem;
     }
   }
 </style>

@@ -59,8 +59,7 @@ describe('seed-production safeguards', () => {
         .get() as { value: string } | undefined;
       expect(companyRow).toBeDefined();
       expect(JSON.parse(companyRow!.value)).toEqual(CONFIRMED_COMPANY_SETTINGS);
-      expect(companyRow!.value).not.toContain('Enquiry@entitytechnologiesltd.co.uk');
-      expect(companyRow!.value).not.toContain('publicEmail');
+      expect(companyRow!.value).toContain('enquiry@entitytechnologiesltd.co.uk');
       expect(companyRow!.value).not.toContain('registrationNumber');
     } finally {
       db.close();

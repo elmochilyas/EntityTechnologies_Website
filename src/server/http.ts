@@ -5,7 +5,7 @@ export function jsonResponse(body: unknown, status = 200, headers: HeadersInit =
   });
 }
 
-export function success(data: Record<string, unknown>, status = 200) {
+export function success(data: unknown, status = 200) {
   return jsonResponse({ ok: true, data }, status);
 }
 

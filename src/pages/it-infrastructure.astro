@@ -2,16 +2,17 @@
 import { env } from 'cloudflare:workers';
 import InfrastructurePage from '../components/infrastructure/InfrastructurePage.astro';
 import PublicLayout from '../layouts/PublicLayout.astro';
-import { ContentError, getPublishedInfrastructure } from '../server/content/repository';
+import { ContentError, getPublishedCompanySettings, getPublishedInfrastructure } from '../server/content/repository';
 import { buildStructuredData } from '../server/seo';
 import type { AppEnv } from '../server/db/types';
 
 export const prerender = false;
 const appEnv = env as unknown as AppEnv;
 let infrastructure;
+let company = null;
 let unavailable = false;
 try {
-  infrastructure = await getPublishedInfrastructure(appEnv.DB);
+  [infrastructure, company] = await Promise.all([getPublishedInfrastructure(appEnv.DB), getPublishedCompanySettings(appEnv.DB)]);
 } catch (error) {
   if (!(error instanceof ContentError)) throw error;
   unavailable = true;
@@ -38,13 +39,27 @@ try {
     title={infrastructure.page.publishedSeo.title}
     description={infrastructure.page.publishedSeo.description}
     currentPath="/it-infrastructure"
+    company={company}
     structuredData={buildStructuredData({
       env: appEnv,
       slug: 'it-infrastructure',
       seo: infrastructure.page.publishedSeo,
       heroDescription: infrastructure.content.hero.description,
+      company,
+      faqs: infrastructure.content.faq.items,
     })}
   >
+    {!infrastructure.content.hero.image && (
+      <link
+        slot="head"
+        rel="preload"
+        as="image"
+        href="/images/it-infrastructure/photo-infra-hero.webp"
+        imagesrcset="/images/it-infrastructure/photo-infra-hero-480w.webp 480w, /images/it-infrastructure/photo-infra-hero-640w.webp 640w, /images/it-infrastructure/photo-infra-hero-960w.webp 960w, /images/it-infrastructure/photo-infra-hero.webp 1280w"
+        imagesizes="(min-width: 1280px) 660px, (min-width: 960px) 52vw, calc(100vw - 32px)"
+        fetchpriority="high"
+      />
+    )}
     <InfrastructurePage content={infrastructure.content} offers={infrastructure.offers} />
   </PublicLayout>
 )}

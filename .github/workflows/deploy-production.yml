@@ -1,6 +1,10 @@
 name: Deploy Production
 
 on:
+  workflow_run:
+    workflows: ['CI']
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
     inputs:
       confirm_deploy:
@@ -18,7 +22,9 @@ concurrency:
 jobs:
   deploy:
     name: Verify and deploy production Worker
-    if: github.ref == 'refs/heads/main' && github.event.inputs.confirm_deploy == 'DEPLOY'
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.event.inputs.confirm_deploy == 'DEPLOY') ||
+      (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-24.04
     environment: production
     timeout-minutes: 20
@@ -26,6 +32,9 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          fetch-depth: 2
 
       - name: Set up Node.js
         uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
@@ -58,7 +67,32 @@ jobs:
       - name: Fail on high or critical production dependency advisories
         run: npm audit --omit=dev --audit-level=high
 
+      - name: Check whether commit only modifies documentation
+        id: changes
+        shell: bash
+        run: |
+          set -euo pipefail
+          skip_deploy=false
+          if [ "${{ github.event_name }}" = "workflow_run" ]; then
+            if git rev-parse --verify HEAD~1 > /dev/null 2>&1; then
+              changed_files="$(git -c core.quotepath=false diff --name-only HEAD~1 HEAD)"
+              if [ -n "${changed_files}" ]; then
+                docs_only=true
+                while IFS= read -r file; do
+                  [ -z "${file}" ] && continue
+                  if ! [[ "${file}" =~ ^(docs/.*|TASKS\.md)$ ]]; then
+                    docs_only=false
+                    break
+                  fi
+                done <<< "${changed_files}"
+                skip_deploy="${docs_only}"
+              fi
+            fi
+          fi
+          echo "skip_deploy=${skip_deploy}" >> "${GITHUB_OUTPUT}"
+
       - name: Deploy production Worker to Cloudflare
+        if: steps.changes.outputs.skip_deploy != 'true'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

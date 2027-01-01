@@ -1,0 +1,197 @@
+---
+import { env } from 'cloudflare:workers';
+import PublicLayout from '../layouts/PublicLayout.astro';
+import Button from '../components/shared/Button.astro';
+import Icon from '../components/shared/Icon.astro';
+import { getPublishedCmsEntry } from '../server/cms/entries-repository';
+import { getPublishedCompanySettings } from '../server/content/repository';
+import { buildWebPageStructuredData, COMPANIES_HOUSE_URL } from '../server/seo';
+import type { CompanyEntryData } from '../content/schemas/cms-entries';
+import type { AppEnv } from '../server/db/types';
+
+export const prerender = false;
+const appEnv = env as unknown as AppEnv;
+
+const [entry, company] = await Promise.all([
+  getPublishedCmsEntry<CompanyEntryData>(appEnv.DB, 'company', 'about'),
+  getPublishedCompanySettings(appEnv.DB).catch(() => null),
+]);
+
+const fallbackData: CompanyEntryData = {
+  eyebrow: 'ABOUT ENTITY TECHNOLOGIES',
+  heading: 'One UK technology partner for security, cloud and core infrastructure.',
+  intro: 'Entity Technologies Ltd. designs and installs commercial access control, CCTV, Microsoft 365 cloud solutions, business Wi-Fi, structured cabling and interactive displays for organisations across the United Kingdom.',
+  storyParagraphs: [
+    'Commercial organisations often juggle separate contractors for door security, network cabling, wireless coverage and Microsoft 365 cloud environments. Entity Technologies Ltd. brings those interconnected systems into one clear technical conversation.',
+    'From initial site assessment and practical design through neat installation and handover, our work focuses on dependable hardware, organised infrastructure and honest documentation.',
+  ],
+  companyFacts: [
+    { label: 'Legal name', value: 'Entity Technologies Ltd' },
+    { label: 'Company number', value: '17415524 (Companies House, England & Wales)' },
+    { label: 'Registered office', value: '108 Solihull Lane, Birmingham, England, B28 9LX (registered office, not a walk-in showroom)' },
+    { label: 'Service coverage', value: 'United Kingdom (commercial installations & remote cloud delivery)' },
+    { label: 'Telephone', value: '0121 314 1218' },
+    { label: 'Email', value: 'enquiry@entitytechnologiesltd.co.uk' },
+  ],
+  pillars: [
+    { title: 'Access Control & CCTV', description: 'Paxton access control, door entry, magnetic locks, wireless handles and commercial IP CCTV installations.', href: '/access-control', ctaLabel: 'Explore security' },
+    { title: 'Cloud Solutions', description: 'Microsoft 365 deployments, cloud and email migrations, SharePoint and Entra ID identity management.', href: '/cloud-solutions', ctaLabel: 'Explore cloud' },
+    { title: 'IT Infrastructure', description: 'Business switching, commercial Wi-Fi, Cat6/Cat6A structured cabling and wall-mounted interactive screens.', href: '/it-infrastructure', ctaLabel: 'Explore infrastructure' },
+  ],
+  standards: [
+    { title: 'Verified, honest scope', description: 'We specify solutions around the actual building, existing hardware and working routines observed during consultation.' },
+    { title: 'Organised installation', description: 'Clean cable routing, labelled cabinets and considered placement make systems easier to maintain over time.' },
+    { title: 'Integrated thinking', description: 'Physical door security, cameras, cabling, Wi-Fi and Microsoft 365 are planned as one connected workplace.' },
+    { title: 'Clear handover', description: 'We explain system permissions, administration and next steps clearly so teams can operate confidently.' },
+  ],
+  faqs: [
+    { id: 'who-is-entity', question: 'Is Entity Technologies Ltd. registered in the United Kingdom?', answer: 'Yes. Entity Technologies Ltd. is an active private limited company registered in England and Wales under Companies House number 17415524, incorporated on 24 August 2026.' },
+    { id: 'where-covered', question: 'Which areas does Entity Technologies Ltd. cover?', answer: 'We support commercial organisations across the United Kingdom, with physical installation and remote Microsoft 365 cloud delivery scoped around each project.' },
+    { id: 'registered-office', question: 'Is the Birmingham address a public showroom?', answer: 'No. 108 Solihull Lane, Birmingham, B28 9LX is our Companies House registered office address. Project surveys and installations are arranged directly at your premises.' },
+  ],
+};
+
+const data = entry?.publishedData ?? fallbackData;
+const title = entry?.publishedSeo?.title ?? 'About Entity Technologies Ltd. | UK Technology Partner';
+const description = entry?.publishedSeo?.description ?? 'About Entity Technologies Ltd. (Company No. 17415524), a UK provider of commercial access control, CCTV, Microsoft 365 cloud and IT infrastructure.';
+---
+
+<PublicLayout
+  {...(entry?.publishedSeo ? { seo: entry.publishedSeo } : {})}
+  title={title}
+  description={description}
+  currentPath="/about"
+  company={company}
+  structuredData={buildWebPageStructuredData({
+    env: appEnv,
+    path: '/about',
+    pageType: 'AboutPage',
+    name: title,
+    description,
+    breadcrumbLabel: 'About',
+    company,
+    faqs: data.faqs,
+  })}
+>
+  <section class="about-hero" aria-labelledby="about-heading">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">About</span>
+      </nav>
+      <p class="eyebrow">{data.eyebrow}</p>
+      <h1 class="font-heading" id="about-heading">{data.heading}</h1>
+      <p class="about-intro">{data.intro}</p>
+    </div>
+  </section>
+
+  <section class="about-section" aria-labelledby="company-record-heading">
+    <div class="container about-grid">
+      <div class="about-story">
+        <h2 class="font-heading">Why organisations choose one partner</h2>
+        {data.storyParagraphs.map((p) => <p>{p}</p>)}
+        <div class="about-cta">
+          <Button href="/contact">Discuss your project</Button>
+        </div>
+      </div>
+      <aside class="facts-card" aria-labelledby="company-record-heading">
+        <p class="eyebrow">Verified company details</p>
+        <h2 class="font-heading" id="company-record-heading">Company information</h2>
+        <dl>
+          {data.companyFacts.map((fact) => (
+            <div>
+              <dt>{fact.label}</dt>
+              <dd>{fact.value}</dd>
+            </div>
+          ))}
+        </dl>
+        <a class="ch-link" href={COMPANIES_HOUSE_URL} rel="noopener noreferrer">
+          View public Companies House record <Icon name="arrow-up-right" size={14} />
+        </a>
+      </aside>
+    </div>
+  </section>
+
+  <section class="about-section about-section--tinted" aria-labelledby="pillars-heading">
+    <div class="container">
+      <p class="eyebrow">Core disciplines</p>
+      <h2 class="font-heading" id="pillars-heading">Three connected areas of delivery</h2>
+      <div class="pillars-grid">
+        {data.pillars.map((pillar) => (
+          <article class="pillar-card">
+            <h3 class="font-heading">{pillar.title}</h3>
+            <p>{pillar.description}</p>
+            <a href={pillar.href}>{pillar.ctaLabel} <Icon name="arrow-right" size={14} /></a>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="about-section" aria-labelledby="standards-heading">
+    <div class="container">
+      <p class="eyebrow">How we work</p>
+      <h2 class="font-heading" id="standards-heading">Our delivery principles</h2>
+      <div class="standards-grid">
+        {data.standards.map((s) => (
+          <article class="standard-card">
+            <h3 class="font-heading">{s.title}</h3>
+            <p>{s.description}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="about-section about-section--tinted" aria-labelledby="about-faq-heading">
+    <div class="container faq-layout">
+      <div>
+        <p class="eyebrow">Company FAQs</p>
+        <h2 class="font-heading" id="about-faq-heading">Common questions about Entity Technologies Ltd.</h2>
+      </div>
+      <div class="faq-list">
+        {data.faqs.map((item) => (
+          <details class="faq-item">
+            <summary><span>{item.question}</span><span class="faq-plus" aria-hidden="true">+</span></summary>
+            <p>{item.answer}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+</PublicLayout>
+
+<style>
+  .about-hero { background: #f7fafc; border-bottom: 1px solid var(--color-border); padding-block: clamp(2.5rem, 5vw, 4.5rem); }
+  .breadcrumb { align-items: center; color: var(--color-supporting); display: flex; font-size: 0.8125rem; gap: 0.45rem; margin-bottom: 1rem; }
+  .breadcrumb a { text-decoration: none; }
+  .about-hero h1 { font-size: clamp(2.1rem, 4.3vw, 3.5rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.07; margin: 0.5rem 0 1rem; max-width: 52rem; }
+  .about-intro { color: var(--color-supporting); font-size: 1.08rem; line-height: 1.68; margin: 0; max-width: 46rem; }
+  .about-section { padding-block: clamp(3rem, 5vw, 4.5rem); }
+  .about-section--tinted { background: #f5f8fb; border-block: 1px solid var(--color-border); }
+  .about-grid { align-items: start; display: grid; gap: clamp(2rem, 5vw, 4.5rem); grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); }
+  .about-story h2, .about-section h2 { font-size: clamp(1.55rem, 2.7vw, 2.2rem); letter-spacing: -0.025em; margin: 0.35rem 0 1rem; }
+  .about-story p { color: var(--color-supporting); font-size: 1rem; line-height: 1.72; margin: 0 0 1.15rem; }
+  .about-cta { margin-top: 1.5rem; }
+  .facts-card { background: var(--color-white); border: 1px solid var(--color-border); border-radius: 12px; padding: 1.5rem; box-shadow: 0 12px 30px -22px rgb(16 36 52 / 22%); }
+  .facts-card h2 { font-size: 1.25rem; margin: 0.35rem 0 1rem; }
+  .facts-card dl { display: grid; gap: 0.8rem; margin: 0; }
+  .facts-card dt { color: var(--color-supporting); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+  .facts-card dd { color: var(--color-graphite); font-size: 0.92rem; line-height: 1.5; margin: 0.15rem 0 0; }
+  .ch-link { align-items: center; color: var(--color-blue-dark); display: inline-flex; font-size: 0.88rem; font-weight: 600; gap: 0.3rem; margin-top: 1.25rem; }
+  .pillars-grid { display: grid; gap: 1.25rem; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 1.5rem; }
+  .pillar-card, .standard-card { background: var(--color-white); border: 1px solid var(--color-border); border-radius: 12px; padding: 1.35rem; }
+  .pillar-card h3, .standard-card h3 { font-size: 1.1rem; margin: 0 0 0.5rem; }
+  .pillar-card p, .standard-card p { color: var(--color-supporting); font-size: 0.93rem; line-height: 1.62; margin: 0 0 1rem; }
+  .standard-card p { margin: 0; }
+  .pillar-card a { align-items: center; color: var(--color-blue); display: inline-flex; font-size: 0.9rem; font-weight: 600; gap: 0.35rem; text-decoration: none; }
+  .standards-grid { display: grid; gap: 1.25rem; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 1.5rem; }
+  .faq-layout { display: grid; gap: clamp(1.5rem, 4vw, 3.5rem); grid-template-columns: minmax(14rem, 0.75fr) minmax(0, 1.25fr); }
+  .faq-list { border-top: 1px solid var(--color-border); }
+  .faq-item { border-bottom: 1px solid var(--color-border); }
+  .faq-item summary { align-items: center; cursor: pointer; display: flex; font-family: var(--font-heading); font-size: 1rem; font-weight: 600; gap: 1rem; justify-content: space-between; list-style: none; min-height: 54px; padding: 0.9rem 0; }
+  .faq-item summary::-webkit-details-marker { display: none; }
+  .faq-plus { color: var(--color-blue); font-size: 1.25rem; flex: 0 0 auto; }
+  .faq-item[open] .faq-plus { transform: rotate(45deg); }
+  .faq-item p { color: var(--color-supporting); font-size: 0.95rem; line-height: 1.68; margin: 0 0 1.1rem; }
+  @media (max-width: 900px) { .about-grid, .pillars-grid, .standards-grid, .faq-layout { grid-template-columns: 1fr; } }
+</style>

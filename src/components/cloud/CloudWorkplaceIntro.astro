@@ -22,14 +22,15 @@ const {
     <div class="workplace-intro__media">
       <ResponsiveImage
         image={content.image}
-        fallbackSrc="/images/cloud-solutions/connected-workplace.webp"
-        srcset="/images/cloud-solutions/connected-workplace-480w.webp 480w, /images/cloud-solutions/connected-workplace-640w.webp 640w, /images/cloud-solutions/connected-workplace-800w.webp 800w, /images/cloud-solutions/connected-workplace.webp 1200w"
-        sizes="(max-width: 900px) min(92vw, 480px), min(48vw, 560px)"
-        fallbackLabel="Connected office and remote cloud workplace illustration"
-        alt="Corporate editorial illustration of two professionals collaborating from separate desktop and laptop workstations linked through shared cloud document, email, and calendar services."
-        width={1200}
-        height={900}
+        fallbackSrc="/images/cloud-solutions/photo-cloud-workplace.webp"
+        srcset="/images/cloud-solutions/photo-cloud-workplace-480w.webp 480w, /images/cloud-solutions/photo-cloud-workplace-640w.webp 640w, /images/cloud-solutions/photo-cloud-workplace-960w.webp 960w, /images/cloud-solutions/photo-cloud-workplace.webp 1280w"
+        sizes="(min-width: 1280px) 620px, (min-width: 960px) 48vw, calc(100vw - 32px)"
+        fallbackLabel="Business team collaborating in a glass-walled office"
+        alt="Team collaborating around laptops and a presentation screen inside a bright glass-walled meeting room."
+        width={1280}
+        height={960}
         loading="lazy"
+        focalPosition="50% 42%"
         variant="cloud-workplace"
       />
     </div>
@@ -67,21 +68,24 @@ const {
 
 <style>
   .workplace-intro {
-    background: #f4f8fb;
-    border-bottom: 1px solid var(--color-border);
-    padding-block: var(--section-space-compact);
+    background: var(--color-white);
+    border-bottom: 1px solid #e4edf5;
+    padding-block: var(--page-section-pad, clamp(4.25rem, 5.5vw, 5.5rem));
   }
 
   .workplace-intro__grid {
     align-items: center;
     display: grid;
-    gap: clamp(1.75rem, 4vw, 3.75rem);
-    grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
+    gap: clamp(2rem, 4.5vw, 4rem);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.04fr);
   }
 
   .workplace-intro__media {
     aspect-ratio: 4 / 3;
-    max-height: min(44svh, 24.5rem);
+    background: #e9eff3;
+    border: 1px solid #dce6f0;
+    border-radius: var(--page-radius, 14px);
+    box-shadow: 0 10px 24px -16px rgb(15 35 54 / 16%);
     overflow: hidden;
     width: 100%;
   }
@@ -89,7 +93,7 @@ const {
   .workplace-intro__media :global(img) {
     display: block;
     height: 100%;
-    object-fit: contain;
+    object-fit: cover;
     width: 100%;
   }
 
@@ -102,11 +106,11 @@ const {
     font-size: 0.96rem;
     line-height: 1.62;
     margin: 0.7rem 0 0;
-    max-width: 48ch;
+    max-width: 50ch;
   }
 
   .workplace-intro__points {
-    border-top: 1px solid #d5e4ef;
+    border-top: 1px solid #dce6f0;
     list-style: none;
     margin: 1.25rem 0 0;
     padding: 0;
@@ -114,7 +118,7 @@ const {
 
   .workplace-intro__points li {
     align-items: flex-start;
-    border-bottom: 1px solid #d5e4ef;
+    border-bottom: 1px solid #dce6f0;
     color: var(--color-graphite);
     display: flex;
     font-size: 0.93rem;
@@ -126,7 +130,7 @@ const {
 
   .point-check {
     align-items: center;
-    background: #e1eff9;
+    background: #e6f1fa;
     border-radius: 999px;
     color: var(--color-blue);
     display: inline-flex;
@@ -144,7 +148,7 @@ const {
     font-size: 0.95rem;
     font-weight: 600;
     gap: 0.5rem;
-    margin-top: 1rem;
+    margin-top: 1.1rem;
     min-height: 44px;
     text-decoration: none;
   }
@@ -164,10 +168,29 @@ const {
     .workplace-intro__copy {
       order: -1;
     }
+  }
+
+  @media (max-width: 639px) {
+    .workplace-intro {
+      padding-block: var(--space-section-mobile);
+    }
 
     .workplace-intro__media {
-      max-height: 18rem;
-      max-width: 30rem;
+      aspect-ratio: 16 / 10;
+      border-radius: 12px;
+    }
+
+    .workplace-intro__secondary {
+      display: none;
+    }
+
+    .workplace-intro__points {
+      margin-top: 1rem;
+    }
+
+    .workplace-intro__points li {
+      font-size: 0.9rem;
+      padding: 0.65rem 0;
     }
   }
 </style>

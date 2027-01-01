@@ -39,7 +39,7 @@ const featureMeta: Record<
 ---
 
 <section class="access-solutions" id="solutions" aria-labelledby="access-solutions-heading" data-access-solutions>
-  <div class="container solutions-inner">
+  <div class="container">
     <div class="solutions-header">
       <p class="eyebrow">{content.eyebrow}</p>
       <h2 class="font-heading" id="access-solutions-heading">{content.heading}</h2>
@@ -55,7 +55,7 @@ const featureMeta: Record<
                 image={item.image}
                 fallbackSrc={meta.fallbackSrc}
                 srcset={meta.srcset}
-                sizes="(min-width: 1024px) 584px, (min-width: 640px) calc(50vw - 44px), calc(100vw - 40px)"
+                sizes="(min-width: 1024px) 608px, (min-width: 640px) calc(50vw - 44px), calc(100vw - 40px)"
                 fallbackLabel={item.title}
                 alt={meta.alt}
                 width={1280}
@@ -68,9 +68,9 @@ const featureMeta: Record<
               <h3 class="solution-feature__title font-heading">{item.title}</h3>
               <p class="solution-feature__desc">{item.description}</p>
               <div class="solution-feature__action">
-                <a class="solution-feature__cta" href={meta.href}>
+                <a class="solution-feature__cta" href={meta.href} data-analytics-event="service_cta_click" data-analytics-label={`access-solution-${item.id}`}>
                   <span>{item.ctaLabel}</span>
-                  <Icon name="arrow-right" size={17} strokeWidth={1.9} />
+                  <Icon name="arrow-right" size={16} strokeWidth={2} />
                 </a>
               </div>
             </div>
@@ -85,15 +85,12 @@ const featureMeta: Record<
   .access-solutions {
     background: var(--color-white);
     color: var(--color-graphite);
-    padding-block: clamp(1.4rem, 3svh, 3.5rem);
-  }
-
-  .solutions-inner {
-    max-width: 1200px;
+    padding-block: clamp(2rem, 4svh, 3.5rem);
   }
 
   .solutions-header {
-    margin-bottom: clamp(1rem, 2.2svh, 2rem);
+    margin-bottom: clamp(1.1rem, 2.2svh, 1.75rem);
+    max-width: 44rem;
   }
 
   .eyebrow {
@@ -108,31 +105,53 @@ const featureMeta: Record<
 
   h2 {
     color: var(--color-graphite);
-    font-size: clamp(1.85rem, min(2.6vw + 0.25rem, 4.2svh), 2.6rem);
+    font-size: var(--access-heading);
     font-weight: 800;
-    letter-spacing: -0.03em;
-    line-height: 1.12;
-    margin: 0.45rem 0 0;
-    text-wrap: normal;
+    letter-spacing: -0.028em;
+    line-height: 1.1;
+    margin: 0.6rem 0 0;
+    text-wrap: balance;
   }
 
   .solutions-grid {
     display: grid;
-    gap: 2rem;
+    gap: var(--access-card-gap);
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .solution-feature {
+    background: var(--color-white);
+    border: 1px solid #d9e4ee;
+    border-radius: var(--access-radius);
+    box-shadow: 0 1px 2px rgb(25 42 52 / 4%);
     display: flex;
     flex-direction: column;
     min-width: 0;
+    overflow: hidden;
+    transition:
+      border-color 180ms ease,
+      box-shadow 180ms ease;
+  }
+
+  @media (hover: hover) {
+    .solution-feature:hover {
+      border-color: #b9d0e2;
+      box-shadow: 0 12px 26px -18px rgb(0 109 184 / 26%);
+    }
+  }
+
+  .solution-feature:focus-within {
+    border-color: #b9d0e2;
   }
 
   .solution-feature__media {
-    aspect-ratio: 16 / 10;
+    aspect-ratio: 16 / 9;
     background: #e9eff3;
-    border-radius: 16px;
+    border: 0;
+    border-bottom: 1px solid #e7eff6;
+    border-radius: 0;
     display: block;
+    max-height: min(20rem, 38svh);
     overflow: hidden;
     width: 100%;
   }
@@ -141,13 +160,13 @@ const featureMeta: Record<
     display: block;
     height: 100%;
     object-fit: cover;
-    transition: transform 280ms ease;
+    transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
     width: 100%;
   }
 
   @media (hover: hover) {
-    .solution-feature__media:hover :global(img) {
-      transform: scale(1.022);
+    .solution-feature:hover .solution-feature__media :global(img) {
+      transform: scale(1.03);
     }
   }
 
@@ -155,13 +174,13 @@ const featureMeta: Record<
     display: flex;
     flex: 1 1 auto;
     flex-direction: column;
-    padding-top: clamp(0.9rem, 1.6svh, 1.35rem);
+    padding: clamp(0.95rem, 1.1vw, 1.1rem) clamp(1.1rem, 1.3vw, 1.3rem) clamp(1rem, 1.2vw, 1.15rem);
   }
 
   .solution-feature__title {
     color: var(--color-graphite);
-    font-size: clamp(1.375rem, 0.45vw + 1.25rem, 1.75rem);
-    font-weight: 600;
+    font-size: clamp(1.3rem, 1.45vw, 1.5rem);
+    font-weight: 700;
     letter-spacing: -0.02em;
     line-height: 1.25;
     margin: 0;
@@ -169,16 +188,16 @@ const featureMeta: Record<
 
   .solution-feature__desc {
     color: var(--color-supporting);
-    font-size: clamp(1rem, 0.15vw + 0.96rem, 1.0625rem);
-    line-height: 1.54;
-    margin: 0.45rem 0 0;
-    max-width: 48ch;
+    font-size: clamp(0.96rem, 0.2vw + 0.93rem, 1.03rem);
+    line-height: 1.58;
+    margin: 0.5rem 0 0;
+    max-width: 46ch;
     text-wrap: pretty;
   }
 
   .solution-feature__action {
     margin-top: auto;
-    padding-top: 0.75rem;
+    padding-top: 0.55rem;
   }
 
   .solution-feature__cta {
@@ -186,7 +205,7 @@ const featureMeta: Record<
     border-radius: 4px;
     color: var(--color-blue);
     display: inline-flex;
-    font-size: 1rem;
+    font-size: 0.94rem;
     font-weight: 600;
     gap: 0.45rem;
     line-height: 1.3;
@@ -199,7 +218,7 @@ const featureMeta: Record<
 
   .solution-feature__cta :global(svg) {
     flex: 0 0 auto;
-    transition: transform 160ms ease;
+    transition: transform 180ms ease;
   }
 
   .solution-feature__cta:hover {
@@ -215,57 +234,50 @@ const featureMeta: Record<
     outline-offset: 4px;
   }
 
-  @media (min-width: 640px) {
-    .solution-feature__media {
-      max-height: clamp(11rem, 34svh, 22rem);
-    }
-  }
-
-  @media (min-width: 640px) and (max-width: 1023px) {
-    .access-solutions {
-      padding-block: 4rem;
-    }
-
-    h2 {
-      font-size: clamp(2rem, 3.8vw + 0.3rem, 2.25rem);
-    }
-
-    .solutions-grid {
-      gap: 1.5rem;
-    }
-  }
-
   @media (max-width: 639px) {
-    .access-solutions {
-      padding-block: 3.25rem;
-    }
-
-    h2 {
-      font-size: clamp(1.75rem, 6.2vw, 2rem);
-    }
-
     .solutions-grid {
-      gap: 2.5rem;
+      gap: 1rem;
       grid-template-columns: 1fr;
     }
 
+    .solution-feature {
+      border-radius: var(--radius-card-mobile);
+    }
+
+    .solution-feature__media {
+      aspect-ratio: 16 / 10;
+      max-height: none;
+    }
+
     .solution-feature__body {
-      padding-top: 1.375rem;
+      padding: 0.95rem 1rem 0.65rem;
+    }
+
+    .solution-feature__title {
+      font-size: var(--text-card-mobile);
     }
 
     .solution-feature__desc {
+      font-size: var(--text-body-mobile);
+      line-height: 1.54;
+      margin-top: 0.375rem;
       max-width: none;
+    }
+
+    .solution-feature__action {
+      padding-top: 0.65rem;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .solution-feature,
     .solution-feature__media :global(img),
     .solution-feature__cta,
     .solution-feature__cta :global(svg) {
       transition: none;
     }
 
-    .solution-feature__media:hover :global(img),
+    .solution-feature:hover .solution-feature__media :global(img),
     .solution-feature__cta:hover :global(svg) {
       transform: none;
     }

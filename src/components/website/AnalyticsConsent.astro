@@ -11,7 +11,7 @@ const { enabled, measurementId } = Astro.props;
   <aside class="analytics-consent" data-analytics-consent data-measurement-id={measurementId} hidden aria-labelledby="analytics-consent-heading">
     <div>
       <p class="eyebrow">Privacy choices</p>
-      <h2 id="analytics-consent-heading">Help us improve this website</h2>
+      <p class="font-heading analytics-consent__heading" id="analytics-consent-heading">Help us improve this website</p>
       <p>Optional analytics helps us understand which pages are useful. It is off until you choose.</p>
     </div>
     <div class="analytics-consent__actions">
@@ -19,21 +19,28 @@ const { enabled, measurementId } = Astro.props;
       <button type="button" class="analytics-consent__accept" data-analytics-choice="accept">Accept analytics</button>
     </div>
   </aside>
-  <button class="analytics-preferences" type="button" data-analytics-preferences hidden>Privacy choices</button>
   <script>
     const consentKey = 'entity-analytics-consent-v1';
+    const attributionKey = 'entity-analytics-attrib-v1';
+    const piiQueryKeys = new Set(['email', 'e-mail', 'name', 'fullname', 'full_name', 'firstname', 'first_name', 'lastname', 'last_name', 'phone', 'tel', 'telephone', 'mobile', 'message', 'company', 'address']);
+    const utmKeys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'gclid', 'msclkid'];
+
     const banner = document.querySelector<HTMLElement>('[data-analytics-consent]');
     const measurementId = banner?.dataset.measurementId ?? '';
-    const preferences = document.querySelector<HTMLButtonElement>('[data-analytics-preferences]');
+    const preferencesButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-analytics-preferences]'));
     const choices = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-analytics-choice]'));
     let accepted = false;
     let loaded = false;
 
     type AnalyticsWindow = Window & {
-      dataLayer?: unknown[][];
+      dataLayer?: unknown[];
       gtag?: (...args: unknown[]) => void;
     };
     const w = window as AnalyticsWindow;
+    const isAdminRoute = window.location.pathname === '/admin' || window.location.pathname.startsWith('/admin/');
+    const debugMode = new URLSearchParams(window.location.search).get('ga_debug') === '1';
+    let contactViewedTracked = false;
+    let pageViewTracked = false;
 
     const getStoredConsent = () => {
       try {
@@ -46,65 +53,93 @@ const { enabled, measurementId } = Astro.props;
     const storeConsent = (value: 'accepted' | 'rejected') => {
       try { window.localStorage.setItem(consentKey, value); } catch { /* Continue without persistence. */ }
     };
-    const gtag = (...args: unknown[]) => {
-      const dataLayer = w.dataLayer ?? [];
-      dataLayer.push(args);
-      w.dataLayer = dataLayer;
+    const clearGaCookies = () => {
+      try {
+        const host = window.location.hostname;
+        const domainParts = host.split('.');
+        const domains = [''];
+        if (domainParts.length >= 2) domains.push(`.${domainParts.slice(-2).join('.')}`);
+        if (domainParts.length >= 3) domains.push(`.${domainParts.slice(-3).join('.')}`);
+        domains.push(`.${host}`);
+        const cookieNames = document.cookie
+          .split(';')
+          .map((c) => c.trim().split('=')[0] ?? '')
+          .filter((name) => name === '_ga' || name.startsWith('_ga_') || name === '_gid' || name.startsWith('_gat'));
+        for (const name of cookieNames) {
+          for (const domain of domains) {
+            const domainAttr = domain ? `; domain=${domain}` : '';
+            document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/${domainAttr}; SameSite=Lax`;
+          }
+        }
+      } catch {
+        /* ignore cookie clearing issues */
+      }
     };
-    const track = (name: string, params: Record<string, unknown> = {}) => {
-      if (!accepted || !loaded) return;
-      w.gtag?.('event', name, params);
+    const captureSessionAttribution = () => {
+      try {
+        if (window.sessionStorage.getItem(attributionKey)) return;
+        const params = new URLSearchParams(window.location.search);
+        const utms: Record<string, string> = {};
+        for (const key of utmKeys) {
+          const val = params.get(key);
+          if (val) utms[key] = val.slice(0, 120);
+        }
+        let externalReferrer = '';
+        if (document.referrer) {
+          try {
+            const refUrl = new URL(document.referrer);
+            if (refUrl.hostname !== window.location.hostname && !refUrl.hostname.endsWith('entitytechnologiesltd.co.uk') && !refUrl.hostname.endsWith('entitytechnologiesltd.com')) {
+              externalReferrer = refUrl.origin + refUrl.pathname;
+            }
+          } catch { /* ignore invalid referrer */ }
+        }
+        if (Object.keys(utms).length || externalReferrer) {
+          window.sessionStorage.setItem(attributionKey, JSON.stringify({ utms, referrer: externalReferrer }));
+        }
+      } catch {
+        /* sessionStorage unavailable */
+      }
     };
-    const loadAnalytics = () => {
-      if (loaded || !measurementId) return;
-      loaded = true;
-      w.gtag = gtag;
-      gtag('js', new Date());
-      gtag('config', measurementId, { anonymize_ip: true, allow_google_signals: false, allow_ad_personalization_signals: false });
-      const script = document.createElement('script');
-      script.async = true;
-      script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(measurementId)}`;
-      document.head.appendChild(script);
+    const readSessionAttribution = (): { utms: Record<string, string>; referrer: string } => {
+      try {
+        const raw = window.sessionStorage.getItem(attributionKey);
+        if (!raw) return { utms: {}, referrer: '' };
+        const parsed = JSON.parse(raw) as { utms?: Record<string, string>; referrer?: string };
+        return {
+          utms: parsed.utms && typeof parsed.utms === 'object' ? parsed.utms : {},
+          referrer: typeof parsed.referrer === 'string' ? parsed.referrer : '',
+        };
+      } catch {
+        return { utms: {}, referrer: '' };
+      }
     };
-    const updateVisibility = (showBanner: boolean) => {
-      if (banner) banner.hidden = !showBanner;
-      if (preferences) preferences.hidden = showBanner;
+    const clearSessionAttribution = () => {
+      try { window.sessionStorage.removeItem(attributionKey); } catch { /* ignore */ }
     };
-    const setConsent = (value: 'accepted' | 'rejected') => {
-      accepted = value === 'accepted';
-      storeConsent(value);
-      if (accepted) loadAnalytics();
-      else if (loaded) gtag('consent', 'update', { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
-      updateVisibility(false);
+    const buildSanitizedPageLocation = () => {
+      const url = new URL(window.location.href);
+      for (const key of [...url.searchParams.keys()]) {
+        if (piiQueryKeys.has(key.toLowerCase())) url.searchParams.delete(key);
+      }
+      // Preserve initial campaign params across same-tab navigation only if not already present.
+      const attrib = readSessionAttribution();
+      for (const [k, v] of Object.entries(attrib.utms)) {
+        if (!url.searchParams.has(k)) url.searchParams.set(k, v);
+      }
+      return url.toString();
     };
 
-    const stored = getStoredConsent();
-    if (stored) {
-      accepted = stored === 'accepted';
-      if (accepted) loadAnalytics();
-      updateVisibility(false);
-    } else {
-      updateVisibility(true);
+    function gtag(..._args: unknown[]) {
+      const dataLayer = w.dataLayer ?? [];
+      // gtag.js requires Arguments objects rather than plain Arrays.
+      // eslint-disable-next-line prefer-rest-params
+      dataLayer.push(arguments);
+      w.dataLayer = dataLayer;
     }
-    choices.forEach((choice) => choice.addEventListener('click', () => setConsent(choice.dataset.analyticsChoice === 'accept' ? 'accepted' : 'rejected')));
-    preferences?.addEventListener('click', () => updateVisibility(true));
-    document.addEventListener('click', (event) => {
-      const origin = event.target as Element | null;
-      const tagged = origin?.closest<HTMLElement>('[data-analytics-event]');
-      if (tagged) {
-        const eventName = tagged.dataset.analyticsEvent;
-        if (eventName) track(eventName, { link_location: tagged.dataset.analyticsLabel ?? 'unspecified' });
-        return;
-      }
-      const link = origin?.closest<HTMLAnchorElement>('a[href^="tel:"], a[href^="mailto:"]');
-      if (!link) return;
-      const href = link.getAttribute('href') ?? '';
-      if (href.startsWith('tel:')) {
-        track('phone_click', { link_location: link.closest('header') ? 'header' : link.closest('footer') ? 'footer' : 'page' });
-      } else if (href.startsWith('mailto:')) {
-        track('email_click', { link_location: link.closest('header') ? 'header' : link.closest('footer') ? 'footer' : 'page' });
-      }
-    });
+    const track = (name: string, params: Record<string, unknown> = {}) => {
+      if (isAdminRoute || !accepted || !loaded) return;
+      w.gtag?.('event', name, { ...params, transport_type: 'beacon', ...(debugMode ? { debug_mode: true } : {}) });
+    };
     const sanitizeFunnelParams = (detail: unknown) => {
       if (!detail || typeof detail !== 'object' || Array.isArray(detail)) return {};
       const record = detail as Record<string, unknown>;
@@ -124,7 +159,145 @@ const { enabled, measurementId } = Astro.props;
       if (typeof record.notificationPending === 'boolean') allowed.notification_pending = record.notificationPending;
       return allowed;
     };
+    const trackContactViewed = (detail: unknown) => {
+      if (isAdminRoute || contactViewedTracked || !accepted || !loaded) return;
+      contactViewedTracked = true;
+      track('contact_page_viewed', sanitizeFunnelParams(detail));
+    };
+    const emitContactViewedIfPresent = () => {
+      if (contactViewedTracked || !accepted || !loaded) return;
+      const form = document.querySelector<HTMLFormElement>('[data-enquiry-form]');
+      if (!form) return;
+      let parsed: { services?: unknown; hasType?: unknown; capabilityId?: unknown; offerSlug?: unknown } = {};
+      try {
+        const raw = JSON.parse(form.dataset.initialContext ?? '{}');
+        if (raw && typeof raw === 'object' && !Array.isArray(raw)) parsed = raw as typeof parsed;
+      } catch {
+        /* ignore malformed metadata */
+      }
+      const services = Array.isArray(parsed.services)
+        ? parsed.services.filter((s): s is string => typeof s === 'string')
+        : [];
+      trackContactViewed({
+        services,
+        serviceCount: services.length,
+        hasContext: Boolean(services.length || parsed.hasType || parsed.capabilityId || parsed.offerSlug),
+        hasCapability: Boolean(parsed.capabilityId),
+        hasOffer: Boolean(parsed.offerSlug),
+      });
+    };
+    const loadAnalytics = () => {
+      if (isAdminRoute || loaded || !measurementId) return;
+      loaded = true;
+      w.gtag = gtag;
+      // Establish strict Consent Mode v2 defaults first, then explicitly apply visitor's granted analytics choice.
+      gtag('consent', 'default', {
+        ad_storage: 'denied',
+        ad_user_data: 'denied',
+        ad_personalization: 'denied',
+        analytics_storage: 'denied',
+        functionality_storage: 'denied',
+        personalization_storage: 'denied',
+        security_storage: 'granted',
+      });
+      gtag('consent', 'update', {
+        analytics_storage: 'granted',
+        ad_storage: 'denied',
+        ad_user_data: 'denied',
+        ad_personalization: 'denied',
+      });
+      const attrib = readSessionAttribution();
+      const cleanLocation = buildSanitizedPageLocation();
+      gtag('js', new Date());
+      // Use send_page_view: false so page_view fires exactly once in both normal and ?ga_debug=1 modes.
+      gtag('config', measurementId, {
+        anonymize_ip: true,
+        allow_google_signals: false,
+        allow_ad_personalization_signals: false,
+        send_page_view: false,
+        page_location: cleanLocation,
+        ...(attrib.referrer ? { page_referrer: attrib.referrer } : {}),
+        transport_type: 'beacon',
+        ...(debugMode ? { debug_mode: true } : {}),
+      });
+      const script = document.createElement('script');
+      script.async = true;
+      script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(measurementId)}`;
+      document.head.appendChild(script);
+      if (!pageViewTracked) {
+        pageViewTracked = true;
+        track('page_view', {
+          page_location: cleanLocation,
+          page_title: document.title,
+          ...(attrib.referrer ? { page_referrer: attrib.referrer } : {}),
+        });
+      }
+      emitContactViewedIfPresent();
+    };
+    const updateVisibility = (showBanner: boolean) => {
+      if (banner) banner.hidden = !showBanner;
+      preferencesButtons.forEach((button) => { button.hidden = showBanner; });
+    };
+    const setConsent = (value: 'accepted' | 'rejected') => {
+      accepted = value === 'accepted';
+      storeConsent(value);
+      if (accepted) {
+        if (loaded) {
+          gtag('consent', 'update', {
+            analytics_storage: 'granted',
+            ad_storage: 'denied',
+            ad_user_data: 'denied',
+            ad_personalization: 'denied',
+          });
+        } else {
+          loadAnalytics();
+        }
+      } else {
+        if (loaded) {
+          gtag('consent', 'update', {
+            analytics_storage: 'denied',
+            ad_storage: 'denied',
+            ad_user_data: 'denied',
+            ad_personalization: 'denied',
+          });
+        }
+        clearSessionAttribution();
+        clearGaCookies();
+      }
+      updateVisibility(false);
+    };
 
+    if (!isAdminRoute) {
+      const stored = getStoredConsent();
+      if (stored !== 'rejected') captureSessionAttribution();
+      if (stored) {
+        accepted = stored === 'accepted';
+        if (accepted) loadAnalytics();
+        else clearGaCookies();
+        updateVisibility(false);
+      } else {
+        updateVisibility(true);
+      }
+      choices.forEach((choice) => choice.addEventListener('click', () => setConsent(choice.dataset.analyticsChoice === 'accept' ? 'accepted' : 'rejected')));
+      preferencesButtons.forEach((button) => button.addEventListener('click', () => updateVisibility(true)));
+    }
+    document.addEventListener('click', (event) => {
+      const origin = event.target as Element | null;
+      const tagged = origin?.closest<HTMLElement>('[data-analytics-event]');
+      if (tagged) {
+        const eventName = tagged.dataset.analyticsEvent;
+        if (eventName) track(eventName, { link_location: tagged.dataset.analyticsLabel ?? 'unspecified' });
+        return;
+      }
+      const link = origin?.closest<HTMLAnchorElement>('a[href^="tel:"], a[href^="mailto:"]');
+      if (!link) return;
+      const href = link.getAttribute('href') ?? '';
+      if (href.startsWith('tel:')) {
+        track('phone_click', { link_location: link.closest('header') ? 'header' : link.closest('footer') ? 'footer' : 'page' });
+      } else if (href.startsWith('mailto:')) {
+        track('email_click', { link_location: link.closest('header') ? 'header' : link.closest('footer') ? 'footer' : 'page' });
+      }
+    });
     const funnelEvents: ReadonlyArray<readonly [string, string]> = [
       ['entity:contact-viewed', 'contact_page_viewed'],
       ['entity:enquiry-started', 'enquiry_started'],
@@ -139,19 +312,24 @@ const { enabled, measurementId } = Astro.props;
     funnelEvents.forEach(([domEvent, gaEvent]) => {
       window.addEventListener(domEvent, (event) => {
         const detail = event instanceof CustomEvent ? event.detail : undefined;
+        if (domEvent === 'entity:contact-viewed') {
+          trackContactViewed(detail);
+          return;
+        }
         track(gaEvent, sanitizeFunnelParams(detail));
       });
     });
   </script>
   <style>
-    .analytics-consent { align-items: end; background: var(--color-graphite); bottom: 1rem; color: var(--color-white); display: flex; gap: 1rem; justify-content: space-between; left: 1rem; max-width: 42rem; padding: 1rem 1.2rem; position: fixed; right: 1rem; z-index: 40; }
-    .analytics-consent h2 { font-size: 1rem; margin: .2rem 0 .35rem; }
-    .analytics-consent p:not(.eyebrow) { color: rgb(255 255 255 / 75%); font-size: .78rem; line-height: 1.5; margin: 0; max-width: 30rem; }
+    .analytics-consent { align-items: end; background: var(--color-graphite); border: 1px solid rgb(143 208 255 / 20%); border-radius: 12px; bottom: 1rem; box-shadow: 0 18px 36px -14px rgb(10 22 30 / 48%); color: var(--color-white); display: flex; gap: 1rem; justify-content: space-between; left: 1rem; max-width: 42rem; padding: 1rem 1.2rem; position: fixed; right: 1rem; z-index: 40; }
+    .analytics-consent__heading { font-size: 1rem; font-weight: 700; margin: .2rem 0 .35rem; }
+    .analytics-consent p:not(.eyebrow):not(.analytics-consent__heading) { color: rgb(255 255 255 / 75%); font-size: .78rem; line-height: 1.5; margin: 0; max-width: 30rem; }
     .analytics-consent .eyebrow { color: #aad7f2; margin: 0; }
-    .analytics-consent__actions { display: flex; flex: 0 0 auto; gap: .5rem; }
-    .analytics-consent__actions button, .analytics-preferences { background: transparent; border: 1px solid rgb(255 255 255 / 40%); color: inherit; cursor: pointer; font: inherit; font-size: .75rem; padding: .6rem .75rem; }
-    .analytics-consent__actions .analytics-consent__accept { background: var(--color-blue); border-color: var(--color-blue); }
-    .analytics-preferences { background: var(--color-graphite); bottom: 1rem; color: var(--color-white); left: 1rem; position: fixed; z-index: 39; }
+    .analytics-consent__actions { display: flex; flex: 0 0 auto; gap: .55rem; }
+    .analytics-consent__actions button { background-color: rgb(255 255 255 / 8%); background-image: linear-gradient(180deg, rgb(255 255 255 / 12%) 0%, rgb(255 255 255 / 5%) 100%); border: 1px solid rgb(143 208 255 / 32%); border-radius: var(--radius-button); box-shadow: inset 0 1px 0 rgb(255 255 255 / 16%); color: inherit; cursor: pointer; font: inherit; font-size: .78rem; font-weight: 600; min-height: 40px; padding: .52rem .9rem; transition: background-color 160ms ease, border-color 160ms ease, box-shadow 180ms ease, transform 150ms ease; }
+    .analytics-consent__actions button:hover { background-color: rgb(255 255 255 / 14%); border-color: rgb(143 208 255 / 56%); transform: translateY(-1px); }
+    .analytics-consent__actions .analytics-consent__accept { background-color: var(--color-blue); background-image: linear-gradient(180deg, #0b7cc9 0%, #006db8 52%, #005da0 100%); border-color: #2490dd; box-shadow: inset 0 1px 0 rgb(186 229 255 / 38%), 0 6px 14px -6px rgb(0 109 184 / 48%); }
+    .analytics-consent__actions .analytics-consent__accept:hover { background-color: var(--color-blue-dark); background-image: linear-gradient(180deg, #1086d6 0%, #0062a6 52%, #00518d 100%); border-color: #6bc4ff; }
     @media (max-width: 650px) { .analytics-consent { align-items: stretch; flex-direction: column; } .analytics-consent__actions { justify-content: end; } }
   </style>
 </>}

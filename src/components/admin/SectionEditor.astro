@@ -34,7 +34,8 @@ const input = (key: string, value: unknown, path: string, relative = false) => {
   if (select) return `<label class="field"><span>${human(key)} <small>Fixed icon choice</small></span><select ${attr}${readonly}>${icons.map((icon) => `<option value="${icon}"${icon === value ? ' selected' : ''}>${human(icon)}</option>`).join('')}</select></label>`;
   if (key === 'number') return `<label class="field"><span>${human(key)} <small>Fixed stage position</small></span><input ${attr} value="${escape(value)}" maxlength="2" readonly /></label>`;
   const multiline = ['description', 'intro', 'paragraph', 'answer', 'caption'].some((part) => key.toLowerCase().includes(part));
-  return `<label class="field"><span>${human(key)}${max ? ` <small>0/${max}</small>` : ''}</span>${multiline ? `<textarea ${attr} maxlength="${max ?? 1000}" rows="4">${escape(value)}</textarea>` : `<input ${attr} value="${escape(value)}" maxlength="${max ?? 180}"${key === 'id' ? ' readonly' : ''} />`}</label>`;
+  const length = String(value ?? '').length;
+  return `<label class="field"><span>${human(key)}${max ? ` <small data-char-count="${escape(path)}" data-char-max="${max}">${length}/${max}</small>` : ''}</span>${multiline ? `<textarea ${attr} maxlength="${max ?? 1000}" rows="4">${escape(value)}</textarea>` : `<input ${attr} value="${escape(value)}" maxlength="${max ?? 180}"${key === 'id' ? ' readonly' : ''} />`}</label>`;
 };
 
 const imageFields = (value: unknown, path: string, relative = false) => {
@@ -45,7 +46,7 @@ const imageFields = (value: unknown, path: string, relative = false) => {
 };
 
 const renderValue = (key: string, value: unknown, path: string, relative = false): string => {
-  if (key === 'image') return imageFields(value, path, relative);
+  if (key === 'image' || key === 'heroImage') return imageFields(value, path, relative);
   if (key === 'enabled') return `<label class="check-field"><input type="checkbox" ${relative ? 'data-relative' : 'data-path'}="${escape(path)}"${value === true ? ' checked' : ''} /> <span>${human(key)}</span></label>`;
   if (typeof value === 'boolean') return `<label class="check-field"><input type="checkbox" ${relative ? 'data-relative' : 'data-path'}="${escape(path)}"${value ? ' checked' : ''} /> <span>${human(key)}</span></label>`;
   if (typeof value === 'string' || typeof value === 'number') return input(key, value, path, relative);
@@ -79,8 +80,23 @@ const rendered = Object.entries(data).map(([key, value]) => renderValue(key, val
     let baseline = JSON.stringify(initial);
     let busy = false;
     const setPath = (target: Record<string, unknown>, path: string, value: unknown) => {
-      const parts = path.split('.'); let cursor: Record<string, unknown> = target;
-      parts.forEach((part, index) => { if (index === parts.length - 1) cursor[part] = value; else { if (!cursor[part] || typeof cursor[part] !== 'object') cursor[part] = {}; cursor = cursor[part] as Record<string, unknown>; } });
+      const parts = path.split('.');
+      let cursor: Record<string, unknown> | unknown[] = target;
+      parts.forEach((part, index) => {
+        const key = Array.isArray(cursor) && /^\d+$/.test(part) ? Number(part) : part;
+        if (index === parts.length - 1) {
+          (cursor as Record<string | number, unknown>)[key] = value;
+          return;
+        }
+        const nextIsIndex = /^\d+$/.test(parts[index + 1] ?? '');
+        const current = (cursor as Record<string | number, unknown>)[key];
+        if (nextIsIndex) {
+          if (!Array.isArray(current)) (cursor as Record<string | number, unknown>)[key] = [];
+        } else if (!current || typeof current !== 'object' || Array.isArray(current)) {
+          (cursor as Record<string | number, unknown>)[key] = {};
+        }
+        cursor = (cursor as Record<string | number, unknown>)[key] as Record<string, unknown> | unknown[];
+      });
     };
     const controlValue = (element: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement) => element instanceof HTMLInputElement && element.type === 'checkbox' ? element.checked : element.value;
     const readData = () => {
@@ -99,7 +115,14 @@ const rendered = Object.entries(data).map(([key, value]) => renderValue(key, val
     };
     const dirty = () => JSON.stringify(readData()) !== baseline;
     const markDirty = () => { if (saved) saved.textContent = 'Unsaved changes'; };
-    form.addEventListener('input', markDirty);
+    const updateCharCount = (target: EventTarget | null) => {
+      if (!(target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement)) return;
+      const counter = target.closest('label.field')?.querySelector<HTMLElement>('[data-char-count]');
+      if (!counter) return;
+      const max = counter.dataset.charMax ?? target.getAttribute('maxlength') ?? '';
+      counter.textContent = `${target.value.length}/${max}`;
+    };
+    form.addEventListener('input', (event) => { updateCharCount(event.target); markDirty(); });
     form.addEventListener('change', markDirty);
     window.addEventListener('beforeunload', (event) => { if (dirty()) { event.preventDefault(); event.returnValue = ''; } });
     form.querySelectorAll<HTMLButtonElement>('[data-remove-item]').forEach((button) => button.addEventListener('click', () => { button.closest('[data-repeat-row]')?.remove(); markDirty(); }));

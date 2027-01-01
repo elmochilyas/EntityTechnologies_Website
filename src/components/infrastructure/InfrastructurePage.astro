@@ -1,4 +1,5 @@
 ---
+import '../../styles/service-pages.css';
 import type { InfrastructurePageContent } from '../../content/schemas/contracts';
 import type { PublishedOffer } from '../../server/db/types';
 import EditorialCta from '../shared/EditorialCta.astro';
@@ -23,23 +24,30 @@ const { content, offers } = Astro.props;
 const contactHref = '/contact?service=it-infrastructure';
 ---
 
-<InfrastructureHero content={content.hero} />
-<InfrastructureBenefits content={content['capabilities-strip']} />
-<InfrastructureFoundation content={content.introduction} id="infrastructure-introduction" ctaHref={contactHref} />
-<InfrastructureCapabilities content={content.capabilities} />
-<InfrastructureScreens content={content.screens} />
-<InfrastructureFloorplan content={content.floorplan} />
-<InfrastructureQuality content={content.quality} />
-<InfrastructureScenarios content={content.scenarios} />
-<InfrastructureProjectSelector content={content.offer} offers={offers} id="infrastructure-offer" />
-<Timeline content={content.process} id="approach" compact contactHref={contactHref} connectorStyle="cable" />
-<Faq content={content.faq} />
-<EditorialCta
-  content={content.cta}
-  primaryHref={contactHref}
-  secondaryHref="#approach"
-  variant="access-vector"
-  imageFit="contain"
-  imageSrc="/images/it-infrastructure/infrastructure-final-cta.webp"
-  imageAlt="Flat-vector isometric illustration of an organised network cabinet, illuminated rack switches, wireless access point and connected office workstation on a deep navy background."
-/>
+<div class="infra-page">
+  <InfrastructureHero content={content.hero} />
+  <InfrastructureBenefits content={content['capabilities-strip']} />
+  <InfrastructureFoundation content={content.introduction} id="infrastructure-introduction" ctaHref={contactHref} />
+  <InfrastructureCapabilities content={content.capabilities} />
+  <InfrastructureScreens content={content.screens} />
+  <InfrastructureFloorplan content={content.floorplan} />
+  <InfrastructureQuality content={content.quality} />
+  <Timeline content={content.process} id="approach" compact contactHref={contactHref} connectorStyle="cable" />
+  <InfrastructureScenarios content={content.scenarios} />
+  <InfrastructureProjectSelector content={content.offer} offers={offers} id="infrastructure-offer" />
+  <Faq content={content.faq} />
+  <EditorialCta
+    content={content.cta}
+    primaryHref={contactHref}
+    secondaryHref="#approach"
+    imageSrc="/images/it-infrastructure/photo-infra-final-cta.webp"
+    imageSrcset="/images/it-infrastructure/photo-infra-final-cta-480w.webp 480w, /images/it-infrastructure/photo-infra-final-cta-640w.webp 640w, /images/it-infrastructure/photo-infra-final-cta-960w.webp 960w, /images/it-infrastructure/photo-infra-final-cta.webp 1280w"
+    imageSizes="(min-width: 1280px) 580px, (min-width: 861px) 46vw, 100vw"
+    imageAlt="Contemporary reflective glass commercial office building exterior under clear daylight sky."
+    imageFocalPosition="50% 45%"
+  />
+</div>
+
+<style>
+  /* Shared tokens, headings, Timeline cable, FAQ and CTA rhythm live in src/styles/service-pages.css. */
+</style>

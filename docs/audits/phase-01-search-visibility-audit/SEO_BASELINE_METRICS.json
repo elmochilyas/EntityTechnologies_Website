@@ -1,0 +1,190 @@
+{
+  "audit_metadata": {
+    "phase": "PHASE_01_COMPLETE_SEARCH_VISIBILITY_AUDIT",
+    "mode": "READ_ONLY",
+    "audit_date_utc": "2026-12-30T22:04:18Z",
+    "website": "https://www.entitytechnologiesltd.co.uk/",
+    "secondary_domain": "https://entitytechnologiesltd.com/",
+    "market": "United Kingdom (B2B)",
+    "locale": "en-GB",
+    "data_integrity_policy": "All unavailable values marked UNKNOWN, inaccessible accounts marked BLOCKED, unverified surfaces marked NOT_VERIFIED. Zero fabricated metrics."
+  },
+  "company_entity": {
+    "legal_name_companies_house": "ENTITY TECHNOLOGIES LTD",
+    "company_number": "17415524",
+    "company_status": "Active",
+    "incorporation_date": "2026-08-24",
+    "registered_office_address": "108 Solihull Lane, Birmingham, England, B28 9LX",
+    "address_published_on_website": false,
+    "director": "Mohammed Shahzad",
+    "director_appointed": "2026-08-24",
+    "director_identity_verified": true,
+    "sic_codes": [
+      "62090 - Other information technology service activities",
+      "80200 - Security systems service activities"
+    ],
+    "published_display_name": "Entity Technologies",
+    "published_phone": "01213141218",
+    "published_email": "enquiry@entitytechnologiesltd.co.uk",
+    "published_service_areas": ["United Kingdom"]
+  },
+  "technical_crawl": {
+    "worker_version": "cae644e6-29c4-40bb-ba4a-218dd00cb5d8",
+    "commit_sha": "28be776",
+    "framework": "Astro 7.5.1 SSR + Cloudflare Workers",
+    "public_routes_count": 6,
+    "sitemap_urls_count": 5,
+    "canonical_redirects_verified": "7/7 HTTP 301 single-hop preserving path and query",
+    "trailing_slash_200_duplicates": 5,
+    "broken_internal_links_and_assets": 0,
+    "total_assets_and_links_checked": 94,
+    "crawler_access_tested": 11,
+    "crawler_access_http_200": 11,
+    "cloudflare_ssr_edge_cache_active": false,
+    "dnssec_signed": false,
+    "caa_records_present": false,
+    "no_js_broken_images": {
+      "/": 0,
+      "/access-control": 0,
+      "/cloud-solutions": 5,
+      "/it-infrastructure": 3,
+      "/contact": 0
+    },
+    "pagespeed_insights_api_status": "BLOCKED_QUOTA_EXCEEDED",
+    "playwright_throttled_mobile_4g_4xcpu": {
+      "/": { "ttfb_ms": 208, "fcp_ms": 1356, "lcp_ms": 1356, "cls": 0.001, "status": "GOOD" },
+      "/access-control": { "ttfb_ms": 202, "fcp_ms": 1396, "lcp_ms": 2144, "cls": 0.001, "status": "GOOD" },
+      "/cloud-solutions": { "ttfb_ms": 197, "fcp_ms": 1536, "lcp_ms": 2384, "cls": 0.0008, "status": "GOOD" },
+      "/it-infrastructure": { "ttfb_ms": 199, "fcp_ms": 1428, "lcp_ms": 2864, "cls": 0.0, "status": "NEEDS_IMPROVEMENT" },
+      "/contact": { "ttfb_ms": 249, "fcp_ms": 1360, "lcp_ms": 1360, "cls": 0.0, "status": "GOOD" }
+    }
+  },
+  "google_search_console": {
+    "domain_property_couk": "sc-domain:entitytechnologiesltd.co.uk",
+    "domain_property_com": "sc-domain:entitytechnologiesltd.com",
+    "url_prefix_property_exists": false,
+    "verification_status": "Verified owner",
+    "users": ["elmochilyas@gmail.com", "shazad1210@googlemail.com"],
+    "associated_services": 0,
+    "ai_controls_setting": "Include",
+    "sitemap_status": "Success",
+    "sitemap_submitted_date": "2026-12-26",
+    "sitemap_last_read_date": "2026-12-30",
+    "sitemap_discovered_pages": 5,
+    "indexing_last_updated": "2026-12-28",
+    "indexed_urls_count": 9,
+    "not_indexed_urls_count": 12,
+    "not_indexed_breakdown": {
+      "alternate_page_with_proper_canonical_tag": 9,
+      "page_with_redirect": 2,
+      "excluded_by_noindex_tag": 1
+    },
+    "search_performance_period": "2026-12-22 to 2026-12-28",
+    "clicks": 4,
+    "impressions": 14,
+    "avg_ctr": 0.286,
+    "avg_position": 47.4,
+    "top_queries": [
+      { "query": "entity technology", "clicks": 1, "impressions": 3, "ctr": 0.333, "position": 5.0 },
+      { "query": "paxton door access system", "clicks": 0, "impressions": 1, "ctr": 0.0, "position": 68.0 },
+      { "query": "cctv systems saxton", "clicks": 0, "impressions": 1, "ctr": 0.0, "position": 96.0 }
+    ],
+    "countries": [
+      { "country": "United Kingdom", "clicks": 4, "impressions": 10, "ctr": 0.4, "position": 19.6 },
+      { "country": "India", "clicks": 0, "impressions": 2, "ctr": 0.0, "position": 228.0 },
+      { "country": "Brazil", "clicks": 0, "impressions": 1, "ctr": 0.0, "position": 4.0 },
+      { "country": "Israel", "clicks": 0, "impressions": 1, "ctr": 0.0, "position": 8.0 }
+    ],
+    "devices": [
+      { "device": "Mobile", "clicks": 4, "impressions": 8, "ctr": 0.5, "position": 3.1 },
+      { "device": "Desktop", "clicks": 0, "impressions": 6, "ctr": 0.0, "position": 106.5 }
+    ],
+    "generative_ai_beta": {
+      "clicks": 0,
+      "impressions": 3,
+      "ctr": 0.0
+    },
+    "core_web_vitals_field": "NO_CRUX_DATA",
+    "manual_actions": 0,
+    "security_issues": 0,
+    "crawl_requests_90d": 249,
+    "external_links_count": 1,
+    "referring_domains": ["endole.co.uk"],
+    "internal_links_reported": 0
+  },
+  "google_analytics_4": {
+    "account_id": "421859515",
+    "property_id": "571461018",
+    "stream_id": "16612719112",
+    "measurement_id": "G-JWKG5PX0XM",
+    "timezone": "Europe/London",
+    "currency": "GBP",
+    "gtm_present": false,
+    "google_ads_linked": false,
+    "gsc_linked": false,
+    "gbp_linked": false,
+    "consent_rate_warning": "URGENT_0_PERCENT_CONSENT_RATE_100_PERCENT_DENIED",
+    "email_redaction_active": true,
+    "query_param_redaction_active": false,
+    "enhanced_measurement_all_7_enabled": true,
+    "dec_2_to_29_sessions": 0,
+    "dec_2_to_29_users": 0,
+    "dec_30_partial": {
+      "active_users": 1,
+      "sessions": 2,
+      "engaged_sessions": 2,
+      "channel_group": "100% Direct",
+      "views": 11,
+      "events": 28,
+      "key_events_triggered": 0
+    },
+    "key_events_configured": [
+      "enquiry_created",
+      "close_convert_lead",
+      "purchase",
+      "qualify_lead"
+    ],
+    "client_admin_invite_status": "BLOCKED_HTTP_401_EMBEDDED_BROWSER"
+  },
+  "bing_and_ai_search": {
+    "bing_webmaster_tools": "BLOCKED_NOT_SIGNED_IN",
+    "bing_site_auth_xml_status": 404,
+    "indexnow_implemented": false,
+    "bing_places": "NOT_VERIFIED",
+    "bing_ai_performance": "BLOCKED",
+    "llms_txt_status": 404,
+    "google_grounded_branded_citations": "3/3 (disambiguation risk vs entityuk.co.uk)",
+    "google_grounded_non_branded_citations": "0/7",
+    "chatgpt_search_ui_direct": "NOT_VERIFIED",
+    "perplexity_ui_direct": "NOT_VERIFIED",
+    "gemini_ui_direct": "NOT_VERIFIED",
+    "copilot_ui_direct": "NOT_VERIFIED"
+  },
+  "local_and_offpage": {
+    "google_business_profile_exists": false,
+    "maps_entity_collision": "Unrelated permanently closed Entity Technologies Private Limited (Hyderabad, India) and entityuk.co.uk",
+    "verified_public_profiles": [
+      "Companies House (CRN 17415524)",
+      "Endole company record"
+    ],
+    "linkedin_company_page_verified": false,
+    "google_reviews_count": 0,
+    "trustpilot_reviews_count": 0,
+    "third_party_backlink_metrics": "NOT_VERIFIED_NO_PAID_API"
+  },
+  "keyword_research_summary": {
+    "clusters_count": 16,
+    "total_keywords": 138,
+    "volume_kd_cpc_status": "UNKNOWN_NO_GKP_OR_PAID_TOOL_ACCESS",
+    "sources": [
+      "Google Autocomplete UK (2026-12-30)",
+      "Google Search Console (2026-12-22 to 2026-12-28)",
+      "UK SERP Competitor Audit (2026-12-30)"
+    ]
+  },
+  "competitor_benchmark": {
+    "total_competitors_audited": 14,
+    "direct_local_or_multiservice_competitors": 5,
+    "national_serp_category_competitors": 9
+  }
+}

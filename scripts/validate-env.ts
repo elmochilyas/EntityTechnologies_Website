@@ -31,6 +31,8 @@ const TEST_TURNSTILE_SITE_KEYS = new Set([
   '3x00000000000000000000FF',
 ]);
 
+const WORKER_SECRET_KEYS = ['TURNSTILE_SECRET_KEY', 'RESEND_API_KEY', 'RATE_LIMIT_SECRET'] as const;
+
 export function parseCloudflareConfigMode(source: string, mode: EnvMode): ExtractedEnvConfig {
   const vars: Record<string, string> = {};
   const workerName =
@@ -138,6 +140,16 @@ export function validateEnvConfig(
     }
   }
 
+  for (const secretKey of WORKER_SECRET_KEYS) {
+    if (config.vars[secretKey] !== undefined) {
+      findings.push({
+        level: 'error',
+        code: 'COMMITTED_SECRET',
+        message: `${secretKey} must be stored as a Cloudflare Worker secret, never in cloudflare.config.ts.`,
+      });
+    }
+  }
+
   const contactEnabled = val('CONTACT_SUBMISSIONS_ENABLED') === 'true';
   const privacyApproved = val('CONTACT_PRIVACY_APPROVED') === 'true';
   if (contactEnabled && !privacyApproved) {
@@ -148,10 +160,26 @@ export function validateEnvConfig(
     });
   }
   if (contactEnabled) {
-    for (const secretKey of ['TURNSTILE_SECRET_KEY', 'RESEND_API_KEY', 'MAIL_FROM', 'ENQUIRY_RECIPIENT', 'RATE_LIMIT_SECRET']) {
-      if (!val(secretKey)) {
-        findings.push({ level: 'error', code: `MISSING_${secretKey}`, message: `${secretKey} is required when contact submissions are enabled.` });
+    const requiredConfigKeys = mode === 'production'
+      ? (['MAIL_FROM', 'ENQUIRY_RECIPIENT', 'TURNSTILE_SITE_KEY'] as const)
+      : (['MAIL_FROM', 'ENQUIRY_RECIPIENT'] as const);
+    for (const key of requiredConfigKeys) {
+      if (!val(key)) {
+        findings.push({ level: 'error', code: `MISSING_${key}`, message: `${key} is required when contact submissions are enabled.` });
       }
+    }
+    if (Object.keys(runtimeEnv).length > 0) {
+      for (const secretKey of WORKER_SECRET_KEYS) {
+        if (!val(secretKey)) {
+          findings.push({ level: 'error', code: `MISSING_${secretKey}`, message: `${secretKey} is required when contact submissions are enabled.` });
+        }
+      }
+    } else {
+      findings.push({
+        level: 'info',
+        code: 'CONTACT_RUNTIME_SECRETS',
+        message: 'Runtime Worker secrets (TURNSTILE_SECRET_KEY, RESEND_API_KEY, RATE_LIMIT_SECRET) are enforced fail-closed at Worker runtime.',
+      });
     }
   } else {
     findings.push({ level: 'info', code: 'CONTACT_DISABLED', message: 'Contact submissions are safely disabled.' });

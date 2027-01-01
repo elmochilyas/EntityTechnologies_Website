@@ -12,16 +12,44 @@ import type { AppEnv } from '../server/db/types';
 import AnalyticsConsent from '../components/website/AnalyticsConsent.astro';
 import '../styles/global.css';
 
-interface Props { title: string; description?: string; seo?: SeoMetadata; currentPath?: string; draftPreview?: boolean; draftReturnPath?: string; indexable?: boolean; company?: CompanySettings | null; structuredData?: JsonLdDocument; }
-const { title, description, seo, currentPath = '/', draftPreview = false, draftReturnPath = '/admin/pages/home', indexable = true, company: suppliedCompany, structuredData } = Astro.props;
+interface Props {
+  title: string;
+  description?: string;
+  seo?: SeoMetadata;
+  currentPath?: string;
+  draftPreview?: boolean;
+  draftReturnPath?: string;
+  indexable?: boolean;
+  robotsDirective?: 'index, follow' | 'noindex, follow' | 'noindex, nofollow';
+  ogImageAlt?: string;
+  company?: CompanySettings | null;
+  structuredData?: JsonLdDocument;
+  compactFooter?: boolean;
+}
+const {
+  title,
+  description,
+  seo,
+  currentPath = '/',
+  draftPreview = false,
+  draftReturnPath = '/admin/pages/home',
+  indexable = true,
+  robotsDirective,
+  ogImageAlt,
+  company: suppliedCompany,
+  structuredData,
+  compactFooter = false,
+} = Astro.props;
 const appEnv = env as unknown as AppEnv;
 const config = readConfig(appEnv);
 const analytics = analyticsConfig(appEnv);
 const staging = config.ENVIRONMENT === 'staging';
-const effectiveIndexable = indexable && !draftPreview && !staging;
+const effectiveIndexable = indexable && !draftPreview && !staging && (!robotsDirective || !robotsDirective.startsWith('noindex'));
+const resolvedRobots = draftPreview || staging ? 'noindex, nofollow' : (robotsDirective ?? (effectiveIndexable ? 'index, follow' : 'noindex, nofollow'));
 const pageTitle = seo?.title ?? title;
 const pageDescription = seo?.description ?? description ?? '';
 const canonical = canonicalUrl(appEnv, currentPath);
+const resolvedOgImageAlt = ogImageAlt ?? pageTitle;
 let company = suppliedCompany;
 if (company === undefined) {
   try { company = await getPublishedCompanySettings(appEnv.DB); } catch { company = null; }
@@ -38,8 +66,8 @@ if (effectiveIndexable) {
     socialImage = { url: canonicalUrl(appEnv, '/brand/entity-og-default.png'), width: 1200, height: 630, mimeType: 'image/png' };
   }
 }
-if (!effectiveIndexable) Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
-Astro.response.headers.set('Cache-Control', draftPreview || staging || Astro.response.status !== 200 ? 'private, no-store' : 'public, max-age=60, stale-while-revalidate=600');
+if (!effectiveIndexable) Astro.response.headers.set('X-Robots-Tag', resolvedRobots);
+Astro.response.headers.set('Cache-Control', draftPreview || staging || !effectiveIndexable || Astro.response.status !== 200 ? 'private, no-store' : 'public, max-age=60, stale-while-revalidate=600');
 ---
 <!doctype html>
 <html lang="en-GB">
@@ -55,11 +83,12 @@ Astro.response.headers.set('Cache-Control', draftPreview || staging || Astro.res
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
     <link rel="preload" href="/fonts/manrope-700.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin />
     <slot name="head" />
     <meta name="description" content={pageDescription} />
-    <meta name="robots" content={effectiveIndexable ? 'index, follow' : 'noindex, nofollow'} />
+    <meta name="robots" content={resolvedRobots} />
     <link rel="canonical" href={canonical} />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={pageDescription} />
@@ -70,7 +99,7 @@ Astro.response.headers.set('Cache-Control', draftPreview || staging || Astro.res
     <meta name="twitter:card" content={socialImage ? 'summary_large_image' : 'summary'} />
     <meta name="twitter:title" content={pageTitle} />
     <meta name="twitter:description" content={pageDescription} />
-    {socialImage && <><meta property="og:image" content={socialImage.url} /><meta property="og:image:width" content={String(socialImage.width)} /><meta property="og:image:height" content={String(socialImage.height)} /><meta property="og:image:type" content={socialImage.mimeType} /><meta name="twitter:image" content={socialImage.url} /></>}
+    {socialImage && <><meta property="og:image" content={socialImage.url} /><meta property="og:image:width" content={String(socialImage.width)} /><meta property="og:image:height" content={String(socialImage.height)} /><meta property="og:image:type" content={socialImage.mimeType} /><meta property="og:image:alt" content={resolvedOgImageAlt} /><meta name="twitter:image" content={socialImage.url} /></>}
     {structuredData && <script type="application/ld+json" set:html={safeJsonLd(structuredData)} />}
     <title>{pageTitle}</title>
   </head>
@@ -79,7 +108,7 @@ Astro.response.headers.set('Cache-Control', draftPreview || staging || Astro.res
     <a class="skip-link" href="#main-content">Skip to content</a>
     <Header currentPath={currentPath} />
     <main id="main-content"><slot /></main>
-    <Footer company={company ?? null} />
+    <Footer company={company ?? null} compact={compactFooter} currentPath={currentPath} showPrivacyChoices={analytics.enabled && !draftPreview} />
     <AnalyticsConsent enabled={analytics.enabled && !draftPreview} measurementId={analytics.measurementId} />
   </body>
 </html>
