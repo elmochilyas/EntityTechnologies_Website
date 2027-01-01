@@ -1,0 +1,116 @@
+{
+  "metadata": {
+    "phase": "PHASE_02_COMPLETE_SEO_IMPLEMENTATION",
+    "comparison_date_utc": "2026-12-31T07:15:30Z",
+    "baseline_source": "docs/audits/phase-01-search-visibility-audit/SEO_BASELINE_METRICS.json",
+    "live_evidence_source": "phase02-live-results.json + ga4-live-proof.json + GSC/GA4 browser verification + CI 52920149734 / Deploy 52921797574",
+    "production_url": "https://www.entitytechnologiesltd.co.uk/",
+    "worker_version_before": "cae644e6-29c4-40bb-ba4a-218dd00cb5d8",
+    "worker_version_phase02_initial": "389b43d0-427a-4c17-afdd-5f5dca099006",
+    "worker_version_after": "03c391b7-d6f4-4994-bea2-18e72bcb5aa6",
+    "git_commit_phase02": "348ccec",
+    "git_commit_after": "6270a0f",
+    "ci_run_id": 52920149734,
+    "ci_run_conclusion": "success",
+    "deploy_run_id": 52921797574,
+    "deploy_run_conclusion": "success",
+    "npm_audit_vulnerabilities": { "before_closeout": { "high": 6, "moderate": 2, "total": 8 }, "after_closeout": { "critical": 0, "high": 0, "moderate": 0, "low": 0, "total": 0 } },
+    "data_integrity_note": "Zero fabricated keyword volumes, rankings, reviews or traffic forecasts. Lab CWV clearly separated from CrUX field data."
+  },
+  "technical_seo": {
+    "indexable_canonical_urls": { "before": 5, "after": 22, "delta": 17 },
+    "published_cms_entries": { "before": 0, "after": 15, "breakdown": { "service_spokes": 9, "company_about": 1, "guides": 5 } },
+    "draft_cms_entries_private": { "before": 0, "after": 4, "breakdown": { "regional_draft": 1, "guide_drafts": 2, "case_study_template": 1 } },
+    "sitemap_urls_count": { "before": 5, "after": 22, "delta": 17 },
+    "trailing_slash_200_duplicates": { "before": 5, "after": 0, "delta": -5 },
+    "domain_redirects_301_verified": { "before": "7/7", "after": "10/10 (7 domain + 2 trailing slash + /guides -> /insights)" },
+    "homepage_h1_count_and_duplication": { "before": "Duplicated 3x text / animation span", "after": "1 clean semantic sr-only H1, animation preserved" },
+    "broken_no_js_images": {
+      "before_total": 8,
+      "after_total": 0,
+      "delta": -8,
+      "by_route_before": { "/": 0, "/access-control": 0, "/cloud-solutions": 5, "/it-infrastructure": 3, "/contact": 0 },
+      "by_route_after": { "/": 0, "/access-control": 0, "/cloud-solutions": 0, "/it-infrastructure": 0, "/contact": 0 }
+    },
+    "param_contact_indexing_policy": {
+      "before": "index, follow (3 indexed, 9 canonicalised duplicates)",
+      "after": "noindex, follow (meta + X-Robots-Tag + GSC Live Test confirmed)"
+    },
+    "error_404_headers": {
+      "before": "Dropped headers under Astro streaming SSR",
+      "after": "HTTP 404, X-Robots-Tag: noindex, nofollow, Cache-Control: private, no-store"
+    },
+    "structured_data_coverage": {
+      "before": "Basic Organization/Service, local phone format, no CRN, no FAQPage",
+      "after": "22/22 valid JSON-LD with legalName, CRN 17415524, E.164 +441213141218, Companies House sameAs, OfferCatalog, Service, FAQPage, TechArticle, AboutPage, BreadcrumbList"
+    },
+    "crawler_access_http_200": { "before": "11/11", "after": "11/11" },
+    "hosted_acceptance_checks": { "after": "31/31 PASS" }
+  },
+  "core_web_vitals_lab_vs_field": {
+    "crux_field_data_status": "NO_CRUX_DATA",
+    "inp_field_ms": "UNKNOWN_NO_CRUX_DATA",
+    "methodology": "Playwright Chromium Slow 4G (1.6 Mbps / 150 ms RTT, 4x CPU) mobile 412x823 + unthrottled desktop 1440x900",
+    "mobile_lcp_ms": {
+      "/": { "before": 1356, "after": 1240, "delta": -116, "cls_after": 0.001 },
+      "/access-control": { "before": 2144, "after": 1412, "delta": -732, "cls_after": 0.0 },
+      "/cloud-solutions": { "before": 2384, "after": 2136, "delta": -248, "cls_after": 0.0012 },
+      "/it-infrastructure": { "before": 2864, "after": 2472, "delta": -392, "cls_after": 0.001 },
+      "/contact": { "before": 1360, "after": 1208, "delta": -152, "cls_after": 0.0 },
+      "/paxton-access-control": { "before": null, "after": 1324, "cls_after": 0.0 },
+      "/cctv-installation": { "before": null, "after": 1952, "cls_after": 0.0 },
+      "/interactive-screens": { "before": null, "after": 1776, "cls_after": 0.0 },
+      "/about": { "before": null, "after": 1136, "cls_after": 0.0 },
+      "/insights": { "before": null, "after": 1088, "cls_after": 0.0 }
+    },
+    "desktop_lcp_ms": {
+      "/": { "after": 512, "cls": 0.0017 },
+      "/access-control": { "after": 516, "cls": 0.0005 },
+      "/cloud-solutions": { "after": 536, "cls": 0.0016 },
+      "/it-infrastructure": { "after": 528, "cls": 0.001 },
+      "/contact": { "after": 488, "cls": 0.0007 }
+    }
+  },
+  "search_engines": {
+    "gsc_sitemap_discovered_pages": { "before": 5, "after": 22, "delta": 17, "status": "Success" },
+    "gsc_manual_actions": 0,
+    "gsc_security_issues": 0,
+    "gsc_indexing_requests_submitted_phase02": 8,
+    "indexnow_implemented": { "before": false, "after": true, "key_status": 200, "live_post_http_status": 202, "urls_submitted": 22 },
+    "bing_webmaster_tools": { "before": "BLOCKED_NOT_SIGNED_IN", "after": "BLOCKED_ACCESS_GOOGLE_OAUTH_PROTECTED" },
+    "google_business_profile": { "before": false, "after": false, "status": "BLOCKED_CLIENT_DECISION" }
+  },
+  "analytics_ga4": {
+    "measurement_id": "G-JWKG5PX0XM",
+    "gsc_linked": { "before": false, "after": true, "stream_id": "16612719112" },
+    "enhanced_measurement_form_interactions": { "before": "ON (duplicate form_start)", "after": "OFF" },
+    "pii_query_param_redaction_keys": { "before": 0, "after": 7 },
+    "unwanted_referrals_configured": { "before": 0, "after": 3, "gtm_version": 2 },
+    "unused_key_events_removed": ["close_convert_lead", "qualify_lead"],
+    "active_custom_key_event": "enquiry_created",
+    "live_consent_mode_v2_verified": { "pre_consent_requests": 0, "reject_blocks_ga": true, "accept_gcs_signal": "G101 (analytics granted, ads denied)", "withdraw_clears_cookies": true, "single_page_view": true }
+  },
+  "keyword_database": {
+    "total_keywords": { "before": 138, "after": 229, "delta": 91 },
+    "mapped_live_urls": { "before": 5, "after": 22 },
+    "volume_kd_cpc_data_policy": "UNKNOWN (no GKP or paid API access; zero invented numbers)"
+  },
+  "realistic_growth_objectives_no_guarantees": {
+    "day_30": [
+      "Complete Bing Webmaster Tools import from GSC (1-minute owner sign-in)",
+      "Verify Service-Area Google Business Profile & LinkedIn Company Page",
+      "Confirm 18-22 canonical pages indexed in GSC and 0 parameterised /contact URLs indexed",
+      "Confirm GA4 trailing consent warning clears automatically as gcs=G101 hits accumulate"
+    ],
+    "day_60": [
+      "Approve & publish Birmingham/West Midlands page and first 1-2 genuine case studies",
+      "Collect initial 3-5 genuine Google Reviews from completed clients",
+      "Record non-branded UK GSC impressions across Paxton, CCTV, Wi-Fi, cabling & interactive screens"
+    ],
+    "day_90": [
+      "Grow referring domains from 1 (Endole) toward 8-15 authentic UK directories/partners",
+      "Re-run 10-prompt AI citation benchmark across Google AI Mode, ChatGPT Search, Perplexity, Gemini & Copilot",
+      "Evaluate qualified organic enquiry volume in D1 enquiries & GA4 enquiry_created"
+    ]
+  }
+}

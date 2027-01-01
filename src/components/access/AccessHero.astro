@@ -5,9 +5,9 @@ import ResponsiveImage from '../shared/ResponsiveImage.astro';
 
 interface Props {
   content: ServiceHeroContent;
-  currentLabel?: string | undefined;
-  primaryHref?: string | undefined;
-  secondaryHref?: string | undefined;
+  currentLabel?: string;
+  primaryHref?: string;
+  secondaryHref?: string;
 }
 
 const {
@@ -42,8 +42,8 @@ const headingAccent = hasSplit ? content.heading.slice(sentenceBreak + 2) : '';
         </h1>
         <p class="description">{content.description}</p>
         <div class="actions">
-          <Button href={primaryHref}>{content.primaryCtaLabel}</Button>
-          <Button href={secondaryHref} variant="secondary">{content.secondaryCtaLabel}</Button>
+          <Button href={primaryHref} analyticsEvent="service_cta_click" analyticsLabel="access-hero-primary">{content.primaryCtaLabel}</Button>
+          <Button href={secondaryHref} variant="secondary" analyticsEvent="service_cta_click" analyticsLabel="access-hero-secondary">{content.secondaryCtaLabel}</Button>
         </div>
       </div>
 
@@ -52,7 +52,7 @@ const headingAccent = hasSplit ? content.heading.slice(sentenceBreak + 2) : '';
           image={content.image}
           fallbackSrc="/images/access-control/access-cctv-hero.webp"
           srcset="/images/access-control/access-cctv-hero-480w.webp 480w, /images/access-control/access-cctv-hero-640w.webp 640w, /images/access-control/access-cctv-hero-960w.webp 960w, /images/access-control/access-cctv-hero.webp 1280w"
-          sizes="(min-width: 960px) 53vw, calc(100vw - 40px)"
+          sizes="(min-width: 1280px) 620px, (min-width: 960px) 50vw, calc(100vw - 40px)"
           fallbackLabel="Paxton P50 reader with proximity key fob and illuminated green indicator"
           alt="Hand presenting a proximity key fob to a wall-mounted Paxton P50 access control reader with its green access indicator illuminated."
           width={1280}
@@ -70,11 +70,12 @@ const headingAccent = hasSplit ? content.heading.slice(sentenceBreak + 2) : '';
   .access-hero {
     background: #f7fafc;
     color: var(--color-graphite);
+    display: flex;
+    flex-direction: column;
     overflow: clip;
   }
 
   .hero-inner {
-    max-width: 1200px;
     display: flex;
     flex-direction: column;
     padding-block: clamp(1.5rem, 2.8vw, 2.25rem);
@@ -168,19 +169,7 @@ const headingAccent = hasSplit ? content.heading.slice(sentenceBreak + 2) : '';
 
   .actions :global(.button) {
     min-height: 48px;
-    padding-inline: 1.2rem;
-  }
-
-  .actions :global(.button--secondary) {
-    background: var(--color-white);
-    border-color: #c7d5e0;
-    color: var(--color-graphite);
-  }
-
-  .actions :global(.button--secondary:hover) {
-    background: var(--color-neutral);
-    border-color: var(--color-blue);
-    color: var(--color-blue);
+    padding-inline: 1.25rem 0.72rem;
   }
 
   .hero-media {
@@ -199,11 +188,14 @@ const headingAccent = hasSplit ? content.heading.slice(sentenceBreak + 2) : '';
   }
 
   @media (min-width: 960px) {
+    /* Hero + benefits strip fill the first viewport together, as before the page wrapper change. */
     .access-hero {
       justify-content: center;
+      min-height: calc(min(calc(100svh - var(--header-height)), 68rem) - var(--benefits-dock-height));
     }
 
     .hero-inner {
+      flex: 1 0 auto;
       justify-content: center;
       padding-block: clamp(1rem, 2.2svh, 2rem);
     }
@@ -250,61 +242,91 @@ const headingAccent = hasSplit ? content.heading.slice(sentenceBreak + 2) : '';
 
   @media (max-width: 639px) {
     .hero-inner {
-      padding-top: 1rem;
-      padding-bottom: 1.65rem;
+      padding-top: 0.85rem;
+      padding-bottom: 1.4rem;
+    }
+
+    .breadcrumb {
+      font-size: 0.75rem;
+      margin-bottom: 0.65rem;
     }
 
     .hero-grid {
-      gap: 1.35rem;
+      gap: 1.15rem;
       grid-template-columns: 1fr;
     }
 
+    .eyebrow {
+      font-size: 0.72rem;
+      letter-spacing: 0.05em;
+    }
+
     h1 {
-      font-size: clamp(2rem, 8.8vw, 2.55rem);
-      letter-spacing: -0.03em;
-      line-height: 1.09;
-      margin-top: 0.65rem;
+      font-size: var(--text-hero-mobile);
+      letter-spacing: -0.028em;
+      line-height: 1.12;
+      margin-top: 0.45rem;
     }
 
     .description {
-      font-size: 1rem;
-      line-height: 1.58;
-      margin-top: 0.95rem;
+      font-size: 0.9375rem;
+      line-height: 1.54;
+      margin-top: 0.75rem;
     }
 
     .actions {
       align-items: stretch;
       flex-direction: column;
-      gap: 0.2rem;
-      margin-top: 1.35rem;
+      gap: 0.25rem;
+      margin-top: 1.15rem;
     }
 
     .actions :global(.button--primary) {
-      min-height: 48px;
+      min-height: var(--button-height-mobile);
       width: 100%;
     }
 
     .actions :global(.button--secondary) {
       align-self: center;
       background: transparent;
+      background-image: none;
       border-color: transparent;
       box-shadow: none;
       color: var(--color-graphite);
-      font-weight: 600;
+      font-size: 0.875rem;
+      font-weight: 500;
+      gap: 0.4rem;
       min-height: 44px;
-      padding: 0.5rem 0.75rem;
+      padding: 0.45rem 0.75rem;
+      width: auto;
+    }
+
+    .actions :global(.button--secondary .button__icon) {
+      background: transparent;
+      border-color: transparent;
+      color: var(--color-blue);
+      height: auto;
       width: auto;
     }
 
     .actions :global(.button--secondary:hover) {
       background: transparent;
+      background-image: none;
       border-color: transparent;
+      box-shadow: none;
       color: var(--color-blue);
       transform: none;
     }
 
+    .actions :global(.button--secondary:hover .button__icon) {
+      background: transparent;
+      border-color: transparent;
+      color: var(--color-blue-dark);
+    }
+
     .hero-media {
-      border-radius: 16px;
+      aspect-ratio: 16 / 10;
+      border-radius: 12px;
     }
   }
 </style>

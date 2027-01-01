@@ -13,16 +13,17 @@ interface Props extends Record<string, unknown> {
 }
 const { href, variant = 'primary', type = 'button', class: className = '', icon = true, iconName, analyticsEvent, analyticsLabel, ...rest } = Astro.props;
 const resolvedIcon: IconName = iconName ?? (href?.startsWith('#') ? 'arrow-down' : 'arrow-right');
-const classes = `button button--${variant} ${resolvedIcon === 'arrow-down' ? 'button--anchor' : ''} ${className}`.trim();
+const classes = `button button--${variant} ${icon ? 'button--has-icon' : ''} ${resolvedIcon === 'arrow-down' ? 'button--anchor' : ''} ${className}`.trim();
 const analytics = analyticsEvent ? { 'data-analytics-event': analyticsEvent, 'data-analytics-label': analyticsLabel } : {};
 ---
 
 {href ? (
-  <a class={classes} href={href} {...analytics} {...rest}><span><slot /></span>{icon && <Icon name={resolvedIcon} size={16} />}</a>
+  <a class={classes} href={href} {...analytics} {...rest}><span class="button__label"><slot /></span>{icon && <span class="button__icon" aria-hidden="true"><Icon name={resolvedIcon} size={15} strokeWidth={2.15} /></span>}</a>
 ) : (
-  <button class={classes} type={type} {...analytics} {...rest}><span><slot /></span>{icon && <Icon name={resolvedIcon} size={16} />}</button>
+  <button class={classes} type={type} {...analytics} {...rest}><span class="button__label"><slot /></span>{icon && <span class="button__icon" aria-hidden="true"><Icon name={resolvedIcon} size={15} strokeWidth={2.15} /></span>}</button>
 )}
 
 <style>
-  .button--anchor:hover:not(:disabled) svg { transform: translateY(2px); }
+  .button--anchor:hover:not(:disabled) .button__icon :global(svg),
+  .button--anchor:hover:not(:disabled) > :global(svg) { transform: translateY(2px); }
 </style>

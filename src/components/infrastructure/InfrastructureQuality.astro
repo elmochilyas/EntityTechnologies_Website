@@ -21,15 +21,18 @@ const iconsById: Record<string, IconName> = {
 
 <section class="infra-quality" id={id} aria-labelledby="quality-heading">
   <div class="container infra-quality__layout">
-    <div class:list={['infra-quality__media', { 'is-illustrated': !content.image }]}>
+    <div class="infra-quality__media">
       <ResponsiveImage
         image={content.image}
-        fallbackSrc="/images/it-infrastructure/infrastructure-quality-details.webp"
-        fallbackLabel="Precision patch panel and switch installation illustration"
-        alt="Three-quarter isometric close-up illustration of an organised patch panel, blank identification strips, horizontal finger-duct cable management bar, uniform curved Ethernet patch cords and lower network switch with tiny green LEDs."
-        width={1200}
-        height={900}
+        fallbackSrc="/images/it-infrastructure/photo-infra-quality.webp"
+        srcset="/images/it-infrastructure/photo-infra-quality-480w.webp 480w, /images/it-infrastructure/photo-infra-quality-640w.webp 640w, /images/it-infrastructure/photo-infra-quality-960w.webp 960w, /images/it-infrastructure/photo-infra-quality.webp 1280w"
+        sizes="(min-width: 1280px) 600px, (min-width: 960px) 48vw, calc(100vw - 32px)"
+        fallbackLabel="Commercial SFP network switch connectors with active link LEDs"
+        alt="Sharp close-up of commercial network switch SFP connectors with clean aqua cabling and active green link indicators."
+        width={1280}
+        height={960}
         loading="lazy"
+        focalPosition="50% 50%"
         variant="infra-quality"
       />
     </div>
@@ -42,57 +45,52 @@ const iconsById: Record<string, IconName> = {
         intro={content.intro}
       />
 
-      <ol class="quality-grid">
-        {content.items.map((item, index) => (
+      <ul class="quality-grid">
+        {content.items.map((item) => (
           <li class="quality-cell">
-            <div class="quality-cell__top">
-              <span class="quality-cell__icon" aria-hidden="true">
-                <Icon name={iconsById[item.id] ?? 'check'} size={17} strokeWidth={1.85} />
-              </span>
-              <span class="quality-cell__num" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+            <span class="quality-cell__icon" aria-hidden="true">
+              <Icon name={iconsById[item.id] ?? 'check'} size={18} strokeWidth={1.85} />
+            </span>
+            <div>
+              <h3 class="font-heading">{item.label}</h3>
+              <p>{item.description}</p>
             </div>
-            <h3 class="font-heading">{item.label}</h3>
-            <p>{item.description}</p>
           </li>
         ))}
-      </ol>
+      </ul>
     </div>
   </div>
 </section>
 
 <style>
   .infra-quality {
-    background: #f4f8fb;
-    border-bottom: 1px solid var(--color-border);
-    padding-block: clamp(3.25rem, 5.5vw, 5.25rem);
+    background: var(--color-white);
+    border-bottom: 1px solid #e4edf5;
+    padding-block: var(--page-section-pad, clamp(4.25rem, 5.5vw, 5.5rem));
   }
 
   .infra-quality__layout {
     align-items: center;
     display: grid;
-    gap: clamp(2rem, 4.5vw, 4.25rem);
-    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+    gap: clamp(2rem, 4.5vw, 4rem);
+    grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.04fr);
   }
 
   .infra-quality__media {
     aspect-ratio: 4 / 3;
-    justify-self: center;
-    max-height: min(42svh, 23rem);
-    max-width: 30rem;
+    background: #e9eff3;
+    border: 1px solid rgb(25 42 52 / 9%);
+    border-radius: 16px;
+    box-shadow: 0 14px 32px -20px rgb(15 35 54 / 20%);
     overflow: hidden;
     width: 100%;
   }
 
   .infra-quality__media :global(img) {
-    border-radius: 16px;
     display: block;
     height: 100%;
-    object-fit: contain;
+    object-fit: cover;
     width: 100%;
-  }
-
-  .infra-quality__media.is-illustrated :global(img) {
-    mix-blend-mode: multiply;
   }
 
   .infra-quality__copy {
@@ -100,51 +98,36 @@ const iconsById: Record<string, IconName> = {
   }
 
   .quality-grid {
-    border-top: 1px solid #d5e4ef;
     display: grid;
-    gap: 0;
+    gap: clamp(1rem, 1.6vw, 1.25rem);
     grid-template-columns: repeat(2, minmax(0, 1fr));
     list-style: none;
-    margin: 1.25rem 0 0;
+    margin: 1.5rem 0 0;
     padding: 0;
   }
 
   .quality-cell {
-    border-bottom: 1px solid #d5e4ef;
-    min-width: 0;
-    padding: 1rem 1.25rem 1rem 0;
-  }
-
-  .quality-cell:nth-child(even) {
-    border-left: 1px solid #d5e4ef;
-    padding: 1rem 0 1rem 1.25rem;
-  }
-
-  .quality-cell__top {
-    align-items: center;
+    align-items: flex-start;
+    background: #f7fafd;
+    border: 1px solid #d5e2ee;
+    border-radius: 12px;
     display: flex;
-    justify-content: space-between;
-    margin-bottom: 0.5rem;
+    flex-direction: column;
+    gap: 0.7rem;
+    min-width: 0;
+    padding: 1.125rem 1.25rem;
   }
 
   .quality-cell__icon {
     align-items: center;
     background: var(--color-white);
-    border: 1px solid #d5e7f5;
-    border-radius: 8px;
+    border: 1px solid #cfe2f2;
+    border-radius: 9px;
     color: var(--color-blue);
     display: inline-flex;
-    height: 2rem;
+    height: 2.375rem;
     justify-content: center;
-    width: 2rem;
-  }
-
-  .quality-cell__num {
-    color: var(--color-blue);
-    font-size: 0.72rem;
-    font-variant-numeric: tabular-nums;
-    font-weight: 700;
-    letter-spacing: 0.08em;
+    width: 2.375rem;
   }
 
   h3 {
@@ -152,12 +135,13 @@ const iconsById: Record<string, IconName> = {
     font-size: 1rem;
     font-weight: 700;
     letter-spacing: -0.015em;
-    margin: 0 0 0.3rem;
+    line-height: 1.28;
+    margin: 0 0 0.25rem;
   }
 
   p {
     color: var(--color-supporting);
-    font-size: 0.87rem;
+    font-size: 0.89rem;
     line-height: 1.52;
     margin: 0;
     text-wrap: pretty;
@@ -165,29 +149,47 @@ const iconsById: Record<string, IconName> = {
 
   @media (max-width: 900px) {
     .infra-quality__layout {
-      gap: 1.45rem;
+      gap: 1.5rem;
       grid-template-columns: 1fr;
     }
 
     .infra-quality__copy {
       order: -1;
     }
-
-    .infra-quality__media {
-      max-height: 17.5rem;
-      max-width: 29rem;
-    }
   }
 
-  @media (max-width: 540px) {
-    .quality-grid {
-      grid-template-columns: 1fr;
+  @media (max-width: 639px) {
+    .infra-quality {
+      padding-block: var(--space-section-mobile);
     }
 
-    .quality-cell,
-    .quality-cell:nth-child(even) {
-      border-left: 0;
-      padding: 0.9rem 0;
+    .infra-quality__media {
+      aspect-ratio: 16 / 10;
+      border-radius: 12px;
+    }
+
+    .quality-grid {
+      gap: 0.75rem;
+      grid-template-columns: 1fr;
+      margin-top: 1.15rem;
+    }
+
+    .quality-cell {
+      flex-direction: row;
+      gap: 0.85rem;
+      padding: 0.95rem 1rem;
+    }
+
+    .quality-cell__icon {
+      flex: 0 0 auto;
+    }
+
+    h3 {
+      font-size: 0.96875rem;
+    }
+
+    p {
+      font-size: 0.89rem;
     }
   }
 </style>

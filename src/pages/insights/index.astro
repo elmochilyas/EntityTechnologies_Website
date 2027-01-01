@@ -1,0 +1,95 @@
+---
+import { env } from 'cloudflare:workers';
+import PublicLayout from '../../layouts/PublicLayout.astro';
+import Icon from '../../components/shared/Icon.astro';
+import { listPublishedCmsEntries } from '../../server/cms/entries-repository';
+import { getPublishedCompanySettings } from '../../server/content/repository';
+import { buildWebPageStructuredData } from '../../server/seo';
+import type { GuideEntryData } from '../../content/schemas/cms-entries';
+import type { AppEnv } from '../../server/db/types';
+
+export const prerender = false;
+const appEnv = env as unknown as AppEnv;
+const [guides, company] = await Promise.all([
+  listPublishedCmsEntries<GuideEntryData>(appEnv.DB, 'guide'),
+  getPublishedCompanySettings(appEnv.DB).catch(() => null),
+]);
+
+const title = 'Insights & Technical Guides | Entity Technologies Ltd.';
+const description = 'Practical UK commercial technology guides covering Paxton access control, CCTV planning, Microsoft 365 migrations, SharePoint, Wi-Fi and structured cabling.';
+const hasGuides = guides.length > 0;
+---
+
+<PublicLayout
+  title={title}
+  description={description}
+  currentPath="/insights"
+  robotsDirective={hasGuides ? 'index, follow' : 'noindex, follow'}
+  company={company}
+  structuredData={buildWebPageStructuredData({
+    env: appEnv,
+    path: '/insights',
+    pageType: 'CollectionPage',
+    name: title,
+    description,
+    breadcrumbLabel: 'Insights',
+    company,
+  })}
+>
+  <section class="insights-hero" aria-labelledby="insights-heading">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">Insights</span>
+      </nav>
+      <p class="eyebrow">INSIGHTS &amp; GUIDES</p>
+      <h1 class="font-heading" id="insights-heading">Practical guides for UK workplace technology decisions.</h1>
+      <p class="insights-intro">Clear, factual guidance covering commercial access control, CCTV planning, Microsoft 365 migrations, business Wi-Fi, structured cabling and interactive displays.</p>
+    </div>
+  </section>
+
+  <section class="insights-list">
+    <div class="container">
+      {hasGuides ? (
+        <div class="guides-grid">
+          {guides.map((guide) => {
+            const data = guide.publishedData!;
+            const dateLabel = guide.contentModifiedAt ?? guide.publishedAt;
+            return (
+              <article class="guide-card">
+                <p class="eyebrow">{data.eyebrow}</p>
+                <h2 class="font-heading"><a href={`/insights/${guide.slug}`}>{data.heading}</a></h2>
+                <p class="guide-summary">{data.summary}</p>
+                <div class="guide-meta">
+                  <span>{data.readingMinutes} min read</span>
+                  {dateLabel && <time datetime={dateLabel}>Updated {new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium' }).format(new Date(dateLabel))}</time>}
+                </div>
+                <a class="guide-link" href={`/insights/${guide.slug}`}>Read guide <Icon name="arrow-right" size={14} strokeWidth={2.1} /></a>
+              </article>
+            );
+          })}
+        </div>
+      ) : (
+        <p class="empty-note">Technical guides are being reviewed for publication. <a href="/contact">Get in touch</a> with any project question.</p>
+      )}
+    </div>
+  </section>
+</PublicLayout>
+
+<style>
+  .insights-hero { background: #f7fafc; border-bottom: 1px solid var(--color-border); padding-block: clamp(2.5rem, 5vw, 4.25rem); }
+  .breadcrumb { align-items: center; color: var(--color-supporting); display: flex; font-size: 0.8125rem; gap: 0.45rem; margin-bottom: 1rem; }
+  .breadcrumb a { text-decoration: none; }
+  .insights-hero h1 { font-size: clamp(2rem, 4vw, 3.25rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.08; margin: 0.5rem 0 1rem; max-width: 48rem; }
+  .insights-intro { color: var(--color-supporting); font-size: 1.0625rem; line-height: 1.65; margin: 0; max-width: 44rem; }
+  .insights-list { padding-block: clamp(3rem, 5vw, 4.75rem); }
+  .guides-grid { display: grid; gap: 1.5rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .guide-card { background: var(--color-white); border: 1px solid var(--color-border); border-radius: 12px; display: flex; flex-direction: column; gap: 0.65rem; padding: 1.5rem; }
+  .guide-card h2 { font-size: 1.32rem; line-height: 1.25; margin: 0; }
+  .guide-card h2 a { color: var(--color-graphite); text-decoration: none; }
+  .guide-card h2 a:hover { color: var(--color-blue); }
+  .guide-summary { color: var(--color-supporting); font-size: 0.95rem; line-height: 1.62; margin: 0; }
+  .guide-meta { color: var(--color-muted); display: flex; flex-wrap: wrap; font-size: 0.8rem; gap: 0.4rem 1rem; margin-top: auto; padding-top: 0.5rem; }
+  .guide-link { align-items: center; color: var(--color-blue); display: inline-flex; font-size: 0.9rem; font-weight: 600; gap: 0.35rem; text-decoration: none; }
+  .empty-note { color: var(--color-supporting); }
+  @media (max-width: 780px) { .guides-grid { grid-template-columns: 1fr; } }
+</style>

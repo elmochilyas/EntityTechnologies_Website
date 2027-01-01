@@ -1,17 +1,14 @@
 ---
 import type { CompanySettings, ContactPageContent } from '../../content/schemas/contracts';
 import type { ContactContext } from '../../content/contact';
-import DirectContactPanel from './DirectContactPanel.astro';
 import EnquiryForm from './EnquiryForm.astro';
-import ContactServices from './ContactServices.astro';
-import Faq from '../shared/Faq.astro';
+import Icon, { type IconName } from '../shared/Icon.astro';
 
 interface Props {
   page: ContactPageContent;
   company: CompanySettings | null;
   context: ContactContext;
   submissionEnabled: boolean;
-  directContactOnly?: boolean;
   turnstileSiteKey: string | null;
   previewMode?: boolean;
 }
@@ -21,348 +18,371 @@ const {
   company,
   context,
   submissionEnabled,
-  directContactOnly = false,
   turnstileSiteKey,
   previewMode = false,
 } = Astro.props;
 
-const whyChooseItems = [
+const whyChooseItems: Array<{ title: string; description: string; icon: IconName }> = [
   {
-    title: 'Professional installations',
-    description: 'Neat, structured installation work planned carefully around your working building.',
+    title: 'Professional installation',
+    description: 'Carefully planned work.',
+    icon: 'shield-check',
   },
   {
-    title: 'Tailored around your premises',
-    description: 'Paxton access control, CCTV, cloud and IT infrastructure specified for your actual layout.',
+    title: 'Tailored solutions',
+    description: 'Designed around your premises.',
+    icon: 'settings-2',
   },
   {
-    title: 'Clear specification and handover',
-    description: 'Straightforward advice, tidy documentation and practical guidance for your team.',
+    title: 'Clear delivery',
+    description: 'From planning to installation.',
+    icon: 'file-text',
   },
   {
-    title: 'Dedicated ongoing support',
-    description: 'One reliable partner to adjust permissions, expand systems or support your workplace.',
+    title: 'Ongoing support',
+    description: 'Help when you need it.',
+    icon: 'life-buoy',
   },
 ];
 
-const reassuranceSteps = [
-  'We review your requirements.',
-  'We discuss your options.',
-  'We agree on the next steps.',
-];
+const rawPhone = company?.publicPhone?.trim() ?? '';
+const phoneHref = rawPhone ? `tel:${rawPhone.replace(/[^+\d]/g, '')}` : null;
+const phoneDisplay = rawPhone.replace(/^(\+\d{2})(\d{4})(\d{6})$/, '$1 $2 $3');
+const publicEmail = company?.publicEmail?.trim() ?? '';
 ---
 
-<section class="contact-workspace" aria-labelledby="contact-page-heading">
-  <div class="container contact-workspace__grid">
-    <div class="contact-intro">
-      <p class="eyebrow">{page.hero.eyebrow}</p>
-      <h1 class="font-heading" id="contact-page-heading">{page.hero.heading}</h1>
-      <p class="contact-intro__desc">{page.hero.description}</p>
-    </div>
+<section class="contact-page" aria-labelledby="contact-page-heading">
+  <div class="container contact-page__container">
+    <div class="contact-shell">
+      <div class="contact-form-surface">
+        <div class="contact-intro">
+          <h1 class="font-heading" id="contact-page-heading">{page.hero.heading}</h1>
+          <p class="contact-intro__desc">{page.hero.description}</p>
+        </div>
 
-    <div class="contact-form-col">
-      <EnquiryForm
-        context={context}
-        company={company}
-        submissionEnabled={submissionEnabled}
-        directContactOnly={directContactOnly}
-        turnstileSiteKey={turnstileSiteKey}
-        previewMode={previewMode}
-      />
-    </div>
-
-    <div class="contact-support">
-      <div class="reassurance-card">
-        <p class="reassurance-card__eyebrow">What happens next</p>
-        <ol class="reassurance-list">
-          {reassuranceSteps.map((step, index) => (
-            <li>
-              <span class="reassurance-list__num" aria-hidden="true">
-                0{index + 1}
-              </span>
-              <span>{step}</span>
-            </li>
-          ))}
-        </ol>
+        <EnquiryForm
+          context={context}
+          company={company}
+          submissionEnabled={submissionEnabled}
+          turnstileSiteKey={turnstileSiteKey}
+          previewMode={previewMode}
+        />
       </div>
 
-      <DirectContactPanel content={page.enquiry} company={company} />
-    </div>
-  </div>
-</section>
+      <section class="contact-why" aria-labelledby="contact-why-heading">
+        <div class="contact-why__top">
+          <h2 class="font-heading" id="contact-why-heading">Why choose us?</h2>
+          <ul class="why-list">
+            {whyChooseItems.map((item) => (
+              <li class="why-item">
+                <span class="why-item__icon" aria-hidden="true">
+                  <Icon name={item.icon} size={20} />
+                </span>
+                <div class="why-item__copy">
+                  <h3>{item.title}</h3>
+                  <p>{item.description}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
 
-<section class="contact-why" aria-labelledby="contact-why-heading">
-  <div class="container">
-    <div class="contact-why__header">
-      <p class="eyebrow">WHY CHOOSE ENTITY TECHNOLOGIES</p>
-      <h2 class="font-heading" id="contact-why-heading">Practical advice and dependable delivery from the first call.</h2>
-    </div>
-    <ul class="contact-why__grid">
-      {whyChooseItems.map((item, index) => (
-        <li>
-          <span class="contact-why__num" aria-hidden="true">0{index + 1}</span>
-          <h3>{item.title}</h3>
-          <p>{item.description}</p>
-        </li>
-      ))}
-    </ul>
-  </div>
-</section>
-
-<ContactServices content={page.services} />
-
-<Faq content={page.faq} />
-
-{page.location.enabled && (
-  <section class="location-band" aria-labelledby="contact-location-heading">
-    <div class="container location-card">
-      <div>
-        <p class="eyebrow">{page.location.eyebrow}</p>
-        <h2 class="font-heading" id="contact-location-heading">{page.location.heading}</h2>
-      </div>
-      <div class="location-lines">
-        <p>{page.location.description}</p>
-        {page.location.serviceAreas.length > 0 && (
-          <p class="location-note">{page.location.serviceAreas.join(', ')}</p>
+        {(phoneHref || publicEmail) && (
+          <div class="why-contact" id="contact-phone">
+            <p class="why-contact__label">Contact our team</p>
+            {phoneHref && (
+              <a class="why-contact__phone" href={phoneHref} data-analytics-event="phone_click" data-analytics-label="contact-panel">
+                <span class="why-contact__phone-icon" aria-hidden="true"><Icon name="phone" size={20} /></span>
+                <span>{phoneDisplay}</span>
+              </a>
+            )}
+            {publicEmail && (
+              <a class="why-contact__email" href={`mailto:${publicEmail}`} data-analytics-event="email_click" data-analytics-label="contact-panel">
+                {publicEmail}
+              </a>
+            )}
+          </div>
         )}
-      </div>
+        <div class="contact-stripes" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </div>
+      </section>
     </div>
-  </section>
-)}
+  </div>
+</section>
 
 <style>
-  .contact-workspace {
-    background: linear-gradient(180deg, #f3f8fc 0%, #ffffff 100%);
-    padding-block: clamp(1.35rem, 2.8svh, 3rem);
-  }
-
-  .contact-workspace__grid {
-    align-items: start;
-    column-gap: clamp(1.75rem, 3.8vw, 3.5rem);
+  .contact-page {
+    background: #f2f6fa;
     display: grid;
-    grid-template-columns: minmax(0, 35fr) minmax(0, 65fr);
-    grid-template-rows: auto 1fr;
-    row-gap: 1.5rem;
+    align-items: center;
+    min-height: calc(100svh - var(--header-height) - var(--contact-footer-height));
+    padding-block: clamp(14px, 3svh - 8px, 40px);
   }
 
-  .contact-intro {
+  .contact-page__container {
+    max-width: var(--content-width);
+    min-width: 0;
+  }
+
+  .contact-shell {
+    --panel-padding: clamp(20px, 6svh - 26px, 42px);
+    background: var(--color-white);
+    border: 1px solid #d5e1ea;
+    border-radius: 14px;
+    box-shadow: 0 12px 36px rgb(18 40 56 / 6%);
     display: grid;
-    gap: 0.65rem;
-    grid-column: 1;
-    grid-row: 1;
+    grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+    overflow: hidden;
   }
 
-  .contact-intro .eyebrow {
-    color: var(--color-blue);
-    margin: 0;
+  .contact-form-surface,
+  .contact-why {
+    min-width: 0;
+    padding: var(--panel-padding) clamp(24px, 3vw, 44px);
   }
 
-  .contact-intro h1 {
-    color: var(--color-graphite);
-    font-size: clamp(1.85rem, 3vw, 2.65rem);
-    letter-spacing: -0.028em;
-    line-height: 1.08;
+  .contact-form-surface {
+    container: enquiry / inline-size;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .contact-intro h1,
+  .contact-why h2 {
+    font-size: clamp(1.75rem, 2.4vw, 2.25rem);
+    letter-spacing: -0.035em;
+    line-height: 1.15;
     margin: 0;
   }
 
   .contact-intro__desc {
     color: var(--color-supporting);
-    font-size: clamp(0.95rem, 1.15vw, 1.03rem);
-    line-height: 1.62;
-    margin: 0;
-    max-width: 34ch;
-  }
-
-  .contact-form-col {
-    grid-column: 2;
-    grid-row: 1 / span 2;
-    min-width: 0;
-  }
-
-  .contact-support {
-    align-self: start;
-    display: grid;
-    gap: 1rem;
-    grid-column: 1;
-    grid-row: 2;
-    min-width: 0;
-  }
-
-  .reassurance-card {
-    background: rgb(255 255 255 / 78%);
-    border: 1px solid #d9e6f1;
-    border-radius: 14px;
-    display: grid;
-    gap: 0.75rem;
-    padding: 1.15rem 1.25rem;
-  }
-
-  .reassurance-card__eyebrow {
-    color: var(--color-graphite);
-    font-family: var(--font-heading);
-    font-size: 0.88rem;
-    font-weight: 700;
-    margin: 0;
-  }
-
-  .reassurance-list {
-    display: grid;
-    gap: 0.65rem;
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-
-  .reassurance-list li {
-    align-items: center;
-    color: var(--color-supporting);
-    display: flex;
-    font-size: 0.9rem;
-    gap: 0.65rem;
+    font-size: 0.96rem;
     line-height: 1.45;
-  }
-
-  .reassurance-list__num {
-    align-items: center;
-    background: #eaf4fb;
-    border: 1px solid #c3dfef;
-    border-radius: 999px;
-    color: var(--color-blue);
-    display: inline-flex;
-    flex-shrink: 0;
-    font-size: 0.7rem;
-    font-variant-numeric: tabular-nums;
-    font-weight: 700;
-    height: 1.55rem;
-    justify-content: center;
-    width: 1.55rem;
-  }
-
-  .location-band {
-    border-top: 1px solid var(--color-border);
-    padding: var(--section-space) 0;
-  }
-
-  .location-card {
-    align-items: start;
-    display: grid;
-    gap: 1.5rem 3rem;
-    grid-template-columns: minmax(14rem, 0.8fr) minmax(0, 1.2fr);
-  }
-
-  .location-card h2 {
-    color: var(--color-graphite);
-    font-size: clamp(1.35rem, 2vw, 1.7rem);
-    letter-spacing: -0.02em;
-    margin: 0.4rem 0 0;
-  }
-
-  .location-lines {
-    color: var(--color-supporting);
-    font-size: 0.95rem;
-    line-height: 1.6;
-  }
-
-  .location-lines p {
-    margin: 0 0 0.2rem;
-  }
-
-  .location-note {
-    color: var(--color-muted);
-    margin-top: 0.65rem !important;
+    margin: 0.35rem 0 0;
+    text-wrap: balance;
   }
 
   .contact-why {
-    background: var(--color-graphite);
+    background: radial-gradient(ellipse at top right, #1d4055, transparent 75%), #122b39;
     color: var(--color-white);
-    padding: var(--section-space) 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    justify-content: flex-start;
   }
 
-  .contact-why__header .eyebrow {
-    color: #8fc9ee;
-    margin: 0 0 0.65rem;
+  .contact-why__top {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
   }
 
-  .contact-why__header h2 {
-    color: var(--color-white);
-    font-size: clamp(1.75rem, 3vw, 2.5rem);
-    letter-spacing: -0.025em;
-    line-height: 1.12;
-    margin: 0;
-    max-width: 36rem;
+  .contact-why h2 {
+    color: inherit;
+    font-size: clamp(1.55rem, 2vw, 1.85rem);
   }
 
-  .contact-why__grid {
-    border-top: 1px solid rgb(255 255 255 / 14%);
+  .why-list {
     display: grid;
-    gap: 2rem 2.5rem;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-content: space-evenly;
+    flex: 1;
+    gap: clamp(0.65rem, 1.4svh, 1rem);
     list-style: none;
-    margin: 2.25rem 0 0;
-    padding: 2rem 0 0;
+    margin: 0.5rem 0 0;
+    padding: 0;
   }
 
-  .contact-why__num {
-    color: #8fc9ee;
-    display: block;
+  .why-item {
+    display: grid;
+    gap: 14px;
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .why-item__icon,
+  .why-contact__phone-icon {
+    align-items: center;
+    background: rgb(142 209 255 / 10%);
+    border-radius: 10px;
+    color: #98d8ff;
+    display: inline-flex;
+    flex-shrink: 0;
+    height: 36px;
+    justify-content: center;
+    width: 36px;
+  }
+
+  .why-item h3 {
+    color: inherit;
     font-family: var(--font-heading);
-    font-size: 0.78rem;
-    font-variant-numeric: tabular-nums;
+    font-size: 1rem;
     font-weight: 700;
-    letter-spacing: 0.1em;
-    margin-bottom: 0.75rem;
-  }
-
-  .contact-why__grid h3 {
-    color: var(--color-white);
-    font-family: var(--font-heading);
-    font-size: 1.05rem;
-    font-weight: 600;
-    line-height: 1.3;
-    margin: 0 0 0.5rem;
-  }
-
-  .contact-why__grid p {
-    color: rgb(255 255 255 / 76%);
-    font-size: 0.92rem;
-    line-height: 1.6;
+    line-height: 1.35;
     margin: 0;
+  }
+
+  .why-item p,
+  .why-contact__label {
+    color: #c5d7e1;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    margin: 0.25rem 0 0;
+  }
+
+  .why-contact {
+    border-top: 1px solid rgb(200 228 245 / 24%);
+    margin-top: 0.75rem;
+    padding-top: 0.8rem;
+    scroll-margin-top: calc(var(--header-height) + 1rem);
+  }
+
+  .why-contact__phone {
+    align-items: center;
+    color: inherit;
+    display: inline-flex;
+    font-family: var(--font-heading);
+    font-size: clamp(1.15rem, 1.6vw, 1.4rem);
+    font-weight: 700;
+    gap: 0.8rem;
+    line-height: 1.3;
+    margin-top: 0.75rem;
+    max-width: 100%;
+    text-decoration: none;
+  }
+
+  .why-contact__phone-icon {
+    background: var(--color-blue);
+    color: white;
+    border-radius: 50%;
+    height: 44px;
+    width: 44px;
+  }
+
+  .why-contact__email {
+    color: inherit;
+    display: block;
+    font-size: 0.9rem;
+    line-height: 1.3;
+    margin-top: 0.45rem;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    text-decoration: none;
+  }
+
+  .contact-stripes {
+    align-self: stretch;
+    height: clamp(60px, 9svh, 92px);
+    margin: 0 -44px calc(-1 * var(--panel-padding));
+    overflow: hidden;
+    position: relative;
+    pointer-events: none;
+  }
+
+  .contact-stripes span {
+    background: linear-gradient(100deg, #183e57, #357290);
+    clip-path: polygon(19% 27%, 100% 0, 100% 44%, 9% 100%);
+    display: block;
+    height: 38%;
+    position: absolute;
+    right: -5%;
+    width: 85%;
+    transform: skewY(-9deg);
+  }
+
+  .contact-stripes span:nth-child(1) { bottom: 41%; opacity: 0.65; }
+  .contact-stripes span:nth-child(2) {
+    bottom: 18%;
+    background: linear-gradient(100deg, #006db8, #4bbdf4);
+  }
+  .contact-stripes span:nth-child(3) { bottom: -5%; opacity: 0.8; }
+
+  .why-contact__phone:hover span:last-child,
+  .why-contact__email:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+
+  .why-contact__phone:focus-visible,
+  .why-contact__email:focus-visible {
+    outline-color: #9dd7f7;
+    outline-offset: 4px;
   }
 
   @media (max-width: 960px) {
-    .contact-why__grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+    .contact-page {
+      min-height: 0;
+      padding-block: 16px 24px;
     }
 
-    .contact-workspace {
-      padding: 1.35rem 0 2rem;
+    .contact-shell {
+      grid-template-columns: minmax(0, 1fr);
     }
 
-    .contact-workspace__grid {
-      grid-template-columns: 1fr;
-      grid-template-rows: auto auto auto;
-      row-gap: 1.25rem;
+    .contact-form-surface,
+    .contact-why {
+      padding: 26px clamp(16px, 4.5vw, 32px);
     }
 
-    .contact-intro,
-    .contact-form-col,
-    .contact-support {
-      grid-column: 1;
-      grid-row: auto;
+    .contact-stripes {
+      margin-inline: calc(-1 * clamp(16px, 4.5vw, 32px));
+      margin-bottom: -26px;
     }
 
-    .contact-intro__desc {
-      max-width: 52ch;
-    }
-
-    .location-card {
-      grid-template-columns: 1fr;
+    .why-list {
+      gap: 1.5rem;
+      margin-top: 1.5rem;
     }
   }
 
-  @media (max-width: 560px) {
-    .contact-why__grid {
-      grid-template-columns: 1fr;
+  @media (min-width: 640px) and (max-width: 960px) {
+    .why-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 639px) {
+    .contact-page {
+      padding-block: 16px 28px;
+    }
+
+    .contact-shell {
+      border-radius: var(--radius-card-mobile);
+    }
+
+    .contact-form-surface,
+    .contact-why {
+      padding: 20px 16px;
+    }
+
+    .contact-intro h1 {
+      font-size: var(--text-section-mobile);
+      font-weight: 700;
+      letter-spacing: -0.022em;
+      line-height: 1.18;
+    }
+
+    .contact-intro__desc {
+      font-size: var(--text-body-mobile);
+      line-height: 1.5;
+      margin-top: 0.45rem;
+    }
+
+    .contact-why h2 {
+      font-size: 1.375rem;
+    }
+
+    .why-list {
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .why-contact__phone {
+      font-size: 1.15rem;
+    }
+
+    .contact-stripes {
+      display: none;
     }
   }
 </style>

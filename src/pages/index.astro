@@ -2,16 +2,17 @@
 import { env } from 'cloudflare:workers';
 import HomePage from '../components/website/HomePage.astro';
 import PublicLayout from '../layouts/PublicLayout.astro';
-import { ContentError, getPublishedHome } from '../server/content/repository';
+import { ContentError, getPublishedCompanySettings, getPublishedHome } from '../server/content/repository';
 import { buildStructuredData } from '../server/seo';
 import type { AppEnv } from '../server/db/types';
 
 export const prerender = false;
 const appEnv = env as unknown as AppEnv;
 let home;
+let company = null;
 let unavailable = false;
 try {
-  home = await getPublishedHome(appEnv.DB);
+  [home, company] = await Promise.all([getPublishedHome(appEnv.DB), getPublishedCompanySettings(appEnv.DB)]);
 } catch (error) {
   if (error instanceof ContentError) unavailable = true;
   else throw error;
@@ -25,7 +26,7 @@ try {
     <section class="unavailable container"><p class="eyebrow">Temporarily unavailable</p><h1 class="font-heading">We’re preparing the published website.</h1><p>The content service is temporarily unavailable. Please try again shortly.</p></section>
   </PublicLayout>
 ) : home ? (
-  <PublicLayout seo={home.page.publishedSeo} title={home.page.publishedSeo.title} description={home.page.publishedSeo.description} currentPath="/" structuredData={buildStructuredData({ env: appEnv, slug: 'home', seo: home.page.publishedSeo, heroDescription: home.content.hero.description })}>
+  <PublicLayout seo={home.page.publishedSeo} title={home.page.publishedSeo.title} description={home.page.publishedSeo.description} currentPath="/" company={company} structuredData={buildStructuredData({ env: appEnv, slug: 'home', seo: home.page.publishedSeo, heroDescription: home.content.hero.description, company })}>
     <HomePage content={home.content} offers={home.offers} />
   </PublicLayout>
 ) : null}

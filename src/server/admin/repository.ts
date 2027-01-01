@@ -98,7 +98,17 @@ export async function assertApprovedMedia(db: D1Database, values: unknown[]) {
   if (result.results.length !== ids.size) throw new ContentError('VALIDATION', 'Every referenced image must be approved and available');
 }
 
-export async function saveSeoDraft(db: D1Database, options: { slug: PageSlug; data: unknown; expectedRevision: number; actor: string }) {
+export async function saveSeoDraft(
+  db: D1Database,
+  options: {
+    slug: PageSlug;
+    data: unknown;
+    expectedRevision: number;
+    actor: string;
+    targetKeyword?: string | null;
+    secondaryKeywords?: string[] | null;
+  },
+) {
   const parsed = seoSchema.safeParse(options.data);
   if (!parsed.success) throw new ContentError('VALIDATION', parsed.error.issues[0]?.message ?? 'Invalid SEO metadata');
   if (!Number.isInteger(options.expectedRevision) || options.expectedRevision < 0) throw new ContentError('VALIDATION', 'A nonnegative expected revision is required');
@@ -106,8 +116,27 @@ export async function saveSeoDraft(db: D1Database, options: { slug: PageSlug; da
   const mutationId = id();
   const changedAt = now();
   const nextRevision = options.expectedRevision + 1;
+  const updateKeywords = options.targetKeyword !== undefined || options.secondaryKeywords !== undefined;
+  const updateStatement = updateKeywords
+    ? db
+        .prepare(
+          'UPDATE pages SET draft_seo = ?1, target_keyword = COALESCE(?2, target_keyword), secondary_keywords = COALESCE(?3, secondary_keywords), revision = revision + 1, updated_at = ?4, updated_by = ?5, last_mutation_id = ?6 WHERE slug = ?7 AND revision = ?8',
+        )
+        .bind(
+          toJson(parsed.data),
+          options.targetKeyword !== undefined ? (options.targetKeyword?.trim() || '') : null,
+          options.secondaryKeywords !== undefined ? toJson(options.secondaryKeywords ?? []) : null,
+          changedAt,
+          options.actor,
+          mutationId,
+          options.slug,
+          options.expectedRevision,
+        )
+    : db
+        .prepare('UPDATE pages SET draft_seo = ?1, revision = revision + 1, updated_at = ?2, updated_by = ?3, last_mutation_id = ?4 WHERE slug = ?5 AND revision = ?6')
+        .bind(toJson(parsed.data), changedAt, options.actor, mutationId, options.slug, options.expectedRevision);
   const results = await db.batch([
-    db.prepare('UPDATE pages SET draft_seo = ?1, revision = revision + 1, updated_at = ?2, updated_by = ?3, last_mutation_id = ?4 WHERE slug = ?5 AND revision = ?6').bind(toJson(parsed.data), changedAt, options.actor, mutationId, options.slug, options.expectedRevision),
+    updateStatement,
     db.prepare('INSERT INTO audit_logs (id, actor, action, entity_type, entity_id, revision, created_at) SELECT ?1, ?2, ?3, ?4, ?5, revision, ?6 FROM pages WHERE slug = ?5 AND revision = ?7 AND last_mutation_id = ?8').bind(id(), options.actor, 'page.seo.save', 'page', options.slug, changedAt, nextRevision, mutationId),
   ]);
   if (changes(results[0]) !== 1) throw new ContentError('CONFLICT', 'The page changed; reload before saving SEO');
@@ -154,7 +183,7 @@ export async function createOffer(db: D1Database, options: { slug: string; data:
   try {
     const results = await db.batch([
       db.prepare('INSERT INTO offers (id, slug, draft_data, published_data, published_category, published_featured, published_position, status, revision, published_revision, created_at, updated_at, published_at, last_mutation_id) VALUES (?1, ?2, ?3, NULL, NULL, 0, 0, \'draft\', 0, 0, ?4, ?4, NULL, NULL)').bind(offerId, slug.data, toJson(data), createdAt),
-      db.prepare('INSERT INTO audit_logs (id, actor, action, entity_type, entity_id, revision, created_at) SELECT ?1, ?2, ?3, ?4, id, revision, ?5 FROM offers WHERE id = ?4').bind(id(), options.actor, 'offer.create', offerId, createdAt),
+      db.prepare('INSERT INTO audit_logs (id, actor, action, entity_type, entity_id, revision, created_at) SELECT ?1, ?2, ?3, ?4, id, revision, ?6 FROM offers WHERE id = ?5').bind(id(), options.actor, 'offer.create', 'offer', offerId, createdAt),
     ]);
     if (changes(results[0]) !== 1) throw new ContentError('INFRASTRUCTURE', 'The offer could not be created');
   } catch (error) {

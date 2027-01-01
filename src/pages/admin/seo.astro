@@ -4,6 +4,8 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 import { pageSlugSchema } from '../../content/schemas/contracts';
 import { requireAdmin } from '../../server/auth/require-admin';
 import { getAdminPage } from '../../server/admin/repository';
+import { runSeoHealthCheck } from '../../server/seo/health';
+import { listIndexNowSubmissions } from '../../server/seo/indexnow';
 import type { AppEnv } from '../../server/db/types';
 import MediaPicker from '../../components/admin/MediaPicker.astro';
 
@@ -11,37 +13,193 @@ export const prerender = false;
 const appEnv = env as unknown as AppEnv;
 const identity = await requireAdmin(Astro.request, appEnv);
 const slug = pageSlugSchema.catch('home').parse(Astro.url.searchParams.get('slug') ?? 'home');
-const page = await getAdminPage(appEnv.DB, slug);
+const [page, health, indexNowLogs] = await Promise.all([
+  getAdminPage(appEnv.DB, slug),
+  runSeoHealthCheck(appEnv.DB),
+  listIndexNowSubmissions(appEnv.DB, 10),
+]);
 const names: Record<string, string> = { home: 'Home', 'access-control': 'Access Control', 'cloud-solutions': 'Cloud Solutions', 'it-infrastructure': 'IT Infrastructure', contact: 'Contact' };
 const publicPath = slug === 'home' ? '/' : `/${slug}`;
+const fmtTime = (iso: string) => new Intl.DateTimeFormat('en-GB', { dateStyle: 'short', timeStyle: 'short' }).format(new Date(iso));
 ---
-<AdminLayout title="Search visibility" active="seo" identity={identity} revision={page.page.revision}><p class="intro">Manage how your website pages are described in search results and shared online. Saving here updates the page draft; publishing always publishes the complete saved page.</p><div class="seo-layout"><aside class="page-selector"><p class="eyebrow">Pages</p>{pageSlugSchema.options.map((item) => <a class:list-active={item === slug} href={`/admin/seo?slug=${item}`}>{names[item]}<small>{item === slug ? 'Editing draft' : 'Select page'}</small></a>)}</aside><section class="seo-card"><div class="card-heading"><div><p class="eyebrow">{names[slug]} · SEO metadata</p><h2 class="font-heading">Describe this page clearly.</h2></div><span class="status-chip">Draft revision {page.page.revision}</span></div><form id="seo-form" data-slug={slug} data-revision={page.page.revision}><label>SEO title <small>Recommended guidance: keep it concise and specific.</small><input name="title" value={page.page.draftSeo.title} maxlength="160" required /></label><label>Meta description <small>Recommended guidance: summarise the page; search engines decide final display.</small><textarea name="description" maxlength="320" rows="5" required>{page.page.draftSeo.description}</textarea></label><label class="check"><input name="indexable" type="checkbox" checked={page.page.draftSeo.indexable} /> Allow indexing after publication</label><label data-image-fields>Social sharing image ID <small>Optional approved image. Choose from the protected media library.</small><input data-media-target name="shareImageId" value={page.page.draftSeo.shareImageId ?? ''} placeholder="No approved image selected" /><button class="button button--secondary" type="button" data-media-picker>Choose from media library</button></label><div class="search-preview"><p class="eyebrow">Approximate preview</p><a href={publicPath}>{page.page.draftSeo.title}</a><span>{publicPath}</span><p>{page.page.draftSeo.description}</p><small>Illustrative only. Search engines may display metadata differently.</small></div><div class="actions"><span id="seo-feedback" role="status" aria-live="polite"></span><button class="button button--primary" type="submit">Save SEO draft</button><button class="button button--dark" type="button" id="seo-publish">Publish page</button><a class="button button--secondary" href={`/admin/pages/${slug}`}>Back to page editor</a></div></form></section></div><MediaPicker /></AdminLayout>
+<AdminLayout title="Search visibility" active="seo" identity={identity} revision={page.page.revision}>
+  <p class="intro">Manage metadata, keyword ownership, indexing safeguards, SEO health diagnostics, and IndexNow notifications across published pages.</p>
+  <div class="seo-layout">
+    <aside class="page-selector">
+      <p class="eyebrow">Core pages</p>
+      {pageSlugSchema.options.map((item) => (
+        <a class:list-active={item === slug} href={`/admin/seo?slug=${item}`}>{names[item]}<small>{item === slug ? 'Editing draft' : 'Select page'}</small></a>
+      ))}
+      <a href="/admin/entries">Service &amp; guide pages<small>Manage spokes &amp; guides</small></a>
+    </aside>
+
+    <section class="seo-card">
+      <div class="card-heading">
+        <div><p class="eyebrow">{names[slug]} · SEO metadata</p><h2 class="font-heading">Describe this page clearly.</h2></div>
+        <span class="status-chip">Draft revision {page.page.revision}</span>
+      </div>
+      <form id="seo-form" data-slug={slug} data-revision={page.page.revision}>
+        <label>SEO title <small>Recommended guidance: 30–60 characters, unique across the site.</small><input name="title" value={page.page.draftSeo.title} maxlength="160" required /></label>
+        <label>Meta description <small>Recommended guidance: 110–155 characters; search engines decide final display.</small><textarea name="description" maxlength="320" rows="4" required>{page.page.draftSeo.description}</textarea></label>
+        <div class="grid-2">
+          <label>Target keyword <small>Single primary keyword owned by this URL.</small><input name="targetKeyword" maxlength="120" value={page.page.targetKeyword ?? ''} placeholder="e.g. commercial access control uk" /></label>
+          <label>Secondary keywords <small>Comma-separated supporting phrases.</small><input name="secondaryKeywords" value={(page.page.secondaryKeywords ?? []).join(', ')} placeholder="door entry, fob access" /></label>
+        </div>
+        <label class="check"><input name="indexable" type="checkbox" checked={page.page.draftSeo.indexable} /> Allow indexing after publication</label>
+        <label id="deindex-guard" hidden>Confirm deindexing <small>To remove a core page from search engines, type <code>DEINDEX</code> explicitly.</small><input name="confirmDeindex" maxlength="20" placeholder="DEINDEX" /></label>
+        <label data-image-fields>Social sharing image ID <small>Optional approved image. Choose from the protected media library.</small><input data-media-target name="shareImageId" value={page.page.draftSeo.shareImageId ?? ''} placeholder="No approved image selected" /><button class="button button--secondary" type="button" data-media-picker>Choose from media library</button></label>
+        <div class="search-preview"><p class="eyebrow">Approximate preview</p><a href={publicPath}>{page.page.draftSeo.title}</a><span>{publicPath}</span><p>{page.page.draftSeo.description}</p><small>Illustrative only. Search engines may display metadata differently.</small></div>
+        <div class="actions"><span id="seo-feedback" role="status" aria-live="polite"></span><button class="button button--primary" type="submit">Save SEO draft</button><button class="button button--dark" type="button" id="seo-publish">Publish &amp; notify IndexNow</button><a class="button button--secondary" href={`/admin/pages/${slug}`}>Back to page editor</a></div>
+      </form>
+    </section>
+  </div>
+
+  <div class="diagnostics-grid">
+    <section class="panel">
+      <div class="panel-head">
+        <h2 class="font-heading">SEO health check ({health.checkedPages} pages)</h2>
+        <span class={`health-pill ${health.issues.length === 0 ? 'ok' : 'warn'}`}>{health.issues.length} issue{health.issues.length === 1 ? '' : 's'}</span>
+      </div>
+      {health.issues.length === 0 ? (
+        <p class="ok-note">No duplicate titles, missing metadata, keyword cannibalisation, broken internal links, or missing media alt text detected.</p>
+      ) : (
+        <ul class="issue-list">
+          {health.issues.slice(0, 20).map((issue) => (
+            <li class={`issue issue--${issue.severity}`}>
+              <strong>{issue.code}</strong> · <code>{issue.path}</code>
+              <span>{issue.message}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2 class="font-heading">IndexNow notifications</h2>
+        <button class="button button--secondary" type="button" id="indexnow-submit-all">Submit sitemap URLs</button>
+      </div>
+      <p id="indexnow-feedback" class="indexnow-note" role="status" aria-live="polite"></p>
+      {indexNowLogs.length === 0 ? (
+        <p class="empty-note">No IndexNow submissions logged yet.</p>
+      ) : (
+        <ul class="log-list">
+          {indexNowLogs.map((log) => (
+            <li>
+              <strong>{log.triggerAction}</strong> · {log.urls.length} URL{log.urls.length === 1 ? '' : 's'} · HTTP {log.httpStatus ?? 'skipped'}
+              <small>{fmtTime(log.createdAt)} — {log.responseExcerpt ?? ''}</small>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  </div>
+
+  <MediaPicker />
+</AdminLayout>
 <script>
   const seoForm = document.querySelector<HTMLFormElement>('#seo-form');
   const seoFeedback = document.querySelector<HTMLElement>('#seo-feedback');
   if (seoForm) {
-    const read = () => { const form = new FormData(seoForm); const share = String(form.get('shareImageId') ?? '').trim(); return { title: String(form.get('title') ?? ''), description: String(form.get('description') ?? ''), indexable: form.get('indexable') === 'on', ...(share ? { shareImageId: share } : {}) }; };
-    const call = async (path: string, method: string, body: unknown) => { if (seoFeedback) seoFeedback.textContent = 'Working…'; const response = await fetch(path, { method, headers: { 'Content-Type': 'application/json', Origin: window.location.origin }, body: JSON.stringify(body) }); const result = await response.json() as { ok: boolean; data?: { revision?: number; publishedRevision?: number }; error?: { message?: string } }; if (!response.ok || !result.ok) throw new Error(result.error?.message ?? 'The SEO operation failed.'); if (result.data?.revision !== undefined) seoForm.dataset.revision = String(result.data.revision); if (seoFeedback) seoFeedback.textContent = 'Saved successfully.'; return result; };
-    seoForm.addEventListener('submit', async (event) => { event.preventDefault(); try { await call(`/api/admin/pages/${seoForm.dataset.slug}/seo`, 'PATCH', { expectedRevision: Number(seoForm.dataset.revision), data: read() }); } catch (error) { if (seoFeedback) seoFeedback.textContent = error instanceof Error ? error.message : 'The SEO operation failed.'; } });
-    document.querySelector<HTMLButtonElement>('#seo-publish')?.addEventListener('click', async () => { if (!window.confirm('Publish the complete saved page draft, including SEO metadata?')) return; try { await call(`/api/admin/pages/${seoForm.dataset.slug}/publish`, 'POST', { expectedRevision: Number(seoForm.dataset.revision) }); if (seoFeedback) seoFeedback.textContent = 'Page published.'; } catch (error) { if (seoFeedback) seoFeedback.textContent = error instanceof Error ? error.message : 'The page could not be published.'; } });
+    const titleInput = seoForm.querySelector<HTMLInputElement>('input[name="title"]');
+    const descInput = seoForm.querySelector<HTMLTextAreaElement>('textarea[name="description"]');
+    const indexCheck = seoForm.querySelector<HTMLInputElement>('input[name="indexable"]');
+    const deindexGuard = seoForm.querySelector<HTMLElement>('#deindex-guard');
+    const previewTitle = seoForm.querySelector<HTMLElement>('.search-preview a');
+    const previewDesc = seoForm.querySelector<HTMLElement>('.search-preview p:not(.eyebrow)');
+    const syncPreview = () => {
+      if (previewTitle && titleInput) previewTitle.textContent = titleInput.value.trim() || 'Untitled page';
+      if (previewDesc && descInput) previewDesc.textContent = descInput.value.trim();
+    };
+    const syncDeindex = () => {
+      if (deindexGuard && indexCheck) deindexGuard.hidden = indexCheck.checked;
+    };
+    titleInput?.addEventListener('input', syncPreview);
+    descInput?.addEventListener('input', syncPreview);
+    indexCheck?.addEventListener('change', syncDeindex);
+    syncDeindex();
+    const read = () => {
+      const form = new FormData(seoForm);
+      const share = String(form.get('shareImageId') ?? '').trim();
+      const indexable = form.get('indexable') === 'on';
+      const secondaryKeywords = String(form.get('secondaryKeywords') ?? '').split(',').map((k) => k.trim()).filter(Boolean);
+      const confirmDeindex = String(form.get('confirmDeindex') ?? '').trim();
+      return {
+        data: { title: String(form.get('title') ?? ''), description: String(form.get('description') ?? ''), indexable, ...(share ? { shareImageId: share } : {}) },
+        targetKeyword: String(form.get('targetKeyword') ?? '').trim(),
+        secondaryKeywords,
+        ...(!indexable && confirmDeindex ? { confirmDeindex } : {}),
+      };
+    };
+    const call = async (path: string, method: string, body: unknown) => {
+      if (seoFeedback) seoFeedback.textContent = 'Working…';
+      const response = await fetch(path, { method, headers: { 'Content-Type': 'application/json', Origin: window.location.origin }, body: JSON.stringify(body) });
+      const result = await response.json() as { ok: boolean; data?: { revision?: number; publishedRevision?: number; indexNow?: { httpStatus?: number | null } }; error?: { message?: string } };
+      if (!response.ok || !result.ok) throw new Error(result.error?.message ?? 'The SEO operation failed.');
+      if (result.data?.revision !== undefined) {
+        seoForm.dataset.revision = String(result.data.revision);
+        const chip = document.querySelector('.seo-card .status-chip');
+        if (chip) chip.textContent = `Draft revision ${result.data.revision}`;
+        const topRev = document.querySelector('[data-admin-revision]');
+        if (topRev) topRev.textContent = `Revision ${result.data.revision}`;
+      }
+      if (seoFeedback) seoFeedback.textContent = 'Saved successfully.';
+      return result;
+    };
+    seoForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      try {
+        await call(`/api/admin/pages/${seoForm.dataset.slug}/seo`, 'PATCH', { expectedRevision: Number(seoForm.dataset.revision), ...read() });
+      } catch (error) {
+        if (seoFeedback) seoFeedback.textContent = error instanceof Error ? error.message : 'The SEO operation failed.';
+      }
+    });
+    document.querySelector<HTMLButtonElement>('#seo-publish')?.addEventListener('click', async () => {
+      if (!window.confirm('Publish the complete saved page draft, including SEO metadata, and notify IndexNow?')) return;
+      try {
+        const result = await call(`/api/admin/pages/${seoForm.dataset.slug}/publish`, 'POST', { expectedRevision: Number(seoForm.dataset.revision) });
+        if (seoFeedback) seoFeedback.textContent = `Page published. IndexNow: ${result.data?.indexNow?.httpStatus ?? 'skipped'}.`;
+      } catch (error) {
+        if (seoFeedback) seoFeedback.textContent = error instanceof Error ? error.message : 'The page could not be published.';
+      }
+    });
   }
+
+  document.querySelector<HTMLButtonElement>('#indexnow-submit-all')?.addEventListener('click', async () => {
+    const note = document.querySelector<HTMLElement>('#indexnow-feedback');
+    if (note) note.textContent = 'Submitting canonical URLs to IndexNow…';
+    try {
+      const res = await fetch('/api/admin/seo/indexnow', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Origin: window.location.origin },
+        body: JSON.stringify({}),
+      });
+      const result = await res.json() as { ok: boolean; data?: { urls?: string[]; httpStatus?: number | null; excerpt?: string }; error?: { message?: string } };
+      if (!res.ok || !result.ok) throw new Error(result.error?.message ?? 'IndexNow request failed.');
+      if (note) note.textContent = `Submitted ${result.data?.urls?.length ?? 0} URLs (HTTP ${result.data?.httpStatus ?? 'skipped'}: ${result.data?.excerpt ?? ''}).`;
+    } catch (error) {
+      if (note) note.textContent = error instanceof Error ? error.message : 'IndexNow request failed.';
+    }
+  });
 </script>
 <style>
-  .intro { color: var(--color-supporting); margin: -.8rem 0 1.5rem; max-width: 48rem; }
+  .intro { color: var(--color-supporting); margin: -.8rem 0 1.5rem; max-width: 50rem; }
   .seo-layout { align-items: start; display: grid; gap: 1.25rem; grid-template-columns: 14rem minmax(0, 1fr); }
-  .page-selector, .seo-card { background: var(--color-white); border: 1px solid var(--color-border); border-radius: var(--radius-card); overflow: hidden; }
+  .page-selector, .seo-card, .panel { background: var(--color-white); border: 1px solid var(--color-border); border-radius: var(--radius-card); overflow: hidden; }
   .page-selector { padding: 1rem 0; position: sticky; top: 1rem; }
   .page-selector .eyebrow { padding: 0 1rem; }
   .page-selector a { border-left: 3px solid transparent; color: var(--color-graphite); display: grid; gap: .25rem; padding: .75rem 1rem; text-decoration: none; }
   .page-selector a:hover, .page-selector a.list-active { background: var(--color-light-blue); border-left-color: var(--color-blue); color: var(--color-blue); }
   .page-selector small { color: var(--color-supporting); font-size: .7rem; }
   .card-heading { align-items: flex-start; border-bottom: 1px solid var(--color-border); display: flex; gap: 1rem; justify-content: space-between; padding: 1.5rem; }
-  .card-heading h2 { font-size: clamp(1.6rem, 3vw, 2.4rem); margin: .35rem 0 0; }
+  .card-heading h2 { font-size: clamp(1.5rem, 2.5vw, 2.1rem); margin: .35rem 0 0; }
   .status-chip { background: var(--color-light-blue); border-radius: 999px; color: var(--color-blue); font-size: .72rem; font-weight: 700; padding: .45rem .7rem; white-space: nowrap; }
   #seo-form { display: grid; gap: 1rem; padding: 1.5rem; }
-  #seo-form > label { display: grid; gap: .4rem; font-size: .82rem; font-weight: 700; }
+  .grid-2 { display: grid; gap: 1rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #seo-form label { display: grid; gap: .4rem; font-size: .82rem; font-weight: 700; }
   #seo-form label small { color: var(--color-supporting); font-size: .72rem; font-weight: 400; }
   #seo-form input, #seo-form textarea { border: 1px solid var(--color-border); border-radius: var(--radius-button); font: inherit; padding: .7rem; width: 100%; }
+  #deindex-guard { background: #fef2f2; border: 1px solid #fecaca; border-radius: var(--radius-button); padding: .85rem; }
   .check { align-items: center; display: flex !important; gap: .5rem; }
   .check input { width: 1rem !important; }
   .search-preview { background: var(--color-neutral); border: 1px solid var(--color-border); border-radius: var(--radius-button); display: grid; gap: .35rem; padding: 1rem; }
@@ -51,5 +209,19 @@ const publicPath = slug === 'home' ? '/' : `/${slug}`;
   .search-preview small { color: var(--color-supporting); font-size: .7rem; }
   .actions { align-items: center; border-top: 1px solid var(--color-border); display: flex; flex-wrap: wrap; gap: .5rem; padding-top: 1rem; }
   #seo-feedback { color: var(--color-supporting); flex: 1 1 100%; font-size: .8rem; min-height: 1.2em; }
-  @media (max-width: 700px) { .seo-layout { grid-template-columns: 1fr; } .page-selector { position: static; } .page-selector a { display: inline-grid; margin: .25rem; padding: .5rem; } .page-selector { padding: .5rem; } }
+  .diagnostics-grid { display: grid; gap: 1.25rem; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 1.25rem; }
+  .panel { padding: 1.25rem 1.5rem; }
+  .panel-head { align-items: center; display: flex; gap: .75rem; justify-content: space-between; margin-bottom: .85rem; }
+  .panel-head h2 { font-size: 1.1rem; margin: 0; }
+  .health-pill { border-radius: 999px; font-size: .72rem; font-weight: 700; padding: .25rem .65rem; }
+  .health-pill.ok { background: #e6f4ea; color: #1b5e20; }
+  .health-pill.warn { background: #fef3c7; color: #92400e; }
+  .ok-note, .empty-note, .indexnow-note { color: var(--color-supporting); font-size: .82rem; margin: .35rem 0; }
+  .issue-list, .log-list { display: grid; gap: .55rem; list-style: none; margin: 0; padding: 0; }
+  .issue, .log-list li { border: 1px solid var(--color-border); border-radius: var(--radius-button); font-size: .8rem; padding: .6rem .75rem; }
+  .issue--error { border-left: 3px solid #dc2626; }
+  .issue--warning { border-left: 3px solid #d97706; }
+  .issue span, .log-list small { color: var(--color-supporting); display: block; margin-top: .2rem; }
+  @media (max-width: 900px) { .diagnostics-grid, .grid-2 { grid-template-columns: 1fr; } }
+  @media (max-width: 700px) { .seo-layout { grid-template-columns: 1fr; } .page-selector { position: static; padding: .5rem; } .page-selector a { display: inline-grid; margin: .25rem; padding: .5rem; } }
 </style>

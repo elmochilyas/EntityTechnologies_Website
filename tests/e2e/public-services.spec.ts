@@ -17,11 +17,19 @@ test('seeded sections fit below the sticky header on a laptop', async ({ page },
       await expect(page.locator('main h1')).toBeVisible();
       const report = await page.evaluate(async (currentRoute) => {
         await document.fonts.ready;
-        const available = innerHeight - document.querySelector('header.site-header')!.getBoundingClientRect().height;
-        const sections = Array.from(document.querySelectorAll<HTMLElement>('main > section, main > article'));
+        const headerHeight = document.querySelector('header.site-header')!.getBoundingClientRect().height;
+        const compactFooterHeight =
+          currentRoute === '/contact'
+            ? (document.querySelector<HTMLElement>('.footer-slim')?.getBoundingClientRect().height ?? 0)
+            : 0;
+        const available = innerHeight - headerHeight - compactFooterHeight;
+        const sections = Array.from(
+          document.querySelectorAll<HTMLElement>(
+            'main > section, main > article, main > .access-page > section, main > .cloud-page > section, main > .infra-page > section',
+          ),
+        );
 
         const pairedClasses = new Map<string, string>([
-          ['services-section', 'capability-strip'],
           ['access-hero', 'access-benefits'],
           ['cloud-hero', 'cloud-benefits'],
           ['infra-hero', 'infra-benefits'],
@@ -34,9 +42,18 @@ test('seeded sections fit below the sticky header on a laptop', async ({ page },
         for (let i = 0; i < sections.length; i += 1) {
           const section = sections[i]!;
           const label = section.id || section.className;
-          const isMultiRow = currentRoute === '/it-infrastructure' && section.id === 'capabilities';
+          const isMultiRow =
+            (currentRoute === '/it-infrastructure' && section.id === 'capabilities') ||
+            (currentRoute === '/access-control' && section.id === 'access-control-equipment');
+          // The home page and refined service pages use natural editorial section heights.
+          // Service pages still check the hero + benefits pair below so the first viewport stays exact.
+          const isHomeEditorial =
+            (currentRoute === '/' && section.id !== 'home') ||
+            currentRoute === '/access-control' ||
+            currentRoute === '/cloud-solutions' ||
+            currentRoute === '/it-infrastructure';
 
-          if (section.offsetHeight > available + 1 && !isMultiRow) {
+          if (section.offsetHeight > available + 1 && !isMultiRow && !isHomeEditorial) {
             oversized.push({ section: label, height: section.offsetHeight, available });
           }
 
@@ -60,7 +77,7 @@ test('seeded sections fit below the sticky header on a laptop', async ({ page },
             continue;
           }
 
-          if (!isMultiRow && section.offsetHeight < available - 1) {
+          if (!isMultiRow && !isHomeEditorial && section.offsetHeight < available - 1) {
             undersized.push({ section: label, height: section.offsetHeight, available });
           }
         }
@@ -70,6 +87,152 @@ test('seeded sections fit below the sticky header on a laptop', async ({ page },
       expect(report.oversized, `${route} @ ${vp.width}x${vp.height} oversized`).toEqual([]);
       expect(report.undersized, `${route} @ ${vp.width}x${vp.height} undersized`).toEqual([]);
     }
+  }
+});
+
+test('access premises keeps its gallery and action inside a laptop viewport', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop', 'This check uses desktop viewports.');
+  for (const viewport of [{ width: 1366, height: 768 }, { width: 1917, height: 1000 }]) {
+    await page.setViewportSize(viewport);
+    await page.goto('/access-control');
+    await page.evaluate(() => document.fonts.ready);
+    const section = page.locator('.access-premises');
+    const available = await page.evaluate(() => innerHeight - document.querySelector('header.site-header')!.getBoundingClientRect().height);
+    expect(await section.evaluate((element) => element.getBoundingClientRect().height)).toBeLessThanOrEqual(available);
+    await expect(section.locator('details')).toHaveCount(0);
+    await expect(section.getByRole('list', { name: 'Planning considerations' })).toBeVisible();
+    await expect(section.getByText('Visitor flow')).toBeVisible();
+    await expect(section.getByRole('link', { name: 'Discuss your access requirements' })).toBeVisible();
+  }
+});
+
+test('access security solutions fits a laptop viewport and binds copy to each card', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop', 'Runs once across explicit desktop, tablet and mobile viewports.');
+
+  for (const [width, height] of [[1366, 768], [1440, 900], [1920, 1080], [1024, 768], [768, 1024], [390, 844]] as const) {
+    const label = `${width}x${height}`;
+    await page.setViewportSize({ width, height });
+    await page.goto('/access-control');
+    await page.evaluate(() => document.fonts.ready);
+
+    const metrics = await page.evaluate(() => {
+      const header = document.querySelector('header.site-header')!.getBoundingClientRect().height;
+      const section = document.querySelector<HTMLElement>('[data-access-solutions]')!;
+      const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-access-solutions] .solution-feature')).map((card) => {
+        const cardBox = card.getBoundingClientRect();
+        const media = card.querySelector('.solution-feature__media')!.getBoundingClientRect();
+        const body = card.querySelector('.solution-feature__body')!.getBoundingClientRect();
+        const cta = card.querySelector('.solution-feature__cta')!.getBoundingClientRect();
+        return {
+          card: { top: cardBox.top, bottom: cardBox.bottom, left: cardBox.left, right: cardBox.right, height: cardBox.height },
+          media: { top: media.top, bottom: media.bottom, left: media.left, right: media.right },
+          body: { top: body.top, bottom: body.bottom, left: body.left, right: body.right },
+          cta: { top: cta.top, bottom: cta.bottom },
+        };
+      });
+      return {
+        available: innerHeight - header,
+        sectionHeight: section.getBoundingClientRect().height,
+        overflow: document.documentElement.scrollWidth - window.innerWidth,
+        cards,
+      };
+    });
+
+    expect(metrics.overflow, `${label}: no horizontal overflow`).toBeLessThanOrEqual(0);
+    expect(metrics.cards, `${label}: both solution cards render`).toHaveLength(2);
+    if (width >= 768) {
+      expect(metrics.sectionHeight, `${label}: security solutions fits below the sticky header`).toBeLessThanOrEqual(metrics.available);
+    }
+    expect(Math.abs(metrics.cards[0]!.card.height - metrics.cards[1]!.card.height), `${label}: solution cards match height`).toBeLessThanOrEqual(1);
+
+    for (const [index, card] of metrics.cards.entries()) {
+      expect(card.media.top, `${label}: card ${index + 1} media starts inside card`).toBeGreaterThanOrEqual(card.card.top - 1);
+      expect(card.media.left, `${label}: card ${index + 1} media stays inside card`).toBeGreaterThanOrEqual(card.card.left - 1);
+      expect(card.media.right, `${label}: card ${index + 1} media stays inside card`).toBeLessThanOrEqual(card.card.right + 1);
+      expect(Math.abs(card.body.top - card.media.bottom), `${label}: card ${index + 1} copy attaches to its image`).toBeLessThanOrEqual(2);
+      expect(card.body.left, `${label}: card ${index + 1} copy stays inside card`).toBeGreaterThanOrEqual(card.card.left - 1);
+      expect(card.body.right, `${label}: card ${index + 1} copy stays inside card`).toBeLessThanOrEqual(card.card.right + 1);
+      expect(card.body.bottom, `${label}: card ${index + 1} copy stays inside card`).toBeLessThanOrEqual(card.card.bottom + 1);
+      expect(card.cta.top, `${label}: card ${index + 1} CTA sits inside its body`).toBeGreaterThanOrEqual(card.body.top - 1);
+      expect(card.cta.bottom, `${label}: card ${index + 1} CTA stays inside its card`).toBeLessThanOrEqual(card.card.bottom + 1);
+    }
+  }
+});
+
+test('access cctv installation fits a laptop viewport and binds copy to each card', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop', 'Runs once across explicit desktop, tablet and mobile viewports.');
+
+  for (const [width, height] of [[1366, 768], [1440, 900], [1920, 1080], [1024, 768], [768, 1024], [390, 844]] as const) {
+    const label = `${width}x${height}`;
+    await page.setViewportSize({ width, height });
+    await page.goto('/access-control');
+    await page.evaluate(() => document.fonts.ready);
+
+    const metrics = await page.evaluate(() => {
+      const header = document.querySelector('header.site-header')!.getBoundingClientRect().height;
+      const section = document.querySelector<HTMLElement>('#cctv-installation')!;
+      const cards = Array.from(document.querySelectorAll<HTMLElement>('#cctv-installation .cctv-card')).map((card) => {
+        const cardBox = card.getBoundingClientRect();
+        const media = card.querySelector('.cctv-card__media')!.getBoundingClientRect();
+        const body = card.querySelector('.cctv-card__body')!.getBoundingClientRect();
+        const heading = card.querySelector('h3')!.getBoundingClientRect();
+        const paragraph = card.querySelector('p')!.getBoundingClientRect();
+        return {
+          card: { top: cardBox.top, bottom: cardBox.bottom, left: cardBox.left, right: cardBox.right, height: cardBox.height },
+          media: { top: media.top, bottom: media.bottom, left: media.left, right: media.right },
+          body: { top: body.top, bottom: body.bottom, left: body.left, right: body.right },
+          heading: { top: heading.top, bottom: heading.bottom },
+          paragraph: { top: paragraph.top, bottom: paragraph.bottom },
+        };
+      });
+      const benefitTops = Array.from(document.querySelectorAll<HTMLElement>('#cctv-installation .cctv-benefit')).map((item) => item.getBoundingClientRect().top);
+      const footer = document.querySelector<HTMLElement>('#cctv-installation .cctv-footer')!.getBoundingClientRect();
+      const note = document.querySelector<HTMLElement>('#cctv-installation .cctv-footer__note')!.getBoundingClientRect();
+      const cta = document.querySelector<HTMLElement>('#cctv-installation .cctv-footer .button')!.getBoundingClientRect();
+      return {
+        available: innerHeight - header,
+        sectionHeight: section.getBoundingClientRect().height,
+        overflow: document.documentElement.scrollWidth - window.innerWidth,
+        cards,
+        benefitTops,
+        footer: { top: footer.top, bottom: footer.bottom },
+        note: { top: note.top, bottom: note.bottom, left: note.left, right: note.right },
+        cta: { top: cta.top, bottom: cta.bottom, left: cta.left, right: cta.right },
+      };
+    });
+
+    expect(metrics.overflow, `${label}: no horizontal overflow`).toBeLessThanOrEqual(0);
+    expect(metrics.cards, `${label}: all three CCTV cards render`).toHaveLength(3);
+    if (width >= 1024) {
+      expect(metrics.sectionHeight, `${label}: CCTV section fits below the sticky header`).toBeLessThanOrEqual(metrics.available);
+    }
+
+    for (const [index, card] of metrics.cards.entries()) {
+      const isHorizontalThird = width >= 640 && width < 1024 && index === 2;
+      expect(card.media.top, `${label}: card ${index + 1} media starts inside card`).toBeGreaterThanOrEqual(card.card.top - 1);
+      expect(card.media.left, `${label}: card ${index + 1} media stays inside card`).toBeGreaterThanOrEqual(card.card.left - 1);
+      expect(card.media.right, `${label}: card ${index + 1} media stays inside card`).toBeLessThanOrEqual(card.card.right + 1);
+      if (isHorizontalThird) {
+        expect(Math.abs(card.body.left - card.media.right), `${label}: card ${index + 1} copy attaches to its image`).toBeLessThanOrEqual(2);
+      } else {
+        expect(Math.abs(card.body.top - card.media.bottom), `${label}: card ${index + 1} copy attaches to its image`).toBeLessThanOrEqual(2);
+      }
+      expect(card.body.left, `${label}: card ${index + 1} copy stays inside card`).toBeGreaterThanOrEqual(card.card.left - 1);
+      expect(card.body.right, `${label}: card ${index + 1} copy stays inside card`).toBeLessThanOrEqual(card.card.right + 1);
+      expect(card.body.bottom, `${label}: card ${index + 1} copy stays inside card`).toBeLessThanOrEqual(card.card.bottom + 1);
+      expect(card.heading.top, `${label}: card ${index + 1} heading sits in its body`).toBeGreaterThanOrEqual(card.body.top - 1);
+      expect(card.paragraph.bottom, `${label}: card ${index + 1} description sits in its body`).toBeLessThanOrEqual(card.body.bottom + 1);
+    }
+
+    expect(metrics.benefitTops, `${label}: four CCTV benefits render`).toHaveLength(4);
+    if (width >= 1024) {
+      expect(Math.max(...metrics.benefitTops) - Math.min(...metrics.benefitTops), `${label}: CCTV benefits share one row`).toBeLessThanOrEqual(1);
+    }
+    expect(metrics.cta.top, `${label}: CCTV CTA sits inside the footer`).toBeGreaterThanOrEqual(metrics.footer.top - 1);
+    expect(metrics.cta.bottom, `${label}: CCTV CTA stays inside the footer`).toBeLessThanOrEqual(metrics.footer.bottom + 1);
+    expect(metrics.note.left, `${label}: CCTV note starts inside viewport`).toBeGreaterThanOrEqual(0);
+    expect(metrics.note.right, `${label}: CCTV note stays inside viewport`).toBeLessThanOrEqual(width);
+    expect(metrics.cta.right, `${label}: CCTV CTA stays inside viewport`).toBeLessThanOrEqual(width);
   }
 });
 
@@ -83,7 +246,8 @@ test('it-infrastructure editorial capabilities have balanced proportions and spa
     await document.fonts.ready;
     const headerH = document.querySelector('header.site-header')?.getBoundingClientRect().height ?? 0;
     const available = innerHeight - headerH;
-    const isDesktop = innerWidth >= 960;
+    const isHorizontalDesktop = innerWidth >= 1121;
+    const isTabletStacked = innerWidth >= 768 && innerWidth < 1121;
     const rows = rowIds.map((id) => {
       const el = document.getElementById(id)!;
       const r = el.getBoundingClientRect();
@@ -91,16 +255,22 @@ test('it-infrastructure editorial capabilities have balanced proportions and spa
     });
     return {
       available,
-      isDesktop,
+      isHorizontalDesktop,
+      isTabletStacked,
       overflow: document.documentElement.scrollWidth - window.innerWidth,
       rows,
     };
   }, ids);
   expect(metrics.overflow).toBeLessThanOrEqual(0);
-  if (metrics.isDesktop) {
+  if (metrics.isHorizontalDesktop) {
     for (const row of metrics.rows) {
-      expect(row.height, `${row.id} editorial row should stay compact`).toBeLessThanOrEqual(metrics.available);
-      expect(row.height, `${row.id} editorial row should not collapse`).toBeGreaterThanOrEqual(260);
+      expect(row.height, `${row.id} capability card should stay compact`).toBeLessThanOrEqual(420);
+      expect(row.height, `${row.id} capability card should not collapse`).toBeGreaterThanOrEqual(180);
+    }
+  } else if (metrics.isTabletStacked) {
+    for (const row of metrics.rows) {
+      expect(row.height, `${row.id} stacked tablet capability card should stay compact`).toBeLessThanOrEqual(540);
+      expect(row.height, `${row.id} stacked tablet capability card should not collapse`).toBeGreaterThanOrEqual(260);
     }
   }
 });
@@ -112,7 +282,7 @@ test('public routes have published pages, navigation and no horizontal overflow'
     await expect(page.locator('header.site-header')).toBeVisible();
     await expect(page.locator('footer')).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), route).toBe(true);
-    if (route !== '/privacy-policy') await expect(page.getByRole('link', { name: 'Contact', exact: true }).first()).toHaveAttribute('href', '/contact');
+    await expect(page.locator('header a[href="/contact"]').first()).toHaveAttribute('href', '/contact');
   }
   await page.goto('/cloud-solutions');
   await page.screenshot({ path: testInfo.outputPath('cloud-solutions.png'), fullPage: true });
@@ -144,51 +314,110 @@ test('infrastructure page exposes the four capability anchors, floor plan and sc
   await page.screenshot({ path: testInfo.outputPath('it-infrastructure.png'), fullPage: !testInfo.project.name.startsWith('mobile') });
 });
 
-test('contact route provides two-step guided enquiry with contextual prefill and honest submission state', async ({ page }, testInfo) => {
+test('contact route provides single-screen two-step enquiry with contextual prefill and honest submission state', async ({ page }, testInfo) => {
   await page.goto('/contact');
   await expect(page.getByText('Direct contact details will appear here after owner approval.')).toHaveCount(0);
+  await expect(page.locator('#contact-page-heading')).toHaveText("Let's discuss your next project.");
+  await expect(page.locator('.contact-intro__desc')).toHaveText("Tell us what you need. We'll take it from here.");
+  await expect(page.locator('#contact-phone .why-contact__phone')).toHaveAttribute('href', 'tel:01213141218');
+  await expect(page.locator('#contact-phone .why-contact__phone')).toContainText('01213141218');
+  await expect(page.locator('#contact-phone .why-contact__email')).toHaveAttribute('href', 'mailto:enquiry@entitytechnologiesltd.co.uk');
+  await expect(page.locator('.contact-why h2')).toHaveText('Why choose us?');
+  await expect(page.locator('.why-list')).toContainText('Professional installation');
+  await expect(page.locator('.why-list')).toContainText('Tailored solutions');
+  await expect(page.locator('.why-list')).toContainText('Clear delivery');
+  await expect(page.locator('.why-list')).toContainText('Ongoing support');
+  await expect(page.locator('.why-contact__phone')).toHaveAttribute('href', 'tel:01213141218');
   await expect(page.locator('#step-1-heading')).toContainText('What can we help you with?');
+  const projectType = page.getByRole('combobox', { name: 'Project type' });
+  await expect(projectType).toHaveValue('');
+  await expect(projectType.locator('option')).toHaveText([
+    'Select type', 'New installation', 'System upgrade', 'Consultation', 'Technical support', 'Other',
+  ]);
+  const serviceTiles = page.locator('.service-option');
+  await expect(serviceTiles).toHaveCount(5);
+  await expect(serviceTiles.locator('.service-option__title')).toHaveText([
+    'Access Control',
+    'Cloud Solutions',
+    'IT Infrastructure',
+    'Multiple Services',
+    'Not Sure Yet',
+  ]);
+  const serviceCardHeight = await serviceTiles.first().evaluate((element) => element.getBoundingClientRect().height);
+  expect(serviceCardHeight).toBeGreaterThanOrEqual(44);
+  expect(serviceCardHeight).toBeLessThanOrEqual(80);
+
   await page.locator('[data-step-next]').click();
   await expect(page.locator('[data-field-error="services"]')).toContainText('Please choose at least one service area');
 
   await page.goto('/contact?service=access-control&capability=magnetic-locks&type=upgrade');
   await expect(page.locator('[data-service-choice="access-control"]')).toBeChecked();
-  await expect(page.locator('input[name="type"][value="upgrade"]')).toBeChecked();
+  await expect(projectType).toHaveValue('upgrade');
+  await projectType.selectOption('consultation');
   await expect(page.locator('[data-capability-badge]')).toContainText('Magnetic locks');
 
-  // Mutual exclusivity with "I'm not sure yet" and multi-service selection
-  await page.locator('[data-service-choice="cloud-solutions"]').check();
-  await expect(page.locator('[data-service-choice="access-control"]')).toBeChecked();
+  // Not Sure Yet is mutually exclusive; Multiple Services selects every real service.
   await page.locator('[data-unsure-choice="true"]').check();
   await expect(page.locator('[data-service-choice="access-control"]')).not.toBeChecked();
+  await expect(page.locator('[data-capability-badge]')).toBeHidden();
+  await page.locator('[data-service-aggregate]').check();
+  for (const value of ['access-control', 'cloud-solutions', 'it-infrastructure']) {
+    await expect(page.locator(`[data-service-choice="${value}"]`)).toBeChecked();
+  }
+  await expect(page.locator('[data-unsure-choice="true"]')).not.toBeChecked();
+  await page.locator('[data-unsure-choice="true"]').check();
+  await expect(page.locator('[data-service-aggregate]')).not.toBeChecked();
+  for (const value of ['access-control', 'cloud-solutions', 'it-infrastructure']) {
+    await expect(page.locator(`[data-service-choice="${value}"]`)).not.toBeChecked();
+  }
   await page.locator('[data-service-choice="cloud-solutions"]').check();
   await expect(page.locator('[data-unsure-choice="true"]')).not.toBeChecked();
 
+  await page.locator('#enquiry-location').fill('10 High Street, Manchester');
   await page.locator('#enquiry-message').fill('Looking at Microsoft 365 consolidation.');
   await page.locator('[data-step-next]').click();
   await expect(page.locator('#step-2-heading')).toContainText('How can we reach you?');
   await expect(page.locator('[data-summary-text]')).toContainText('Cloud Solutions');
+  await expect(page.locator('[data-summary-text]')).toContainText('Consultation');
 
-  await page.locator('[data-phone-toggle]').click();
+  await expect(page.locator('#enquiry-location')).toBeHidden();
   await expect(page.locator('#enquiry-phone')).toBeVisible();
-  await page.locator('#enquiry-full-name').focus();
-  await page.locator('#enquiry-full-name').blur();
-  await expect(page.locator('[data-field-error="fullName"]')).toContainText('Please enter your full name.');
+  await expect(page.locator('input[name="preferredContact"][value="either"]')).toBeChecked();
+  await page.locator('#enquiry-first-name').focus();
+  await page.locator('#enquiry-first-name').blur();
+  await expect(page.locator('[data-field-error="firstName"]')).toContainText('Please enter your first name.');
   await page.locator('#enquiry-email').fill('invalid-email');
   await page.locator('#enquiry-email').blur();
   await expect(page.locator('[data-field-error="email"]')).toContainText('Please enter a valid email address.');
 
-  await page.locator('#enquiry-full-name').fill('Test visitor');
+  // Selecting Telephone as preferred contact requires a telephone number
+  await page.locator('input[name="preferredContact"][value="phone"]').check();
+  await page.locator('#enquiry-phone').focus();
+  await page.locator('#enquiry-phone').blur();
+  await expect(page.locator('[data-field-error="phone"]')).toContainText('telephone number');
+  await page.locator('#enquiry-phone').fill('07999 090222');
+  await page.locator('#enquiry-phone').blur();
+  await expect(page.locator('[data-field-error="phone"]')).toBeHidden();
+
+  await page.locator('#enquiry-first-name').fill('Test');
+  await page.locator('#enquiry-last-name').fill('Visitor');
   await page.locator('#enquiry-email').fill('visitor@example.invalid');
   await page.locator('#enquiry-email').blur();
-  await expect(page.locator('[data-field-error="fullName"]')).toBeHidden();
+  await expect(page.locator('[data-field-error="firstName"]')).toBeHidden();
   await expect(page.locator('[data-field-error="email"]')).toBeHidden();
 
   await page.locator('[data-step-back]').click();
+  await expect(projectType).toHaveValue('consultation');
+  await projectType.selectOption('');
+  await expect(page.locator('#enquiry-location')).toHaveValue('10 High Street, Manchester');
   await expect(page.locator('#enquiry-message')).toHaveValue('Looking at Microsoft 365 consolidation.');
   await page.locator('[data-step-next]').click();
-  await expect(page.locator('#enquiry-full-name')).toHaveValue('Test visitor');
-  await expect(page.locator('#submission-blocker-note')).toContainText('Submission not connected yet');
+  await expect(page.locator('#enquiry-first-name')).toHaveValue('Test');
+  await expect(page.locator('[data-summary-text]')).toHaveText('Cloud Solutions');
+  await expect(page.locator('#enquiry-last-name')).toHaveValue('Visitor');
+  await expect(page.locator('#submission-blocker-note')).toContainText('temporarily paused pending final privacy approval');
+  await expect(page.locator('#submission-blocker-note a[href^="tel:"]')).toHaveAttribute('href', 'tel:01213141218');
+  await expect(page.locator('[data-submit-button]')).toBeDisabled();
   await expect(page.locator('[data-enquiry-success]')).toBeHidden();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.screenshot({ path: testInfo.outputPath('contact.png'), fullPage: true });

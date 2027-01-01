@@ -234,7 +234,7 @@ export const homeWhySchema = z.object({
   heading: plainText('Heading', 120),
   intro: plainText('Introduction', 600),
   counters: z.array(counterSchema).max(3).default([]),
-  commitments: z.array(commitmentSchema).length(5),
+  commitments: z.array(commitmentSchema).min(3).max(5),
 }).strict();
 export type HomeWhyContent = z.infer<typeof homeWhySchema>;
 
@@ -374,13 +374,14 @@ export const accessCctvSchema = z.object({
     ),
   bullets: z.array(plainText('CCTV detail', 180)).min(3).max(5),
   ctaLabel: plainText('CTA label', 40),
+  ctaSupport: optionalPlainText('CCTV CTA support', 180).optional(),
 }).strict();
 export type AccessCctvContent = z.infer<typeof accessCctvSchema>;
 
 export const accessCctvDefaults: AccessCctvContent = {
   eyebrow: 'CCTV INSTALLATION',
-  heading: 'Clear visibility across entrances, interiors and outdoor spaces.',
-  intro: 'CCTV works alongside access control to give your organisation dependable visibility over key areas. We plan camera positioning, cabling and recording around your actual building layout.',
+  heading: 'Protect the spaces that matter.',
+  intro: 'CCTV works alongside access control to give you dependable visibility over key areas. We plan camera positions, cabling and recording around your building layout.',
   items: [
     {
       id: 'indoor-monitoring',
@@ -402,12 +403,13 @@ export const accessCctvDefaults: AccessCctvContent = {
     },
   ],
   bullets: [
-    'Site walk-through to identify blind spots, entrances and lighting conditions.',
-    'Neatly routed structured cabling integrated alongside your building infrastructure.',
-    'Coverage planned for practical daily viewing and straightforward playback.',
-    'Coordinated with Paxton access control so entry points remain clearly monitored.',
+    'Site assessment — Identify coverage requirements and blind spots.',
+    'Clean integration — Coordinate cameras and structured cabling.',
+    'Reliable coverage — Plan camera positions around actual needs.',
+    'Practical monitoring — Configure recording and authorised viewing.',
   ],
   ctaLabel: 'Discuss CCTV installation',
+  ctaSupport: 'Tell us about your premises and we will plan clear, practical CCTV coverage.',
 };
 
 const systemStageSchema = z.object({
@@ -688,6 +690,31 @@ export const enquiryServicesSchema = z.array(z.union([serviceSlugSchema, z.liter
   if (new Set(actualServices).size !== actualServices.length) ctx.addIssue({ code: 'custom', message: 'Services must be unique' });
 });
 
+export const preferredContactMethodSchema = z.enum(['email', 'phone', 'either']);
+export type PreferredContactMethod = z.infer<typeof preferredContactMethodSchema>;
+
+function checkPreferredContactPhone(
+  value: { preferredContact?: PreferredContactMethod | null | undefined; phone: string },
+  ctx: z.RefinementCtx,
+) {
+  if (value.preferredContact === 'phone') {
+    const trimmed = value.phone.trim();
+    if (!trimmed) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['phone'],
+        message: 'Please enter a telephone number if you prefer us to call you.',
+      });
+    } else if (trimmed.replace(/\D/g, '').length < 6) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['phone'],
+        message: 'Please enter a valid telephone number.',
+      });
+    }
+  }
+}
+
 const enquiryCommonSchema = z.object({
   fullName: plainText('Full name', 100).min(2),
   company: z.string().trim().max(150),
@@ -698,14 +725,15 @@ const enquiryCommonSchema = z.object({
   type: enquiryTypeSchema.nullable(),
   capability: capabilitySlugSchema.nullable().optional().default(null),
   offerSlug: offerSlugSchema.nullable(),
+  preferredContact: preferredContactMethodSchema.nullable().optional().default(null),
   message: optionalPlainText('Message', 3000),
   submissionKey: z.string().uuid(),
   website: z.literal(''),
 }).strict();
 
-export const enquiryFormSchema = enquiryCommonSchema;
+export const enquiryFormSchema = enquiryCommonSchema.superRefine(checkPreferredContactPhone);
 export type EnquiryFormData = z.infer<typeof enquiryFormSchema>;
-export const enquirySubmissionSchema = enquiryCommonSchema.extend({ turnstileToken: plainText('Turnstile token', 4096) }).strict();
+export const enquirySubmissionSchema = enquiryCommonSchema.extend({ turnstileToken: plainText('Turnstile token', 4096) }).strict().superRefine(checkPreferredContactPhone);
 export type EnquirySubmission = z.infer<typeof enquirySubmissionSchema>;
 
 export const offerCategorySchema = z.enum(['access-control', 'cloud-solutions', 'it-infrastructure']);
@@ -889,5 +917,5 @@ export const pageSeoDefaults: Record<PageSlug, SeoMetadata> = {
   'access-control': { title: 'Access Control Solutions | Entity Technologies Ltd.', description: 'Structured access control solutions for modern organisations.', indexable: true },
   'cloud-solutions': { title: 'Cloud & Microsoft 365 Solutions | Entity Technologies Ltd.', description: 'Cloud, Microsoft 365 and identity solutions for connected organisations.', indexable: true },
   'it-infrastructure': { title: 'IT Infrastructure & Networking | Entity Technologies Ltd.', description: 'Reliable networking, Wi-Fi, cabling and infrastructure solutions.', indexable: true },
-  contact: { title: 'Contact & Request a Quotation | Entity Technologies Ltd.', description: 'Discuss your requirements and arrange a technology solution quotation.', indexable: true },
+  contact: { title: 'Contact & Request a Quotation | Entity Technologies Ltd.', description: 'Request a quotation from Entity Technologies Ltd. for UK Paxton access control, commercial CCTV, Microsoft 365 cloud solutions, Wi-Fi and IT infrastructure.', indexable: true },
 };

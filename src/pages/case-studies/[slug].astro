@@ -1,0 +1,73 @@
+---
+import { env } from 'cloudflare:workers';
+import PublicLayout from '../../layouts/PublicLayout.astro';
+import Button from '../../components/shared/Button.astro';
+import { getPublishedCmsEntry } from '../../server/cms/entries-repository';
+import { getPublishedCompanySettings } from '../../server/content/repository';
+import { buildWebPageStructuredData } from '../../server/seo';
+import type { CaseStudyEntryData } from '../../content/schemas/cms-entries';
+import type { AppEnv } from '../../server/db/types';
+
+export const prerender = false;
+const appEnv = env as unknown as AppEnv;
+const slug = Astro.params.slug ?? '';
+const [entry, company] = await Promise.all([
+  getPublishedCmsEntry<CaseStudyEntryData>(appEnv.DB, 'case_study', slug),
+  getPublishedCompanySettings(appEnv.DB).catch(() => null),
+]);
+
+if (!entry || !entry.publishedData || !entry.publishedSeo) {
+  Astro.response.status = 404;
+  Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+  Astro.response.headers.set('Cache-Control', 'private, no-store');
+}
+---
+
+{!entry || !entry.publishedData || !entry.publishedSeo ? (
+  <PublicLayout title="Case study not found | Entity Technologies Ltd." description="The requested case study could not be found." currentPath="/404" indexable={false} company={company}>
+    <section class="not-found container">
+      <p class="eyebrow">404 / NOT FOUND</p>
+      <h1 class="font-heading">That case study is not available.</h1>
+      <Button href="/case-studies">Return to case studies</Button>
+    </section>
+  </PublicLayout>
+) : (
+  <PublicLayout
+    seo={entry.publishedSeo}
+    title={entry.publishedSeo.title}
+    description={entry.publishedSeo.description}
+    currentPath={`/case-studies/${entry.slug}`}
+    company={company}
+    structuredData={buildWebPageStructuredData({
+      env: appEnv,
+      path: `/case-studies/${entry.slug}`,
+      pageType: 'WebPage',
+      name: entry.publishedData.heading,
+      description: entry.publishedSeo.description,
+      breadcrumbLabel: entry.publishedData.heading,
+      company,
+    })}
+  >
+    <article class="case-article container">
+      <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/case-studies">Case studies</a><span>/</span><span aria-current="page">{entry.publishedData.clientSector}</span></nav>
+      <p class="eyebrow">{entry.publishedData.clientSector} · {entry.publishedData.locationArea}</p>
+      <h1 class="font-heading">{entry.publishedData.heading}</h1>
+      <p class="lead">{entry.publishedData.summary}</p>
+      <section><h2>Challenge</h2><p>{entry.publishedData.challenge}</p></section>
+      <section><h2>Solution</h2><p>{entry.publishedData.solution}</p></section>
+      <section><h2>Systems installed</h2><ul>{entry.publishedData.installedSystems.map((s) => <li>{s}</li>)}</ul></section>
+      <section><h2>Outcomes</h2><ul>{entry.publishedData.outcomes.map((o) => <li>{o}</li>)}</ul></section>
+      <div class="cta"><Button href="/contact">Discuss a similar project</Button></div>
+    </article>
+  </PublicLayout>
+)}
+
+<style>
+  .not-found, .case-article { padding-block: clamp(2.5rem, 5vw, 4.5rem); max-width: 52rem; }
+  .breadcrumb { align-items: center; color: var(--color-supporting); display: flex; flex-wrap: wrap; font-size: 0.8125rem; gap: 0.45rem; margin-bottom: 1rem; }
+  h1 { font-size: clamp(2rem, 4vw, 3.1rem); margin: 0.45rem 0 1rem; }
+  .lead { color: var(--color-supporting); font-size: 1.08rem; line-height: 1.65; }
+  section { margin-top: 2rem; }
+  section p, section li { color: var(--color-supporting); line-height: 1.7; }
+  .cta { margin-top: 2.25rem; }
+</style>

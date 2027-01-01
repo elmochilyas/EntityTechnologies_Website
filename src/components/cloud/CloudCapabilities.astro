@@ -18,56 +18,65 @@ const metaById: Record<
     imageSrc: string;
     imageSrcset: string;
     imageAlt: string;
+    focalPosition: string;
   }
 > = {
   'microsoft-365': {
     icon: 'layers',
     sublabel: 'Productivity & teamwork',
-    imageSrc: '/images/cloud-solutions/microsoft-365.webp',
-    imageSrcset: '/images/cloud-solutions/microsoft-365-480w.webp 480w, /images/cloud-solutions/microsoft-365-640w.webp 640w, /images/cloud-solutions/microsoft-365-800w.webp 800w, /images/cloud-solutions/microsoft-365.webp 1200w',
-    imageAlt: 'Flat-vector illustration of a connected Microsoft 365 productivity workspace showing abstract documents, spreadsheets, and collaborative meetings.',
+    imageSrc: '/images/cloud-solutions/photo-cap-microsoft-365.webp',
+    imageSrcset: '/images/cloud-solutions/photo-cap-microsoft-365-480w.webp 480w, /images/cloud-solutions/photo-cap-microsoft-365-640w.webp 640w, /images/cloud-solutions/photo-cap-microsoft-365-960w.webp 960w, /images/cloud-solutions/photo-cap-microsoft-365.webp 1280w',
+    imageAlt: 'Team collaborating across laptops, tablets and mobile devices around a shared workplace table.',
+    focalPosition: '50% 45%',
   },
   'cloud-migrations': {
     icon: 'cloud',
     sublabel: 'Planned environment move',
-    imageSrc: '/images/cloud-solutions/cloud-migration.webp',
-    imageSrcset: '/images/cloud-solutions/cloud-migration-480w.webp 480w, /images/cloud-solutions/cloud-migration-640w.webp 640w, /images/cloud-solutions/cloud-migration-800w.webp 800w, /images/cloud-solutions/cloud-migration.webp 1200w',
-    imageAlt: 'Flat-vector illustration showing a staged, considered migration path from an existing server rack into a cloud workspace.',
+    imageSrc: '/images/home/photo-cloud-migration.webp',
+    imageSrcset: '/images/home/photo-cloud-migration-480w.webp 480w, /images/home/photo-cloud-migration-640w.webp 640w, /images/home/photo-cloud-migration-960w.webp 960w, /images/home/photo-cloud-migration.webp 1280w',
+    imageAlt: 'Desktop monitor on a modern office desk displaying a cloud migration progress dashboard.',
+    focalPosition: '50% 45%',
   },
   'business-email': {
     icon: 'mail',
     sublabel: 'Dependable communication',
-    imageSrc: '/images/cloud-solutions/business-email.webp',
-    imageSrcset: '/images/cloud-solutions/business-email-480w.webp 480w, /images/cloud-solutions/business-email-640w.webp 640w, /images/cloud-solutions/business-email-800w.webp 800w, /images/cloud-solutions/business-email.webp 1200w',
-    imageAlt: 'Flat-vector illustration of business email synchronised cleanly across a laptop inbox and mobile device.',
+    imageSrc: '/images/cloud-solutions/photo-cap-business-email.webp',
+    imageSrcset: '/images/cloud-solutions/photo-cap-business-email-480w.webp 480w, /images/cloud-solutions/photo-cap-business-email-640w.webp 640w, /images/cloud-solutions/photo-cap-business-email-960w.webp 960w, /images/cloud-solutions/photo-cap-business-email.webp 1280w',
+    imageAlt: 'Overhead view of a professional typing on a laptop at a clean white daylight desk beside a notebook.',
+    focalPosition: '50% 50%',
   },
   sharepoint: {
     icon: 'file-text',
     sublabel: 'Structured shared files',
-    imageSrc: '/images/cloud-solutions/sharepoint.webp',
-    imageSrcset: '/images/cloud-solutions/sharepoint-480w.webp 480w, /images/cloud-solutions/sharepoint-640w.webp 640w, /images/cloud-solutions/sharepoint-800w.webp 800w, /images/cloud-solutions/sharepoint.webp 1200w',
-    imageAlt: 'Flat-vector illustration of a central SharePoint document library connected to surrounding team workstations.',
+    imageSrc: '/images/cloud-solutions/photo-cap-sharepoint.webp',
+    imageSrcset: '/images/cloud-solutions/photo-cap-sharepoint-480w.webp 480w, /images/cloud-solutions/photo-cap-sharepoint-640w.webp 640w, /images/cloud-solutions/photo-cap-sharepoint-960w.webp 960w, /images/cloud-solutions/photo-cap-sharepoint.webp 1280w',
+    imageAlt: 'Colleagues collaborating around shared digital presentations and documents on laptops and tablets.',
+    focalPosition: '50% 42%',
   },
   'identity-management': {
     icon: 'key-round',
     sublabel: 'Accounts & permissions',
-    imageSrc: '/images/cloud-solutions/identity-management.webp',
-    imageSrcset: '/images/cloud-solutions/identity-management-480w.webp 480w, /images/cloud-solutions/identity-management-640w.webp 640w, /images/cloud-solutions/identity-management-800w.webp 800w, /images/cloud-solutions/identity-management.webp 1200w',
-    imageAlt: 'Flat-vector illustration showing an employee identity credential passing through a central key-governance hub to connected applications.',
+    imageSrc: '/images/cloud-solutions/photo-cap-identity-management.webp',
+    imageSrcset: '/images/cloud-solutions/photo-cap-identity-management-480w.webp 480w, /images/cloud-solutions/photo-cap-identity-management-640w.webp 640w, /images/cloud-solutions/photo-cap-identity-management-960w.webp 960w, /images/cloud-solutions/photo-cap-identity-management.webp 1280w',
+    imageAlt: 'Professional accessing connected business systems on a smartphone and laptop in a bright window-lit office.',
+    focalPosition: '50% 42%',
   },
   'cloud-support': {
     icon: 'life-buoy',
     sublabel: 'Ongoing technical help',
-    imageSrc: '/images/cloud-solutions/connected-workplace.webp',
-    imageSrcset: '/images/cloud-solutions/connected-workplace-480w.webp 480w, /images/cloud-solutions/connected-workplace-640w.webp 640w, /images/cloud-solutions/connected-workplace-800w.webp 800w, /images/cloud-solutions/connected-workplace.webp 1200w',
-    imageAlt: 'Flat-vector illustration of a connected modern cloud workplace supported across devices and shared services.',
+    imageSrc: '/images/cloud-solutions/photo-cap-cloud-support.webp',
+    imageSrcset: '/images/cloud-solutions/photo-cap-cloud-support-480w.webp 480w, /images/cloud-solutions/photo-cap-cloud-support-640w.webp 640w, /images/cloud-solutions/photo-cap-cloud-support-960w.webp 960w, /images/cloud-solutions/photo-cap-cloud-support.webp 1280w',
+    imageAlt: 'Service desk specialists wearing headsets assisting business users at a bright modern multi-screen office desk.',
+    focalPosition: '48% 28%',
   },
 };
 
-const capabilitySizes = '(max-width: 680px) min(84vw, 360px), (max-width: 1023px) min(46vw, 420px), min(32vw, 440px)';
+const DEFERRED_PLACEHOLDER = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1280' height='800'/%3E";
+const capabilitySizes = '(max-width: 639px) calc(100vw - 48px), (max-width: 1023px) calc(100vw - 64px), 840px';
 ---
 
 <section class="cloud-capabilities" id="capabilities" aria-labelledby="cloud-capabilities-heading" data-cloud-capabilities>
+  <noscript><style>.cloud-capabilities img.is-deferred{display:none!important;}</style></noscript>
   <div class="container">
     <SectionHeading
       id="cloud-capabilities-heading"
@@ -125,22 +134,25 @@ const capabilitySizes = '(max-width: 680px) min(84vw, 360px), (max-width: 1023px
                     srcset={meta.imageSrcset}
                     sizes={capabilitySizes}
                     alt={meta.imageAlt}
-                    width="1200"
-                    height="900"
-                    loading="lazy"
+                    width="1280"
+                    height="800"
+                    loading="eager"
                     decoding="async"
+                    style={`object-position: ${meta.focalPosition}`}
                   />
                 ) : (
                   <>
                     <img
                       class="is-deferred"
+                      src={DEFERRED_PLACEHOLDER}
                       data-deferred-src={meta.imageSrc}
                       data-deferred-srcset={meta.imageSrcset}
                       sizes={capabilitySizes}
                       alt={meta.imageAlt}
-                      width="1200"
-                      height="900"
+                      width="1280"
+                      height="800"
                       decoding="async"
+                      style={`object-position: ${meta.focalPosition}`}
                     />
                     <noscript>
                       <img
@@ -148,10 +160,11 @@ const capabilitySizes = '(max-width: 680px) min(84vw, 360px), (max-width: 1023px
                         srcset={meta.imageSrcset}
                         sizes={capabilitySizes}
                         alt={meta.imageAlt}
-                        width="1200"
-                        height="900"
+                        width="1280"
+                        height="800"
                         loading="lazy"
                         decoding="async"
+                        style={`object-position: ${meta.focalPosition}`}
                       />
                     </noscript>
                   </>
@@ -261,51 +274,54 @@ const capabilitySizes = '(max-width: 680px) min(84vw, 360px), (max-width: 1023px
 
 <style>
   .cloud-capabilities {
-    background: var(--color-white);
+    background: #f4f8fb;
+    border-bottom: 1px solid #e4edf5;
     overflow-wrap: anywhere;
-    padding-block: var(--section-space-compact);
+    padding-block: var(--page-section-pad, clamp(4.25rem, 5.5vw, 5.5rem));
   }
 
   .capabilities-explorer {
-    align-items: start;
+    align-items: stretch;
     display: grid;
-    gap: clamp(1.35rem, 2.8vw, 2.5rem);
-    grid-template-columns: minmax(15.5rem, 0.36fr) minmax(0, 0.64fr);
-    margin-top: clamp(1.35rem, 2.6vw, 2rem);
+    gap: clamp(1.35rem, 2.6vw, 2.25rem);
+    grid-template-columns: minmax(17.5rem, 0.36fr) minmax(0, 0.64fr);
+    margin-top: var(--page-heading-gap, clamp(1.75rem, 2.5vw, 2.35rem));
   }
 
   .capability-tabs {
-    border-top: 1px solid var(--color-border);
     display: grid;
+    gap: 0.6rem;
+    grid-auto-rows: 1fr;
   }
 
   .capability-tab {
     align-items: center;
-    background: transparent;
-    border: 0;
-    border-bottom: 1px solid var(--color-border);
-    border-left: 3px solid transparent;
+    background: var(--color-white);
+    border: 1.5px solid #d7e4ef;
+    border-inline-start: 4px solid #d7e4ef;
+    border-radius: 12px;
+    box-shadow: 0 1px 2px rgb(25 42 52 / 4%);
     color: var(--color-supporting);
     cursor: pointer;
     display: grid;
     font: inherit;
     gap: 0.75rem;
     grid-template-columns: auto minmax(0, 1fr) auto;
-    min-height: 54px;
-    padding: 0.68rem 0.85rem;
-    text-align: left;
-    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+    min-height: 60px;
+    padding: 0.7rem 0.9rem;
+    text-align: start;
+    transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease, color 150ms ease;
   }
 
   .capability-tab__icon {
     align-items: center;
     background: #eef6fc;
-    border-radius: 7px;
+    border-radius: 8px;
     color: var(--color-blue);
     display: inline-flex;
-    height: 2rem;
+    height: 2.25rem;
     justify-content: center;
-    width: 2rem;
+    width: 2.25rem;
   }
 
   .capability-tab__text {
@@ -316,31 +332,42 @@ const capabilitySizes = '(max-width: 680px) min(84vw, 360px), (max-width: 1023px
 
   .capability-tab__text strong {
     color: var(--color-graphite);
-    font-size: 0.94rem;
+    font-size: 0.95rem;
     font-weight: 600;
     line-height: 1.25;
   }
 
   .capability-tab__text small {
     color: var(--color-supporting);
-    font-size: 0.76rem;
+    font-size: 0.78rem;
     line-height: 1.25;
   }
 
   .capability-tab__arrow {
     color: var(--color-blue);
-    opacity: 0;
+    opacity: 0.35;
     transition: opacity 150ms ease, transform 150ms ease;
   }
 
+  :global([dir="rtl"]) .capability-tab__arrow :global(svg) {
+    transform: scaleX(-1);
+  }
+
   .capability-tab:hover {
-    background: #f8fbfd;
+    background: #f9fcff;
+    border-color: #aac9e3;
+  }
+
+  .capability-tab:hover .capability-tab__arrow {
+    opacity: 0.75;
+    transform: translateX(1px);
   }
 
   .capability-tab.is-active {
-    background: #f4f8fb;
-    border-left-color: var(--color-blue);
-    box-shadow: inset 0 1px 0 #d5e4ef, inset 0 -1px 0 #d5e4ef;
+    background: #edf5fc;
+    border-color: var(--color-blue);
+    border-inline-start-color: var(--color-blue);
+    box-shadow: 0 6px 16px -10px rgb(0 109 184 / 24%);
   }
 
   .capability-tab.is-active .capability-tab__icon {
@@ -363,16 +390,15 @@ const capabilitySizes = '(max-width: 680px) min(84vw, 360px), (max-width: 1023px
   }
 
   .capability-panel {
-    align-items: center;
-    background: linear-gradient(180deg, #f9fcff 0%, #f3f8fd 100%);
+    background: var(--color-white);
     border: 1px solid #d5e4ef;
-    border-radius: var(--radius-card);
-    box-shadow: 0 12px 28px -18px rgb(15 40 66 / 16%);
-    display: grid;
-    gap: clamp(1.25rem, 2.5vw, 2.25rem);
-    grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
+    border-radius: var(--page-radius, 14px);
+    box-shadow: 0 12px 30px -20px rgb(15 40 66 / 18%);
+    display: flex;
+    flex-direction: column;
+    height: 100%;
     min-width: 0;
-    padding: clamp(1.2rem, 2.5vw, 2rem);
+    overflow: hidden;
   }
 
   [data-cloud-capabilities]:not([data-enhanced="true"]) .capability-panel + .capability-panel {
@@ -380,9 +406,10 @@ const capabilitySizes = '(max-width: 680px) min(84vw, 360px), (max-width: 1023px
   }
 
   .capability-panel__media {
-    aspect-ratio: 4 / 3;
-    background: transparent;
-    max-height: min(41svh, 21.5rem);
+    aspect-ratio: 16 / 9;
+    background: #e9eff3;
+    border-bottom: 1px solid #e4edf5;
+    max-height: 360px;
     overflow: hidden;
     width: 100%;
   }
@@ -390,7 +417,7 @@ const capabilitySizes = '(max-width: 680px) min(84vw, 360px), (max-width: 1023px
   .capability-panel__media img {
     display: block;
     height: 100%;
-    object-fit: contain;
+    object-fit: cover;
     width: 100%;
   }
 
@@ -404,10 +431,12 @@ const capabilitySizes = '(max-width: 680px) min(84vw, 360px), (max-width: 1023px
   }
 
   .capability-panel__copy {
-    align-self: stretch;
+    align-items: flex-start;
     display: flex;
+    flex: 1 1 auto;
     flex-direction: column;
     min-width: 0;
+    padding: clamp(1.25rem, 2vw, 1.75rem);
   }
 
   .capability-panel__copy :global(.button) {
@@ -446,19 +475,19 @@ const capabilitySizes = '(max-width: 680px) min(84vw, 360px), (max-width: 1023px
 
   .capability-panel h3 {
     color: var(--color-graphite);
-    font-size: clamp(1.32rem, 2.2vw, 1.78rem);
+    font-size: clamp(1.25rem, 1.75vw, 1.5rem);
     font-weight: 700;
-    letter-spacing: -0.025em;
-    line-height: 1.15;
-    margin: 0.55rem 0 0.7rem;
+    letter-spacing: -0.022em;
+    line-height: 1.18;
+    margin: 0.45rem 0 0.55rem;
   }
 
   .capability-panel__desc {
     color: var(--color-supporting);
-    font-size: 0.94rem;
-    line-height: 1.6;
-    margin: 0 0 1.25rem;
-    max-width: 36ch;
+    font-size: 0.95rem;
+    line-height: 1.58;
+    margin: 0 0 1.15rem;
+    max-width: 58ch;
     text-wrap: pretty;
   }
 
@@ -468,36 +497,30 @@ const capabilitySizes = '(max-width: 680px) min(84vw, 360px), (max-width: 1023px
       grid-template-columns: 1fr;
     }
 
+    /* Tablet: 3x2 grid of clear interactive cards — zero clipping, zero horizontal scroll. */
     .capability-tabs {
-      border-top: 0;
-      display: flex;
-      gap: 0.5rem;
-      overflow-x: auto;
-      overscroll-behavior-inline: contain;
-      padding-bottom: 0.35rem;
-      padding-inline-end: 0.35rem;
-      scroll-padding-inline: 0.35rem;
-      scroll-snap-type: x proximity;
-      scrollbar-width: thin;
-      -webkit-overflow-scrolling: touch;
+      display: grid;
+      gap: 0.6rem;
+      grid-auto-rows: 1fr;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      overflow-x: visible;
     }
 
     .capability-tab {
-      background: #f4f8fb;
-      border: 1px solid #d5e4ef;
-      border-left: 1px solid #d5e4ef;
-      border-radius: 999px;
-      flex: 0 0 auto;
-      grid-template-columns: auto auto;
-      min-height: 44px;
-      padding: 0.45rem 0.95rem 0.45rem 0.55rem;
-      scroll-snap-align: start;
-      white-space: nowrap;
+      border: 1.5px solid #d5e4ef;
+      border-inline-start: 1.5px solid #d5e4ef;
+      border-radius: 10px;
+      gap: 0.6rem;
+      grid-template-columns: auto minmax(0, 1fr);
+      min-height: 52px;
+      padding: 0.6rem 0.8rem;
+      white-space: normal;
     }
 
     .capability-tab.is-active {
       background: var(--color-blue);
       border-color: var(--color-blue);
+      border-inline-start-color: var(--color-blue);
     }
 
     .capability-tab.is-active .capability-tab__icon {
@@ -517,25 +540,41 @@ const capabilitySizes = '(max-width: 680px) min(84vw, 360px), (max-width: 1023px
 
   @media (max-width: 680px) {
     .capability-tabs {
-      flex-wrap: wrap;
-      overflow-x: visible;
-      padding-bottom: 0;
+      gap: 0.5rem;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
     .capability-tab {
-      flex: 1 1 calc(50% - 0.5rem);
-      min-width: 0;
-      white-space: normal;
+      min-height: 48px;
+      padding: 0.5rem 0.65rem;
     }
 
-    .capability-panel {
-      gap: 1rem;
-      grid-template-columns: 1fr;
-      padding: 1rem;
+    .capability-panel__copy {
+      padding: 1.05rem;
     }
 
     .capability-panel__media {
-      max-height: 14.5rem;
+      aspect-ratio: 16 / 10;
+    }
+  }
+
+  @media (max-width: 639px) {
+    .cloud-capabilities {
+      padding-block: var(--space-section-mobile);
+    }
+
+    .capability-panel h3 {
+      font-size: var(--text-card-mobile);
+    }
+
+    .capability-panel__desc {
+      font-size: 0.9375rem;
+      line-height: 1.54;
+    }
+
+    .capability-panel__copy :global(.button) {
+      min-height: var(--button-height-mobile);
+      width: 100%;
     }
   }
 

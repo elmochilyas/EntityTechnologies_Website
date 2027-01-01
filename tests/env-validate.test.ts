@@ -75,4 +75,28 @@ describe('validate-env script', () => {
     expect(result.readiness).toBe('UNSAFE');
     expect(result.findings.some((f) => f.code === 'CROSS_ENV_DB')).toBe(true);
   });
+
+  it('rejects hardcoded Worker secrets inside cloudflare.config.ts', () => {
+    const prodConfig = parseCloudflareConfigMode(source, 'production');
+    const result = validateEnvConfig('production', {
+      ...prodConfig,
+      vars: { ...prodConfig.vars, RESEND_API_KEY: 're_committed_secret_test' },
+    });
+    expect(result.readiness).toBe('UNSAFE');
+    expect(result.findings.some((f) => f.code === 'COMMITTED_SECRET')).toBe(true);
+    expect(JSON.stringify(result)).not.toContain('re_committed_secret_test');
+  });
+
+  it('requires runtime secrets when validating live runtime env with contact enabled', () => {
+    const prodConfig = parseCloudflareConfigMode(source, 'production');
+    const result = validateEnvConfig('production', prodConfig, {
+      CONTACT_SUBMISSIONS_ENABLED: 'true',
+      CONTACT_PRIVACY_APPROVED: 'true',
+    });
+    expect(result.readiness).toBe('UNSAFE');
+    const codes = new Set(result.findings.map((f) => f.code));
+    expect(codes.has('MISSING_TURNSTILE_SECRET_KEY')).toBe(true);
+    expect(codes.has('MISSING_RESEND_API_KEY')).toBe(true);
+    expect(codes.has('MISSING_RATE_LIMIT_SECRET')).toBe(true);
+  });
 });

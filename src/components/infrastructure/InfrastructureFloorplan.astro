@@ -50,7 +50,8 @@ const layerMedia: Record<
   },
 };
 
-const imageSizes = '(max-width: 960px) min(92vw, 576px), min(58vw, 760px)';
+const DEFERRED_PLACEHOLDER = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1280' height='800'/%3E";
+const imageSizes = '(max-width: 960px) calc(100vw - 32px), 780px';
 
 const layers: Array<{
   id: LayerId;
@@ -110,6 +111,7 @@ const layers: Array<{
   aria-labelledby="floorplan-heading"
   data-connected-building
 >
+  <noscript><style>.connected-building img.is-deferred{display:none!important;}</style></noscript>
   <div class="container">
     <div class="building-intro">
       <div class="building-intro__title">
@@ -129,6 +131,10 @@ const layers: Array<{
     <div class="building-grid">
       <div class="building-visual">
         <div class="building-stage-stack">
+          <span class="building-active-badge" aria-hidden="true">
+            <span class="building-active-badge__dot"></span>
+            <span data-layer-badge-label>{layers[0]!.label}</span>
+          </span>
           {layers.map((layer, index) => {
             const media = layerMedia[layer.id];
             const isInitial = index === 0;
@@ -150,16 +156,31 @@ const layers: Array<{
                     decoding="async"
                   />
                 ) : (
-                  <img
-                    class="is-deferred"
-                    data-deferred-src={media.src}
-                    data-deferred-srcset={media.srcset}
-                    sizes={media.srcset ? imageSizes : undefined}
-                    alt={media.alt}
-                    width="1280"
-                    height="800"
-                    decoding="async"
-                  />
+                  <>
+                    <img
+                      class="is-deferred"
+                      src={DEFERRED_PLACEHOLDER}
+                      data-deferred-src={media.src}
+                      data-deferred-srcset={media.srcset}
+                      sizes={media.srcset ? imageSizes : undefined}
+                      alt={media.alt}
+                      width="1280"
+                      height="800"
+                      decoding="async"
+                    />
+                    <noscript>
+                      <img
+                        src={media.src}
+                        srcset={media.srcset}
+                        sizes={media.srcset ? imageSizes : undefined}
+                        alt={media.alt}
+                        width="1280"
+                        height="800"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </noscript>
+                  </>
                 )}
               </div>
             );
@@ -224,7 +245,7 @@ const layers: Array<{
         <ul class="layer-nojs-list">
           {layers.map((layer) => (
             <li>
-              <h3 class="font-heading">{layer.label} — {layer.heading}</h3>
+              <p class="font-heading layer-nojs-heading">{layer.label} — {layer.heading}</p>
               <p>{layer.description}</p>
             </li>
           ))}
@@ -249,6 +270,7 @@ const layers: Array<{
       const states = Array.from(root.querySelectorAll<HTMLElement>('[data-layer-state]'));
       const explanationItems = Array.from(root.querySelectorAll<HTMLElement>('[data-layer-explanation-item]'));
       const live = root.querySelector<HTMLElement>('[data-layer-live]');
+      const badgeLabel = root.querySelector<HTMLElement>('[data-layer-badge-label]');
 
       if (!controls || !explanation || !buttons.length || !explanationItems.length) {
         continue;
@@ -293,6 +315,10 @@ const layers: Array<{
           if (active) item.removeAttribute('aria-hidden');
           else item.setAttribute('aria-hidden', 'true');
         });
+
+        if (badgeLabel) {
+          badgeLabel.textContent = source.querySelector('.layer-btn__label')?.textContent ?? '';
+        }
 
         if (live) {
           live.textContent = `${source.dataset.layerHeading ?? ''}. ${source.dataset.layerDesc ?? ''}`;
@@ -339,7 +365,7 @@ const layers: Array<{
     background: #142630;
     color: var(--color-white);
     overflow-wrap: break-word;
-    padding-block: clamp(2.5rem, 4.2vw, 3.65rem);
+    padding-block: var(--page-section-pad, clamp(4.25rem, 5.5vw, 5.5rem));
   }
 
   .building-intro {
@@ -412,8 +438,8 @@ const layers: Array<{
   .building-grid {
     align-items: center;
     display: grid;
-    gap: clamp(1.75rem, 3.6vw, 3.5rem);
-    grid-template-columns: minmax(0, 1.48fr) minmax(20rem, 1fr);
+    gap: clamp(1.75rem, 3.4vw, 3.25rem);
+    grid-template-columns: minmax(0, 1.56fr) minmax(20rem, 0.94fr);
   }
 
   .building-visual {
@@ -422,13 +448,43 @@ const layers: Array<{
 
   .building-stage-stack {
     aspect-ratio: 16 / 10;
-    background: #142630;
-    border-radius: 12px;
+    background: radial-gradient(75% 75% at 50% 45%, #1e3d52 0%, #193344 100%);
+    border: 1px solid rgb(143 208 255 / 28%);
+    border-radius: 16px;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 6%), 0 20px 44px -26px rgb(0 0 0 / 50%);
     margin-inline: auto;
-    max-height: min(54svh, 30rem);
+    max-height: min(62svh, 36rem);
     overflow: hidden;
     position: relative;
     width: 100%;
+  }
+
+  .building-active-badge {
+    align-items: center;
+    background: rgb(11 24 33 / 92%);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgb(143 208 255 / 45%);
+    border-radius: 999px;
+    color: #f0f8ff;
+    display: inline-flex;
+    font-size: 0.74rem;
+    font-weight: 700;
+    gap: 0.45rem;
+    inset-inline-start: 0.9rem;
+    letter-spacing: 0.02em;
+    padding: 0.34rem 0.8rem;
+    pointer-events: none;
+    position: absolute;
+    top: 0.9rem;
+    z-index: 3;
+  }
+
+  .building-active-badge__dot {
+    background: #38bdf8;
+    border-radius: 50%;
+    box-shadow: 0 0 0 3px rgb(56 189 248 / 24%);
+    height: 7px;
+    width: 7px;
   }
 
   .building-state {
@@ -476,9 +532,11 @@ const layers: Array<{
 
   .layer-btn {
     align-items: center;
-    background: rgb(255 255 255 / 4%);
-    border: 1px solid rgb(128 196 236 / 26%);
+    background-color: rgb(255 255 255 / 5%);
+    background-image: linear-gradient(180deg, rgb(255 255 255 / 7%) 0%, rgb(255 255 255 / 3%) 100%);
+    border: 1.5px solid rgb(128 196 236 / 28%);
     border-radius: 10px;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 10%);
     color: #dbe8f2;
     cursor: pointer;
     display: flex;
@@ -488,19 +546,21 @@ const layers: Array<{
     gap: 0.6rem;
     min-height: 52px;
     padding: 0.65rem 0.85rem;
-    text-align: left;
-    transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+    text-align: start;
+    transition: background-color 160ms ease, border-color 160ms ease, box-shadow 180ms ease, color 160ms ease, transform 150ms ease;
   }
 
   .layer-btn__icon {
     align-items: center;
     background: rgb(128 196 236 / 12%);
+    border: 1px solid rgb(128 196 236 / 18%);
     border-radius: 7px;
     color: #8fd0ff;
     display: inline-flex;
     flex: 0 0 auto;
     height: 2rem;
     justify-content: center;
+    transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
     width: 2rem;
   }
 
@@ -509,19 +569,31 @@ const layers: Array<{
   }
 
   .layer-btn:hover {
-    background: rgb(128 196 236 / 12%);
-    border-color: rgb(128 196 236 / 52%);
+    background-color: rgb(128 196 236 / 12%);
+    background-image: linear-gradient(180deg, rgb(128 196 236 / 16%) 0%, rgb(128 196 236 / 8%) 100%);
+    border-color: rgb(128 196 236 / 54%);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 16%), 0 6px 14px -8px rgb(0 0 0 / 35%);
     color: var(--color-white);
+    transform: translateY(-1px);
+  }
+
+  .layer-btn:active {
+    transform: translateY(0.5px);
   }
 
   .layer-btn.is-active {
-    background: var(--color-blue);
-    border-color: #8fd0ff;
+    background-color: var(--color-blue);
+    background-image: linear-gradient(180deg, #0b7cc9 0%, #006db8 52%, #005da0 100%);
+    border-color: #7cc4fa;
+    box-shadow:
+      inset 0 1px 0 rgb(186 229 255 / 36%),
+      0 8px 18px -6px rgb(0 109 184 / 48%);
     color: var(--color-white);
   }
 
   .layer-btn.is-active .layer-btn__icon {
     background: rgb(255 255 255 / 20%);
+    border-color: rgb(255 255 255 / 24%);
     color: var(--color-white);
   }
 
@@ -565,6 +637,28 @@ const layers: Array<{
     padding-top: 0.3rem;
   }
 
+  .layer-explanation__cta :global(.button--primary) {
+    border-color: #2490dd;
+    box-shadow:
+      inset 0 1px 0 rgb(186 229 255 / 38%),
+      inset 0 -1px 0 rgb(0 38 71 / 28%),
+      0 2px 6px rgb(0 0 0 / 24%),
+      0 8px 20px -8px rgb(0 109 184 / 45%);
+  }
+
+  .layer-explanation__cta :global(.button--primary:hover:not(:disabled)) {
+    border-color: #5cb8f5;
+    box-shadow:
+      inset 0 1px 0 rgb(210 238 255 / 45%),
+      inset 0 -1px 0 rgb(0 38 71 / 28%),
+      0 4px 10px rgb(0 0 0 / 28%),
+      0 10px 24px -8px rgb(0 120 200 / 52%);
+  }
+
+  .layer-explanation__cta :global(.button:focus-visible) {
+    outline-color: #8fd0ff;
+  }
+
   .layer-cta-stack {
     align-items: center;
     display: inline-grid;
@@ -600,9 +694,10 @@ const layers: Array<{
     padding: 0;
   }
 
-  .layer-nojs-list h3 {
+  .layer-nojs-list .layer-nojs-heading {
     color: var(--color-white);
     font-size: 0.96rem;
+    font-weight: 700;
     margin: 0 0 0.25rem;
   }
 
@@ -635,6 +730,38 @@ const layers: Array<{
     .building-disclaimer--mobile {
       display: block;
       margin-top: 0;
+    }
+  }
+
+  @media (max-width: 639px) {
+    .connected-building {
+      padding-block: var(--space-section-mobile);
+    }
+
+    .building-eyebrow {
+      font-size: 0.72rem;
+      letter-spacing: 0.05em;
+    }
+
+    .building-heading {
+      font-size: var(--text-section-mobile);
+      font-weight: 700;
+      letter-spacing: -0.022em;
+      line-height: 1.18;
+    }
+
+    .building-lead {
+      font-size: var(--text-body-mobile);
+      line-height: 1.54;
+    }
+
+    .layer-explanation__heading {
+      font-size: var(--text-card-mobile);
+    }
+
+    .layer-explanation__desc {
+      font-size: 0.9375rem;
+      line-height: 1.54;
     }
   }
 

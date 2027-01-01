@@ -1,0 +1,349 @@
+---
+import type { ServiceEntryData } from '../../content/schemas/cms-entries';
+import type { CompanySettings } from '../../content/schemas/contracts';
+import Button from '../shared/Button.astro';
+import Icon from '../shared/Icon.astro';
+import ResponsiveImage from '../shared/ResponsiveImage.astro';
+
+interface Props {
+  data: ServiceEntryData;
+  company?: CompanySettings | null;
+}
+
+const { data, company = null } = Astro.props;
+const pillarLabels = {
+  'access-control': 'Access Control & CCTV',
+  'cloud-solutions': 'Cloud Solutions',
+  'it-infrastructure': 'IT Infrastructure',
+} as const;
+const contactHref = data.capabilityKey
+  ? `/contact?service=${data.serviceKey}&capability=${data.capabilityKey}`
+  : `/contact?service=${data.serviceKey}`;
+const rawPhone = company?.publicPhone?.trim() ?? '';
+const phoneHref = rawPhone ? `tel:${rawPhone.replace(/[^+\d]/g, '')}` : null;
+const displayPhone = rawPhone === '01213141218' ? '0121 314 1218' : rawPhone;
+
+const fallbackSrc = data.heroImagePath ?? '/images/access-control/access-cctv-hero.webp';
+const responsiveSrcset = fallbackSrc.endsWith('.webp') && !fallbackSrc.includes('-480w')
+  ? `${fallbackSrc.replace(/\.webp$/, '-480w.webp')} 480w, ${fallbackSrc.replace(/\.webp$/, '-640w.webp')} 640w, ${fallbackSrc.replace(/\.webp$/, '-960w.webp')} 960w, ${fallbackSrc} 1280w`
+  : undefined;
+---
+
+<div class="spoke-page">
+  <section class="spoke-hero" aria-labelledby="spoke-hero-heading">
+    <div class="container spoke-hero__grid">
+      <div class="spoke-hero__copy">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="/">Home</a>
+          <span aria-hidden="true">/</span>
+          <a href={`/${data.serviceKey}`}>{pillarLabels[data.serviceKey]}</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">{data.breadcrumbLabel}</span>
+        </nav>
+        <p class="eyebrow">{data.eyebrow}</p>
+        <h1 class="font-heading" id="spoke-hero-heading">{data.heading}</h1>
+        <p class="spoke-hero__intro">{data.intro}</p>
+        <div class="spoke-hero__actions">
+          <Button href={contactHref} analyticsEvent="service_cta_click" analyticsLabel={`spoke-hero-${data.breadcrumbLabel.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}>
+            Request a quotation
+          </Button>
+          {phoneHref && (
+            <a class="spoke-phone-link" href={phoneHref} data-analytics-event="phone_click" data-analytics-label="spoke-hero">
+              <Icon name="phone" size={16} strokeWidth={2} />
+              <span>Call {displayPhone}</span>
+            </a>
+          )}
+        </div>
+      </div>
+      <div class="spoke-hero__media">
+        <ResponsiveImage
+          image={data.image}
+          fallbackSrc={fallbackSrc}
+          srcset={data.image ? undefined : responsiveSrcset}
+          sizes="(min-width: 1280px) 600px, (min-width: 960px) 48vw, calc(100vw - 32px)"
+          fallbackLabel={data.breadcrumbLabel}
+          alt={data.heroImageAlt || data.heading}
+          width={1280}
+          height={960}
+          loading="eager"
+          fetchpriority="high"
+        />
+      </div>
+    </div>
+  </section>
+
+  <section class="spoke-answer" aria-labelledby="spoke-summary-heading">
+    <div class="container spoke-answer__inner">
+      <p class="eyebrow">At a glance</p>
+      <h2 class="font-heading" id="spoke-summary-heading">How we deliver {data.breadcrumbLabel.toLowerCase()}</h2>
+      <p class="spoke-answer__text">{data.directAnswer}</p>
+    </div>
+  </section>
+
+  <section class="spoke-section" aria-labelledby="spoke-problems-heading">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Practical outcomes</p>
+        <h2 class="font-heading" id="spoke-problems-heading">Common challenges and how we solve them</h2>
+      </div>
+      <div class="spoke-grid spoke-grid--two">
+        {data.problems.map((item) => (
+          <article class="spoke-card">
+            <h3 class="font-heading">{item.problem}</h3>
+            <p>{item.solution}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="spoke-section spoke-section--tinted" aria-labelledby="spoke-capabilities-heading">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Technical scope</p>
+        <h2 class="font-heading" id="spoke-capabilities-heading">What our installation covers</h2>
+      </div>
+      <div class="spoke-grid spoke-grid--three">
+        {data.capabilities.map((cap) => (
+          <article class="spoke-card spoke-card--white">
+            <h3 class="font-heading">{cap.title}</h3>
+            <p>{cap.description}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  {data.comparisonTable && (
+    <section class="spoke-section" aria-labelledby="spoke-table-heading">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Comparison</p>
+          <h2 class="font-heading" id="spoke-table-heading">{data.comparisonTable.caption}</h2>
+        </div>
+        <div class="table-wrap" role="region" aria-label={data.comparisonTable.caption} tabindex="0">
+          <table class="spoke-table">
+            <thead>
+              <tr>
+                {data.comparisonTable.headers.map((header) => <th scope="col">{header}</th>)}
+              </tr>
+            </thead>
+            <tbody>
+              {data.comparisonTable.rows.map((row) => (
+                <tr>
+                  {row.map((cell, colIndex) => colIndex === 0 ? <th scope="row">{cell}</th> : <td>{cell}</td>)}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="spoke-section spoke-section--dark" aria-labelledby="spoke-process-heading">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow eyebrow--light">Delivery process</p>
+        <h2 class="font-heading" id="spoke-process-heading">Four clear stages from survey to handover</h2>
+      </div>
+      <ol class="process-grid">
+        {data.process.map((stage) => (
+          <li class="process-step">
+            <span class="process-num" aria-hidden="true">{stage.number}</span>
+            <h3 class="font-heading">{stage.title}</h3>
+            <p>{stage.description}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="spoke-section" aria-labelledby="spoke-costs-heading">
+    <div class="container spoke-split">
+      <div>
+        <div class="section-head">
+          <p class="eyebrow">Quotation factors</p>
+          <h2 class="font-heading" id="spoke-costs-heading">What shapes project cost</h2>
+        </div>
+        <p class="spoke-muted">Every commercial site differs in layout, existing infrastructure and access constraints. We quote transparently after reviewing your premises rather than publishing generic estimates.</p>
+        <ul class="check-list">
+          {data.costFactors.map((factor) => <li>{factor}</li>)}
+        </ul>
+      </div>
+      <div>
+        <div class="section-head">
+          <p class="eyebrow">Environments</p>
+          <h2 class="font-heading">Where this solution fits best</h2>
+        </div>
+        <div class="usecase-stack">
+          {data.useCases.map((uc) => (
+            <article class="usecase-item">
+              <h3 class="font-heading">{uc.title}</h3>
+              <p>{uc.description}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="spoke-section spoke-section--tinted" aria-labelledby="spoke-faq-heading">
+    <div class="container faq-layout">
+      <div>
+        <p class="eyebrow">Questions</p>
+        <h2 class="font-heading" id="spoke-faq-heading">Frequently asked questions</h2>
+      </div>
+      <div class="faq-list">
+        {data.faqs.map((item) => (
+          <details class="faq-item">
+            <summary><span>{item.question}</span><span class="faq-plus" aria-hidden="true">+</span></summary>
+            <p>{item.answer}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="spoke-section" aria-labelledby="spoke-related-heading">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Related services &amp; guides</p>
+        <h2 class="font-heading" id="spoke-related-heading">Explore connected solutions</h2>
+      </div>
+      <div class="spoke-grid spoke-grid--three">
+        {data.relatedLinks.map((link) => (
+          <a class="related-card" href={link.href}>
+            <strong class="font-heading">{link.label}</strong>
+            {link.description && <span>{link.description}</span>}
+            <span class="related-arrow">Read more <Icon name="arrow-right" size={14} strokeWidth={2.1} /></span>
+          </a>
+        ))}
+      </div>
+      {data.officialReferences && data.officialReferences.length > 0 && (
+        <div class="official-refs">
+          <p class="eyebrow">Official documentation &amp; standards</p>
+          <ul>
+            {data.officialReferences.map((ref) => (
+              <li><a href={ref.url} rel="noopener noreferrer">{ref.label} <Icon name="arrow-up-right" size={13} /></a></li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  </section>
+
+  <section class="spoke-cta" aria-labelledby="spoke-cta-heading">
+    <div class="container spoke-cta__inner">
+      <div>
+        <p class="eyebrow eyebrow--light">Start a conversation</p>
+        <h2 class="font-heading" id="spoke-cta-heading">{data.ctaHeading}</h2>
+        <p>{data.ctaDescription}</p>
+      </div>
+      <div class="spoke-cta__actions">
+        <Button href={contactHref} analyticsEvent="contact_cta_click" analyticsLabel={`spoke-cta-${data.serviceKey}`}>Request a quotation</Button>
+        {phoneHref && (
+          <a class="spoke-phone-link spoke-phone-link--dark" href={phoneHref} data-analytics-event="phone_click" data-analytics-label="spoke-cta">
+            <Icon name="phone" size={16} strokeWidth={2} />
+            <span>{displayPhone}</span>
+          </a>
+        )}
+      </div>
+    </div>
+  </section>
+</div>
+
+<style>
+  .spoke-hero { background: #f7fafc; border-bottom: 1px solid var(--color-border); padding-block: clamp(2rem, 4.5vw, 4rem); }
+  .spoke-hero__grid { align-items: center; display: grid; gap: clamp(2rem, 4vw, 4rem); grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr); }
+  .breadcrumb { align-items: center; color: var(--color-supporting); display: flex; flex-wrap: wrap; font-size: 0.8125rem; gap: 0.45rem; margin-bottom: 1rem; }
+  .breadcrumb a { text-decoration: none; }
+  .breadcrumb a:hover { color: var(--color-blue); text-decoration: underline; }
+  .spoke-hero h1 { font-size: clamp(2rem, 4vw, 3.25rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.08; margin: 0.5rem 0 1rem; text-wrap: balance; }
+  .spoke-hero__intro { color: var(--color-supporting); font-size: clamp(1rem, 1.3vw, 1.125rem); line-height: 1.65; margin: 0; max-width: 40rem; }
+  .spoke-hero__actions { align-items: center; display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 1.65rem; }
+  .spoke-phone-link { align-items: center; color: var(--color-graphite); display: inline-flex; font-size: 0.95rem; font-weight: 600; gap: 0.45rem; min-height: 44px; padding: 0.4rem 0.6rem; text-decoration: none; }
+  .spoke-phone-link:hover { color: var(--color-blue); }
+  .spoke-phone-link--dark { color: #eaf4fb; }
+  .spoke-phone-link--dark:hover { color: #ffffff; }
+  .spoke-hero__media { border-radius: 14px; overflow: hidden; border: 1px solid #d9e5ef; box-shadow: 0 16px 36px -22px rgb(16 36 52 / 24%); aspect-ratio: 4 / 3; background: #eaf4fb; }
+  .spoke-hero__media :global(img) { display: block; height: 100%; object-fit: cover; width: 100%; }
+
+  .spoke-answer { background: var(--color-white); border-bottom: 1px solid var(--color-border); padding-block: clamp(2rem, 3.5vw, 3rem); }
+  .spoke-answer__inner { max-width: 56rem; }
+  .spoke-answer h2 { font-size: clamp(1.35rem, 2.2vw, 1.85rem); margin: 0.4rem 0 0.75rem; }
+  .spoke-answer__text { color: var(--color-graphite); font-size: 1.0625rem; line-height: 1.72; margin: 0; }
+
+  .spoke-section { padding-block: clamp(3rem, 5vw, 4.75rem); }
+  .spoke-section--tinted { background: #f5f8fb; border-block: 1px solid var(--color-border); }
+  .spoke-section--dark { background: #142630; color: var(--color-white); }
+  .eyebrow--light { color: #8fd0ff; }
+  .section-head { margin-bottom: clamp(1.5rem, 2.8vw, 2.25rem); max-width: 46rem; }
+  .section-head h2 { font-size: clamp(1.55rem, 2.8vw, 2.3rem); letter-spacing: -0.025em; line-height: 1.15; margin: 0.4rem 0 0; }
+  .spoke-muted { color: var(--color-supporting); line-height: 1.65; margin: 0 0 1.25rem; max-width: 42rem; }
+
+  .spoke-grid { display: grid; gap: 1.25rem; }
+  .spoke-grid--two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .spoke-grid--three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .spoke-card { background: #f8fafc; border: 1px solid var(--color-border); border-radius: 12px; padding: 1.35rem 1.45rem; }
+  .spoke-card--white { background: var(--color-white); }
+  .spoke-card h3 { font-size: 1.08rem; margin: 0 0 0.5rem; }
+  .spoke-card p { color: var(--color-supporting); font-size: 0.94rem; line-height: 1.62; margin: 0; }
+
+  .table-wrap { max-width: 100%; overflow-x: auto; border: 1px solid var(--color-border); border-radius: 12px; }
+  .spoke-table { border-collapse: collapse; width: 100%; min-width: 34rem; background: var(--color-white); }
+  .spoke-table th, .spoke-table td { border-bottom: 1px solid var(--color-border); padding: 0.85rem 1rem; text-align: left; font-size: 0.92rem; line-height: 1.5; vertical-align: top; }
+  .spoke-table thead th { background: #142630; color: var(--color-white); font-family: var(--font-heading); font-weight: 600; }
+  .spoke-table tbody th { color: var(--color-graphite); font-weight: 600; background: #f8fafc; }
+  .spoke-table tbody tr:last-child th, .spoke-table tbody tr:last-child td { border-bottom: 0; }
+
+  .process-grid { display: grid; gap: 1.25rem; grid-template-columns: repeat(4, minmax(0, 1fr)); list-style: none; margin: 0; padding: 0; }
+  .process-step { border-top: 2px solid rgb(143 208 255 / 45%); padding-top: 1rem; }
+  .process-num { color: #8fd0ff; font-family: var(--font-heading); font-size: 0.8rem; font-weight: 700; letter-spacing: 0.1em; }
+  .process-step h3 { color: var(--color-white); font-size: 1.15rem; margin: 0.45rem 0 0.4rem; }
+  .process-step p { color: #d0dfe9; font-size: 0.92rem; line-height: 1.6; margin: 0; }
+
+  .spoke-split { display: grid; gap: clamp(2rem, 5vw, 4.5rem); grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .check-list { display: grid; gap: 0.7rem; list-style: none; margin: 0; padding: 0; }
+  .check-list li { border-left: 3px solid var(--color-blue); padding-left: 0.9rem; color: var(--color-graphite); font-size: 0.95rem; line-height: 1.55; }
+  .usecase-stack { display: grid; gap: 0.9rem; }
+  .usecase-item { border: 1px solid var(--color-border); border-radius: 10px; padding: 1rem 1.15rem; background: #f8fafc; }
+  .usecase-item h3 { font-size: 1rem; margin: 0 0 0.25rem; }
+  .usecase-item p { color: var(--color-supporting); font-size: 0.9rem; line-height: 1.55; margin: 0; }
+
+  .faq-layout { display: grid; gap: clamp(1.5rem, 4vw, 3.5rem); grid-template-columns: minmax(14rem, 0.75fr) minmax(0, 1.25fr); }
+  .faq-layout h2 { font-size: clamp(1.55rem, 2.5vw, 2.15rem); margin: 0.4rem 0 0; }
+  .faq-list { border-top: 1px solid var(--color-border); }
+  .faq-item { border-bottom: 1px solid var(--color-border); }
+  .faq-item summary { align-items: center; cursor: pointer; display: flex; font-family: var(--font-heading); font-size: 1rem; font-weight: 600; gap: 1rem; justify-content: space-between; list-style: none; min-height: 54px; padding: 0.9rem 0; }
+  .faq-item summary::-webkit-details-marker { display: none; }
+  .faq-plus { color: var(--color-blue); font-size: 1.25rem; flex: 0 0 auto; }
+  .faq-item[open] .faq-plus { transform: rotate(45deg); }
+  .faq-item p { color: var(--color-supporting); font-size: 0.95rem; line-height: 1.68; margin: 0 0 1.1rem; max-width: 48rem; }
+
+  .related-card { background: #f8fafc; border: 1px solid var(--color-border); border-radius: 12px; color: var(--color-graphite); display: grid; gap: 0.45rem; padding: 1.25rem 1.35rem; text-decoration: none; transition: border-color 150ms ease, transform 150ms ease; }
+  .related-card:hover { border-color: var(--color-blue); transform: translateY(-2px); }
+  .related-card strong { font-size: 1.05rem; }
+  .related-card span { color: var(--color-supporting); font-size: 0.88rem; line-height: 1.5; }
+  .related-arrow { align-items: center; color: var(--color-blue) !important; display: inline-flex; font-weight: 600; gap: 0.35rem; margin-top: 0.25rem; }
+
+  .official-refs { border-top: 1px solid var(--color-border); margin-top: 2rem; padding-top: 1.5rem; }
+  .official-refs ul { display: flex; flex-wrap: wrap; gap: 0.65rem 1.5rem; list-style: none; margin: 0.65rem 0 0; padding: 0; }
+  .official-refs a { align-items: center; color: var(--color-blue-dark); display: inline-flex; font-size: 0.88rem; font-weight: 500; gap: 0.3rem; text-decoration: underline; text-underline-offset: 0.2em; }
+
+  .spoke-cta { background: linear-gradient(135deg, #0d1a24 0%, #152d3f 100%); color: var(--color-white); padding-block: clamp(3rem, 5vw, 4.25rem); }
+  .spoke-cta__inner { align-items: center; display: flex; flex-wrap: wrap; gap: 1.5rem 3rem; justify-content: space-between; }
+  .spoke-cta h2 { color: var(--color-white); font-size: clamp(1.6rem, 2.8vw, 2.35rem); margin: 0.4rem 0 0.6rem; max-width: 36rem; }
+  .spoke-cta p:not(.eyebrow) { color: #d0dfe9; font-size: 0.98rem; line-height: 1.6; margin: 0; max-width: 38rem; }
+  .spoke-cta__actions { align-items: center; display: flex; flex-wrap: wrap; gap: 1rem; }
+
+  @media (max-width: 959px) {
+    .spoke-hero__grid, .spoke-split, .faq-layout { grid-template-columns: 1fr; }
+    .spoke-grid--three { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .process-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 639px) {
+    .spoke-grid--two, .spoke-grid--three, .process-grid { grid-template-columns: 1fr; }
+    .spoke-hero__actions { align-items: stretch; flex-direction: column; }
+  }
+</style>
