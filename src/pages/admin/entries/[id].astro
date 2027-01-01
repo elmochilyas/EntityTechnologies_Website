@@ -1,6 +1,7 @@
 ---
 import { env } from 'cloudflare:workers';
 import AdminLayout from '../../../layouts/AdminLayout.astro';
+import Icon from '../../../components/shared/Icon.astro';
 import { entryCanonicalPath } from '../../../content/schemas/cms-entries';
 import { requireAdmin } from '../../../server/auth/require-admin';
 import { getAdminCmsEntry } from '../../../server/cms/entries-repository';
@@ -55,16 +56,16 @@ const publicPath = entry ? entryCanonicalPath(entry.entryType, entry.slug) : '/'
         </label>
         <div class="actions">
           <span id="feedback" role="status" aria-live="polite"></span>
-          <button class="button button--primary" type="submit">Save draft</button>
-          <button class="button button--dark" type="button" id="publish-btn">Publish &amp; notify IndexNow</button>
-          <a class="button button--secondary" href={`/admin/preview/entry/${entry.id}`}>Preview draft</a>
+          <button class="button button--primary" type="submit"><Icon name="check" size={14} />Save draft</button>
+          <button class="button button--dark" type="button" id="publish-btn"><Icon name="send" size={13} />Publish &amp; notify IndexNow</button>
+          <a class="admin-act admin-act--preview" href={`/admin/preview/entry/${entry.id}`}><Icon name="eye" size={13} />Preview draft</a>
           {entry.status === 'published' && (
-            <button class="button button--secondary" type="button" id="unpublish-btn">Unpublish to draft</button>
+            <button class="admin-act admin-act--neutral" type="button" id="unpublish-btn"><Icon name="rotate-ccw" size={13} />Unpublish</button>
           )}
           {entry.status !== 'archived' && (
-            <button class="button button--secondary" type="button" id="archive-btn">Archive</button>
+            <button class="admin-act admin-act--danger" type="button" id="archive-btn"><Icon name="archive" size={13} />Archive</button>
           )}
-          {entry.status === 'published' && <a class="button button--secondary" href={publicPath} target="_blank" rel="noopener">View live</a>}
+          {entry.status === 'published' && <a class="admin-act admin-act--live" href={publicPath} target="_blank" rel="noopener"><Icon name="external-link" size={13} />View live</a>}
         </div>
       </form>
     </section>
@@ -156,17 +157,17 @@ const publicPath = entry ? entryCanonicalPath(entry.entryType, entry.slug) : '/'
   }
 </script>
 <style>
-  .form-card { background: var(--color-white); border: 1px solid var(--color-border); border-radius: var(--radius-card); max-width: 68rem; padding: 1.5rem; }
-  .meta-bar { background: var(--color-neutral); border: 1px solid var(--color-border); border-radius: var(--radius-button); display: flex; flex-wrap: wrap; font-size: .8rem; gap: 1rem; margin-bottom: 1.25rem; padding: .75rem 1rem; }
-  form { display: grid; gap: 1rem; }
-  .grid-2 { display: grid; gap: 1rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  label { display: grid; gap: .35rem; font-size: .82rem; font-weight: 700; }
-  label small { color: var(--color-supporting); font-size: .72rem; font-weight: 400; }
-  input, select, textarea { border: 1px solid var(--color-border); border-radius: var(--radius-button); font: inherit; padding: .65rem; width: 100%; }
-  .check { align-items: center; display: flex !important; gap: .5rem; }
+  .form-card { background: var(--color-white); border: 1px solid var(--color-border); border-radius: var(--radius-card); max-width: 68rem; padding: 1.1rem; }
+  .meta-bar { background: var(--color-neutral); border: 1px solid var(--color-border); border-radius: var(--radius-button); display: flex; flex-wrap: wrap; font-size: .76rem; gap: .75rem 1.1rem; margin-bottom: .9rem; padding: .55rem .8rem; }
+  form { display: grid; gap: .75rem; }
+  .grid-2 { display: grid; gap: .75rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  label { display: grid; gap: .28rem; font-size: .78rem; font-weight: 700; }
+  label small { color: var(--color-supporting); font-size: .7rem; font-weight: 400; }
+  input, select, textarea { border: 1px solid var(--color-border); border-radius: var(--radius-button); font: inherit; font-size: .82rem; padding: .48rem .65rem; width: 100%; }
+  .check { align-items: center; display: flex !important; gap: .45rem; }
   .check input { width: 1rem !important; }
-  textarea[name="dataJson"] { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .78rem; }
-  .actions { align-items: center; border-top: 1px solid var(--color-border); display: flex; flex-wrap: wrap; gap: .5rem; padding-top: 1rem; }
-  #feedback { color: var(--color-supporting); flex: 1 1 100%; font-size: .82rem; min-height: 1.2em; }
+  textarea[name="dataJson"] { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .76rem; }
+  .actions { align-items: center; border-top: 1px solid var(--color-border); display: flex; flex-wrap: wrap; gap: .42rem; padding-top: .75rem; }
+  #feedback { color: var(--color-supporting); flex: 1 1 100%; font-size: .78rem; min-height: 1.1em; }
   @media (max-width: 700px) { .grid-2 { grid-template-columns: 1fr; } }
 </style>

@@ -5,6 +5,7 @@ import CloudPage from '../cloud/CloudPage.astro';
 import InfrastructurePage from '../infrastructure/InfrastructurePage.astro';
 import ContactPage from '../contact/ContactPage.astro';
 import PublicLayout from '../../layouts/PublicLayout.astro';
+import Icon from '../shared/Icon.astro';
 import { accessCctvDefaults, accessSolutionsDefaults, homeFeaturedDefaults, infrastructureScreensDefaults, validateSectionData, type CompanySettings, type ContactPageContent, type CloudSolutionsPageContent, type HomePageContent, type AccessControlPageContent, type InfrastructurePageContent } from '../../content/schemas/contracts';
 import type { PageView, PublishedOffer } from '../../server/db/types';
 import { resolveContactContext } from '../../content/contact';
@@ -25,7 +26,7 @@ const contactContext = resolveContactContext(new URLSearchParams(), offers);
 const appEnv = env as unknown as AppEnv;
 ---
 <PublicLayout seo={page.page.draftSeo} title={title} description={description} currentPath={path} draftPreview draftReturnPath={`/admin/pages/${slug}`} indexable={false} company={company} structuredData={buildStructuredData({ env: appEnv, slug: page.page.slug, seo: page.page.draftSeo, heroDescription: description, company })}>
-  <div class="preview-note container"><strong>Saved draft preview</strong><span>Public offers and company settings remain on their current published records. Unsaved form changes are not shown.</span></div>
+  <div class="preview-note container"><span class="preview-badge"><Icon name="eye" size={13} />Saved draft preview</span><span>Offers and company settings stay on published records; unsaved edits are hidden.</span><a class="preview-edit-link" href={`/admin/pages/${slug}`}><Icon name="square-pen" size={13} />Edit page</a></div>
   {slug === 'home' && <HomePage content={{ ...sections, featured: sections.featured ?? homeFeaturedDefaults } as HomePageContent} offers={offers} />}
   {slug === 'access-control' && <AccessPage content={{ ...sections, solutions: sections.solutions ?? accessSolutionsDefaults, cctv: sections.cctv ?? accessCctvDefaults } as AccessControlPageContent} offers={offers} />}
   {slug === 'cloud-solutions' && <CloudPage content={sections as CloudSolutionsPageContent} offers={offers} />}
@@ -42,7 +43,9 @@ const appEnv = env as unknown as AppEnv;
   )}
 </PublicLayout>
 <style>
-  .preview-note { align-items: center; background: var(--color-light-blue); border: 1px solid #b7d9ef; color: var(--color-graphite); display: flex; gap: .8rem; margin-bottom: 1rem; margin-top: 1rem; padding: .8rem 1rem; }
-  .preview-note span { color: var(--color-supporting); font-size: .8rem; }
-  @media (max-width: 650px) { .preview-note { align-items: start; flex-direction: column; } }
+  .preview-note { align-items: center; background: #fef7e6; border: 1px solid #f3d48b; border-radius: 6px; color: #6e4400; display: flex; flex-wrap: wrap; font-size: .78rem; gap: .65rem; margin-bottom: .75rem; margin-top: .75rem; padding: .5rem .85rem; }
+  .preview-badge { align-items: center; display: inline-flex; font-weight: 700; gap: .3rem; }
+  .preview-edit-link { align-items: center; background: #eaf4fb; border: 1px solid #bddbf0; border-radius: 6px; color: #005896; display: inline-flex; font-size: .74rem; font-weight: 600; gap: .3rem; margin-left: auto; padding: .24rem .6rem; text-decoration: none; }
+  .preview-edit-link:hover { background: #d8ecf9; }
+  @media (max-width: 650px) { .preview-note { align-items: start; flex-direction: column; } .preview-edit-link { margin-left: 0; } }
 </style>

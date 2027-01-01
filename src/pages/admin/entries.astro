@@ -1,6 +1,7 @@
 ---
 import { env } from 'cloudflare:workers';
 import AdminLayout from '../../layouts/AdminLayout.astro';
+import Icon from '../../components/shared/Icon.astro';
 import { entryCanonicalPath } from '../../content/schemas/cms-entries';
 import { requireAdmin } from '../../server/auth/require-admin';
 import { listAdminCmsEntries } from '../../server/cms/entries-repository';
@@ -28,23 +29,21 @@ const fmtDate = (iso: string | null) =>
 ---
 <AdminLayout title="Service & guide pages" active="entries" identity={identity}>
   <div class="toolbar">
-    <p class="intro">Manage commercial service spokes, technical guides, case studies, and company pages backed by D1.</p>
-    <a class="button button--primary" href="/admin/entries/new">Create new page</a>
+    <nav class="filters" aria-label="Filter entries">
+      {(['all', 'service', 'guide', 'case_study', 'company'] as const).map((t) => (
+        <a class:list={{ 'list-active': typeFilter === t }} aria-current={typeFilter === t ? 'true' : undefined} href={`/admin/entries?type=${t}&status=${statusFilter}`}>
+          {t === 'all' ? 'All types' : typeLabels[t]}
+        </a>
+      ))}
+      <span class="divider" aria-hidden="true"></span>
+      {(['all', 'published', 'draft', 'archived'] as const).map((s) => (
+        <a class:list={{ 'list-active': statusFilter === s }} aria-current={statusFilter === s ? 'true' : undefined} href={`/admin/entries?type=${typeFilter}&status=${s}`}>
+          {s === 'all' ? 'All statuses' : s[0]!.toUpperCase() + s.slice(1)}
+        </a>
+      ))}
+    </nav>
+    <a class="button button--primary" href="/admin/entries/new"><Icon name="plus" size={14} />New page</a>
   </div>
-
-  <nav class="filters" aria-label="Filter entries">
-    {(['all', 'service', 'guide', 'case_study', 'company'] as const).map((t) => (
-      <a class:list-active={typeFilter === t} href={`/admin/entries?type=${t}&status=${statusFilter}`}>
-        {t === 'all' ? 'All types' : typeLabels[t]}
-      </a>
-    ))}
-    <span class="divider" aria-hidden="true"></span>
-    {(['all', 'published', 'draft', 'archived'] as const).map((s) => (
-      <a class:list-active={statusFilter === s} href={`/admin/entries?type=${typeFilter}&status=${s}`}>
-        {s === 'all' ? 'All statuses' : s[0]!.toUpperCase() + s.slice(1)}
-      </a>
-    ))}
-  </nav>
 
   <section class="table-card">
     {entries.length === 0 ? (
@@ -72,12 +71,12 @@ const fmtDate = (iso: string | null) =>
                 </td>
                 <td>{typeLabels[entry.entryType] ?? entry.entryType}</td>
                 <td>{entry.targetKeyword || '—'}</td>
-                <td><span class={`badge badge--${entry.status}`}>{entry.status}</span></td>
+                <td><span class={`state-pill state-pill--${entry.status}`}>{entry.status}</span></td>
                 <td>{fmtDate(entry.contentModifiedAt ?? entry.updatedAt)}</td>
                 <td class="row-actions">
-                  <a href={`/admin/entries/${entry.id}`}>Edit</a>
-                  <a href={`/admin/preview/entry/${entry.id}`}>Preview</a>
-                  {entry.status === 'published' && <a href={path} target="_blank" rel="noopener">View</a>}
+                  <a class="admin-act admin-act--edit" href={`/admin/entries/${entry.id}`}><Icon name="square-pen" size={13} />Edit</a>
+                  <a class="admin-act admin-act--preview" href={`/admin/preview/entry/${entry.id}`}><Icon name="eye" size={13} />Preview</a>
+                  {entry.status === 'published' && <a class="admin-act admin-act--live" href={path} target="_blank" rel="noopener"><Icon name="external-link" size={13} />Live</a>}
                 </td>
               </tr>
             );
@@ -88,25 +87,20 @@ const fmtDate = (iso: string | null) =>
   </section>
 </AdminLayout>
 <style>
-  .toolbar { align-items: center; display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; margin: -.8rem 0 1.25rem; }
-  .intro { color: var(--color-supporting); margin: 0; max-width: 44rem; }
-  .filters { align-items: center; display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: 1.25rem; }
-  .filters a { background: var(--color-white); border: 1px solid var(--color-border); border-radius: 999px; color: var(--color-graphite); font-size: .78rem; padding: .4rem .8rem; text-decoration: none; }
+  .toolbar { align-items: center; display: flex; flex-wrap: wrap; gap: .75rem; justify-content: space-between; margin-bottom: .9rem; }
+  .filters { align-items: center; display: flex; flex-wrap: wrap; gap: .32rem; }
+  .filters a { background: var(--color-white); border: 1px solid var(--color-border); border-radius: 999px; color: var(--color-graphite); font-size: .74rem; padding: .28rem .68rem; text-decoration: none; }
+  .filters a:hover:not(.list-active) { background: var(--color-neutral); border-color: #c5d0da; }
   .filters a.list-active { background: var(--color-blue); border-color: var(--color-blue); color: var(--color-white); font-weight: 700; }
-  .divider { background: var(--color-border); height: 1.2rem; margin: 0 .35rem; width: 1px; }
+  .divider { background: var(--color-border); height: 1rem; margin: 0 .25rem; width: 1px; }
   .table-card { background: var(--color-white); border: 1px solid var(--color-border); border-radius: var(--radius-card); overflow-x: auto; }
-  table { border-collapse: collapse; font-size: .84rem; width: 100%; }
-  th, td { border-bottom: 1px solid var(--color-border); padding: .85rem 1rem; text-align: left; vertical-align: top; }
-  th { background: var(--color-neutral); color: var(--color-supporting); font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; }
+  table { border-collapse: collapse; font-size: .8rem; width: 100%; }
+  th, td { border-bottom: 1px solid var(--color-border); padding: .6rem .85rem; text-align: left; vertical-align: middle; }
+  th { background: var(--color-neutral); color: var(--color-supporting); font-size: .66rem; letter-spacing: .06em; text-transform: uppercase; }
   tbody tr:last-child td { border-bottom: 0; }
-  .row-title { color: var(--color-graphite); display: block; font-weight: 700; text-decoration: none; }
+  .row-title { color: var(--color-graphite); display: block; font-size: .84rem; font-weight: 700; text-decoration: none; }
   .row-title:hover { color: var(--color-blue); }
-  td small { color: var(--color-supporting); display: block; font-size: .74rem; margin-top: .2rem; }
-  .badge { border-radius: 999px; display: inline-block; font-size: .7rem; font-weight: 700; padding: .2rem .6rem; text-transform: uppercase; }
-  .badge--published { background: #e6f4ea; color: #1b5e20; }
-  .badge--draft { background: var(--color-light-blue); color: var(--color-blue); }
-  .badge--archived { background: #f1f3f4; color: #5f6368; }
-  .row-actions { display: flex; gap: .75rem; white-space: nowrap; }
-  .row-actions a { color: var(--color-blue); font-weight: 600; text-decoration: none; }
-  .empty { color: var(--color-supporting); padding: 2rem; text-align: center; }
+  td small { color: var(--color-supporting); display: block; font-size: .71rem; margin-top: .12rem; }
+  .row-actions { display: flex; gap: .35rem; white-space: nowrap; }
+  .empty { color: var(--color-supporting); font-size: .82rem; padding: 1.5rem; text-align: center; }
 </style>

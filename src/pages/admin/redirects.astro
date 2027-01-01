@@ -1,6 +1,7 @@
 ---
 import { env } from 'cloudflare:workers';
 import AdminLayout from '../../layouts/AdminLayout.astro';
+import Icon from '../../components/shared/Icon.astro';
 import { requireAdmin } from '../../server/auth/require-admin';
 import { listRedirects } from '../../server/cms/redirects-repository';
 import type { AppEnv } from '../../server/db/types';
@@ -11,7 +12,7 @@ const identity = await requireAdmin(Astro.request, appEnv);
 const redirects = await listRedirects(appEnv.DB);
 ---
 <AdminLayout title="Redirects" active="redirects" identity={identity}>
-  <p class="intro">Manage server-side 301 and 302 redirects stored in D1. Core routes, redirect loops, and redirect chains are blocked automatically.</p>
+  <p class="intro">301/302 rules in D1 (core routes, loops and chains blocked). Built-in: trailing slashes, <code>/guides</code> → <code>/insights</code>, and edge domain redirects.</p>
 
   <section class="panel">
     <h2 class="font-heading">Add redirect</h2>
@@ -25,16 +26,15 @@ const redirects = await listRedirects(appEnv.DB);
         </select>
       </label>
       <label>Note <input name="note" maxlength="240" placeholder="Optional reason" /></label>
-      <button class="button button--primary" type="submit">Add redirect</button>
+      <button class="button button--primary" type="submit"><Icon name="plus" size={14} />Add redirect</button>
       <span id="redirect-feedback" role="status" aria-live="polite"></span>
     </form>
   </section>
 
   <section class="panel table-wrap">
-    <h2 class="font-heading">Active &amp; paused rules ({redirects.length})</h2>
-    <p class="builtin-note">Built-in canonical rules (always enforced): trailing-slash removal (301), <code>/guides</code> → <code>/insights</code> (301), and Cloudflare edge apex/.com domain redirects (301).</p>
+    <h2 class="font-heading">Rules ({redirects.length})</h2>
     {redirects.length === 0 ? (
-      <p class="empty">No custom database redirects configured yet.</p>
+      <p class="empty">No custom redirects configured.</p>
     ) : (
       <table>
         <thead>
@@ -46,11 +46,11 @@ const redirects = await listRedirects(appEnv.DB);
               <td><code>{r.sourcePath}</code></td>
               <td><code>{r.targetPath}</code></td>
               <td>{r.statusCode}</td>
-              <td>{r.enabled ? 'Enabled' : 'Paused'}</td>
+              <td><span class={`state-pill ${r.enabled ? 'state-pill--published' : 'state-pill--draft'}`}>{r.enabled ? 'Enabled' : 'Paused'}</span></td>
               <td>{r.note || '—'}</td>
               <td class="actions-cell">
-                <button type="button" class="link-btn" data-toggle={r.id} data-next={String(!r.enabled)}>{r.enabled ? 'Pause' : 'Enable'}</button>
-                <button type="button" class="link-btn danger" data-delete={r.id}>Delete</button>
+                <button type="button" class="admin-act admin-act--neutral" data-toggle={r.id} data-next={String(!r.enabled)}>{r.enabled ? 'Pause' : 'Enable'}</button>
+                <button type="button" class="admin-act admin-act--danger" data-delete={r.id}><Icon name="trash-2" size={13} />Delete</button>
               </td>
             </tr>
           ))}
@@ -109,21 +109,19 @@ const redirects = await listRedirects(appEnv.DB);
   });
 </script>
 <style>
-  .intro { color: var(--color-supporting); margin: -.8rem 0 1.25rem; max-width: 48rem; }
-  .panel { background: var(--color-white); border: 1px solid var(--color-border); border-radius: var(--radius-card); margin-bottom: 1.25rem; padding: 1.5rem; }
-  .panel h2 { font-size: 1.2rem; margin: 0 0 1rem; }
-  .redirect-form { align-items: end; display: grid; gap: .75rem; grid-template-columns: repeat(2, minmax(0, 1fr)) 10rem minmax(0, 1fr) auto; }
-  label { display: grid; gap: .3rem; font-size: .78rem; font-weight: 700; }
-  input, select { border: 1px solid var(--color-border); border-radius: var(--radius-button); font: inherit; padding: .6rem; }
-  #redirect-feedback { color: #b91c1c; font-size: .8rem; grid-column: 1 / -1; min-height: 1.1em; }
-  .builtin-note { color: var(--color-supporting); font-size: .82rem; margin: 0 0 1rem; }
+  .intro { color: var(--color-supporting); font-size: .78rem; margin: -.35rem 0 .85rem; }
+  .panel { background: var(--color-white); border: 1px solid var(--color-border); border-radius: var(--radius-card); margin-bottom: .9rem; padding: .95rem 1.1rem; }
+  .panel h2 { font-size: .96rem; margin: 0 0 .7rem; }
+  .redirect-form { align-items: end; display: grid; gap: .6rem; grid-template-columns: repeat(2, minmax(0, 1fr)) 9rem minmax(0, 1fr) auto; }
+  label { display: grid; gap: .25rem; font-size: .74rem; font-weight: 700; }
+  input, select { background: var(--color-white); border: 1px solid var(--color-border); border-radius: var(--radius-button); font: inherit; font-size: .8rem; min-height: 34px; padding: .42rem .58rem; }
+  #redirect-feedback { color: #b91c1c; font-size: .76rem; grid-column: 1 / -1; min-height: 1em; }
   .table-wrap { overflow-x: auto; }
-  table { border-collapse: collapse; font-size: .84rem; width: 100%; }
-  th, td { border-bottom: 1px solid var(--color-border); padding: .75rem; text-align: left; }
-  th { background: var(--color-neutral); color: var(--color-supporting); font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; }
-  .actions-cell { display: flex; gap: .75rem; }
-  .link-btn { background: none; border: 0; color: var(--color-blue); cursor: pointer; font: inherit; font-weight: 700; padding: 0; }
-  .link-btn.danger { color: #b91c1c; }
-  .empty { color: var(--color-supporting); }
+  table { border-collapse: collapse; font-size: .8rem; width: 100%; }
+  th, td { border-bottom: 1px solid var(--color-border); padding: .58rem .75rem; text-align: left; vertical-align: middle; }
+  th { background: var(--color-neutral); color: var(--color-supporting); font-size: .66rem; letter-spacing: .06em; text-transform: uppercase; }
+  tbody tr:last-child td { border-bottom: 0; }
+  .actions-cell { display: flex; gap: .38rem; }
+  .empty { color: var(--color-supporting); font-size: .8rem; margin: 0; }
   @media (max-width: 960px) { .redirect-form { grid-template-columns: 1fr; } }
 </style>

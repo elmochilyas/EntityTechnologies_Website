@@ -1,6 +1,7 @@
 ---
 import { env } from 'cloudflare:workers';
 import AdminLayout from '../../layouts/AdminLayout.astro';
+import Icon from '../../components/shared/Icon.astro';
 import { requireAdmin } from '../../server/auth/require-admin';
 import { getAdminSettings } from '../../server/admin/repository';
 import type { AppEnv } from '../../server/db/types';
@@ -12,7 +13,7 @@ const settings = await getAdminSettings(appEnv.DB);
 const data = settings.data ?? { displayName: 'Entity Technologies Ltd.' };
 const values = (value: string[] | undefined) => value ?? [];
 ---
-<AdminLayout title="Company information" active="settings" identity={identity} revision={settings.revision}><p class="intro">Manage the shared business information displayed throughout your website. Optional values remain absent from public pages until configured and approved.</p><section class="settings-card"><div class="card-heading"><div><p class="eyebrow">Public company record</p><h2 class="font-heading">One shared source.</h2><p>Saving these approved details updates the public contact panel and future shared site components immediately.</p></div><span class="status-chip">Revision {settings.revision}</span></div><form id="settings-form" data-revision={settings.revision}><fieldset><legend>Company identity</legend><label>Display name<input name="displayName" value={data.displayName} maxlength="120" required /></label><label>Short company description<textarea name="description" maxlength="600" rows="4">{data.description ?? ''}</textarea></label></fieldset><fieldset><legend>Public contact</legend><p class="field-help">Do not enter the private enquiry recipient here. That remains server configuration.</p><div class="two-col"><label>Public business email<input type="email" name="publicEmail" value={data.publicEmail ?? ''} maxlength="254" /></label><label>Public telephone<input name="publicPhone" value={data.publicPhone ?? ''} maxlength="40" /></label></div><label>Approved address lines <small>One line per entry</small><div class="repeat-list" data-array="address.lines">{values(data.address?.lines).map((line) => <div class="repeat-row"><input data-item value={line} maxlength="120" /><button type="button" data-remove>Remove</button></div>)}<button type="button" class="button button--secondary" data-add="address.lines">Add address line</button></div></label></fieldset><fieldset><legend>Service areas and opening hours</legend><div class="two-col"><label>Service areas<div class="repeat-list" data-array="serviceAreas">{values(data.serviceAreas).map((item) => <div class="repeat-row"><input data-item value={item} maxlength="120" /><button type="button" data-remove>Remove</button></div>)}<button type="button" class="button button--secondary" data-add="serviceAreas">Add service area</button></div></label><label>Opening hours<div class="repeat-list" data-array="openingHours">{values(data.openingHours).map((item) => <div class="repeat-row"><input data-item value={item} maxlength="160" /><button type="button" data-remove>Remove</button></div>)}<button type="button" class="button button--secondary" data-add="openingHours">Add opening hours</button></div></label></div></fieldset><fieldset><legend>Approved social links</legend><p class="field-help">HTTPS links only. Leave empty until profiles are confirmed by the owner.</p><div class="repeat-list social-list" data-array="socialLinks">{(data.socialLinks ?? []).map((item) => <div class="repeat-row social-row"><input data-label value={item.label} maxlength="40" placeholder="Label" /><input data-url value={item.url} maxlength="300" placeholder="https://…" /><button type="button" data-remove>Remove</button></div>)}<button type="button" class="button button--secondary" data-add="socialLinks">Add social link</button></div></fieldset><div class="settings-actions"><span id="settings-feedback" role="status" aria-live="polite"></span><button class="button button--primary" type="submit">Save company information</button></div></form></section></AdminLayout>
+<AdminLayout title="Company information" active="settings" identity={identity} revision={settings.revision}><section class="settings-card"><div class="card-heading"><div><h2 class="font-heading">Public company details</h2><p>Updates public pages immediately. Optional fields stay hidden when blank.</p></div><span class="status-chip">Revision {settings.revision}</span></div><form id="settings-form" data-revision={settings.revision}><fieldset><legend>Company identity</legend><label>Display name<input name="displayName" value={data.displayName} maxlength="120" required /></label><label>Short description<textarea name="description" maxlength="600" rows="3">{data.description ?? ''}</textarea></label></fieldset><fieldset><legend>Public contact</legend><p class="field-help">Private enquiry recipient stays in server configuration.</p><div class="two-col"><label>Public email<input type="email" name="publicEmail" value={data.publicEmail ?? ''} maxlength="254" /></label><label>Public telephone<input name="publicPhone" value={data.publicPhone ?? ''} maxlength="40" /></label></div><label>Address lines<div class="repeat-list" data-array="address.lines">{values(data.address?.lines).map((line) => <div class="repeat-row"><input data-item value={line} maxlength="120" /><button type="button" data-remove>Remove</button></div>)}<button type="button" class="admin-act admin-act--neutral" data-add="address.lines"><Icon name="plus" size={13} />Add line</button></div></label></fieldset><fieldset><legend>Service areas &amp; hours</legend><div class="two-col"><label>Service areas<div class="repeat-list" data-array="serviceAreas">{values(data.serviceAreas).map((item) => <div class="repeat-row"><input data-item value={item} maxlength="120" /><button type="button" data-remove>Remove</button></div>)}<button type="button" class="admin-act admin-act--neutral" data-add="serviceAreas"><Icon name="plus" size={13} />Add area</button></div></label><label>Opening hours<div class="repeat-list" data-array="openingHours">{values(data.openingHours).map((item) => <div class="repeat-row"><input data-item value={item} maxlength="160" /><button type="button" data-remove>Remove</button></div>)}<button type="button" class="admin-act admin-act--neutral" data-add="openingHours"><Icon name="plus" size={13} />Add hours</button></div></label></div></fieldset><fieldset><legend>Social links <small>HTTPS only</small></legend><div class="repeat-list social-list" data-array="socialLinks">{(data.socialLinks ?? []).map((item) => <div class="repeat-row social-row"><input data-label value={item.label} maxlength="40" placeholder="Label" /><input data-url value={item.url} maxlength="300" placeholder="https://…" /><button type="button" data-remove>Remove</button></div>)}<button type="button" class="admin-act admin-act--neutral" data-add="socialLinks"><Icon name="plus" size={13} />Add link</button></div></fieldset><div class="settings-actions"><span id="settings-feedback" role="status" aria-live="polite"></span><button class="button button--primary" type="submit"><Icon name="check" size={14} />Save company information</button></div></form></section></AdminLayout>
 <script>
   const settingsForm = document.querySelector<HTMLFormElement>('#settings-form');
   const settingsFeedback = document.querySelector<HTMLElement>('#settings-feedback');
@@ -26,27 +27,27 @@ const values = (value: string[] | undefined) => value ?? [];
   }
 </script>
 <style>
-  .intro { color: var(--color-supporting); margin: -.8rem 0 1.5rem; max-width: 50rem; }
-  .settings-card { background: var(--color-white); border: 1px solid var(--color-border); border-radius: var(--radius-card); max-width: 980px; overflow: hidden; }
-  .card-heading { align-items: flex-start; border-bottom: 1px solid var(--color-border); display: flex; gap: 1rem; justify-content: space-between; padding: 1.5rem; }
-  .card-heading h2 { font-size: clamp(1.6rem, 3vw, 2.4rem); margin: .35rem 0 .5rem; }
-  .card-heading p:last-child { color: var(--color-supporting); line-height: 1.5; margin: 0; }
-  .status-chip { background: var(--color-light-blue); border-radius: 999px; color: var(--color-blue); font-size: .72rem; font-weight: 700; padding: .45rem .7rem; white-space: nowrap; }
+  .settings-card { background: var(--color-white); border: 1px solid var(--color-border); border-radius: var(--radius-card); max-width: 920px; overflow: hidden; }
+  .card-heading { align-items: center; border-bottom: 1px solid var(--color-border); display: flex; gap: .75rem; justify-content: space-between; padding: .75rem 1.1rem; }
+  .card-heading h2 { font-size: 1rem; margin: 0 0 .15rem; }
+  .card-heading p { color: var(--color-supporting); font-size: .74rem; margin: 0; }
+  .status-chip { background: var(--color-light-blue); border-radius: 999px; color: var(--color-blue); font-size: .7rem; font-weight: 700; padding: .24rem .58rem; white-space: nowrap; }
   #settings-form { display: grid; gap: 0; }
-  fieldset { border: 0; border-bottom: 1px solid var(--color-border); display: grid; gap: 1rem; margin: 0; padding: 1.5rem; }
-  legend { font-family: Manrope, sans-serif; font-size: 1.05rem; font-weight: 700; margin-bottom: .25rem; }
-  label { display: grid; font-size: .82rem; font-weight: 700; gap: .4rem; }
-  label small, .field-help { color: var(--color-supporting); font-size: .72rem; font-weight: 400; }
-  input, textarea { border: 1px solid var(--color-border); border-radius: var(--radius-button); font: inherit; padding: .7rem; width: 100%; }
+  fieldset { border: 0; border-bottom: 1px solid var(--color-border); display: grid; gap: .7rem; margin: 0; padding: .95rem 1.1rem; }
+  legend { font-family: Manrope, sans-serif; font-size: .9rem; font-weight: 700; margin-bottom: .1rem; }
+  legend small { color: var(--color-supporting); font-size: .68rem; font-weight: 400; margin-left: .3rem; }
+  label { display: grid; font-size: .78rem; font-weight: 700; gap: .28rem; }
+  .field-help { color: var(--color-supporting); font-size: .72rem; margin: -.25rem 0 0; }
+  input, textarea { border: 1px solid var(--color-border); border-radius: var(--radius-button); font: inherit; font-size: .82rem; padding: .48rem .65rem; width: 100%; }
   textarea { resize: vertical; }
-  .two-col { display: grid; gap: 1rem; grid-template-columns: 1fr 1fr; }
-  .repeat-list { display: grid; gap: .5rem; }
-  .repeat-row { display: flex; gap: .5rem; }
-  .repeat-row button { background: transparent; border: 1px solid var(--color-border); border-radius: var(--radius-button); color: var(--color-supporting); cursor: pointer; font: inherit; font-size: .72rem; padding: .45rem .6rem; white-space: nowrap; }
-  .repeat-list .button { justify-self: start; font-size: .72rem; }
+  .two-col { display: grid; gap: .75rem; grid-template-columns: 1fr 1fr; }
+  .repeat-list { display: grid; gap: .42rem; }
+  .repeat-row { display: flex; gap: .4rem; }
+  .repeat-row button { background: transparent; border: 1px solid var(--color-border); border-radius: var(--radius-button); color: var(--color-supporting); cursor: pointer; font: inherit; font-size: .7rem; padding: .35rem .55rem; white-space: nowrap; }
+  .repeat-list .admin-act { justify-self: start; }
   .social-row { flex-wrap: wrap; }
-  .social-row input { flex: 1 1 12rem; }
-  .settings-actions { align-items: center; display: flex; flex-wrap: wrap; gap: 1rem; padding: 1.25rem 1.5rem; }
-  #settings-feedback { color: var(--color-supporting); flex: 1 1 100%; font-size: .8rem; min-height: 1.2em; }
+  .social-row input { flex: 1 1 11rem; }
+  .settings-actions { align-items: center; display: flex; flex-wrap: wrap; gap: .75rem; justify-content: space-between; padding: .8rem 1.1rem; }
+  #settings-feedback { color: var(--color-supporting); font-size: .78rem; min-height: 1.1em; }
   @media (max-width: 600px) { .two-col { grid-template-columns: 1fr; } .card-heading { display: grid; } .repeat-row { align-items: start; flex-direction: column; } .repeat-row button { align-self: start; } }
 </style>

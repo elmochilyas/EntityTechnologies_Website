@@ -1,6 +1,7 @@
 ---
 import { env } from 'cloudflare:workers';
 import AdminLayout from '../../layouts/AdminLayout.astro';
+import Icon from '../../components/shared/Icon.astro';
 import { pageSlugSchema } from '../../content/schemas/contracts';
 import { requireAdmin } from '../../server/auth/require-admin';
 import { getAdminPage } from '../../server/admin/repository';
@@ -23,33 +24,32 @@ const publicPath = slug === 'home' ? '/' : `/${slug}`;
 const fmtTime = (iso: string) => new Intl.DateTimeFormat('en-GB', { dateStyle: 'short', timeStyle: 'short' }).format(new Date(iso));
 ---
 <AdminLayout title="Search visibility" active="seo" identity={identity} revision={page.page.revision}>
-  <p class="intro">Manage metadata, keyword ownership, indexing safeguards, SEO health diagnostics, and IndexNow notifications across published pages.</p>
   <div class="seo-layout">
     <aside class="page-selector">
-      <p class="eyebrow">Core pages</p>
+      <div class="selector-head">Core pages</div>
       {pageSlugSchema.options.map((item) => (
-        <a class:list-active={item === slug} href={`/admin/seo?slug=${item}`}>{names[item]}<small>{item === slug ? 'Editing draft' : 'Select page'}</small></a>
+        <a class:list={{ 'list-active': item === slug }} aria-current={item === slug ? 'page' : undefined} href={`/admin/seo?slug=${item}`}>{names[item]}</a>
       ))}
-      <a href="/admin/entries">Service &amp; guide pages<small>Manage spokes &amp; guides</small></a>
+      <a class="entries-link" href="/admin/entries"><Icon name="layers" size={13} />Spokes &amp; guides</a>
     </aside>
 
     <section class="seo-card">
       <div class="card-heading">
-        <div><p class="eyebrow">{names[slug]} · SEO metadata</p><h2 class="font-heading">Describe this page clearly.</h2></div>
+        <h2 class="font-heading">{names[slug]} metadata</h2>
         <span class="status-chip">Draft revision {page.page.revision}</span>
       </div>
       <form id="seo-form" data-slug={slug} data-revision={page.page.revision}>
-        <label>SEO title <small>Recommended guidance: 30–60 characters, unique across the site.</small><input name="title" value={page.page.draftSeo.title} maxlength="160" required /></label>
-        <label>Meta description <small>Recommended guidance: 110–155 characters; search engines decide final display.</small><textarea name="description" maxlength="320" rows="4" required>{page.page.draftSeo.description}</textarea></label>
+        <label>SEO title <small>30–60 chars recommended</small><input name="title" value={page.page.draftSeo.title} maxlength="160" required /></label>
+        <label>Meta description <small>110–155 chars recommended</small><textarea name="description" maxlength="320" rows="3" required>{page.page.draftSeo.description}</textarea></label>
         <div class="grid-2">
-          <label>Target keyword <small>Single primary keyword owned by this URL.</small><input name="targetKeyword" maxlength="120" value={page.page.targetKeyword ?? ''} placeholder="e.g. commercial access control uk" /></label>
-          <label>Secondary keywords <small>Comma-separated supporting phrases.</small><input name="secondaryKeywords" value={(page.page.secondaryKeywords ?? []).join(', ')} placeholder="door entry, fob access" /></label>
+          <label>Target keyword <input name="targetKeyword" maxlength="120" value={page.page.targetKeyword ?? ''} placeholder="e.g. commercial access control uk" /></label>
+          <label>Secondary keywords <small>Comma-separated</small><input name="secondaryKeywords" value={(page.page.secondaryKeywords ?? []).join(', ')} placeholder="door entry, fob access" /></label>
         </div>
         <label class="check"><input name="indexable" type="checkbox" checked={page.page.draftSeo.indexable} /> Allow indexing after publication</label>
-        <label id="deindex-guard" hidden>Confirm deindexing <small>To remove a core page from search engines, type <code>DEINDEX</code> explicitly.</small><input name="confirmDeindex" maxlength="20" placeholder="DEINDEX" /></label>
-        <label data-image-fields>Social sharing image ID <small>Optional approved image. Choose from the protected media library.</small><input data-media-target name="shareImageId" value={page.page.draftSeo.shareImageId ?? ''} placeholder="No approved image selected" /><button class="button button--secondary" type="button" data-media-picker>Choose from media library</button></label>
-        <div class="search-preview"><p class="eyebrow">Approximate preview</p><a href={publicPath}>{page.page.draftSeo.title}</a><span>{publicPath}</span><p>{page.page.draftSeo.description}</p><small>Illustrative only. Search engines may display metadata differently.</small></div>
-        <div class="actions"><span id="seo-feedback" role="status" aria-live="polite"></span><button class="button button--primary" type="submit">Save SEO draft</button><button class="button button--dark" type="button" id="seo-publish">Publish &amp; notify IndexNow</button><a class="button button--secondary" href={`/admin/pages/${slug}`}>Back to page editor</a></div>
+        <label id="deindex-guard" hidden>Confirm deindexing <small>Type <code>DEINDEX</code> to remove from search engines.</small><input name="confirmDeindex" maxlength="20" placeholder="DEINDEX" /></label>
+        <label data-image-fields>Social sharing image ID <input data-media-target name="shareImageId" value={page.page.draftSeo.shareImageId ?? ''} placeholder="No image selected" /><button class="admin-act admin-act--edit" type="button" data-media-picker><Icon name="image" size={13} />Choose image</button></label>
+        <div class="search-preview"><p class="eyebrow">SERP preview</p><a href={publicPath}>{page.page.draftSeo.title}</a><span>{publicPath}</span><p>{page.page.draftSeo.description}</p></div>
+        <div class="actions"><span id="seo-feedback" role="status" aria-live="polite"></span><button class="button button--primary" type="submit"><Icon name="check" size={14} />Save SEO draft</button><button class="button button--dark" type="button" id="seo-publish"><Icon name="send" size={13} />Publish &amp; IndexNow</button><a class="admin-act admin-act--edit" href={`/admin/pages/${slug}`}><Icon name="square-pen" size={13} />Edit page content</a><a class="admin-act admin-act--preview" href={`/admin/preview/${slug}`}><Icon name="eye" size={13} />Preview draft</a></div>
       </form>
     </section>
   </div>
@@ -77,7 +77,7 @@ const fmtTime = (iso: string) => new Intl.DateTimeFormat('en-GB', { dateStyle: '
     <section class="panel">
       <div class="panel-head">
         <h2 class="font-heading">IndexNow notifications</h2>
-        <button class="button button--secondary" type="button" id="indexnow-submit-all">Submit sitemap URLs</button>
+        <button class="admin-act admin-act--neutral" type="button" id="indexnow-submit-all"><Icon name="send" size={13} />Submit sitemap URLs</button>
       </div>
       <p id="indexnow-feedback" class="indexnow-note" role="status" aria-live="polite"></p>
       {indexNowLogs.length === 0 ? (
@@ -183,45 +183,46 @@ const fmtTime = (iso: string) => new Intl.DateTimeFormat('en-GB', { dateStyle: '
   });
 </script>
 <style>
-  .intro { color: var(--color-supporting); margin: -.8rem 0 1.5rem; max-width: 50rem; }
-  .seo-layout { align-items: start; display: grid; gap: 1.25rem; grid-template-columns: 14rem minmax(0, 1fr); }
+  .seo-layout { align-items: start; display: grid; gap: .95rem; grid-template-columns: 12.5rem minmax(0, 1fr); }
   .page-selector, .seo-card, .panel { background: var(--color-white); border: 1px solid var(--color-border); border-radius: var(--radius-card); overflow: hidden; }
-  .page-selector { padding: 1rem 0; position: sticky; top: 1rem; }
-  .page-selector .eyebrow { padding: 0 1rem; }
-  .page-selector a { border-left: 3px solid transparent; color: var(--color-graphite); display: grid; gap: .25rem; padding: .75rem 1rem; text-decoration: none; }
-  .page-selector a:hover, .page-selector a.list-active { background: var(--color-light-blue); border-left-color: var(--color-blue); color: var(--color-blue); }
-  .page-selector small { color: var(--color-supporting); font-size: .7rem; }
-  .card-heading { align-items: flex-start; border-bottom: 1px solid var(--color-border); display: flex; gap: 1rem; justify-content: space-between; padding: 1.5rem; }
-  .card-heading h2 { font-size: clamp(1.5rem, 2.5vw, 2.1rem); margin: .35rem 0 0; }
-  .status-chip { background: var(--color-light-blue); border-radius: 999px; color: var(--color-blue); font-size: .72rem; font-weight: 700; padding: .45rem .7rem; white-space: nowrap; }
-  #seo-form { display: grid; gap: 1rem; padding: 1.5rem; }
-  .grid-2 { display: grid; gap: 1rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  #seo-form label { display: grid; gap: .4rem; font-size: .82rem; font-weight: 700; }
-  #seo-form label small { color: var(--color-supporting); font-size: .72rem; font-weight: 400; }
-  #seo-form input, #seo-form textarea { border: 1px solid var(--color-border); border-radius: var(--radius-button); font: inherit; padding: .7rem; width: 100%; }
-  #deindex-guard { background: #fef2f2; border: 1px solid #fecaca; border-radius: var(--radius-button); padding: .85rem; }
-  .check { align-items: center; display: flex !important; gap: .5rem; }
+  .page-selector { position: sticky; top: 1rem; }
+  .selector-head { border-bottom: 1px solid var(--color-border); font-size: .76rem; font-weight: 700; padding: .6rem .85rem; }
+  .page-selector a { align-items: center; border-left: 3px solid transparent; color: var(--color-graphite); display: flex; font-size: .8rem; gap: .4rem; padding: .5rem .85rem; text-decoration: none; }
+  .page-selector a:hover { background: var(--color-neutral); }
+  .page-selector a.list-active { background: var(--color-light-blue); border-left-color: var(--color-blue); color: var(--color-blue-dark); font-weight: 700; }
+  .entries-link { border-top: 1px solid var(--color-border); margin-top: .25rem; }
+  .card-heading { align-items: center; border-bottom: 1px solid var(--color-border); display: flex; gap: .75rem; justify-content: space-between; padding: .7rem 1.05rem; }
+  .card-heading h2 { font-size: 1rem; margin: 0; }
+  .status-chip { background: var(--color-light-blue); border-radius: 999px; color: var(--color-blue); font-size: .7rem; font-weight: 700; padding: .24rem .58rem; white-space: nowrap; }
+  #seo-form { display: grid; gap: .75rem; padding: 1rem 1.05rem; }
+  .grid-2 { display: grid; gap: .75rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #seo-form label { display: grid; gap: .28rem; font-size: .78rem; font-weight: 700; }
+  #seo-form label small { color: var(--color-supporting); font-size: .68rem; font-weight: 400; }
+  #seo-form input, #seo-form textarea { border: 1px solid var(--color-border); border-radius: var(--radius-button); font: inherit; font-size: .82rem; padding: .48rem .65rem; width: 100%; }
+  #seo-form [data-media-picker] { justify-self: start; }
+  #deindex-guard { background: #fef2f2; border: 1px solid #fecaca; border-radius: var(--radius-button); padding: .65rem; }
+  .check { align-items: center; display: flex !important; gap: .45rem; }
   .check input { width: 1rem !important; }
-  .search-preview { background: var(--color-neutral); border: 1px solid var(--color-border); border-radius: var(--radius-button); display: grid; gap: .35rem; padding: 1rem; }
-  .search-preview a { color: #1a0dab; font-size: 1.1rem; }
-  .search-preview span { color: #267347; font-size: .78rem; }
-  .search-preview p:not(.eyebrow) { color: var(--color-supporting); font-size: .82rem; line-height: 1.5; margin: 0; }
-  .search-preview small { color: var(--color-supporting); font-size: .7rem; }
-  .actions { align-items: center; border-top: 1px solid var(--color-border); display: flex; flex-wrap: wrap; gap: .5rem; padding-top: 1rem; }
-  #seo-feedback { color: var(--color-supporting); flex: 1 1 100%; font-size: .8rem; min-height: 1.2em; }
-  .diagnostics-grid { display: grid; gap: 1.25rem; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 1.25rem; }
-  .panel { padding: 1.25rem 1.5rem; }
-  .panel-head { align-items: center; display: flex; gap: .75rem; justify-content: space-between; margin-bottom: .85rem; }
-  .panel-head h2 { font-size: 1.1rem; margin: 0; }
-  .health-pill { border-radius: 999px; font-size: .72rem; font-weight: 700; padding: .25rem .65rem; }
+  .search-preview { background: var(--color-neutral); border: 1px solid var(--color-border); border-radius: var(--radius-button); display: grid; gap: .2rem; padding: .75rem .9rem; }
+  .search-preview .eyebrow { font-size: .65rem; margin: 0; }
+  .search-preview a { color: #1a0dab; font-size: .95rem; text-decoration: none; }
+  .search-preview span { color: #267347; font-size: .74rem; }
+  .search-preview p:not(.eyebrow) { color: var(--color-supporting); font-size: .78rem; line-height: 1.4; margin: 0; }
+  .actions { align-items: center; border-top: 1px solid var(--color-border); display: flex; flex-wrap: wrap; gap: .42rem; padding-top: .75rem; }
+  #seo-feedback { color: var(--color-supporting); flex: 1 1 100%; font-size: .78rem; min-height: 1.1em; }
+  .diagnostics-grid { display: grid; gap: .95rem; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: .95rem; }
+  .panel { padding: .85rem 1.05rem; }
+  .panel-head { align-items: center; display: flex; gap: .75rem; justify-content: space-between; margin-bottom: .65rem; }
+  .panel-head h2 { font-size: .96rem; margin: 0; }
+  .health-pill { border-radius: 999px; font-size: .68rem; font-weight: 700; padding: .2rem .55rem; }
   .health-pill.ok { background: #e6f4ea; color: #1b5e20; }
   .health-pill.warn { background: #fef3c7; color: #92400e; }
-  .ok-note, .empty-note, .indexnow-note { color: var(--color-supporting); font-size: .82rem; margin: .35rem 0; }
-  .issue-list, .log-list { display: grid; gap: .55rem; list-style: none; margin: 0; padding: 0; }
-  .issue, .log-list li { border: 1px solid var(--color-border); border-radius: var(--radius-button); font-size: .8rem; padding: .6rem .75rem; }
+  .ok-note, .empty-note, .indexnow-note { color: var(--color-supporting); font-size: .78rem; margin: .25rem 0; }
+  .issue-list, .log-list { display: grid; gap: .45rem; list-style: none; margin: 0; padding: 0; }
+  .issue, .log-list li { border: 1px solid var(--color-border); border-radius: var(--radius-button); font-size: .76rem; padding: .5rem .65rem; }
   .issue--error { border-left: 3px solid #dc2626; }
   .issue--warning { border-left: 3px solid #d97706; }
-  .issue span, .log-list small { color: var(--color-supporting); display: block; margin-top: .2rem; }
+  .issue span, .log-list small { color: var(--color-supporting); display: block; margin-top: .15rem; }
   @media (max-width: 900px) { .diagnostics-grid, .grid-2 { grid-template-columns: 1fr; } }
-  @media (max-width: 700px) { .seo-layout { grid-template-columns: 1fr; } .page-selector { position: static; padding: .5rem; } .page-selector a { display: inline-grid; margin: .25rem; padding: .5rem; } }
+  @media (max-width: 700px) { .seo-layout { grid-template-columns: 1fr; } .page-selector { padding: .4rem; position: static; } .page-selector a { display: inline-flex; margin: .2rem; padding: .42rem .6rem; } }
 </style>

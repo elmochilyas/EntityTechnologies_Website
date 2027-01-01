@@ -1,6 +1,7 @@
 ---
 import { env } from 'cloudflare:workers';
 import AdminLayout from '../../../layouts/AdminLayout.astro';
+import Icon from '../../../components/shared/Icon.astro';
 import { requireAdmin } from '../../../server/auth/require-admin';
 import type { AppEnv } from '../../../server/db/types';
 
@@ -48,8 +49,8 @@ const identity = await requireAdmin(Astro.request, appEnv);
       </label>
       <div class="actions">
         <span id="feedback" role="status" aria-live="polite"></span>
-        <button class="button button--primary" type="submit">Create draft</button>
-        <a class="button button--secondary" href="/admin/entries">Cancel</a>
+        <button class="button button--primary" type="submit"><Icon name="plus" size={14} />Create draft</button>
+        <a class="admin-act admin-act--neutral" href="/admin/entries"><Icon name="arrow-left" size={13} />Cancel</a>
       </div>
     </form>
   </section>
@@ -99,14 +100,14 @@ const identity = await requireAdmin(Astro.request, appEnv);
   });
 </script>
 <style>
-  .form-card { background: var(--color-white); border: 1px solid var(--color-border); border-radius: var(--radius-card); max-width: 62rem; padding: 1.5rem; }
-  form { display: grid; gap: 1rem; }
-  .grid-2 { display: grid; gap: 1rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  label { display: grid; gap: .35rem; font-size: .82rem; font-weight: 700; }
-  label small { color: var(--color-supporting); font-size: .72rem; font-weight: 400; }
-  input, select, textarea { border: 1px solid var(--color-border); border-radius: var(--radius-button); font: inherit; padding: .65rem; width: 100%; }
-  textarea[name="dataJson"] { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .78rem; }
-  .actions { align-items: center; border-top: 1px solid var(--color-border); display: flex; flex-wrap: wrap; gap: .6rem; padding-top: 1rem; }
-  #feedback { color: var(--color-supporting); flex: 1 1 100%; font-size: .82rem; min-height: 1.2em; }
+  .form-card { background: var(--color-white); border: 1px solid var(--color-border); border-radius: var(--radius-card); max-width: 62rem; padding: 1.1rem; }
+  form { display: grid; gap: .75rem; }
+  .grid-2 { display: grid; gap: .75rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  label { display: grid; gap: .28rem; font-size: .78rem; font-weight: 700; }
+  label small { color: var(--color-supporting); font-size: .7rem; font-weight: 400; }
+  input, select, textarea { border: 1px solid var(--color-border); border-radius: var(--radius-button); font: inherit; font-size: .82rem; padding: .48rem .65rem; width: 100%; }
+  textarea[name="dataJson"] { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .76rem; }
+  .actions { align-items: center; border-top: 1px solid var(--color-border); display: flex; flex-wrap: wrap; gap: .45rem; padding-top: .75rem; }
+  #feedback { color: var(--color-supporting); flex: 1 1 100%; font-size: .78rem; min-height: 1.1em; }
   @media (max-width: 700px) { .grid-2 { grid-template-columns: 1fr; } }
 </style>

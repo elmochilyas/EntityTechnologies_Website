@@ -1,6 +1,7 @@
 ---
 import { env } from 'cloudflare:workers';
 import PublicLayout from '../../../../layouts/PublicLayout.astro';
+import Icon from '../../../../components/shared/Icon.astro';
 import ServiceSpokePage from '../../../../components/cms/ServiceSpokePage.astro';
 import { requireAdmin } from '../../../../server/auth/require-admin';
 import { getAdminCmsEntry } from '../../../../server/cms/entries-repository';
@@ -30,8 +31,9 @@ if (!entry) Astro.response.status = 404;
   company={company}
 >
   <div class="preview-banner">
-    <strong>Draft preview</strong> — visible to authenticated administrators only. Not indexed by search engines.
-    {entry && <a href={`/admin/entries/${entry.id}`}>Back to editor</a>}
+    <span class="preview-badge"><Icon name="eye" size={13} />Draft preview</span>
+    <span>Admin only · not indexed.</span>
+    {entry && <a class="preview-edit-link" href={`/admin/entries/${entry.id}`}><Icon name="square-pen" size={13} />Back to editor</a>}
   </div>
   {!entry ? (
     <section class="container" style="padding: 4rem 0;"><h1 class="font-heading">Entry not found</h1></section>
@@ -69,8 +71,10 @@ if (!entry) Astro.response.status = 404;
   )}
 </PublicLayout>
 <style>
-  .preview-banner { background: #192a34; color: #fff; font-size: .84rem; padding: .7rem 1.25rem; text-align: center; }
-  .preview-banner a { color: #8fc9ee; font-weight: 700; margin-left: .75rem; }
+  .preview-banner { align-items: center; background: #192a34; color: #fff; display: flex; flex-wrap: wrap; font-size: .78rem; gap: .65rem; justify-content: center; padding: .5rem 1rem; }
+  .preview-badge { align-items: center; background: #fef7e6; border-radius: 999px; color: #8a5600; display: inline-flex; font-size: .7rem; font-weight: 700; gap: .3rem; padding: .18rem .55rem; }
+  .preview-edit-link { align-items: center; background: #eaf4fb; border-radius: 6px; color: #005896; display: inline-flex; font-size: .74rem; font-weight: 700; gap: .3rem; padding: .24rem .6rem; text-decoration: none; }
+  .preview-edit-link:hover { background: #d8ecf9; }
   .preview-doc { max-width: 52rem; padding: 3.5rem 0; }
   .preview-doc .lead { color: var(--color-supporting); font-size: 1.1rem; line-height: 1.6; }
   .preview-doc h2 { margin-top: 2rem; }
