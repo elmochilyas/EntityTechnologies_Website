@@ -19,11 +19,21 @@ function rowToMedia(row: Record<string, unknown>): AdminMedia {
 function validateId(value: string) { const parsed = uuidSchema.safeParse(value); if (!parsed.success) throw new ContentError('NOT_FOUND', 'Media asset not found'); return parsed.data; }
 
 const jsonReferenceSql = (column: string, parameter: string) => `EXISTS (SELECT 1 FROM json_tree(${column}) AS tree WHERE tree.key IN ('mediaId', 'shareImageId') AND tree.value = ${parameter})`;
-const usageSql = (table: 'page_sections' | 'pages' | 'offers', parameter: string) => {
+const usageSql = (table: 'page_sections' | 'pages' | 'offers' | 'cms_entries', parameter: string) => {
   if (table === 'page_sections') return [jsonReferenceSql('page_sections.draft_data', parameter), jsonReferenceSql('page_sections.published_data', parameter)].join(' OR ');
   if (table === 'pages') return [jsonReferenceSql('pages.draft_seo', parameter), jsonReferenceSql('pages.published_seo', parameter)].join(' OR ');
+  if (table === 'cms_entries') return [jsonReferenceSql('cms_entries.draft_data', parameter), jsonReferenceSql('cms_entries.published_data', parameter), jsonReferenceSql('cms_entries.draft_seo', parameter), jsonReferenceSql('cms_entries.published_seo', parameter)].join(' OR ');
   return [jsonReferenceSql('offers.draft_data', parameter), jsonReferenceSql('offers.published_data', parameter)].join(' OR ');
 };
+
+async function isUsedInCmsEntries(db: D1Database, mediaId: string): Promise<boolean> {
+  try {
+    return Boolean(await db.prepare(`SELECT 1 AS used FROM cms_entries WHERE ${usageSql('cms_entries', '?1')} LIMIT 1`).bind(mediaId).first());
+  } catch (error) {
+    if (String(error).toLowerCase().includes('no such table')) return false;
+    throw error;
+  }
+}
 
 export async function getMedia(db: D1Database, mediaId: string, options: { publicOnly?: boolean } = {}) {
   const id = validateId(mediaId);
@@ -58,7 +68,10 @@ export async function listMedia(db: D1Database, filters: { status?: string; sear
   const items = await Promise.all(result.results.map(async (row) => {
     const item = rowToMedia(row);
     const used = await db.prepare(`SELECT 1 AS used FROM page_sections WHERE ${usageSql('page_sections', '?1')} LIMIT 1`).bind(item.id).first<{ used: number }>();
-    const usedElsewhere = used?.used === 1 || Boolean(await db.prepare(`SELECT 1 AS used FROM pages WHERE ${usageSql('pages', '?1')} LIMIT 1`).bind(item.id).first()) || Boolean(await db.prepare(`SELECT 1 AS used FROM offers WHERE ${usageSql('offers', '?1')} LIMIT 1`).bind(item.id).first());
+    const usedElsewhere = used?.used === 1
+      || Boolean(await db.prepare(`SELECT 1 AS used FROM pages WHERE ${usageSql('pages', '?1')} LIMIT 1`).bind(item.id).first())
+      || Boolean(await db.prepare(`SELECT 1 AS used FROM offers WHERE ${usageSql('offers', '?1')} LIMIT 1`).bind(item.id).first())
+      || (await isUsedInCmsEntries(db, item.id));
     return { ...item, used: usedElsewhere };
   }));
   return { items, page, pageSize, total: Number(total?.count ?? 0) };
@@ -90,6 +103,9 @@ export async function updateMedia(db: D1Database, options: { id: string; expecte
 
 export async function archiveMedia(db: D1Database, options: { id: string; expectedRevision: number; actor: string }) {
   validateId(options.id);
+  if (await isUsedInCmsEntries(db, options.id)) {
+    throw new ContentError('CONFLICT', 'This media asset is still referenced and cannot be archived');
+  }
   const mutationId = newId(); const changedAt = now();
   const sectionsReference = usageSql('page_sections', '?3');
   const pagesReference = usageSql('pages', '?3');
@@ -106,7 +122,7 @@ export async function archiveMedia(db: D1Database, options: { id: string; expect
   return { revision: options.expectedRevision + 1 };
 }
 
-export async function promotePublishedMedia(db: D1Database, values: unknown[], guard: { table: 'pages' | 'offers'; id: string; revision: number; mutationId: string }, releasedAt: string) {
+export async function promotePublishedMedia(db: D1Database, values: unknown[], guard: { table: 'pages' | 'offers' | 'cms_entries'; id: string; revision: number; mutationId: string }, releasedAt: string) {
   const statement = createMediaPromotionStatement(db, values, guard, releasedAt);
   if (statement) await statement.run();
 }
@@ -128,11 +144,11 @@ export function createMediaEligibilityGuard(values: unknown[], parameterStart: n
   };
 }
 
-export function createMediaPromotionStatement(db: D1Database, values: unknown[], guard: { table: 'pages' | 'offers'; id: string; revision: number; mutationId: string }, releasedAt: string) {
+export function createMediaPromotionStatement(db: D1Database, values: unknown[], guard: { table: 'pages' | 'offers' | 'cms_entries'; id: string; revision: number; mutationId: string }, releasedAt: string) {
   const ids = collectMediaIds(values);
   if (!ids.length) return null;
   const placeholders = [...ids].map((_, index) => `?${index + 1}`).join(', ');
-  const guardTable = guard.table === 'pages' ? 'pages' : 'offers';
+  const guardTable = guard.table === 'pages' ? 'pages' : guard.table === 'cms_entries' ? 'cms_entries' : 'offers';
   const guardColumn = guard.table === 'pages' ? 'slug' : 'id';
   const start = ids.length;
   return db.prepare(`UPDATE media SET public_at = COALESCE(public_at, ?${start + 1}) WHERE id IN (${placeholders}) AND approval_state = 'approved' AND archived_at IS NULL AND EXISTS (SELECT 1 FROM ${guardTable} WHERE ${guardColumn} = ?${start + 2} AND revision = ?${start + 3} AND last_mutation_id = ?${start + 4})`).bind(...ids, releasedAt, guard.id, guard.revision, guard.mutationId);

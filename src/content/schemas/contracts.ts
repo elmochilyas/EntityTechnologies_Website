@@ -226,6 +226,7 @@ export const offerHeaderSchema = z.object({
   intro: plainText('Introduction', 600),
   emptyState: plainText('Empty state', 300),
   emptyStateCtaLabel: plainText('Empty state CTA label', 40),
+  image: nullableImageRefSchema.optional(),
 }).strict();
 export type OfferHeaderContent = z.infer<typeof offerHeaderSchema>;
 
@@ -273,6 +274,7 @@ export const finalCtaSchema = z.object({
   description: plainText('Description', 600),
   primaryCtaLabel: plainText('Primary CTA label', 40),
   secondaryCtaLabel: plainText('Secondary CTA label', 40),
+  image: nullableImageRefSchema.optional(),
 }).strict();
 export type FinalCtaContent = z.infer<typeof finalCtaSchema>;
 
@@ -334,6 +336,8 @@ export const accessIntroductionSchema = z.object({
   paragraphs: z.array(plainText('Paragraph', 600)).min(1).max(2),
   bullets: z.array(plainText('Introduction point', 160)).min(3).max(5),
   image: nullableImageRefSchema,
+  restrictedImage: nullableImageRefSchema.optional(),
+  multiEntranceImage: nullableImageRefSchema.optional(),
   ctaLabel: plainText('CTA label', 40),
 }).strict();
 export type AccessIntroductionContent = z.infer<typeof accessIntroductionSchema>;
@@ -485,6 +489,7 @@ const cloudCapabilitySchema = z.object({
   label: plainText('Capability label', 80),
   benefit: plainText('Capability benefit', 160),
   description: plainText('Capability description', 360),
+  image: nullableImageRefSchema.optional(),
   ctaLabel: plainText('CTA label', 40),
 }).strict();
 
@@ -608,6 +613,7 @@ const scenarioSchema = z.object({
   heading: plainText('Scenario heading', 140),
   description: plainText('Scenario description', 360),
   bullets: z.array(plainText('Scenario point', 140)).min(3).max(6),
+  image: nullableImageRefSchema.optional(),
   ctaLabel: plainText('CTA label', 40),
 }).strict();
 

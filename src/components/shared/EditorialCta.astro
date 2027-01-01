@@ -1,5 +1,6 @@
 ---
 import Button from './Button.astro';
+import ResponsiveImage from './ResponsiveImage.astro';
 import type { FinalCtaContent } from '../../content/schemas/contracts';
 
 interface Props {
@@ -58,7 +59,19 @@ const useConciseDescription = homepage && content.description === BASELINE_HOME_
         </div>
       </div>
       <div class="editorial-cta__media">
-        <img src={imageSrc} srcset={imageSrcset} sizes={imageSizes} alt={imageAlt} width="1280" height="800" loading="lazy" decoding="async" style={`object-position: ${imageFocalPosition}`} />
+        {content.image ? (
+          <ResponsiveImage
+            image={content.image}
+            alt={imageAlt}
+            width={1280}
+            height={800}
+            fallbackLabel={content.heading}
+            fallbackSrc={imageSrc}
+            focalPosition={imageFocalPosition}
+          />
+        ) : (
+          <img src={imageSrc} srcset={imageSrcset} sizes={imageSizes} alt={imageAlt} width="1280" height="800" loading="lazy" decoding="async" style={`object-position: ${imageFocalPosition}`} />
+        )}
       </div>
     </div>
   </div>
@@ -197,7 +210,7 @@ const useConciseDescription = homepage && content.description === BASELINE_HOME_
     overflow: hidden;
   }
 
-  .editorial-cta__media img {
+  .editorial-cta__media :global(img) {
     display: block;
     height: 100%;
     object-fit: cover;
@@ -215,7 +228,7 @@ const useConciseDescription = homepage && content.description === BASELINE_HOME_
     padding: 0;
   }
 
-  .editorial-cta__card--access-vector .editorial-cta__media img {
+  .editorial-cta__card--access-vector .editorial-cta__media :global(img) {
     border-radius: 0;
   }
 
@@ -225,7 +238,7 @@ const useConciseDescription = homepage && content.description === BASELINE_HOME_
     padding: clamp(0.75rem, 2vw, 1.5rem);
   }
 
-  .editorial-cta__card--contain .editorial-cta__media img {
+  .editorial-cta__card--contain .editorial-cta__media :global(img) {
     height: auto;
     max-height: 100%;
     object-fit: contain;

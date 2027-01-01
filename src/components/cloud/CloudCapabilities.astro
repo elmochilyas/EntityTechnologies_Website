@@ -73,6 +73,7 @@ const metaById: Record<
 
 const DEFERRED_PLACEHOLDER = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1280' height='800'/%3E";
 const capabilitySizes = '(max-width: 639px) calc(100vw - 48px), (max-width: 1023px) calc(100vw - 64px), 840px';
+const isPreview = Astro.url.pathname.startsWith('/admin/preview');
 ---
 
 <section class="cloud-capabilities" id="capabilities" aria-labelledby="cloud-capabilities-heading" data-cloud-capabilities>
@@ -119,6 +120,13 @@ const capabilitySizes = '(max-width: 639px) calc(100vw - 48px), (max-width: 1023
       <div class="capability-panels stable-stack">
         {content.items.map((item, index) => {
           const meta = metaById[item.id];
+          const customSrc = item.image
+            ? `${isPreview ? '/api/admin/media' : '/media'}/${item.image.mediaId}${isPreview ? '/file' : ''}`
+            : null;
+          const resolvedSrc = customSrc ?? meta.imageSrc;
+          const resolvedSrcset = customSrc ? undefined : meta.imageSrcset;
+          const resolvedSizes = resolvedSrcset ? capabilitySizes : undefined;
+          const resolvedAlt = item.image?.decorative ? '' : (item.image?.altOverride || meta.imageAlt);
           return (
             <div
               class:list={{ 'capability-panel': true, 'stable-stack__item': true, 'is-active': index === 0 }}
@@ -130,10 +138,10 @@ const capabilitySizes = '(max-width: 639px) calc(100vw - 48px), (max-width: 1023
               <div class="capability-panel__media">
                 {index === 0 ? (
                   <img
-                    src={meta.imageSrc}
-                    srcset={meta.imageSrcset}
-                    sizes={capabilitySizes}
-                    alt={meta.imageAlt}
+                    src={resolvedSrc}
+                    srcset={resolvedSrcset}
+                    sizes={resolvedSizes}
+                    alt={resolvedAlt}
                     width="1280"
                     height="800"
                     loading="eager"
@@ -145,10 +153,10 @@ const capabilitySizes = '(max-width: 639px) calc(100vw - 48px), (max-width: 1023
                     <img
                       class="is-deferred"
                       src={DEFERRED_PLACEHOLDER}
-                      data-deferred-src={meta.imageSrc}
-                      data-deferred-srcset={meta.imageSrcset}
-                      sizes={capabilitySizes}
-                      alt={meta.imageAlt}
+                      data-deferred-src={resolvedSrc}
+                      data-deferred-srcset={resolvedSrcset}
+                      sizes={resolvedSizes}
+                      alt={resolvedAlt}
                       width="1280"
                       height="800"
                       decoding="async"
@@ -156,10 +164,10 @@ const capabilitySizes = '(max-width: 639px) calc(100vw - 48px), (max-width: 1023
                     />
                     <noscript>
                       <img
-                        src={meta.imageSrc}
-                        srcset={meta.imageSrcset}
-                        sizes={capabilitySizes}
-                        alt={meta.imageAlt}
+                        src={resolvedSrc}
+                        srcset={resolvedSrcset}
+                        sizes={resolvedSizes}
+                        alt={resolvedAlt}
                         width="1280"
                         height="800"
                         loading="lazy"

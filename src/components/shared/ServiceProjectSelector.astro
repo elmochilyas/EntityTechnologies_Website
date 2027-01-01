@@ -4,6 +4,7 @@ import type { PublishedOffer } from '../../server/db/types';
 import Button from './Button.astro';
 import Icon, { type IconName } from './Icon.astro';
 import OfferGrid from './OfferGrid.astro';
+import ResponsiveImage from './ResponsiveImage.astro';
 
 export interface ProjectSelectorOption {
   value: 'new-installation' | 'upgrade' | 'consultation';
@@ -126,17 +127,29 @@ const rootAttrs = selectorAttr === 'data-cloud-selector' ? { 'data-cloud-selecto
         </div>
 
         <div class:list={['sps-media', service === 'cloud-solutions' ? 'cloud-selector-media' : 'infra-selector-media']}>
-          <img
-            src={photoSrc}
-            srcset={photoSrcset}
-            sizes="(min-width: 1280px) 620px, (min-width: 901px) 48vw, calc(100vw - 32px)"
-            alt={photoAlt}
-            width="1280"
-            height="960"
-            loading="lazy"
-            decoding="async"
-            style={`object-position: ${photoFocalPosition}`}
-          />
+          {content.image ? (
+            <ResponsiveImage
+              image={content.image}
+              alt={photoAlt}
+              width={1280}
+              height={960}
+              fallbackLabel={content.heading}
+              fallbackSrc={photoSrc}
+              focalPosition={photoFocalPosition}
+            />
+          ) : (
+            <img
+              src={photoSrc}
+              srcset={photoSrcset}
+              sizes="(min-width: 1280px) 620px, (min-width: 901px) 48vw, calc(100vw - 32px)"
+              alt={photoAlt}
+              width="1280"
+              height="960"
+              loading="lazy"
+              decoding="async"
+              style={`object-position: ${photoFocalPosition}`}
+            />
+          )}
         </div>
       </div>
     </div>
@@ -376,7 +389,7 @@ const rootAttrs = selectorAttr === 'data-cloud-selector' ? { 'data-cloud-selecto
     overflow: hidden;
   }
 
-  .sps-media img {
+  .sps-media :global(img) {
     display: block;
     height: 100%;
     object-fit: cover;

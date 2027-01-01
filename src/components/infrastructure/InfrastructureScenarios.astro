@@ -2,6 +2,7 @@
 import type { ScenariosContent } from '../../content/schemas/contracts';
 import Button from '../shared/Button.astro';
 import Icon from '../shared/Icon.astro';
+import ResponsiveImage from '../shared/ResponsiveImage.astro';
 import SectionHeading from '../shared/SectionHeading.astro';
 
 interface Props {
@@ -47,17 +48,29 @@ const mediaById: Record<
         return (
           <article class="scenario-panel">
             <div class="scenario-media">
-              <img
-                src={media.src}
-                srcset={media.srcset}
-                sizes="(min-width: 780px) 660px, calc(100vw - 32px)"
-                alt={media.alt}
-                width="1280"
-                height="800"
-                loading="lazy"
-                decoding="async"
-                style={`object-position: ${media.focalPosition}`}
-              />
+              {item.image ? (
+                <ResponsiveImage
+                  image={item.image}
+                  fallbackSrc={media.src}
+                  alt={media.alt}
+                  width={1280}
+                  height={800}
+                  fallbackLabel={item.heading}
+                  focalPosition={media.focalPosition}
+                />
+              ) : (
+                <img
+                  src={media.src}
+                  srcset={media.srcset}
+                  sizes="(min-width: 780px) 660px, calc(100vw - 32px)"
+                  alt={media.alt}
+                  width="1280"
+                  height="800"
+                  loading="lazy"
+                  decoding="async"
+                  style={`object-position: ${media.focalPosition}`}
+                />
+              )}
             </div>
             <div class="scenario-body">
               <p class="eyebrow">{item.label}</p>
@@ -117,7 +130,7 @@ const mediaById: Record<
     width: 100%;
   }
 
-  .scenario-media img {
+  .scenario-media :global(img) {
     display: block;
     height: 100%;
     object-fit: cover;

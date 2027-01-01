@@ -121,14 +121,26 @@ const projectOptions: Array<{
         </div>
 
         <div class="offer-studio__media">
-          <img
-            src={consultationImageSrc}
-            alt="Technical specialists reviewing workplace floor plans and a tablet during a project consultation"
-            width="1200"
-            height="900"
-            loading="lazy"
-            decoding="async"
-          />
+          {content.image ? (
+            <ResponsiveImage
+              image={content.image}
+              alt="Technical specialists reviewing workplace floor plans and a tablet during a project consultation"
+              width={1200}
+              height={900}
+              fallbackLabel={content.heading}
+              fallbackSrc={consultationImageSrc}
+              focalPosition="50% 24%"
+            />
+          ) : (
+            <img
+              src={consultationImageSrc}
+              alt="Technical specialists reviewing workplace floor plans and a tablet during a project consultation"
+              width="1200"
+              height="900"
+              loading="lazy"
+              decoding="async"
+            />
+          )}
         </div>
       </div>
     ) : (
@@ -395,7 +407,7 @@ const projectOptions: Array<{
     overflow: hidden;
   }
 
-  .offer-studio__media img {
+  .offer-studio__media :global(img) {
     display: block;
     height: 100%;
     object-fit: cover;

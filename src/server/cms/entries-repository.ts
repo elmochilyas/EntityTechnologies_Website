@@ -302,11 +302,9 @@ export async function publishCmsEntry(
   const mediaPromotion = createMediaPromotionStatement(
     db,
     [seo.data, data.data],
-    { table: 'pages', id: current.slug, revision: options.expectedRevision, mutationId },
+    { table: 'cms_entries', id: options.id, revision: options.expectedRevision, mutationId },
     timestamp,
   );
-  // Note: media promotion references pages table guard; for cms_entries use a safe conditional update directly.
-  void mediaPromotion;
 
   const results = await db.batch([
     db
@@ -324,6 +322,7 @@ export async function publishCmsEntry(
          WHERE id = ?6 AND revision = ?7 AND ${mediaGuard.sql}`,
       )
       .bind(publishedAt, contentModifiedAt, timestamp, options.actor, mutationId, options.id, options.expectedRevision, ...mediaGuard.values),
+    ...(mediaPromotion ? [mediaPromotion] : []),
     db
       .prepare(
         `INSERT INTO audit_logs (id, actor, action, entity_type, entity_id, revision, created_at)

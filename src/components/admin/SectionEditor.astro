@@ -17,6 +17,7 @@ const labels: Record<string, string> = {
   primaryCtaLabel: 'Primary CTA label', secondaryCtaLabel: 'Secondary CTA label', ctaLabel: 'CTA label',
   lines: 'Headline lines', paragraphs: 'Paragraphs', bullets: 'Key points', items: 'Items', stages: 'Stages',
   attributes: 'Attributes', counters: 'Statistics', commitments: 'Commitments', image: 'Image reference',
+  heroImage: 'Showcase image', restrictedImage: 'Restricted areas image', multiEntranceImage: 'Multiple entrances image',
   enabled: 'Show this optional section', question: 'Question', answer: 'Answer', title: 'Title', label: 'Label',
   benefit: 'Benefit headline', visualLabel: 'Visual label', id: 'Fixed identifier', number: 'Stage number',
   directPanelEyebrow: 'Direct panel eyebrow', directPanelHeading: 'Direct panel heading',
@@ -47,7 +48,7 @@ const imageFields = (value: unknown, path: string, relative = false) => {
 };
 
 const renderValue = (key: string, value: unknown, path: string, relative = false): string => {
-  if (key === 'image' || key === 'heroImage') return imageFields(value, path, relative);
+  if (key === 'image' || key === 'heroImage' || key === 'restrictedImage' || key === 'multiEntranceImage') return imageFields(value, path, relative);
   if (key === 'enabled') return `<label class="check-field"><input type="checkbox" ${relative ? 'data-relative' : 'data-path'}="${escape(path)}"${value === true ? ' checked' : ''} /> <span>${human(key)}</span></label>`;
   if (typeof value === 'boolean') return `<label class="check-field"><input type="checkbox" ${relative ? 'data-relative' : 'data-path'}="${escape(path)}"${value ? ' checked' : ''} /> <span>${human(key)}</span></label>`;
   if (typeof value === 'string' || typeof value === 'number') return input(key, value, path, relative);
