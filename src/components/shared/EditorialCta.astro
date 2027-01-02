@@ -249,6 +249,12 @@ const useConciseDescription = homepage && content.description === BASELINE_HOME_
     width: 100%;
   }
 
+  @media (min-width: 960px) {
+    .editorial-cta__card {
+      min-height: clamp(21rem, 42svh, 27rem);
+    }
+  }
+
   @media (max-width: 860px) {
     .editorial-cta {
       padding-block: var(--space-section-mobile);

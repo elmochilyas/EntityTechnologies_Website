@@ -131,12 +131,12 @@ const breadcrumb = content.breadcrumbLabel ?? 'Education';
 
   h1 {
     color: var(--color-graphite);
-    font-size: clamp(2rem, 2.55vw + 0.3rem, 2.85rem);
+    font-size: clamp(2.2rem, 2.85vw + 0.35rem, 3.1rem);
     font-weight: 800;
     hyphens: none;
     letter-spacing: -0.035em;
     line-height: 1.08;
-    margin: 0.5rem 0 0;
+    margin: 0.55rem 0 0;
     text-wrap: balance;
   }
 
@@ -190,17 +190,17 @@ const breadcrumb = content.breadcrumbLabel ?? 'Education';
   @media (min-width: 960px) {
     .education-hero {
       justify-content: center;
-      min-height: calc(min(calc(100svh - var(--header-height)), 62rem) - var(--benefits-dock-height));
+      min-height: calc(var(--section-viewport) - var(--benefits-dock-height));
     }
 
     .hero-inner {
       flex: 1 0 auto;
       justify-content: center;
-      padding-block: clamp(0.9rem, 1.8svh, 1.6rem);
+      padding-block: clamp(1rem, 2.2svh, 2rem);
     }
 
     .hero-media {
-      max-height: min(50svh, 26.5rem);
+      max-height: min(56svh, 30rem);
     }
   }
 

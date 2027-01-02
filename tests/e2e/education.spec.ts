@@ -162,24 +162,35 @@ test('education page keeps balanced section sizing across desktop, laptop and mo
   test.skip(testInfo.project.name !== 'desktop', 'Explicit viewport sizing checks run once from desktop project.');
 
   for (const vp of [
-    { width: 1440, height: 900 },
     { width: 1366, height: 768 },
+    { width: 1440, height: 900 },
+    { width: 1920, height: 1080 },
   ]) {
     await page.setViewportSize(vp);
     await page.goto('/education', { waitUntil: 'networkidle' });
     const metrics = await page.evaluate(() => {
+      const headerH = document.querySelector('header.site-header')?.getBoundingClientRect().height ?? 75;
+      const available = window.innerHeight - headerH;
       const h = (sel: string) => document.querySelector<HTMLElement>(sel)?.getBoundingClientRect().height ?? 0;
-      const bottom = (sel: string) => document.querySelector<HTMLElement>(sel)?.getBoundingClientRect().bottom ?? 0;
       return {
-        heroPlusBenefits: bottom('.education-benefits'),
+        available,
+        heroPlusBenefits: h('.education-hero') + h('.education-benefits'),
         introH: h('#education-introduction'),
         audiencesH: h('#who-we-support'),
         servicesH: h('#education-services'),
+        processH: h('#approach'),
       };
     });
-    expect(metrics.heroPlusBenefits, `${vp.width}x${vp.height} hero + benefits`).toBeLessThanOrEqual(vp.height + 24);
-    expect(metrics.audiencesH, `${vp.width}x${vp.height} audiences compact`).toBeLessThanOrEqual(680);
-    expect(metrics.servicesH, `${vp.width}x${vp.height} services compact`).toBeLessThanOrEqual(760);
+    expect(Math.abs(metrics.heroPlusBenefits - metrics.available), `${vp.width}x${vp.height} hero + benefits`).toBeLessThanOrEqual(4);
+    for (const [name, height] of [
+      ['intro', metrics.introH],
+      ['audiences', metrics.audiencesH],
+      ['services', metrics.servicesH],
+      ['process', metrics.processH],
+    ] as const) {
+      expect(height, `${vp.width}x${vp.height} ${name} fills viewport`).toBeGreaterThanOrEqual(metrics.available - 2);
+      expect(height, `${vp.width}x${vp.height} ${name} stays framed`).toBeLessThanOrEqual(metrics.available + 160);
+    }
   }
 
   for (const vp of [

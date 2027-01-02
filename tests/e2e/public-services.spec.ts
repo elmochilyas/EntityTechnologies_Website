@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-const routes = ['/', '/access-control', '/cloud-solutions', '/it-infrastructure', '/contact', '/privacy-policy'] as const;
+const routes = ['/', '/access-control', '/cloud-solutions', '/it-infrastructure', '/education', '/contact', '/privacy-policy'] as const;
 
 test('seeded sections fit below the sticky header on a laptop', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop', 'This check uses a laptop viewport.');
@@ -25,7 +25,7 @@ test('seeded sections fit below the sticky header on a laptop', async ({ page },
         const available = innerHeight - headerHeight - compactFooterHeight;
         const sections = Array.from(
           document.querySelectorAll<HTMLElement>(
-            'main > section, main > article, main > .access-page > section, main > .cloud-page > section, main > .infra-page > section',
+            'main > section, main > article, main > .access-page > section, main > .cloud-page > section, main > .infra-page > section, main > .education-page > section',
           ),
         );
 
@@ -33,6 +33,7 @@ test('seeded sections fit below the sticky header on a laptop', async ({ page },
           ['access-hero', 'access-benefits'],
           ['cloud-hero', 'cloud-benefits'],
           ['infra-hero', 'infra-benefits'],
+          ['education-hero', 'education-benefits'],
         ]);
         const pairedSecondClasses = new Set(pairedClasses.values());
 
@@ -51,7 +52,8 @@ test('seeded sections fit below the sticky header on a laptop', async ({ page },
             (currentRoute === '/' && section.id !== 'home') ||
             currentRoute === '/access-control' ||
             currentRoute === '/cloud-solutions' ||
-            currentRoute === '/it-infrastructure';
+            currentRoute === '/it-infrastructure' ||
+            currentRoute === '/education';
 
           if (section.offsetHeight > available + 1 && !isMultiRow && !isHomeEditorial) {
             oversized.push({ section: label, height: section.offsetHeight, available });

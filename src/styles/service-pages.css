@@ -1,19 +1,12 @@
 /* Shared layout system for Cloud Solutions, IT Infrastructure and Education pages. */
-.education-page {
-  --page-section-pad: clamp(3rem, 4.2vw, 3.85rem);
-  --page-heading-gap: clamp(1.35rem, 2vw, 1.75rem);
-  --page-card-gap: clamp(1rem, 1.6vw, 1.35rem);
-  --page-radius: 14px;
-  --page-heading: clamp(1.85rem, 2.2vw, 2.25rem);
-}
-
 .cloud-page,
-.infra-page {
-  --page-section-pad: clamp(4rem, 5vw, 5rem);
-  --page-heading-gap: clamp(1.5rem, 2.2vw, 2rem);
-  --page-card-gap: clamp(1.5rem, 2vw, 1.75rem);
+.infra-page,
+.education-page {
+  --page-section-pad: clamp(4rem, 5.2vw, 5.25rem);
+  --page-heading-gap: clamp(1.65rem, 2.4vw, 2.15rem);
+  --page-card-gap: clamp(1.4rem, 2vw, 1.8rem);
   --page-radius: 14px;
-  --page-heading: clamp(2rem, 2.35vw, 2.375rem);
+  --page-heading: clamp(2rem, 2.4vw, 2.45rem);
 }
 
 .cloud-page > section,
@@ -203,31 +196,21 @@
 
 @media (max-width: 1023px) {
   .cloud-page,
-  .infra-page {
-    --page-section-pad: clamp(3rem, 5.5vw, 4rem);
-    --page-heading: clamp(1.75rem, 3.6vw, 2.125rem);
-  }
-
+  .infra-page,
   .education-page {
-    --page-section-pad: clamp(2.5rem, 4.5vw, 3rem);
-    --page-heading: clamp(1.65rem, 3.2vw, 2rem);
+    --page-section-pad: clamp(3rem, 5.2vw, 4rem);
+    --page-heading: clamp(1.75rem, 3.4vw, 2.125rem);
   }
 }
 
 @media (max-width: 639px) {
   .cloud-page,
-  .infra-page {
-    --page-section-pad: clamp(2.25rem, 8vw, 2.75rem);
+  .infra-page,
+  .education-page {
+    --page-section-pad: clamp(2.5rem, 8vw, 3rem);
     --page-heading-gap: 1.25rem;
     --page-card-gap: 1rem;
     --page-heading: clamp(1.625rem, 6.2vw, 1.875rem);
-  }
-
-  .education-page {
-    --page-section-pad: clamp(2rem, 6.5vw, 2.4rem);
-    --page-heading-gap: 1.1rem;
-    --page-card-gap: 0.85rem;
-    --page-heading: clamp(1.5rem, 5.8vw, 1.75rem);
   }
 
   .cloud-page .section-heading h2,
