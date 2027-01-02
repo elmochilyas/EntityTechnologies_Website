@@ -3,10 +3,11 @@ import HomePage from '../website/HomePage.astro';
 import AccessPage from '../access/AccessPage.astro';
 import CloudPage from '../cloud/CloudPage.astro';
 import InfrastructurePage from '../infrastructure/InfrastructurePage.astro';
+import EducationPage from '../education/EducationPage.astro';
 import ContactPage from '../contact/ContactPage.astro';
 import PublicLayout from '../../layouts/PublicLayout.astro';
 import Icon from '../shared/Icon.astro';
-import { accessCctvDefaults, accessSolutionsDefaults, homeFeaturedDefaults, infrastructureScreensDefaults, validateSectionData, type CompanySettings, type ContactPageContent, type CloudSolutionsPageContent, type HomePageContent, type AccessControlPageContent, type InfrastructurePageContent } from '../../content/schemas/contracts';
+import { accessCctvDefaults, accessSolutionsDefaults, homeFeaturedDefaults, infrastructureScreensDefaults, validateSectionData, type CompanySettings, type ContactPageContent, type CloudSolutionsPageContent, type EducationPageContent, type HomePageContent, type AccessControlPageContent, type InfrastructurePageContent } from '../../content/schemas/contracts';
 import type { PageView, PublishedOffer } from '../../server/db/types';
 import { resolveContactContext } from '../../content/contact';
 import { env } from 'cloudflare:workers';
@@ -31,6 +32,7 @@ const appEnv = env as unknown as AppEnv;
   {slug === 'access-control' && <AccessPage content={{ ...sections, solutions: sections.solutions ?? accessSolutionsDefaults, cctv: sections.cctv ?? accessCctvDefaults } as AccessControlPageContent} offers={offers} />}
   {slug === 'cloud-solutions' && <CloudPage content={sections as CloudSolutionsPageContent} offers={offers} />}
   {slug === 'it-infrastructure' && <InfrastructurePage content={{ ...sections, screens: sections.screens ?? infrastructureScreensDefaults } as InfrastructurePageContent} offers={offers} />}
+  {slug === 'education' && <EducationPage content={sections as EducationPageContent} />}
   {slug === 'contact' && (
     <ContactPage
       page={sections as ContactPageContent}

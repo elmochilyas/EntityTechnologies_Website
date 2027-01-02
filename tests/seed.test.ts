@@ -5,7 +5,9 @@ import { pageSlugSchema, sectionRegistry, validateSectionData } from '../src/con
 
 function createSeedDatabase() {
   const database = new Database(':memory:');
-  database.exec(readFileSync('migrations/0001_initial.sql', 'utf8'));
+  for (const migration of ['0001_initial.sql', '0002_admin_cas.sql', '0003_task05.sql', '0004_phase02_seo_cms.sql', '0005_education.sql']) {
+    database.exec(readFileSync(`migrations/${migration}`, 'utf8'));
+  }
   const seed = readFileSync('scripts/seed-local.sql', 'utf8');
   database.exec(seed);
   return { database, seed };
@@ -14,7 +16,7 @@ function createSeedDatabase() {
 describe('approved page seed', () => {
   it('initialises every implemented public section with valid published data', () => {
     const { database } = createSeedDatabase();
-    for (const slug of ['home', 'access-control', 'cloud-solutions', 'it-infrastructure', 'contact'] as const) {
+    for (const slug of ['home', 'access-control', 'cloud-solutions', 'it-infrastructure', 'education', 'contact'] as const) {
       const page = pageSlugSchema.parse(slug);
       for (const definition of sectionRegistry[page]) {
         const row = database.prepare('SELECT published_data FROM page_sections WHERE page_slug = ? AND section_key = ?').get(slug, definition.key) as { published_data: string } | undefined;

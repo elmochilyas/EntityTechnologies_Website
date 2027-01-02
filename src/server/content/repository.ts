@@ -1,7 +1,7 @@
-import { accessCctvDefaults, accessSolutionsDefaults, companySettingsSchema, getSectionDefinition, homeFeaturedDefaults, infrastructureScreensDefaults, offerCategorySchema, offerSchema, offerSlugSchema, pageSlugSchema, sectionRegistry, validateSectionData, type AccessControlPageContent, type CloudSolutionsPageContent, type ContactPageContent, type HeroContent, type HomePageContent, type InfrastructurePageContent, type OfferCategory, type PageSlug } from '../../content/schemas/contracts';
+import { accessCctvDefaults, accessSolutionsDefaults, companySettingsSchema, getSectionDefinition, homeFeaturedDefaults, infrastructureScreensDefaults, offerCategorySchema, offerSchema, offerSlugSchema, pageSlugSchema, sectionRegistry, validateSectionData, type AccessControlPageContent, type CloudSolutionsPageContent, type ContactPageContent, type EducationPageContent, type HeroContent, type HomePageContent, type InfrastructurePageContent, type OfferCategory, type PageSlug } from '../../content/schemas/contracts';
 import { parseJson, toJson } from '../db/json';
 import { seoSchema } from '../../content/schemas/contracts';
-import type { PageView, PublishedAccessControlView, PublishedCloudSolutionsView, PublishedContactView, PublishedHomeView, PublishedInfrastructureView, PublishedOffer, PublishedPageView, StoredPage, StoredSection } from '../db/types';
+import type { PageView, PublishedAccessControlView, PublishedCloudSolutionsView, PublishedContactView, PublishedEducationView, PublishedHomeView, PublishedInfrastructureView, PublishedOffer, PublishedPageView, StoredPage, StoredSection } from '../db/types';
 import { createMediaEligibilityGuard, createMediaPromotionStatement } from '../media/repository';
 
 export class ContentError extends Error {
@@ -152,6 +152,11 @@ export async function getPublishedCloudSolutions(db: D1Database): Promise<Publis
 export async function getPublishedInfrastructure(db: D1Database): Promise<PublishedInfrastructureView> {
   const page = await getPublishedPageView(db, 'it-infrastructure');
   return { page: page.page, content: page.sections as InfrastructurePageContent, offers: await getPublishedOffers(db, 'it-infrastructure') };
+}
+
+export async function getPublishedEducation(db: D1Database): Promise<PublishedEducationView> {
+  const page = await getPublishedPageView(db, 'education');
+  return { page: page.page, content: page.sections as EducationPageContent };
 }
 
 export async function getPublishedCompanySettings(db: D1Database) {

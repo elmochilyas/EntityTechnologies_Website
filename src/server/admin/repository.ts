@@ -290,7 +290,7 @@ export async function saveAdminSettings(db: D1Database, options: { data: unknown
 export async function getAdminPageWithOffers(db: D1Database, slugValue: string) {
   const slug = parsePageSlug(slugValue);
   const page = await getPageView(db, slug);
-  const category: OfferCategory | undefined = slug === 'home' || slug === 'contact' ? undefined : slug;
+  const category: OfferCategory | undefined = slug === 'home' || slug === 'contact' || slug === 'education' ? undefined : slug;
   return { page, offers: await getPublishedOffers(db, category) };
 }
 

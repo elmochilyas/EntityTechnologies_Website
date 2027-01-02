@@ -96,6 +96,12 @@ const envMeta: Record<
             <div class="screen-env__copy">
               <h3 class="font-heading">{envItem.title}</h3>
               <p>{envItem.description}</p>
+              {envItem.id === 'classrooms' && (
+                <a class="screen-env__link" href="/education">
+                  Explore our Education sector solutions
+                  <Icon name="arrow-right" size={14} />
+                </a>
+              )}
             </div>
           </article>
         );
@@ -322,5 +328,23 @@ const envMeta: Record<
       min-height: var(--button-height-mobile);
       width: 100%;
     }
+  }
+
+  .screen-env__link {
+    align-items: center;
+    color: var(--color-blue-dark);
+    display: inline-flex;
+    font-size: 0.875rem;
+    font-weight: 600;
+    gap: 0.35rem;
+    margin-top: 0.65rem;
+    min-height: 44px;
+    text-decoration: none;
+  }
+
+  .screen-env__link:hover {
+    color: var(--color-blue);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
   }
 </style>

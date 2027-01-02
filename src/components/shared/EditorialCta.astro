@@ -16,6 +16,8 @@ interface Props {
   variant?: 'default' | 'access-vector' | undefined;
   imageFit?: 'cover' | 'contain' | undefined;
   imageFocalPosition?: string | undefined;
+  primaryAnalyticsLabel?: string | undefined;
+  secondaryAnalyticsLabel?: string | undefined;
 }
 
 const {
@@ -31,6 +33,8 @@ const {
   variant = 'default',
   imageFit = 'cover',
   imageFocalPosition = '50% 50%',
+  primaryAnalyticsLabel,
+  secondaryAnalyticsLabel,
 } = Astro.props;
 const BASELINE_HOME_DESC =
   'Whether you are securing premises, modernising a workplace or improving the infrastructure underneath it, we can start with a clear conversation.';
@@ -54,8 +58,8 @@ const useConciseDescription = homepage && content.description === BASELINE_HOME_
           )}
         </p>
         <div class="editorial-cta__actions">
-          <Button href={primaryHref} analyticsEvent="service_cta_click" analyticsLabel={homepage ? 'home-editorial-cta-primary' : 'service-editorial-cta-primary'}>{content.primaryCtaLabel}</Button>
-          {showSecondary && <Button href={secondaryHref} variant="secondary" analyticsEvent="service_cta_click" analyticsLabel={homepage ? 'home-editorial-cta-secondary' : 'service-editorial-cta-secondary'}>{content.secondaryCtaLabel}</Button>}
+          <Button href={primaryHref} analyticsEvent="service_cta_click" analyticsLabel={primaryAnalyticsLabel ?? (homepage ? 'home-editorial-cta-primary' : 'service-editorial-cta-primary')}>{content.primaryCtaLabel}</Button>
+          {showSecondary && <Button href={secondaryHref} variant="secondary" analyticsEvent="service_cta_click" analyticsLabel={secondaryAnalyticsLabel ?? (homepage ? 'home-editorial-cta-secondary' : 'service-editorial-cta-secondary')}>{content.secondaryCtaLabel}</Button>}
         </div>
       </div>
       <div class="editorial-cta__media">

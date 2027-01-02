@@ -1,0 +1,39 @@
+---
+import '../../styles/service-pages.css';
+import type { EducationPageContent } from '../../content/schemas/contracts';
+import EditorialCta from '../shared/EditorialCta.astro';
+import Timeline from '../shared/Timeline.astro';
+import EducationAudiences from './EducationAudiences.astro';
+import EducationBenefits from './EducationBenefits.astro';
+import EducationHero from './EducationHero.astro';
+import EducationIntro from './EducationIntro.astro';
+import EducationServices from './EducationServices.astro';
+
+interface Props {
+  content: EducationPageContent;
+}
+
+const { content } = Astro.props;
+const contactHref = '/contact?sector=education';
+---
+
+<div class="education-page">
+  <EducationHero content={content.hero} primaryHref={contactHref} secondaryHref="#education-services" />
+  <EducationBenefits content={content.benefits} />
+  <EducationIntro content={content.introduction} id="education-introduction" ctaHref={contactHref} />
+  <EducationAudiences content={content.audiences} id="who-we-support" />
+  <EducationServices content={content.services} id="education-services" />
+  <Timeline content={content.process} id="approach" compact contactHref={contactHref} connectorStyle="cable" />
+  <EditorialCta
+    content={content.cta}
+    primaryHref={contactHref}
+    secondaryHref="/contact?sector=education&type=consultation"
+    primaryAnalyticsLabel="education-editorial-cta-primary"
+    secondaryAnalyticsLabel="education-editorial-cta-secondary"
+    imageSrc="/images/education/photo-edu-final-cta.webp"
+    imageSrcset="/images/education/photo-edu-final-cta-480w.webp 480w, /images/education/photo-edu-final-cta-640w.webp 640w, /images/education/photo-edu-final-cta-960w.webp 960w, /images/education/photo-edu-final-cta.webp 1280w"
+    imageSizes="(min-width: 1280px) 580px, (min-width: 861px) 46vw, 100vw"
+    imageAlt="Clean modern classroom interior with daylight, timber desks and a wall-mounted whiteboard."
+    imageFocalPosition="54% 48%"
+  />
+</div>

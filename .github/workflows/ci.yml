@@ -84,7 +84,7 @@ jobs:
             sleep 1
           done
 
-          for route in / /access-control /cloud-solutions /it-infrastructure /contact /robots.txt /sitemap.xml; do
+          for route in / /access-control /cloud-solutions /it-infrastructure /education /contact /robots.txt /sitemap.xml; do
             curl --silent --show-error --fail "http://127.0.0.1:8787${route}" > /dev/null
           done
 

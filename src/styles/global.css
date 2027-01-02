@@ -105,7 +105,7 @@ img, svg, video { max-width: 100%; }
 [id], main > section { scroll-margin-top: calc(var(--header-height) + env(safe-area-inset-top)); }
 #main-content { overflow-wrap: anywhere; }
 @media (min-width: 960px) {
-  main#main-content > section:not(.contact-page, .capability-strip, .access-benefits, .cloud-benefits, .infra-benefits, .services-section, .editorial-split, .offer-section, .commitments, .approach-section--home, .editorial-cta--home, .access-explorer, .access-cctv, .access-hero, .cloud-hero, .infra-hero),
+  main#main-content > section:not(.contact-page, .capability-strip, .access-benefits, .cloud-benefits, .infra-benefits, .education-benefits, .services-section, .editorial-split, .offer-section, .commitments, .approach-section--home, .editorial-cta--home, .access-explorer, .access-cctv, .access-hero, .cloud-hero, .infra-hero, .education-hero),
   main#main-content > article.privacy-page {
     display: flex;
     flex-direction: column;
@@ -115,7 +115,8 @@ img, svg, video { max-width: 100%; }
 
   main#main-content > section.access-hero,
   main#main-content > section.cloud-hero,
-  main#main-content > section.infra-hero {
+  main#main-content > section.infra-hero,
+  main#main-content > section.education-hero {
     display: flex;
     flex-direction: column;
     min-height: calc(var(--section-viewport) - var(--benefits-dock-height));
@@ -123,7 +124,8 @@ img, svg, video { max-width: 100%; }
 
   main#main-content > section.access-hero > .container,
   main#main-content > section.cloud-hero > .container,
-  main#main-content > section.infra-hero > .container {
+  main#main-content > section.infra-hero > .container,
+  main#main-content > section.education-hero > .container {
     display: flex;
     flex: 1 0 auto;
     flex-direction: column;
@@ -131,7 +133,8 @@ img, svg, video { max-width: 100%; }
 
   main#main-content > section.access-benefits,
   main#main-content > section.cloud-benefits,
-  main#main-content > section.infra-benefits {
+  main#main-content > section.infra-benefits,
+  main#main-content > section.education-benefits {
     display: flex;
     flex-direction: column;
     justify-content: center;

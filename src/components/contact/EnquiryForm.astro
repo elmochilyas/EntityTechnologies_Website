@@ -1,5 +1,5 @@
 ---
-import type { ContactContext } from '../../content/contact';
+import { EDUCATION_ORGANISATION_OPTIONS, type ContactContext } from '../../content/contact';
 import type { CompanySettings } from '../../content/schemas/contracts';
 import Icon, { type IconName } from '../shared/Icon.astro';
 
@@ -102,6 +102,8 @@ const phoneDisplay = rawPhone.replace(/^(\+\d{2})(\d{4})(\d{6})$/, '$1 $2 $3');
       data-initial-context={JSON.stringify({
         services: context.services,
         hasType: Boolean(context.type),
+        sector: context.sector ?? null,
+        organisationType: context.organisationType ?? null,
         capabilityId: context.capability?.id ?? null,
         capabilityLabel: context.capability?.label ?? null,
         capabilityService: context.capability?.service ?? null,
@@ -113,6 +115,7 @@ const phoneDisplay = rawPhone.replace(/^(\+\d{2})(\d{4})(\d{6})$/, '$1 $2 $3');
     >
       <input type="hidden" name="submissionKey" value="" />
       <input type="hidden" name="capability" value={context.capability?.id ?? ''} />
+      <input type="hidden" name="sector" value={context.sector ?? ''} />
       <input type="hidden" name="offerSlug" value={context.offer?.slug ?? ''} />
 
       <div class="honeypot" aria-hidden="true">
@@ -128,8 +131,23 @@ const phoneDisplay = rawPhone.replace(/^(\+\d{2})(\d{4})(\d{6})$/, '$1 $2 $3');
             <h2 class="font-heading step-heading" id="step-1-heading" tabindex="-1">
               What can we help you with? <span class="required-mark" aria-hidden="true">*</span>
             </h2>
-            {(context.capability || context.offer) && (
+            {(context.sector || context.capability || context.offer) && (
               <div class="context-badges" data-context-badges>
+                {context.sector === 'education' && (
+                  <span class="context-pill" data-sector-badge>
+                    <span>
+                      Sector: <strong>Education</strong>
+                    </span>
+                    <button
+                      type="button"
+                      class="context-pill__clear"
+                      data-clear-sector
+                      aria-label="Remove Education sector context"
+                    >
+                      <Icon name="x" size={12} />
+                    </button>
+                  </span>
+                )}
                 {context.capability && (
                   <span class="context-pill" data-capability-badge>
                     <span>
@@ -234,6 +252,18 @@ const phoneDisplay = rawPhone.replace(/^(\+\d{2})(\d{4})(\d{6})$/, '$1 $2 $3');
                 <p class="field-error" id="enquiry-error-location" data-field-error="location" hidden></p>
               </div>
             </div>
+          </div>
+
+          <div class="field-group org-type-group" data-org-type-group hidden={context.sector !== 'education'}>
+            <label class="field-label" for="enquiry-org-type">
+              Organisation type <span class="optional-tag">(optional)</span>
+            </label>
+            <select id="enquiry-org-type" name="organisationType">
+              <option value="">Select organisation type</option>
+              {EDUCATION_ORGANISATION_OPTIONS.map((option) => (
+                <option value={option.value} selected={context.organisationType === option.value}>{option.label}</option>
+              ))}
+            </select>
           </div>
 
           <div class="field-group project-description">
@@ -493,6 +523,8 @@ const phoneDisplay = rawPhone.replace(/^(\+\d{2})(\d{4})(\d{6})$/, '$1 $2 $3');
   interface InitialContextMeta {
     services: string[];
     hasType: boolean;
+    sector: string | null;
+    organisationType: string | null;
     capabilityId: string | null;
     capabilityLabel: string | null;
     capabilityService: string | null;
@@ -506,6 +538,14 @@ const phoneDisplay = rawPhone.replace(/^(\+\d{2})(\d{4})(\d{6})$/, '$1 $2 $3');
     'cloud-solutions': 'Cloud Solutions',
     'it-infrastructure': 'IT Infrastructure',
     unsure: 'Not Sure Yet',
+  };
+
+  const ORG_TYPE_LABELS: Record<string, string> = {
+    school: 'School',
+    academy: 'Academy',
+    'multi-academy-trust': 'Multi-Academy Trust',
+    'central-trust-team': 'Central Trust Team',
+    'other-education': 'Other education organisation',
   };
 
   const emitAnalytics = (eventName: string, detail: Record<string, unknown> = {}) => {
@@ -552,9 +592,15 @@ const phoneDisplay = rawPhone.replace(/^(\+\d{2})(\d{4})(\d{6})$/, '$1 $2 $3');
     const preferredContactInputs = Array.from(form.querySelectorAll<HTMLInputElement>('input[name="preferredContact"]'));
 
     const capabilityInput = form.querySelector<HTMLInputElement>('input[name="capability"]');
+    const sectorInput = form.querySelector<HTMLInputElement>('input[name="sector"]');
+    const orgTypeGroup = form.querySelector<HTMLElement>('[data-org-type-group]');
+    const orgTypeEl = form.elements.namedItem('organisationType');
+    const orgTypeSelect = orgTypeEl instanceof HTMLSelectElement ? orgTypeEl : null;
     const offerInput = form.querySelector<HTMLInputElement>('input[name="offerSlug"]');
+    const sectorBadge = form.querySelector<HTMLElement>('[data-sector-badge]');
     const capabilityBadge = form.querySelector<HTMLElement>('[data-capability-badge]');
     const offerBadge = form.querySelector<HTMLElement>('[data-offer-badge]');
+    const clearSectorBtn = form.querySelector<HTMLButtonElement>('[data-clear-sector]');
     const clearCapabilityBtn = form.querySelector<HTMLButtonElement>('[data-clear-capability]');
     const clearOfferBtn = form.querySelector<HTMLButtonElement>('[data-clear-offer]');
     const contextBadgesWrap = form.querySelector<HTMLElement>('[data-context-badges]');
@@ -610,6 +656,8 @@ const phoneDisplay = rawPhone.replace(/^(\+\d{2})(\d{4})(\d{6})$/, '$1 $2 $3');
     let initialMeta: InitialContextMeta = {
       services: [],
       hasType: false,
+      sector: null,
+      organisationType: null,
       capabilityId: null,
       capabilityLabel: null,
       capabilityService: null,
@@ -703,6 +751,14 @@ const phoneDisplay = rawPhone.replace(/^(\+\d{2})(\d{4})(\d{6})$/, '$1 $2 $3');
 
     const updateContextBadges = () => {
       const selected = getSelectedServices();
+      if (sectorInput && sectorBadge) {
+        sectorBadge.hidden = !sectorInput.value;
+      }
+      if (orgTypeGroup && sectorInput) {
+        const isEdu = sectorInput.value === 'education';
+        orgTypeGroup.hidden = !isEdu;
+        if (!isEdu && orgTypeSelect) orgTypeSelect.value = '';
+      }
       if (capabilityInput && capabilityBadge) {
         const keepCapability =
           Boolean(capabilityInput.value) &&
@@ -726,7 +782,10 @@ const phoneDisplay = rawPhone.replace(/^(\+\d{2})(\d{4})(\d{6})$/, '$1 $2 $3');
         offerBadge.hidden = !offerInput.value;
       }
       if (contextBadgesWrap) {
-        const hasVisible = (capabilityBadge && !capabilityBadge.hidden) || (offerBadge && !offerBadge.hidden);
+        const hasVisible =
+          (sectorBadge && !sectorBadge.hidden) ||
+          (capabilityBadge && !capabilityBadge.hidden) ||
+          (offerBadge && !offerBadge.hidden);
         contextBadgesWrap.hidden = !hasVisible;
       }
     };
@@ -739,6 +798,10 @@ const phoneDisplay = rawPhone.replace(/^(\+\d{2})(\d{4})(\d{6})$/, '$1 $2 $3');
         ? 'Multiple Services'
         : selectedServices.map((val) => SERVICE_LABELS[val] ?? val).join(', ');
       const parts: string[] = [];
+      if (sectorInput?.value === 'education') {
+        const orgLabel = orgTypeSelect?.value ? ORG_TYPE_LABELS[orgTypeSelect.value] : null;
+        parts.push(orgLabel ? `Education (${orgLabel})` : 'Education');
+      }
       if (serviceText) parts.push(serviceText);
       if (capabilityInput?.value && activeCapabilityLabel) parts.push(activeCapabilityLabel);
       if (offerInput?.value && activeOfferName) parts.push(activeOfferName);
@@ -788,9 +851,12 @@ const phoneDisplay = rawPhone.replace(/^(\+\d{2})(\d{4})(\d{6})$/, '$1 $2 $3');
       if (startedTracked) return;
       startedTracked = true;
       emitAnalytics('entity:enquiry-started', {
+        sector: sectorInput?.value || null,
+        organisationType: orgTypeSelect?.value || null,
         hasContext: Boolean(
           initialMeta.services.length ||
             initialMeta.hasType ||
+            initialMeta.sector ||
             initialMeta.capabilityId ||
             initialMeta.offerSlug,
         ),
@@ -807,9 +873,12 @@ const phoneDisplay = rawPhone.replace(/^(\+\d{2})(\d{4})(\d{6})$/, '$1 $2 $3');
     emitAnalytics('entity:contact-viewed', {
       services: initialMeta.services,
       serviceCount: initialMeta.services.length,
+      sector: initialMeta.sector,
+      organisationType: initialMeta.organisationType,
       hasContext: Boolean(
         initialMeta.services.length ||
           initialMeta.hasType ||
+          initialMeta.sector ||
           initialMeta.capabilityId ||
           initialMeta.offerSlug,
       ),
@@ -890,6 +959,12 @@ const phoneDisplay = rawPhone.replace(/^(\+\d{2})(\d{4})(\d{6})$/, '$1 $2 $3');
         setFieldError('phone', null);
         setFieldError('preferredContact', null);
       }
+    });
+
+    clearSectorBtn?.addEventListener('click', () => {
+      if (sectorInput) sectorInput.value = '';
+      if (orgTypeSelect) orgTypeSelect.value = '';
+      updateContextBadges();
     });
 
     clearCapabilityBtn?.addEventListener('click', () => {
@@ -1020,6 +1095,8 @@ const phoneDisplay = rawPhone.replace(/^(\+\d{2})(\d{4})(\d{6})$/, '$1 $2 $3');
       const stepDetail = {
         services: selected,
         serviceCount: selected.length,
+        sector: sectorInput?.value || null,
+        organisationType: orgTypeSelect?.value || null,
         hasType: Boolean(projectType.value),
         hasCapability: Boolean(capabilityInput?.value),
         hasOffer: Boolean(offerInput?.value),
@@ -1095,6 +1172,8 @@ const phoneDisplay = rawPhone.replace(/^(\+\d{2})(\d{4})(\d{6})$/, '$1 $2 $3');
         services: selectedServices,
         type: String(data.get('type') ?? '').trim() || null,
         capability: String(data.get('capability') ?? '').trim() || null,
+        sector: String(data.get('sector') ?? '').trim() || null,
+        organisationType: String(data.get('organisationType') ?? '').trim() || null,
         offerSlug: String(data.get('offerSlug') ?? '').trim() || null,
         preferredContact: String(data.get('preferredContact') ?? 'either').trim() || 'either',
         message: String(data.get('message') ?? '').trim(),
@@ -1114,6 +1193,8 @@ const phoneDisplay = rawPhone.replace(/^(\+\d{2})(\d{4})(\d{6})$/, '$1 $2 $3');
       emitAnalytics('entity:enquiry-attempted', {
         services: selectedServices,
         serviceCount: selectedServices.length,
+        sector: payload.sector,
+        organisationType: payload.organisationType,
         hasType: Boolean(payload.type),
         hasCapability: Boolean(payload.capability),
         hasOffer: Boolean(payload.offerSlug),
@@ -1180,6 +1261,8 @@ const phoneDisplay = rawPhone.replace(/^(\+\d{2})(\d{4})(\d{6})$/, '$1 $2 $3');
         emitAnalytics('entity:enquiry-success', {
           services: selectedServices,
           serviceCount: selectedServices.length,
+          sector: payload.sector,
+          organisationType: payload.organisationType,
           notificationPending: Boolean(result.data?.notificationPending),
         });
 
@@ -1232,6 +1315,7 @@ const phoneDisplay = rawPhone.replace(/^(\+\d{2})(\d{4})(\d{6})$/, '$1 $2 $3');
   .context-pill[hidden],
   .form-status[hidden],
   .field-error[hidden],
+  .field-group[hidden],
   .project-summary[hidden] {
     display: none;
   }

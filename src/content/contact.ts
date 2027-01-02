@@ -1,8 +1,12 @@
 import {
   capabilitySlugSchema,
+  educationOrganisationTypeSchema,
+  enquirySectorSchema,
   enquiryTypeSchema,
   serviceSlugSchema,
   type CapabilitySlug,
+  type EducationOrganisationType,
+  type EnquirySector,
   type EnquiryType,
   type ServiceSlug,
 } from './schemas/contracts';
@@ -12,6 +16,27 @@ export interface CapabilityOptionMeta {
   id: CapabilitySlug;
   label: string;
   service: ServiceSlug;
+}
+
+export const EDUCATION_ORGANISATION_TYPES: Record<EducationOrganisationType, string> = {
+  school: 'School',
+  academy: 'Academy',
+  'multi-academy-trust': 'Multi-Academy Trust',
+  'central-trust-team': 'Central Trust Team',
+  'other-education': 'Other education organisation',
+};
+
+export const EDUCATION_ORGANISATION_OPTIONS: ReadonlyArray<{ value: EducationOrganisationType; label: string }> = [
+  { value: 'school', label: EDUCATION_ORGANISATION_TYPES.school },
+  { value: 'academy', label: EDUCATION_ORGANISATION_TYPES.academy },
+  { value: 'multi-academy-trust', label: EDUCATION_ORGANISATION_TYPES['multi-academy-trust'] },
+  { value: 'central-trust-team', label: EDUCATION_ORGANISATION_TYPES['central-trust-team'] },
+  { value: 'other-education', label: EDUCATION_ORGANISATION_TYPES['other-education'] },
+];
+
+export function getOrganisationTypeLabel(value: string | null | undefined): string | null {
+  if (!value) return null;
+  return EDUCATION_ORGANISATION_TYPES[value as EducationOrganisationType] ?? null;
 }
 
 export const CAPABILITY_CATALOG: Record<CapabilitySlug, CapabilityOptionMeta> = {
@@ -37,6 +62,8 @@ export const CAPABILITY_CATALOG: Record<CapabilitySlug, CapabilityOptionMeta> = 
 export interface ContactContext {
   services: ServiceSlug[];
   type: EnquiryType | null;
+  sector: EnquirySector | null;
+  organisationType: EducationOrganisationType | null;
   capability: CapabilityOptionMeta | null;
   offer: PublishedOffer | null;
   notice: string | null;
@@ -49,6 +76,12 @@ export function resolveContactContext(searchParams: URLSearchParams, offers: Pub
   const typeResult = enquiryTypeSchema.safeParse(searchParams.get('type'));
   const type = typeResult.success ? typeResult.data : null;
 
+  const sectorResult = enquirySectorSchema.safeParse(searchParams.get('sector'));
+  const sector = sectorResult.success ? sectorResult.data : null;
+
+  const orgTypeResult = educationOrganisationTypeSchema.safeParse(searchParams.get('organisationType'));
+  const organisationType = sector === 'education' && orgTypeResult.success ? orgTypeResult.data : null;
+
   const capabilityResult = capabilitySlugSchema.safeParse(searchParams.get('capability'));
   const requestedCapability = capabilityResult.success ? CAPABILITY_CATALOG[capabilityResult.data] : null;
 
@@ -59,6 +92,8 @@ export function resolveContactContext(searchParams: URLSearchParams, offers: Pub
     return {
       services: [explicitService],
       type,
+      sector,
+      organisationType,
       capability: requestedCapability && requestedCapability.service === explicitService ? requestedCapability : null,
       offer: null,
       notice: 'The selected offer does not belong to this service and was not attached.',
@@ -74,6 +109,8 @@ export function resolveContactContext(searchParams: URLSearchParams, offers: Pub
   return {
     services: resolvedService ? [resolvedService] : [],
     type,
+    sector,
+    organisationType,
     capability,
     offer,
     notice: requestedOffer && !offer ? 'That offer is no longer available. You can still tell us what you need.' : null,

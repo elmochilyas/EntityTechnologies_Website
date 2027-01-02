@@ -9,7 +9,7 @@ import {
 } from '../scripts/seed-production';
 
 describe('seed-production safeguards', () => {
-  it('populates 5 pages, 51 real sections, and confirmed company settings on a disposable DB', () => {
+  it('populates 6 pages, 58 real sections, and confirmed company settings on a disposable DB', () => {
     const sql = readFileSync(resolve('scripts/seed-local.sql'), 'utf8');
     const statements = buildProductionSeedStatements(sql);
 
@@ -27,7 +27,7 @@ describe('seed-production safeguards', () => {
 
     const db = new Database(':memory:');
     try {
-      for (const migration of ['0001_initial.sql', '0002_admin_cas.sql', '0003_task05.sql']) {
+      for (const migration of ['0001_initial.sql', '0002_admin_cas.sql', '0003_task05.sql', '0004_phase02_seo_cms.sql', '0005_education.sql']) {
         db.exec(readFileSync(resolve('migrations', migration), 'utf8'));
       }
       for (const stmt of statements) {
@@ -37,8 +37,8 @@ describe('seed-production safeguards', () => {
       const countOf = (table: string) =>
         (db.prepare(`SELECT COUNT(*) AS count FROM ${table}`).get() as { count: number }).count;
 
-      expect(countOf('pages')).toBe(5);
-      expect(countOf('page_sections')).toBe(51);
+      expect(countOf('pages')).toBe(6);
+      expect(countOf('page_sections')).toBe(58);
       expect(countOf('site_settings')).toBe(1);
       expect(countOf('offers')).toBe(0);
       expect(countOf('media')).toBe(0);

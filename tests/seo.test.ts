@@ -103,4 +103,36 @@ describe('buildStructuredData', () => {
       ],
     });
   });
+
+  it('emits Organization, EducationalAudience Service, and BreadcrumbList on /education', () => {
+    const doc = buildStructuredData({
+      env: prodEnv,
+      slug: 'education',
+      seo: {
+        title: 'IT Solutions for Schools & Academies | Entity Technologies',
+        description: 'IT infrastructure, Wi-Fi, CCTV, access control and cloud solutions for schools.',
+        indexable: true,
+      },
+      heroDescription: 'Entity Technologies provides reliable IT infrastructure, security and cloud solutions to schools.',
+      company,
+    });
+    const graph = doc['@graph'] as Array<Record<string, unknown>>;
+    const service = graph.find((node) => node['@type'] === 'Service');
+    const breadcrumb = graph.find((node) => node['@type'] === 'BreadcrumbList');
+    expect(service).toMatchObject({
+      '@type': 'Service',
+      '@id': 'https://www.entitytechnologiesltd.co.uk/education#service',
+      name: 'Education Technology Solutions',
+      provider: { '@id': 'https://www.entitytechnologiesltd.co.uk/#organization' },
+      areaServed: ['United Kingdom'],
+      audience: { '@type': 'EducationalAudience' },
+    });
+    expect(breadcrumb).toMatchObject({
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.entitytechnologiesltd.co.uk/' },
+        { '@type': 'ListItem', position: 2, name: 'Education', item: 'https://www.entitytechnologiesltd.co.uk/education' },
+      ],
+    });
+  });
 });

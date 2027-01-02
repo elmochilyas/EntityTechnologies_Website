@@ -1,4 +1,4 @@
-import type { AccessControlPageContent, CloudSolutionsPageContent, CompanySettings, ContactPageContent, HomePageContent, InfrastructurePageContent, OfferCategory, OfferContent, PageSlug, SeoMetadata, SectionKey } from '../../content/schemas/contracts';
+import type { AccessControlPageContent, CloudSolutionsPageContent, CompanySettings, ContactPageContent, EducationOrganisationType, EducationPageContent, EnquirySector, HomePageContent, InfrastructurePageContent, OfferCategory, OfferContent, PageSlug, SeoMetadata, SectionKey } from '../../content/schemas/contracts';
 
 export interface AppEnv {
   DB: D1Database;
@@ -106,6 +106,11 @@ export interface PublishedInfrastructureView {
   offers: PublishedOffer[];
 }
 
+export interface PublishedEducationView {
+  page: StoredPage;
+  content: EducationPageContent;
+}
+
 export interface PublishedContactView {
   page: StoredPage;
   content: ContactPageContent;
@@ -148,6 +153,7 @@ export interface AdminEnquirySummary {
   fullName: string;
   company: string | null;
   services: string[];
+  sector: EnquirySector | null;
   status: EnquiryStatus;
   emailStatus: EnquiryEmailStatus;
 }
@@ -158,6 +164,7 @@ export interface AdminEnquiry extends AdminEnquirySummary {
   phone: string | null;
   location: string | null;
   type: string | null;
+  organisationType: EducationOrganisationType | null;
   offerId: string | null;
   offerName: string | null;
   message: string;

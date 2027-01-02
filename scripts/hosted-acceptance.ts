@@ -8,7 +8,7 @@ interface CheckResult {
   detail: string;
 }
 
-const PUBLIC_ROUTES = ['/', '/access-control', '/cloud-solutions', '/it-infrastructure', '/contact', '/privacy-policy'];
+const PUBLIC_ROUTES = ['/', '/access-control', '/cloud-solutions', '/it-infrastructure', '/education', '/contact', '/privacy-policy'];
 const PROTECTED_ROUTES = ['/admin', '/api/admin/offers', '/api/admin/enquiries', '/api/admin/media'];
 
 type AcceptanceMode = 'local' | 'staging' | 'preview' | 'production';

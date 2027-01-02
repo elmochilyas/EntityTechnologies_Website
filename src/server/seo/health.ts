@@ -22,6 +22,7 @@ const VALID_STATIC_PATHS = new Set([
   '/access-control',
   '/cloud-solutions',
   '/it-infrastructure',
+  '/education',
   '/contact',
   '/privacy-policy',
   '/about',

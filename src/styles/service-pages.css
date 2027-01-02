@@ -1,6 +1,7 @@
-/* Shared layout system for Cloud Solutions and IT Infrastructure pages. */
+/* Shared layout system for Cloud Solutions, IT Infrastructure and Education pages. */
 .cloud-page,
-.infra-page {
+.infra-page,
+.education-page {
   --page-section-pad: clamp(4rem, 5vw, 5rem);
   --page-heading-gap: clamp(1.5rem, 2.2vw, 2rem);
   --page-card-gap: clamp(1.5rem, 2vw, 1.75rem);
@@ -9,17 +10,21 @@
 }
 
 .cloud-page > section,
-.infra-page > section {
+.infra-page > section,
+.education-page > section {
   scroll-margin-top: calc(var(--header-height) + env(safe-area-inset-top));
 }
 
 /* Unify H2 scale across SectionHeading, Timeline, FAQ and EditorialCta. */
 .cloud-page .section-heading h2,
 .infra-page .section-heading h2,
+.education-page .section-heading h2,
 .cloud-page #approach .approach-heading,
 .infra-page #approach .approach-heading,
+.education-page #approach .approach-heading,
 .cloud-page .editorial-cta h2,
-.infra-page .editorial-cta h2 {
+.infra-page .editorial-cta h2,
+.education-page .editorial-cta h2 {
   font-size: var(--page-heading);
   letter-spacing: -0.026em;
   line-height: 1.12;
@@ -43,50 +48,59 @@
 }
 
 .cloud-page > .editorial-cta,
-.infra-page > .editorial-cta {
+.infra-page > .editorial-cta,
+.education-page > .editorial-cta {
   padding-block: var(--page-section-pad);
 }
 
 /* Shared Timeline (connectorStyle="cable") visual refinements. */
 .cloud-page #approach.approach-section,
-.infra-page #approach.approach-section {
+.infra-page #approach.approach-section,
+.education-page #approach.approach-section {
   padding-block: var(--page-section-pad);
 }
 
 .cloud-page #approach .approach-header,
-.infra-page #approach .approach-header {
+.infra-page #approach .approach-header,
+.education-page #approach .approach-header {
   margin-bottom: var(--page-heading-gap);
 }
 
 .cloud-page #approach .approach-cta,
-.infra-page #approach .approach-cta {
+.infra-page #approach .approach-cta,
+.education-page #approach .approach-cta {
   margin-top: var(--page-heading-gap);
 }
 
 @media (min-width: 1024px) {
   .cloud-page #approach .track-lead,
-  .infra-page #approach .track-lead {
+  .infra-page #approach .track-lead,
+  .education-page #approach .track-lead {
     flex: 0 0 clamp(48px, 4.4vw, 84px);
   }
 
   .cloud-page #approach .track-bridge,
-  .infra-page #approach .track-bridge {
+  .infra-page #approach .track-bridge,
+  .education-page #approach .track-bridge {
     flex: 0 0 clamp(24px, 2.6vw, 48px);
   }
 
   .cloud-page #approach .track-tail,
-  .infra-page #approach .track-tail {
+  .infra-page #approach .track-tail,
+  .education-page #approach .track-tail {
     flex: 0 0 clamp(54px, 4.8vw, 96px);
   }
 
   .cloud-page #approach .stage-item,
-  .infra-page #approach .stage-item {
+  .infra-page #approach .stage-item,
+  .education-page #approach .stage-item {
     display: flex;
     max-width: 280px;
   }
 
   .cloud-page #approach .stage-card,
-  .infra-page #approach .stage-card {
+  .infra-page #approach .stage-card,
+  .education-page #approach .stage-card {
     box-shadow: 0 2px 8px -2px rgb(15 35 54 / 6%), 0 10px 22px -14px rgb(12 46 80 / 12%);
     height: 100%;
     padding: clamp(20px, 1.9vw, 24px);
@@ -96,7 +110,8 @@
 /* Tablet 2x2 paired stage cards with subtle engineered top accent. */
 @media (min-width: 700px) and (max-width: 1023px) {
   .cloud-page #approach .stage-card,
-  .infra-page #approach .stage-card {
+  .infra-page #approach .stage-card,
+  .education-page #approach .stage-card {
     border-top: 3px solid var(--color-blue);
     height: 100%;
     padding: 1.25rem 1.35rem;
@@ -106,29 +121,34 @@
 /* Mobile vertical Ethernet cable rail — single crisp bulkhead port per bridge gap. */
 @media (max-width: 699px) {
   .cloud-page #approach .approach-track,
-  .infra-page #approach .approach-track {
+  .infra-page #approach .approach-track,
+  .education-page #approach .approach-track {
     --mob-spine-x: 34px;
   }
 
   .cloud-page #approach .track-bridge,
-  .infra-page #approach .track-bridge {
+  .infra-page #approach .track-bridge,
+  .education-page #approach .track-bridge {
     height: 26px;
   }
 
   .cloud-page #approach .stage-item:not(:first-of-type) .stage-card::after,
-  .infra-page #approach .stage-item:not(:first-of-type) .stage-card::after {
+  .infra-page #approach .stage-item:not(:first-of-type) .stage-card::after,
+  .education-page #approach .stage-item:not(:first-of-type) .stage-card::after {
     content: none;
     display: none;
   }
 
   .cloud-page #approach .track-bridge::before,
-  .infra-page #approach .track-bridge::before {
+  .infra-page #approach .track-bridge::before,
+  .education-page #approach .track-bridge::before {
     bottom: -2px;
     top: -2px;
   }
 
   .cloud-page #approach .track-bridge::after,
-  .infra-page #approach .track-bridge::after {
+  .infra-page #approach .track-bridge::after,
+  .education-page #approach .track-bridge::after {
     bottom: 50%;
     height: 8px;
     transform: translateY(50%);
@@ -137,19 +157,22 @@
 
 /* Keep decorative Ethernet cable direction consistent under RTL while card copy mirrors naturally. */
 [dir="rtl"] .cloud-page #approach .approach-canvas,
-[dir="rtl"] .infra-page #approach .approach-canvas {
+[dir="rtl"] .infra-page #approach .approach-canvas,
+[dir="rtl"] .education-page #approach .approach-canvas {
   direction: ltr;
 }
 
 [dir="rtl"] .cloud-page #approach .stage-card,
-[dir="rtl"] .infra-page #approach .stage-card {
+[dir="rtl"] .infra-page #approach .stage-card,
+[dir="rtl"] .education-page #approach .stage-card {
   direction: rtl;
   text-align: right;
 }
 
 @media (max-width: 1023px) {
   .cloud-page,
-  .infra-page {
+  .infra-page,
+  .education-page {
     --page-section-pad: clamp(3rem, 5.5vw, 4rem);
     --page-heading: clamp(1.75rem, 3.6vw, 2.125rem);
   }
@@ -157,7 +180,8 @@
 
 @media (max-width: 639px) {
   .cloud-page,
-  .infra-page {
+  .infra-page,
+  .education-page {
     --page-section-pad: clamp(2.25rem, 8vw, 2.75rem);
     --page-heading-gap: 1.25rem;
     --page-card-gap: 1rem;
@@ -166,10 +190,13 @@
 
   .cloud-page .section-heading h2,
   .infra-page .section-heading h2,
+  .education-page .section-heading h2,
   .cloud-page #approach .approach-heading,
   .infra-page #approach .approach-heading,
+  .education-page #approach .approach-heading,
   .cloud-page .editorial-cta h2,
-  .infra-page .editorial-cta h2 {
+  .infra-page .editorial-cta h2,
+  .education-page .editorial-cta h2 {
     font-size: var(--page-heading);
     letter-spacing: -0.022em;
     line-height: 1.18;

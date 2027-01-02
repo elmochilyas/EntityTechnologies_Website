@@ -17,7 +17,7 @@ const optionalPlainText = (label: string, max: number) =>
 
 const stableId = (label: string) => plainText(label, 60).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, `${label} must be a stable kebab-case identifier`);
 
-export const pageSlugSchema = z.enum(['home', 'access-control', 'cloud-solutions', 'it-infrastructure', 'contact']);
+export const pageSlugSchema = z.enum(['home', 'access-control', 'cloud-solutions', 'it-infrastructure', 'education', 'contact']);
 export type PageSlug = z.infer<typeof pageSlugSchema>;
 
 export const serviceSlugSchema = z.enum(['access-control', 'cloud-solutions', 'it-infrastructure']);
@@ -90,7 +90,7 @@ export const imageRefSchema = z.object({
 export const nullableImageRefSchema = imageRefSchema.nullable();
 export type ImageReference = z.infer<typeof imageRefSchema>;
 
-const iconNameSchema = z.enum(['door-open', 'cloud', 'mail', 'network', 'cable', 'wifi', 'camera', 'key-round', 'shield-check', 'layers', 'settings-2']);
+const iconNameSchema = z.enum(['door-open', 'cloud', 'mail', 'network', 'cable', 'wifi', 'camera', 'key-round', 'shield-check', 'layers', 'settings-2', 'life-buoy']);
 export type ContentIconName = z.infer<typeof iconNameSchema>;
 
 const capabilityItemSchema = z.object({
@@ -696,11 +696,94 @@ export const enquiryServicesSchema = z.array(z.union([serviceSlugSchema, z.liter
   if (new Set(actualServices).size !== actualServices.length) ctx.addIssue({ code: 'custom', message: 'Services must be unique' });
 });
 
+export const educationHeroSchema = z.object({
+  breadcrumbLabel: plainText('Breadcrumb label', 60).optional(),
+  eyebrow: plainText('Eyebrow', 60),
+  heading: plainText('Heading', 120),
+  supportingHeadline: plainText('Supporting headline', 160),
+  description: plainText('Description', 600),
+  primaryCtaLabel: plainText('Primary CTA label', 40),
+  secondaryCtaLabel: plainText('Secondary CTA label', 40),
+  image: nullableImageRefSchema,
+}).strict();
+export type EducationHeroContent = z.infer<typeof educationHeroSchema>;
+
+const educationAudienceIdSchema = z.enum(['schools', 'academies', 'multi-academy-trusts', 'central-trust-teams']);
+const educationAudienceItemSchema = z.object({
+  id: educationAudienceIdSchema,
+  title: plainText('Audience title', 80),
+  description: plainText('Audience description', 300),
+  image: nullableImageRefSchema,
+}).strict();
+
+export const educationAudiencesSchema = z.object({
+  eyebrow: plainText('Eyebrow', 60),
+  heading: plainText('Heading', 120),
+  intro: plainText('Introduction', 600),
+  items: z
+    .array(educationAudienceItemSchema)
+    .length(4)
+    .refine(
+      (items) => new Set(items.map((item) => item.id)).size === 4,
+      'Each education audience category must appear exactly once',
+    ),
+}).strict();
+export type EducationAudiencesContent = z.infer<typeof educationAudiencesSchema>;
+
+const educationServiceIdSchema = z.enum([
+  'it-infrastructure-upgrades',
+  'wifi-design-installation',
+  'cctv-access-control',
+  'microsoft-365-cloud-migrations',
+  'structured-cabling',
+  'infrastructure-modernisation',
+  'ongoing-support',
+]);
+const educationServiceItemSchema = z.object({
+  id: educationServiceIdSchema,
+  title: plainText('Service title', 100),
+  description: plainText('Service description', 260),
+  icon: iconNameSchema,
+  ctaLabel: plainText('CTA label', 40),
+}).strict();
+
+export const educationServicesSchema = z.object({
+  eyebrow: plainText('Eyebrow', 60),
+  heading: plainText('Heading', 120),
+  intro: plainText('Introduction', 600),
+  image: nullableImageRefSchema,
+  items: z
+    .array(educationServiceItemSchema)
+    .length(7)
+    .refine(
+      (items) => new Set(items.map((item) => item.id)).size === 7,
+      'Each education technology service must appear exactly once',
+    ),
+}).strict();
+export type EducationServicesContent = z.infer<typeof educationServicesSchema>;
+
+export const enquirySectorSchema = z.enum(['education']);
+export type EnquirySector = z.infer<typeof enquirySectorSchema>;
+
+export const educationOrganisationTypeSchema = z.enum([
+  'school',
+  'academy',
+  'multi-academy-trust',
+  'central-trust-team',
+  'other-education',
+]);
+export type EducationOrganisationType = z.infer<typeof educationOrganisationTypeSchema>;
+
 export const preferredContactMethodSchema = z.enum(['email', 'phone', 'either']);
 export type PreferredContactMethod = z.infer<typeof preferredContactMethodSchema>;
 
-function checkPreferredContactPhone(
-  value: { preferredContact?: PreferredContactMethod | null | undefined; phone: string },
+function checkEnquiryRules(
+  value: {
+    preferredContact?: PreferredContactMethod | null | undefined;
+    phone: string;
+    sector?: EnquirySector | null | undefined;
+    organisationType?: EducationOrganisationType | null | undefined;
+  },
   ctx: z.RefinementCtx,
 ) {
   if (value.preferredContact === 'phone') {
@@ -719,6 +802,13 @@ function checkPreferredContactPhone(
       });
     }
   }
+  if (value.organisationType && value.sector !== 'education') {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['organisationType'],
+      message: 'Organisation type requires the Education sector context.',
+    });
+  }
 }
 
 const enquiryCommonSchema = z.object({
@@ -730,6 +820,8 @@ const enquiryCommonSchema = z.object({
   services: enquiryServicesSchema,
   type: enquiryTypeSchema.nullable(),
   capability: capabilitySlugSchema.nullable().optional().default(null),
+  sector: enquirySectorSchema.nullable().optional().default(null),
+  organisationType: educationOrganisationTypeSchema.nullable().optional().default(null),
   offerSlug: offerSlugSchema.nullable(),
   preferredContact: preferredContactMethodSchema.nullable().optional().default(null),
   message: optionalPlainText('Message', 3000),
@@ -737,9 +829,9 @@ const enquiryCommonSchema = z.object({
   website: z.literal(''),
 }).strict();
 
-export const enquiryFormSchema = enquiryCommonSchema.superRefine(checkPreferredContactPhone);
+export const enquiryFormSchema = enquiryCommonSchema.superRefine(checkEnquiryRules);
 export type EnquiryFormData = z.infer<typeof enquiryFormSchema>;
-export const enquirySubmissionSchema = enquiryCommonSchema.extend({ turnstileToken: plainText('Turnstile token', 4096) }).strict().superRefine(checkPreferredContactPhone);
+export const enquirySubmissionSchema = enquiryCommonSchema.extend({ turnstileToken: plainText('Turnstile token', 4096) }).strict().superRefine(checkEnquiryRules);
 export type EnquirySubmission = z.infer<typeof enquirySubmissionSchema>;
 
 export const offerCategorySchema = z.enum(['access-control', 'cloud-solutions', 'it-infrastructure']);
@@ -816,6 +908,15 @@ export const sectionRegistry = {
     { key: 'faq', schemaVersion: 1, implemented: true, schema: faqSchema },
     { key: 'cta', schemaVersion: 1, implemented: true, schema: finalCtaSchema },
   ],
+  education: [
+    { key: 'hero', schemaVersion: 1, implemented: true, schema: educationHeroSchema },
+    { key: 'benefits', schemaVersion: 1, implemented: true, schema: accessBenefitsSchema },
+    { key: 'introduction', schemaVersion: 1, implemented: true, schema: serviceIntroductionSchema },
+    { key: 'audiences', schemaVersion: 1, implemented: true, schema: educationAudiencesSchema },
+    { key: 'services', schemaVersion: 1, implemented: true, schema: educationServicesSchema },
+    { key: 'process', schemaVersion: 1, implemented: true, schema: timelineSchema },
+    { key: 'cta', schemaVersion: 1, implemented: true, schema: finalCtaSchema },
+  ],
   contact: [
     { key: 'hero', schemaVersion: 1, implemented: true, schema: contactHeroSchema },
     { key: 'enquiry', schemaVersion: 1, implemented: true, schema: contactEnquirySchema },
@@ -885,6 +986,16 @@ export type InfrastructurePageContent = {
   cta: FinalCtaContent;
 };
 
+export type EducationPageContent = {
+  hero: EducationHeroContent;
+  benefits: AccessBenefitsContent;
+  introduction: ServiceIntroductionContent;
+  audiences: EducationAudiencesContent;
+  services: EducationServicesContent;
+  process: TimelineContent;
+  cta: FinalCtaContent;
+};
+
 export type ContactPageContent = {
   hero: ContactHeroContent;
   enquiry: ContactEnquiryContent;
@@ -923,5 +1034,6 @@ export const pageSeoDefaults: Record<PageSlug, SeoMetadata> = {
   'access-control': { title: 'Access Control Solutions | Entity Technologies Ltd.', description: 'Structured access control solutions for modern organisations.', indexable: true },
   'cloud-solutions': { title: 'Cloud & Microsoft 365 Solutions | Entity Technologies Ltd.', description: 'Cloud, Microsoft 365 and identity solutions for connected organisations.', indexable: true },
   'it-infrastructure': { title: 'IT Infrastructure & Networking | Entity Technologies Ltd.', description: 'Reliable networking, Wi-Fi, cabling and infrastructure solutions.', indexable: true },
+  education: { title: 'IT Solutions for Schools & Academies | Entity Technologies', description: 'IT infrastructure, Wi-Fi, CCTV, access control and cloud solutions for schools, academies and multi-academy trusts across the UK.', indexable: true },
   contact: { title: 'Contact & Request a Quotation | Entity Technologies Ltd.', description: 'Request a quotation from Entity Technologies Ltd. for UK Paxton access control, commercial CCTV, Microsoft 365 cloud solutions, Wi-Fi and IT infrastructure.', indexable: true },
 };

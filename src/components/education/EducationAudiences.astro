@@ -1,0 +1,212 @@
+---
+import type { EducationAudiencesContent } from '../../content/schemas/contracts';
+import ResponsiveImage from '../shared/ResponsiveImage.astro';
+import SectionHeading from '../shared/SectionHeading.astro';
+
+interface Props {
+  content: EducationAudiencesContent;
+  id?: string | undefined;
+}
+
+const { content, id = 'who-we-support' } = Astro.props;
+
+const audienceMedia: Record<
+  EducationAudiencesContent['items'][number]['id'],
+  { src: string; srcset: string; alt: string; focal: string }
+> = {
+  schools: {
+    src: '/images/education/photo-edu-schools.webp',
+    srcset:
+      '/images/education/photo-edu-schools-480w.webp 480w, /images/education/photo-edu-schools-640w.webp 640w, /images/education/photo-edu-schools-960w.webp 960w, /images/education/photo-edu-schools.webp 1280w',
+    alt: 'Classroom pupils watching a teacher presenting on a wall-mounted interactive display.',
+    focal: '50% 35%',
+  },
+  academies: {
+    src: '/images/education/photo-edu-academies.webp',
+    srcset:
+      '/images/education/photo-edu-academies-480w.webp 480w, /images/education/photo-edu-academies-640w.webp 640w, /images/education/photo-edu-academies-960w.webp 960w, /images/education/photo-edu-academies.webp 1280w',
+    alt: 'Secondary-age students collaborating together over a laptop during digital learning.',
+    focal: '50% 32%',
+  },
+  'multi-academy-trusts': {
+    src: '/images/education/photo-edu-trusts.webp',
+    srcset:
+      '/images/education/photo-edu-trusts-480w.webp 480w, /images/education/photo-edu-trusts-640w.webp 640w, /images/education/photo-edu-trusts-960w.webp 960w, /images/education/photo-edu-trusts.webp 1280w',
+    alt: 'Exterior view of a contemporary brick-and-stone school campus building with landscaped grounds.',
+    focal: '50% 52%',
+  },
+  'central-trust-teams': {
+    src: '/images/education/photo-edu-central-teams.webp',
+    srcset:
+      '/images/education/photo-edu-central-teams-480w.webp 480w, /images/education/photo-edu-central-teams-640w.webp 640w, /images/education/photo-edu-central-teams-960w.webp 960w, /images/education/photo-edu-central-teams.webp 1280w',
+    alt: 'Two colleagues reviewing information on a wall-mounted display and laptop inside a bright meeting room.',
+    focal: '50% 30%',
+  },
+};
+---
+
+<section class="edu-audiences" id={id} aria-labelledby={`${id}-heading`}>
+  <div class="container">
+    <div class="edu-audiences__header">
+      <SectionHeading
+        id={`${id}-heading`}
+        eyebrow={content.eyebrow}
+        heading={content.heading}
+        intro={content.intro}
+        wide
+      />
+    </div>
+
+    <div class="edu-audiences__grid">
+      {content.items.map((item) => {
+        const media = audienceMedia[item.id];
+        return (
+          <article class="audience-card" data-audience-id={item.id}>
+            <div class="audience-card__media">
+              <ResponsiveImage
+                image={item.image}
+                fallbackSrc={media.src}
+                srcset={media.srcset}
+                sizes="(min-width: 1280px) 610px, (min-width: 768px) calc(50vw - 44px), 104px"
+                fallbackLabel={item.title}
+                alt={media.alt}
+                width={1280}
+                height={800}
+                loading="lazy"
+                focalPosition={media.focal}
+                variant="editorial"
+              />
+            </div>
+            <div class="audience-card__body">
+              <h3 class="font-heading">{item.title}</h3>
+              <p>{item.description}</p>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+  </div>
+</section>
+
+<style>
+  .edu-audiences {
+    background: #f7fafc;
+    border-bottom: 1px solid #e4edf5;
+    padding-block: var(--page-section-pad, clamp(4rem, 5vw, 5rem));
+  }
+
+  .edu-audiences__header {
+    margin-bottom: var(--page-heading-gap, clamp(1.5rem, 2.2vw, 2rem));
+  }
+
+  .edu-audiences__grid {
+    display: grid;
+    gap: var(--page-card-gap, clamp(1.25rem, 2vw, 1.75rem));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .audience-card {
+    background: var(--color-white);
+    border: 1px solid #dce6f0;
+    border-radius: var(--page-radius, 14px);
+    box-shadow: 0 2px 10px -4px rgb(15 35 54 / 7%);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .audience-card__media {
+    aspect-ratio: 16 / 10;
+    background: #e9eff3;
+    overflow: hidden;
+    width: 100%;
+  }
+
+  .audience-card__media :global(img) {
+    display: block;
+    height: 100%;
+    object-fit: cover;
+    width: 100%;
+  }
+
+  .audience-card__body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: clamp(1.1rem, 2vw, 1.4rem) clamp(1.15rem, 2vw, 1.5rem);
+  }
+
+  h3 {
+    color: var(--color-graphite);
+    font-size: clamp(1.125rem, 1.4vw, 1.25rem);
+    font-weight: 700;
+    letter-spacing: -0.018em;
+    line-height: 1.28;
+    margin: 0;
+  }
+
+  .audience-card__body p {
+    color: var(--color-supporting);
+    font-size: 0.9375rem;
+    line-height: 1.58;
+    margin: 0.45rem 0 0;
+    max-width: 52ch;
+    text-wrap: pretty;
+  }
+
+  @media (min-width: 960px) {
+    .audience-card__media {
+      max-height: 15.5rem;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .edu-audiences__grid {
+      gap: 1rem;
+      grid-template-columns: 1fr;
+    }
+
+    /* Compact horizontal card layout on mobile avoids four oversized stacked photos. */
+    .audience-card {
+      align-items: stretch;
+      border-radius: 12px;
+      display: grid;
+      grid-template-columns: 6.5rem minmax(0, 1fr);
+    }
+
+    .audience-card[data-audience-id='central-trust-teams'] .audience-card__media :global(img) {
+      object-position: 28% 30% !important;
+    }
+
+    .audience-card__media {
+      aspect-ratio: auto;
+      height: 100%;
+      min-height: 6.5rem;
+    }
+
+    .audience-card__body {
+      justify-content: center;
+      padding: 0.9rem 1rem;
+    }
+
+    h3 {
+      font-size: 1.02rem;
+    }
+
+    .audience-card__body p {
+      font-size: 0.875rem;
+      line-height: 1.48;
+      margin-top: 0.3rem;
+    }
+  }
+
+  @media (max-width: 379px) {
+    .audience-card {
+      grid-template-columns: 5.5rem minmax(0, 1fr);
+    }
+
+    .audience-card__body {
+      padding: 0.8rem 0.85rem;
+    }
+  }
+</style>

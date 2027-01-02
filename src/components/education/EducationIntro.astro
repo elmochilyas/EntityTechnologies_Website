@@ -1,0 +1,192 @@
+---
+import type { ServiceIntroductionContent } from '../../content/schemas/contracts';
+import Icon from '../shared/Icon.astro';
+import ResponsiveImage from '../shared/ResponsiveImage.astro';
+import SectionHeading from '../shared/SectionHeading.astro';
+
+interface Props {
+  content: ServiceIntroductionContent;
+  id?: string | undefined;
+  ctaHref?: string | undefined;
+}
+
+const {
+  content,
+  id = 'education-introduction',
+  ctaHref = '/contact?sector=education',
+} = Astro.props;
+---
+
+<section class="edu-intro" id={id} aria-labelledby={`${id}-heading`}>
+  <div class="container edu-intro__grid">
+    <div class="edu-intro__media">
+      <ResponsiveImage
+        image={content.image}
+        fallbackSrc="/images/education/photo-edu-intro.webp"
+        srcset="/images/education/photo-edu-intro-480w.webp 480w, /images/education/photo-edu-intro-640w.webp 640w, /images/education/photo-edu-intro-960w.webp 960w, /images/education/photo-edu-intro.webp 1280w"
+        sizes="(min-width: 1280px) 620px, (min-width: 960px) 48vw, calc(100vw - 32px)"
+        fallbackLabel="Organised network infrastructure racks"
+        alt="Dual commercial network server racks with organised structured patch cabling and active link indicators."
+        width={1280}
+        height={960}
+        loading="lazy"
+        focalPosition="50% 50%"
+        variant="infra-hero"
+      />
+    </div>
+
+    <div class="edu-intro__copy">
+      <SectionHeading
+        id={`${id}-heading`}
+        eyebrow={content.eyebrow}
+        heading={content.heading}
+        intro={content.paragraphs[0] ?? ''}
+      />
+
+      {content.paragraphs.slice(1).map((paragraph) => (
+        <p class="edu-intro__secondary">{paragraph}</p>
+      ))}
+
+      <ul class="edu-intro__points">
+        {content.bullets.map((bullet) => (
+          <li>
+            <span class="point-check" aria-hidden="true">
+              <Icon name="check" size={15} strokeWidth={2.3} />
+            </span>
+            <span>{bullet}</span>
+          </li>
+        ))}
+      </ul>
+
+      <a class="edu-intro__link" href={ctaHref} data-analytics-event="service_cta_click" data-analytics-label="education-intro-cta">
+        <span>{content.ctaLabel}</span>
+        <Icon name="arrow-right" size={17} />
+      </a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .edu-intro {
+    background: var(--color-white);
+    border-bottom: 1px solid #e4edf5;
+    padding-block: var(--page-section-pad, clamp(4rem, 5vw, 5rem));
+  }
+
+  .edu-intro__grid {
+    align-items: center;
+    display: grid;
+    gap: clamp(2rem, 4.5vw, 4rem);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.04fr);
+  }
+
+  .edu-intro__media {
+    aspect-ratio: 4 / 3;
+    background: #14222c;
+    border: 1px solid #dce6f0;
+    border-radius: var(--page-radius, 14px);
+    box-shadow: 0 10px 24px -16px rgb(15 35 54 / 18%);
+    overflow: hidden;
+    width: 100%;
+  }
+
+  .edu-intro__media :global(img) {
+    display: block;
+    height: 100%;
+    object-fit: cover;
+    width: 100%;
+  }
+
+  .edu-intro__copy {
+    min-width: 0;
+  }
+
+  .edu-intro__secondary {
+    color: var(--color-supporting);
+    font-size: 0.96rem;
+    line-height: 1.62;
+    margin: 0.7rem 0 0;
+    max-width: 50ch;
+  }
+
+  .edu-intro__points {
+    border-top: 1px solid #dce6f0;
+    list-style: none;
+    margin: 1.25rem 0 0;
+    padding: 0;
+  }
+
+  .edu-intro__points li {
+    align-items: flex-start;
+    border-bottom: 1px solid #dce6f0;
+    color: var(--color-graphite);
+    display: flex;
+    font-size: 0.93rem;
+    font-weight: 500;
+    gap: 0.75rem;
+    line-height: 1.48;
+    padding: 0.72rem 0;
+  }
+
+  .point-check {
+    align-items: center;
+    background: #e6f1fa;
+    border-radius: 999px;
+    color: var(--color-blue);
+    display: inline-flex;
+    flex: 0 0 auto;
+    height: 1.45rem;
+    justify-content: center;
+    margin-top: 0.08rem;
+    width: 1.45rem;
+  }
+
+  .edu-intro__link {
+    align-items: center;
+    color: var(--color-blue);
+    display: inline-flex;
+    font-size: 0.95rem;
+    font-weight: 600;
+    gap: 0.5rem;
+    margin-top: 1.1rem;
+    min-height: 44px;
+    text-decoration: none;
+  }
+
+  .edu-intro__link:hover {
+    color: var(--color-blue-dark);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+
+  @media (max-width: 900px) {
+    .edu-intro__grid {
+      gap: 1.5rem;
+      grid-template-columns: 1fr;
+    }
+
+    .edu-intro__copy {
+      order: -1;
+    }
+  }
+
+  @media (max-width: 639px) {
+    .edu-intro {
+      padding-block: var(--space-section-mobile);
+    }
+
+    .edu-intro__media {
+      aspect-ratio: 16 / 10;
+      border-radius: 12px;
+    }
+
+    .edu-intro__points {
+      margin-top: 1rem;
+    }
+
+    .edu-intro__points li {
+      font-size: 0.9rem;
+      padding: 0.65rem 0;
+    }
+  }
+</style>

@@ -87,7 +87,7 @@ const year = new Date().getFullYear();
       <div class="footer-nav-col">
         <p class="footer-col-heading">Services</p>
         <nav aria-label="Footer services">
-          {navigation.slice(1).map((item) => (
+          {navigation.slice(1).filter((item) => item.href !== '/education').map((item) => (
             <a
               href={item.href}
               class:list={{ 'is-active': currentPath === item.href }}
@@ -104,6 +104,7 @@ const year = new Date().getFullYear();
       <div class="footer-nav-col">
         <p class="footer-col-heading">Company</p>
         <nav aria-label="Footer company">
+          <a href="/education" class:list={{ 'is-active': currentPath === '/education' }} aria-current={currentPath === '/education' ? 'page' : undefined}>Education</a>
           <a href="/about" class:list={{ 'is-active': currentPath === '/about' }} aria-current={currentPath === '/about' ? 'page' : undefined}>About us</a>
           <a href="/insights" class:list={{ 'is-active': currentPath === '/insights' }} aria-current={currentPath === '/insights' ? 'page' : undefined}>Insights &amp; guides</a>
           <a href="/#approach">Our approach</a>

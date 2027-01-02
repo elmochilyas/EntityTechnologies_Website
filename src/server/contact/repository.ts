@@ -1,3 +1,4 @@
+import type { EducationOrganisationType, EnquirySector } from '../../content/schemas/contracts';
 import { ContentError } from '../content/repository';
 import { parseJson, toJson } from '../db/json';
 import type { AdminEnquiry, AdminEnquirySummary, EnquiryEmailStatus, EnquiryStatus } from '../db/types';
@@ -10,7 +11,10 @@ function rowToEnquiry(row: Record<string, unknown>): AdminEnquiry {
   return {
     id: String(row.id), submissionKey: String(row.submission_key), fullName: String(row.full_name), company: (row.company as string | null) ?? null,
     email: String(row.email), phone: (row.phone as string | null) ?? null, location: (row.location as string | null) ?? null,
-    services: parseJson<string[]>(String(row.services_json)), type: (row.enquiry_type as string | null) ?? null, offerId: (row.offer_id as string | null) ?? null,
+    services: parseJson<string[]>(String(row.services_json)), type: (row.enquiry_type as string | null) ?? null,
+    sector: (row.sector as EnquirySector | null) ?? null,
+    organisationType: (row.organisation_type as EducationOrganisationType | null) ?? null,
+    offerId: (row.offer_id as string | null) ?? null,
     offerName: (row.offer_name as string | null) ?? null, message: String(row.message), status: row.status as EnquiryStatus, emailStatus: row.email_status as EnquiryEmailStatus,
     createdAt: String(row.created_at), updatedAt: String(row.updated_at), emailAttempts: Number(row.email_attempts), emailAttemptKey: (row.email_attempt_key as string | null) ?? null,
     emailFirstAttemptAt: (row.email_first_attempt_at as string | null) ?? null, emailLastAttemptAt: (row.email_last_attempt_at as string | null) ?? null,
@@ -30,10 +34,10 @@ export async function findEnquiryBySubmissionKey(db: D1Database, submissionKey: 
   return row ? rowToEnquiry(row) : null;
 }
 
-export async function insertEnquiry(db: D1Database, options: { id: string; submissionKey: string; payloadHash: string; fullName: string; company: string | null; email: string; phone: string | null; location: string | null; services: string[]; type: string | null; offerId: string | null; offerName: string | null; message: string; notificationFingerprint: string; createdAt?: string }) {
+export async function insertEnquiry(db: D1Database, options: { id: string; submissionKey: string; payloadHash: string; fullName: string; company: string | null; email: string; phone: string | null; location: string | null; services: string[]; type: string | null; sector?: EnquirySector | null; organisationType?: EducationOrganisationType | null; offerId: string | null; offerName: string | null; message: string; notificationFingerprint: string; createdAt?: string }) {
   const createdAt = options.createdAt ?? now();
   try {
-    const result = await db.prepare('INSERT INTO enquiries (id, submission_key, payload_hash, full_name, company, email, phone, location, services_json, enquiry_type, offer_id, offer_name, message, status, email_status, email_attempts, email_attempt_key, email_first_attempt_at, email_last_attempt_at, provider_id, email_error_code, created_at, updated_at, notification_fingerprint) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, \'new\', \'pending\', 0, NULL, NULL, NULL, NULL, NULL, ?14, ?14, ?15)').bind(options.id, options.submissionKey, options.payloadHash, options.fullName, options.company, options.email, options.phone, options.location, toJson(options.services), options.type, options.offerId, options.offerName, options.message, createdAt, options.notificationFingerprint).run();
+    const result = await db.prepare('INSERT INTO enquiries (id, submission_key, payload_hash, full_name, company, email, phone, location, services_json, enquiry_type, sector, organisation_type, offer_id, offer_name, message, status, email_status, email_attempts, email_attempt_key, email_first_attempt_at, email_last_attempt_at, provider_id, email_error_code, created_at, updated_at, notification_fingerprint) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, \'new\', \'pending\', 0, NULL, NULL, NULL, NULL, NULL, ?16, ?16, ?17)').bind(options.id, options.submissionKey, options.payloadHash, options.fullName, options.company, options.email, options.phone, options.location, toJson(options.services), options.type, options.sector ?? null, options.organisationType ?? null, options.offerId, options.offerName, options.message, createdAt, options.notificationFingerprint).run();
     if (changes(result as D1Result) !== 1) throw new Error('insert_failed');
   } catch (error) {
     if (String(error).toLowerCase().includes('unique')) throw new ContentError('CONFLICT', 'The enquiry already exists');
@@ -54,8 +58,8 @@ export async function listEnquiries(db: D1Database, filters: { search?: string; 
   const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
   const total = await db.prepare(`SELECT COUNT(*) AS count FROM enquiries ${where}`).bind(...values).first<{ count: number }>();
   const limitParam = values.length + 1; const offsetParam = values.length + 2;
-  const rows = await db.prepare(`SELECT id, created_at, full_name, company, services_json, status, email_status FROM enquiries ${where} ORDER BY created_at DESC, id DESC LIMIT ?${limitParam} OFFSET ?${offsetParam}`).bind(...values, pageSize, (page - 1) * pageSize).all<Record<string, unknown>>();
-  const items: AdminEnquirySummary[] = rows.results.map((row) => ({ id: String(row.id), createdAt: String(row.created_at), fullName: String(row.full_name), company: (row.company as string | null) ?? null, services: parseJson<string[]>(String(row.services_json)), status: row.status as EnquiryStatus, emailStatus: row.email_status as EnquiryEmailStatus }));
+  const rows = await db.prepare(`SELECT id, created_at, full_name, company, services_json, sector, status, email_status FROM enquiries ${where} ORDER BY created_at DESC, id DESC LIMIT ?${limitParam} OFFSET ?${offsetParam}`).bind(...values, pageSize, (page - 1) * pageSize).all<Record<string, unknown>>();
+  const items: AdminEnquirySummary[] = rows.results.map((row) => ({ id: String(row.id), createdAt: String(row.created_at), fullName: String(row.full_name), company: (row.company as string | null) ?? null, services: parseJson<string[]>(String(row.services_json)), sector: (row.sector as EnquirySector | null) ?? null, status: row.status as EnquiryStatus, emailStatus: row.email_status as EnquiryEmailStatus }));
   return { items, page, pageSize, total: Number(total?.count ?? 0) };
 }
 

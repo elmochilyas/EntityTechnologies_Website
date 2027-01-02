@@ -10,7 +10,7 @@ export const prerender = false;
 const appEnv = env as unknown as AppEnv;
 const identity = await requireAdmin(Astro.request, appEnv);
 const overview = await getAdminOverview(appEnv.DB);
-const names: Record<string, string> = { home: 'Home', 'access-control': 'Access Control', 'cloud-solutions': 'Cloud Solutions', 'it-infrastructure': 'IT Infrastructure', contact: 'Contact' };
+const names: Record<string, string> = { home: 'Home', 'access-control': 'Access Control', 'cloud-solutions': 'Cloud Solutions', 'it-infrastructure': 'IT Infrastructure', education: 'Education', contact: 'Contact' };
 const routeFor = (slug: string) => slug === 'home' ? '/' : `/${slug}`;
 const formatDate = (value: string | null) => value ? new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value)) : 'Not updated';
 ---

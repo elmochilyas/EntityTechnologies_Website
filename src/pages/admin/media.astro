@@ -23,13 +23,13 @@ export const prerender = false;
 const appEnv = env as unknown as AppEnv;
 const identity = await requireAdmin(Astro.request, appEnv);
 
-type TabId = 'home' | 'access-control' | 'cloud-solutions' | 'it-infrastructure' | 'spokes' | 'offers-seo' | 'library';
+type TabId = 'home' | 'access-control' | 'cloud-solutions' | 'it-infrastructure' | 'education' | 'spokes' | 'offers-seo' | 'library';
 
 const requestedTab = Astro.url.searchParams.get('tab') ?? 'home';
-const validTabs: readonly TabId[] = ['home', 'access-control', 'cloud-solutions', 'it-infrastructure', 'spokes', 'offers-seo', 'library'];
+const validTabs: readonly TabId[] = ['home', 'access-control', 'cloud-solutions', 'it-infrastructure', 'education', 'spokes', 'offers-seo', 'library'];
 const activeTab: TabId = validTabs.includes(requestedTab as TabId) ? (requestedTab as TabId) : 'home';
 
-const corePageSlugs: readonly PageSlug[] = ['home', 'access-control', 'cloud-solutions', 'it-infrastructure'];
+const corePageSlugs: readonly PageSlug[] = ['home', 'access-control', 'cloud-solutions', 'it-infrastructure', 'education'];
 const isCorePageTab = corePageSlugs.includes(activeTab as PageSlug);
 
 const libraryStatus = Astro.url.searchParams.get('status') ?? 'all';
@@ -274,11 +274,12 @@ if (activeTab === 'offers-seo') {
   );
 }
 
-const tabs: Array<{ id: TabId; label: string; icon: 'layout-dashboard' | 'shield-check' | 'cloud' | 'network' | 'layers' | 'tag' | 'image'; count?: number }> = [
+const tabs: Array<{ id: TabId; label: string; icon: 'layout-dashboard' | 'shield-check' | 'cloud' | 'network' | 'file-text' | 'layers' | 'tag' | 'image'; count?: number }> = [
   { id: 'home', label: 'Home', icon: 'layout-dashboard', count: getSlotsForPage('home').length },
   { id: 'access-control', label: 'Access Control', icon: 'shield-check', count: getSlotsForPage('access-control').length },
   { id: 'cloud-solutions', label: 'Cloud Solutions', icon: 'cloud', count: getSlotsForPage('cloud-solutions').length },
   { id: 'it-infrastructure', label: 'IT Infrastructure', icon: 'network', count: getSlotsForPage('it-infrastructure').length },
+  { id: 'education', label: 'Education', icon: 'file-text', count: getSlotsForPage('education').length },
   { id: 'spokes', label: 'Service pages', icon: 'layers' },
   { id: 'offers-seo', label: 'Offers & share', icon: 'tag' },
   { id: 'library', label: 'All uploads', icon: 'image', count: allActiveMedia.total },
@@ -289,6 +290,7 @@ const activePageLabels: Record<PageSlug, { title: string; path: string }> = {
   'access-control': { title: 'Access Control & CCTV', path: '/access-control' },
   'cloud-solutions': { title: 'Cloud Solutions', path: '/cloud-solutions' },
   'it-infrastructure': { title: 'IT Infrastructure', path: '/it-infrastructure' },
+  education: { title: 'Education', path: '/education' },
   contact: { title: 'Contact', path: '/contact' },
 };
 

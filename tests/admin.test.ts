@@ -12,11 +12,11 @@ const offer = (category: 'access-control' | 'cloud-solutions' | 'it-infrastructu
 });
 
 describe('Task 04 administration services', () => {
-  it('loads all five seeded page editors and publishes a representative saved draft for each', async () => {
+  it('loads all six seeded page editors and publishes a representative saved draft for each', async () => {
     const { adapter, database } = createSqliteD1();
     database.exec(readFileSync(fileURLToPath(new URL('../scripts/seed-local.sql', import.meta.url)), 'utf8'));
     const pages = await getAdminPages(adapter);
-    expect(pages).toHaveLength(5);
+    expect(pages).toHaveLength(6);
     for (const view of pages) {
       const section = view.sections[0];
       if (!section) throw new Error(`No section for ${view.page.slug}`);

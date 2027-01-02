@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { buildPhase02SqlStatements } from './sync-phase02-content';
+import { buildEducationSeedStatements } from './sync-education-content';
 
 const databaseId = '11111111-1111-4111-8111-111111111111';
 const persistTo = resolve('.cloudflare/state');
@@ -40,5 +41,9 @@ for (const statement of statements) {
 }
 const phase02Statements = buildPhase02SqlStatements('2026-12-31T00:00:00.000Z');
 for (const statement of phase02Statements) {
+  execFileSync(cfCommand, [cfEntry, 'd1', 'raw', databaseId, ...commonArgs, '--sql', statement], { stdio: 'ignore', maxBuffer: 1024 * 1024 });
+}
+const educationStatements = buildEducationSeedStatements('2027-01-02T00:00:00.000Z');
+for (const statement of educationStatements) {
   execFileSync(cfCommand, [cfEntry, 'd1', 'raw', databaseId, ...commonArgs, '--sql', statement], { stdio: 'ignore', maxBuffer: 1024 * 1024 });
 }

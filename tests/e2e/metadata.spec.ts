@@ -5,6 +5,7 @@ const routes = [
   ['/access-control', 'Access control'],
   ['/cloud-solutions', 'Cloud solutions'],
   ['/it-infrastructure', 'IT infrastructure'],
+  ['/education', 'Education'],
   ['/contact', 'Contact'],
 ] as const;
 
@@ -37,6 +38,7 @@ test('local sitemap and robots policy are safe for non-production', async ({ req
   const sitemapBody = await sitemap.text();
   expect(sitemapBody).toContain('<loc>http://localhost:8787/</loc>');
   expect(sitemapBody).toContain('<loc>http://localhost:8787/access-control</loc>');
+  expect(sitemapBody).toContain('<loc>http://localhost:8787/education</loc>');
   expect(sitemapBody).not.toContain('privacy-policy');
   expect(sitemap.headers()['x-robots-tag']).toBe('noindex, nofollow');
 

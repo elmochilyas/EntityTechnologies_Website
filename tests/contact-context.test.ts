@@ -65,4 +65,24 @@ describe('contact context', () => {
     expect(invalid.services).toEqual([]);
     expect(invalid.capability).toBeNull();
   });
+
+  it('resolves Education sector and organisation type without selecting a technical service', () => {
+    const edu = resolveContactContext(new URLSearchParams('sector=education'), []);
+    expect(edu.sector).toBe('education');
+    expect(edu.organisationType).toBeNull();
+    expect(edu.services).toEqual([]);
+
+    const eduWithOrg = resolveContactContext(new URLSearchParams('sector=education&organisationType=multi-academy-trust&type=support'), []);
+    expect(eduWithOrg.sector).toBe('education');
+    expect(eduWithOrg.organisationType).toBe('multi-academy-trust');
+    expect(eduWithOrg.type).toBe('support');
+    expect(eduWithOrg.services).toEqual([]);
+
+    const orgWithoutSector = resolveContactContext(new URLSearchParams('organisationType=school'), []);
+    expect(orgWithoutSector.sector).toBeNull();
+    expect(orgWithoutSector.organisationType).toBeNull();
+
+    const invalidSector = resolveContactContext(new URLSearchParams('sector=retail'), []);
+    expect(invalidSector.sector).toBeNull();
+  });
 });

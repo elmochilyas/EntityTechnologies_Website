@@ -19,7 +19,7 @@ const [page, health, indexNowLogs] = await Promise.all([
   runSeoHealthCheck(appEnv.DB),
   listIndexNowSubmissions(appEnv.DB, 10),
 ]);
-const names: Record<string, string> = { home: 'Home', 'access-control': 'Access Control', 'cloud-solutions': 'Cloud Solutions', 'it-infrastructure': 'IT Infrastructure', contact: 'Contact' };
+const names: Record<string, string> = { home: 'Home', 'access-control': 'Access Control', 'cloud-solutions': 'Cloud Solutions', 'it-infrastructure': 'IT Infrastructure', education: 'Education', contact: 'Contact' };
 const publicPath = slug === 'home' ? '/' : `/${slug}`;
 const fmtTime = (iso: string) => new Intl.DateTimeFormat('en-GB', { dateStyle: 'short', timeStyle: 'short' }).format(new Date(iso));
 ---

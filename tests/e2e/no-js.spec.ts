@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 test.use({ javaScriptEnabled: false });
 
-const routes = ['/', '/access-control', '/cloud-solutions', '/it-infrastructure', '/contact'] as const;
+const routes = ['/', '/access-control', '/cloud-solutions', '/it-infrastructure', '/education', '/contact'] as const;
 
 for (const route of routes) {
   test(`${route} remains readable and navigable with JavaScript disabled`, async ({ page }) => {

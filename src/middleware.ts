@@ -135,7 +135,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
     if (builtin) {
       return redirectResponse(context.request, builtin, 301, appEnv);
     }
-    if (!['/access-control', '/cloud-solutions', '/it-infrastructure', '/contact', '/privacy-policy', '/about', '/insights', '/case-studies'].includes(pathname)) {
+    if (!['/access-control', '/cloud-solutions', '/it-infrastructure', '/education', '/contact', '/privacy-policy', '/about', '/insights', '/case-studies'].includes(pathname)) {
       const dbRedirect = await findEnabledRedirect(appEnv.DB, pathname);
       if (dbRedirect) {
         return redirectResponse(context.request, dbRedirect.targetPath, dbRedirect.statusCode, appEnv);

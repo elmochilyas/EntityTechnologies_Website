@@ -155,6 +155,10 @@ const { enabled, measurementId } = Astro.props;
       if (typeof record.hasMessage === 'boolean') allowed.has_message = record.hasMessage;
       if (typeof record.hasCompany === 'boolean') allowed.has_company = record.hasCompany;
       if (typeof record.hasPhone === 'boolean') allowed.has_phone = record.hasPhone;
+      if (record.sector === 'education') allowed.sector = 'education';
+      if (typeof record.organisationType === 'string' && ['school', 'academy', 'multi-academy-trust', 'central-trust-team', 'other-education'].includes(record.organisationType)) {
+        allowed.organisation_type = record.organisationType;
+      }
       if (typeof record.errorCode === 'string') allowed.error_code = record.errorCode.slice(0, 64);
       if (typeof record.notificationPending === 'boolean') allowed.notification_pending = record.notificationPending;
       return allowed;
@@ -168,7 +172,7 @@ const { enabled, measurementId } = Astro.props;
       if (contactViewedTracked || !accepted || !loaded) return;
       const form = document.querySelector<HTMLFormElement>('[data-enquiry-form]');
       if (!form) return;
-      let parsed: { services?: unknown; hasType?: unknown; capabilityId?: unknown; offerSlug?: unknown } = {};
+      let parsed: { services?: unknown; hasType?: unknown; sector?: unknown; organisationType?: unknown; capabilityId?: unknown; offerSlug?: unknown } = {};
       try {
         const raw = JSON.parse(form.dataset.initialContext ?? '{}');
         if (raw && typeof raw === 'object' && !Array.isArray(raw)) parsed = raw as typeof parsed;
@@ -181,7 +185,9 @@ const { enabled, measurementId } = Astro.props;
       trackContactViewed({
         services,
         serviceCount: services.length,
-        hasContext: Boolean(services.length || parsed.hasType || parsed.capabilityId || parsed.offerSlug),
+        hasContext: Boolean(services.length || parsed.hasType || parsed.sector || parsed.capabilityId || parsed.offerSlug),
+        sector: parsed.sector,
+        organisationType: parsed.organisationType,
         hasCapability: Boolean(parsed.capabilityId),
         hasOffer: Boolean(parsed.offerSlug),
       });

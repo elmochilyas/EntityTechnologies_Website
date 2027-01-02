@@ -10,7 +10,7 @@ const currentKey = new URL(Astro.request.url).searchParams.get('section') ?? sec
 const current = page.sections.find((section) => section.sectionKey === currentKey) ?? page.sections[0];
 const definition = current ? getSectionDefinition(slug as never, current.sectionKey) : undefined;
 const title = (key: string) => key.replace(/[-_]/g, ' ').replace(/^./, (value) => value.toUpperCase());
-const pages = { home: 'Home', 'access-control': 'Access Control', 'cloud-solutions': 'Cloud Solutions', 'it-infrastructure': 'IT Infrastructure', contact: 'Contact' } as Record<string, string>;
+const pages = { home: 'Home', 'access-control': 'Access Control', 'cloud-solutions': 'Cloud Solutions', 'it-infrastructure': 'IT Infrastructure', education: 'Education', contact: 'Contact' } as Record<string, string>;
 const routePath = slug === 'home' ? '/' : `/${slug}`;
 ---
 <div class="editor-workspace" data-page-editor data-slug={slug} data-revision={page.page.revision}>

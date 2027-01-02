@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { createSqliteD1 } from './helpers/sqlite-d1';
 const createTestDatabase = () => ({ db: createSqliteD1().adapter });
 async function seedAllCorePages(db: D1Database) {
-  for (const slug of ['access-control', 'cloud-solutions', 'it-infrastructure', 'contact'] as const) {
+  for (const slug of ['access-control', 'cloud-solutions', 'it-infrastructure', 'education', 'contact'] as const) {
     const seo = JSON.stringify({ title: `${slug} title long enough`, description: `Valid description for ${slug} page long enough for health checks.`, indexable: true });
     await db.prepare('INSERT OR IGNORE INTO pages (slug, draft_seo, published_seo, revision, published_revision, published_at) VALUES (?1, ?2, ?2, 1, 1, ?3)')
       .bind(slug, seo, '2026-12-01T00:00:00.000Z').run();

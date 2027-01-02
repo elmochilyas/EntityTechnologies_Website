@@ -9,6 +9,7 @@ export const canonicalRoutes: Record<PageSlug, string> = {
   'access-control': '/access-control',
   'cloud-solutions': '/cloud-solutions',
   'it-infrastructure': '/it-infrastructure',
+  education: '/education',
   contact: '/contact',
 };
 
@@ -178,6 +179,29 @@ export function buildStructuredData(options: {
       breadcrumbNode(canonical, [
         { name: 'Home', url: `${origin}/` },
         { name: 'Contact', url: canonical },
+      ]),
+    ];
+  } else if (options.slug === 'education') {
+    const serviceNode: JsonLdDocument = {
+      '@type': 'Service',
+      '@id': `${canonical}#service`,
+      name: 'Education Technology Solutions',
+      serviceType: 'IT infrastructure, Wi-Fi, CCTV, access control, Microsoft 365 cloud migrations and ongoing support for schools, academies and multi-academy trusts',
+      description: options.heroDescription ?? options.seo.description,
+      url: canonical,
+      provider: { '@id': `${origin}/#organization` },
+      audience: {
+        '@type': 'EducationalAudience',
+        educationalRole: 'Schools, Academies, Multi-Academy Trusts and Central Trust Teams',
+      },
+    };
+    if (options.company?.serviceAreas?.length) serviceNode.areaServed = options.company.serviceAreas;
+    graph = [
+      organization,
+      serviceNode,
+      breadcrumbNode(canonical, [
+        { name: 'Home', url: `${origin}/` },
+        { name: 'Education', url: canonical },
       ]),
     ];
   } else {

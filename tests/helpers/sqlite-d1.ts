@@ -32,11 +32,13 @@ export function createSqliteD1() {
   const casMigrationPath = fileURLToPath(new URL('../../migrations/0002_admin_cas.sql', import.meta.url));
   const task05MigrationPath = fileURLToPath(new URL('../../migrations/0003_task05.sql', import.meta.url));
   const phase02MigrationPath = fileURLToPath(new URL('../../migrations/0004_phase02_seo_cms.sql', import.meta.url));
+  const educationMigrationPath = fileURLToPath(new URL('../../migrations/0005_education.sql', import.meta.url));
   const seedPath = fileURLToPath(new URL('../fixtures/content.sql', import.meta.url));
   database.exec(readFileSync(migrationPath, 'utf8'));
   database.exec(readFileSync(casMigrationPath, 'utf8'));
   database.exec(readFileSync(task05MigrationPath, 'utf8'));
   database.exec(readFileSync(phase02MigrationPath, 'utf8'));
+  database.exec(readFileSync(educationMigrationPath, 'utf8'));
   database.exec(readFileSync(seedPath, 'utf8'));
   const adapter = {
     prepare(sql: string) { return new Prepared(database, sql); },
