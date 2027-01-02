@@ -426,6 +426,15 @@ test('contact single-screen desktop layout fits both steps without document scro
     expect(Math.abs((step2.shell?.top ?? 0) - (step1.shell?.top ?? 0)), `${label}: shell top stable`).toBeLessThanOrEqual(TOLERANCE);
     expect(Math.abs((step2.shell?.height ?? 0) - (step1.shell?.height ?? 0)), `${label}: shell height stable`).toBeLessThanOrEqual(TOLERANCE);
     await page.screenshot({ path: testInfo.outputPath(`contact-${label}-step2.png`) });
+
+    // Verify /contact?sector=education also fits completely on a single desktop screen.
+    await page.goto('/contact?sector=education', { waitUntil: 'networkidle' });
+    await page.evaluate(() => document.fonts.ready);
+    const eduStep1 = await measure();
+    expect(eduStep1.scrollHeight, `${label}: edu step 1 document height`).toBeLessThanOrEqual(eduStep1.innerHeight + 1);
+    expect(eduStep1.scrollWidth, `${label}: edu step 1 horizontal overflow`).toBeLessThanOrEqual(eduStep1.clientWidth);
+    expect(eduStep1.nextBtn!.bottom, `${label}: edu step 1 CTA inside panel`).toBeLessThanOrEqual(eduStep1.shell!.bottom + 1);
+    expect(eduStep1.shell!.bottom, `${label}: edu panel above footer`).toBeLessThanOrEqual(eduStep1.footerSlim!.top + 1);
   }
 });
 
@@ -495,7 +504,8 @@ test('contact mobile stacks form above why panel and keeps the full footer', asy
     expect(mobile.type!.height).toBeGreaterThanOrEqual(44);
     expect(parseFloat(mobile.type!.fontSize)).toBeGreaterThanOrEqual(16);
     expect(mobile.type!.bottom).toBeLessThan(mobile.location!.top);
-    expect(mobile.unsure!.width).toBeGreaterThanOrEqual(mobile.services!.width - 2);
+    expect(mobile.unsure!.height).toBeGreaterThanOrEqual(44);
+    expect(mobile.unsure!.width).toBeGreaterThanOrEqual(100);
 
     await page.locator('[data-unsure-choice]').check();
     await page.locator('[data-step-next]').click();

@@ -335,11 +335,12 @@ test('contact route provides single-screen two-step enquiry with contextual pref
     'Select type', 'New installation', 'System upgrade', 'Consultation', 'Technical support', 'Other',
   ]);
   const serviceTiles = page.locator('.service-option');
-  await expect(serviceTiles).toHaveCount(5);
+  await expect(serviceTiles).toHaveCount(6);
   await expect(serviceTiles.locator('.service-option__title')).toHaveText([
     'Access Control',
     'Cloud Solutions',
     'IT Infrastructure',
+    'Education',
     'Multiple Services',
     'Not Sure Yet',
   ]);

@@ -66,20 +66,55 @@ export function buildEducationSeedStatements(timestamp = new Date().toISOString(
   return statements;
 }
 
+export function buildEducationUpdateStatements(timestamp = new Date().toISOString()): string[] {
+  const validation = validateEducationSeedContent();
+  if (!validation.ok) {
+    throw new Error(`Education seed validation failed:\n${validation.errors.join('\n')}`);
+  }
+
+  const seoJson = JSON.stringify(EDUCATION_SEO_DEFAULT);
+  const secondaryJson = JSON.stringify(EDUCATION_SECONDARY_KEYWORDS);
+  const statements: string[] = [
+    ...buildEducationSeedStatements(timestamp),
+  ];
+
+  for (const def of sectionRegistry.education) {
+    const data = EDUCATION_PAGE_DEFAULT[def.key as keyof typeof EDUCATION_PAGE_DEFAULT];
+    const dataJson = JSON.stringify(data);
+    statements.push(
+      `UPDATE page_sections SET draft_data = ${sqlStr(dataJson)}, published_data = ${sqlStr(dataJson)}, schema_version = ${def.schemaVersion} ` +
+        `WHERE page_slug = 'education' AND section_key = ${sqlStr(def.key)}`,
+    );
+  }
+
+  statements.push(
+    `UPDATE pages SET draft_seo = ${sqlStr(seoJson)}, published_seo = ${sqlStr(seoJson)}, ` +
+      `revision = revision + 1, published_revision = revision + 1, ` +
+      `updated_at = ${sqlStr(timestamp)}, published_at = ${sqlStr(timestamp)}, ` +
+      `updated_by = 'education-refresh', target_keyword = ${sqlStr(EDUCATION_TARGET_KEYWORD)}, ` +
+      `secondary_keywords = ${sqlStr(secondaryJson)} ` +
+      `WHERE slug = 'education'`,
+  );
+
+  return statements;
+}
+
 function main() {
   const args = process.argv.slice(2);
   const confirmProd = args.includes('--confirm-production');
   const confirmPreview = args.includes('--confirm-preview');
   const local = args.includes('--local');
+  const updateEducation = args.includes('--update-education');
   const printSql = args.includes('--print-sql');
 
-  const statements = buildEducationSeedStatements();
+  const statements = updateEducation ? buildEducationUpdateStatements() : buildEducationSeedStatements();
   if (printSql) {
     console.log(statements.map((s) => `${s};`).join('\n\n'));
     return;
   }
 
-  console.log(`Validated Education page SEO and ${sectionRegistry.education.length} sections (${statements.length} INSERT OR IGNORE statements).`);
+  const modeLabel = updateEducation ? 'seed + UPDATE education' : 'INSERT OR IGNORE';
+  console.log(`Validated Education page SEO and ${sectionRegistry.education.length} sections (${statements.length} ${modeLabel} statements).`);
 
   if (!confirmProd && !confirmPreview && !local) {
     console.log('[DRY-RUN] Pass --local, --confirm-preview, --confirm-production, or --print-sql to execute.');
@@ -92,7 +127,7 @@ function main() {
     for (const sql of statements) {
       execFileSync(process.execPath, [cfEntry, 'd1', 'raw', LOCAL_DATABASE_ID, '--quiet', '--local', '--persist-to', persistTo, '--sql', sql], { stdio: 'ignore', maxBuffer: 1024 * 1024 });
     }
-    console.log('Local D1 Education page seed complete.');
+    console.log(`Local D1 Education page ${updateEducation ? 'update' : 'seed'} complete.`);
     return;
   }
 
@@ -107,7 +142,7 @@ function main() {
   for (const sql of statements) {
     execFileSync(process.execPath, [cfEntry, 'd1', 'raw', targetDb, '--sql', sql], { env, stdio: 'pipe', maxBuffer: 2 * 1024 * 1024 });
   }
-  console.log(`Remote ${confirmProd ? 'production' : 'preview'} D1 Education page seed complete (insert-only).`);
+  console.log(`Remote ${confirmProd ? 'production' : 'preview'} D1 Education page ${updateEducation ? 'update' : 'seed (insert-only)'} complete.`);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {

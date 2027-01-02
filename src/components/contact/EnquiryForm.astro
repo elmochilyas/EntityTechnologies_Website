@@ -23,6 +23,12 @@ type ServiceTile =
       icon: IconName;
     }
   | {
+      kind: 'sector';
+      value: 'education';
+      title: string;
+      icon: IconName;
+    }
+  | {
       kind: 'aggregate';
       title: string;
       icon: IconName;
@@ -32,6 +38,7 @@ const serviceTiles: ServiceTile[] = [
   { kind: 'service', value: 'access-control', title: 'Access Control', icon: 'door-open' },
   { kind: 'service', value: 'cloud-solutions', title: 'Cloud Solutions', icon: 'cloud' },
   { kind: 'service', value: 'it-infrastructure', title: 'IT Infrastructure', icon: 'network' },
+  { kind: 'sector', value: 'education', title: 'Education', icon: 'graduation-cap' },
   { kind: 'aggregate', title: 'Multiple Services', icon: 'layers' },
   { kind: 'service', value: 'unsure', title: 'Not Sure Yet', icon: 'search' },
 ];
@@ -131,23 +138,8 @@ const phoneDisplay = rawPhone.replace(/^(\+\d{2})(\d{4})(\d{6})$/, '$1 $2 $3');
             <h2 class="font-heading step-heading" id="step-1-heading" tabindex="-1">
               What can we help you with? <span class="required-mark" aria-hidden="true">*</span>
             </h2>
-            {(context.sector || context.capability || context.offer) && (
+            {(context.capability || context.offer) && (
               <div class="context-badges" data-context-badges>
-                {context.sector === 'education' && (
-                  <span class="context-pill" data-sector-badge>
-                    <span>
-                      Sector: <strong>Education</strong>
-                    </span>
-                    <button
-                      type="button"
-                      class="context-pill__clear"
-                      data-clear-sector
-                      aria-label="Remove Education sector context"
-                    >
-                      <Icon name="x" size={12} />
-                    </button>
-                  </span>
-                )}
                 {context.capability && (
                   <span class="context-pill" data-capability-badge>
                     <span>
@@ -195,6 +187,14 @@ const phoneDisplay = rawPhone.replace(/^(\+\d{2})(\d{4})(\d{6})$/, '$1 $2 $3');
                       data-service-aggregate="true"
                       aria-describedby="enquiry-error-services"
                     />
+                  ) : tile.kind === 'sector' ? (
+                    <input
+                      id={`enquiry-service-${tile.value}`}
+                      type="checkbox"
+                      checked={context.sector === tile.value}
+                      data-sector-choice={tile.value}
+                      aria-describedby="enquiry-error-services"
+                    />
                   ) : (
                     <input
                       id={`enquiry-service-${tile.value}`}
@@ -222,7 +222,7 @@ const phoneDisplay = rawPhone.replace(/^(\+\d{2})(\d{4})(\d{6})$/, '$1 $2 $3');
             </div>
           </fieldset>
 
-          <div class="project-grid">
+          <div class="project-grid" data-project-grid data-has-org-type={context.sector === 'education' ? 'true' : undefined}>
             <div class="field-group">
               <label class="field-label" for="enquiry-type">
                 Project type <span class="optional-tag">(optional)</span>
@@ -231,6 +231,18 @@ const phoneDisplay = rawPhone.replace(/^(\+\d{2})(\d{4})(\d{6})$/, '$1 $2 $3');
                 <option value="">Select type</option>
                 {typeOptions.map((option) => (
                   <option value={option.value} selected={context.type === option.value}>{option.label}</option>
+                ))}
+              </select>
+            </div>
+
+            <div class="field-group org-type-group" data-org-type-group hidden={context.sector !== 'education'}>
+              <label class="field-label" for="enquiry-org-type">
+                Organisation type <span class="optional-tag">(optional)</span>
+              </label>
+              <select id="enquiry-org-type" name="organisationType">
+                <option value="">Select organisation type</option>
+                {EDUCATION_ORGANISATION_OPTIONS.map((option) => (
+                  <option value={option.value} selected={context.organisationType === option.value}>{option.label}</option>
                 ))}
               </select>
             </div>
@@ -252,18 +264,6 @@ const phoneDisplay = rawPhone.replace(/^(\+\d{2})(\d{4})(\d{6})$/, '$1 $2 $3');
                 <p class="field-error" id="enquiry-error-location" data-field-error="location" hidden></p>
               </div>
             </div>
-          </div>
-
-          <div class="field-group org-type-group" data-org-type-group hidden={context.sector !== 'education'}>
-            <label class="field-label" for="enquiry-org-type">
-              Organisation type <span class="optional-tag">(optional)</span>
-            </label>
-            <select id="enquiry-org-type" name="organisationType">
-              <option value="">Select organisation type</option>
-              {EDUCATION_ORGANISATION_OPTIONS.map((option) => (
-                <option value={option.value} selected={context.organisationType === option.value}>{option.label}</option>
-              ))}
-            </select>
           </div>
 
           <div class="field-group project-description">
@@ -593,14 +593,14 @@ const phoneDisplay = rawPhone.replace(/^(\+\d{2})(\d{4})(\d{6})$/, '$1 $2 $3');
 
     const capabilityInput = form.querySelector<HTMLInputElement>('input[name="capability"]');
     const sectorInput = form.querySelector<HTMLInputElement>('input[name="sector"]');
+    const sectorChoiceInput = form.querySelector<HTMLInputElement>('[data-sector-choice="education"]');
+    const projectGrid = form.querySelector<HTMLElement>('[data-project-grid]');
     const orgTypeGroup = form.querySelector<HTMLElement>('[data-org-type-group]');
     const orgTypeEl = form.elements.namedItem('organisationType');
     const orgTypeSelect = orgTypeEl instanceof HTMLSelectElement ? orgTypeEl : null;
     const offerInput = form.querySelector<HTMLInputElement>('input[name="offerSlug"]');
-    const sectorBadge = form.querySelector<HTMLElement>('[data-sector-badge]');
     const capabilityBadge = form.querySelector<HTMLElement>('[data-capability-badge]');
     const offerBadge = form.querySelector<HTMLElement>('[data-offer-badge]');
-    const clearSectorBtn = form.querySelector<HTMLButtonElement>('[data-clear-sector]');
     const clearCapabilityBtn = form.querySelector<HTMLButtonElement>('[data-clear-capability]');
     const clearOfferBtn = form.querySelector<HTMLButtonElement>('[data-clear-offer]');
     const contextBadgesWrap = form.querySelector<HTMLElement>('[data-context-badges]');
@@ -751,13 +751,17 @@ const phoneDisplay = rawPhone.replace(/^(\+\d{2})(\d{4})(\d{6})$/, '$1 $2 $3');
 
     const updateContextBadges = () => {
       const selected = getSelectedServices();
-      if (sectorInput && sectorBadge) {
-        sectorBadge.hidden = !sectorInput.value;
+      const isEdu = sectorInput?.value === 'education';
+      if (sectorChoiceInput) {
+        sectorChoiceInput.checked = isEdu;
       }
-      if (orgTypeGroup && sectorInput) {
-        const isEdu = sectorInput.value === 'education';
+      if (orgTypeGroup) {
         orgTypeGroup.hidden = !isEdu;
         if (!isEdu && orgTypeSelect) orgTypeSelect.value = '';
+      }
+      if (projectGrid) {
+        if (isEdu) projectGrid.dataset.hasOrgType = 'true';
+        else delete projectGrid.dataset.hasOrgType;
       }
       if (capabilityInput && capabilityBadge) {
         const keepCapability =
@@ -783,7 +787,6 @@ const phoneDisplay = rawPhone.replace(/^(\+\d{2})(\d{4})(\d{6})$/, '$1 $2 $3');
       }
       if (contextBadgesWrap) {
         const hasVisible =
-          (sectorBadge && !sectorBadge.hidden) ||
           (capabilityBadge && !capabilityBadge.hidden) ||
           (offerBadge && !offerBadge.hidden);
         contextBadgesWrap.hidden = !hasVisible;
@@ -914,6 +917,15 @@ const phoneDisplay = rawPhone.replace(/^(\+\d{2})(\d{4})(\d{6})$/, '$1 $2 $3');
         delete form.dataset.dirtyRetry;
       }
 
+      if (target instanceof HTMLInputElement && target === sectorChoiceInput) {
+        if (sectorInput) {
+          sectorInput.value = sectorChoiceInput.checked ? 'education' : '';
+        }
+        setFieldError('services', null);
+        updateContextBadges();
+        emitAnalytics('entity:sector-selected', { sector: sectorInput?.value || null });
+      }
+
       if (target instanceof HTMLInputElement && target === aggregateInput) {
         if (aggregateInput.checked) {
           serviceInputs.forEach((input) => {
@@ -961,12 +973,6 @@ const phoneDisplay = rawPhone.replace(/^(\+\d{2})(\d{4})(\d{6})$/, '$1 $2 $3');
       }
     });
 
-    clearSectorBtn?.addEventListener('click', () => {
-      if (sectorInput) sectorInput.value = '';
-      if (orgTypeSelect) orgTypeSelect.value = '';
-      updateContextBadges();
-    });
-
     clearCapabilityBtn?.addEventListener('click', () => {
       if (capabilityInput) capabilityInput.value = '';
       activeCapabilityLabel = null;
@@ -981,8 +987,9 @@ const phoneDisplay = rawPhone.replace(/^(\+\d{2})(\d{4})(\d{6})$/, '$1 $2 $3');
 
     const validateStep1 = (): boolean => {
       const selected = getSelectedServices();
-      if (selected.length === 0) {
-        setFieldError('services', 'Please choose at least one service area, or select Not Sure Yet.');
+      const hasSector = sectorInput?.value === 'education';
+      if (selected.length === 0 && !hasSector) {
+        setFieldError('services', 'Please choose at least one service area, Education, or Not Sure Yet.');
         serviceInputs[0]?.focus();
         return false;
       }
@@ -1162,6 +1169,12 @@ const phoneDisplay = rawPhone.replace(/^(\+\d{2})(\d{4})(\d{6})$/, '$1 $2 $3');
       }
 
       const selectedServices = getSelectedServices();
+      const submittedServices =
+        selectedServices.length > 0
+          ? selectedServices
+          : String(data.get('sector') ?? '').trim() === 'education'
+            ? ['unsure']
+            : [];
       const fullName = `${firstNameInput?.value.trim() ?? ''} ${lastNameInput?.value.trim() ?? ''}`.trim();
       const payload = {
         fullName,
@@ -1169,7 +1182,7 @@ const phoneDisplay = rawPhone.replace(/^(\+\d{2})(\d{4})(\d{6})$/, '$1 $2 $3');
         email: String(data.get('email') ?? '').trim(),
         phone: String(data.get('phone') ?? '').trim(),
         location: String(data.get('location') ?? '').trim(),
-        services: selectedServices,
+        services: submittedServices,
         type: String(data.get('type') ?? '').trim() || null,
         capability: String(data.get('capability') ?? '').trim() || null,
         sector: String(data.get('sector') ?? '').trim() || null,
@@ -1600,22 +1613,24 @@ const phoneDisplay = rawPhone.replace(/^(\+\d{2})(\d{4})(\d{6})$/, '$1 $2 $3');
 
   .service-grid {
     display: grid;
-    gap: clamp(6px, 0.8vw, 12px);
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: clamp(6px, 0.7vw, 10px);
+    grid-template-columns: repeat(6, minmax(0, 1fr));
   }
 
   .service-option {
+    align-content: center;
     align-items: center;
     background: var(--color-white);
     border: 1px solid #d4e0ea;
     border-radius: 8px;
     cursor: pointer;
     display: grid;
-    grid-template-rows: repeat(2, 1fr);
+    gap: 4px;
+    grid-template-rows: 22px 1fr;
     justify-items: center;
-    min-height: clamp(68px, 8.5svh, 78px);
+    min-height: clamp(66px, 8.2svh, 76px);
     min-width: 0;
-    padding: 7px 4px;
+    padding: 8px 4px;
     position: relative;
     text-align: center;
     transition:
@@ -1662,10 +1677,10 @@ const phoneDisplay = rawPhone.replace(/^(\+\d{2})(\d{4})(\d{6})$/, '$1 $2 $3');
 
   .service-option__title {
     color: var(--color-graphite);
-    font-size: 0.8rem;
+    font-size: clamp(0.72rem, 0.8vw, 0.79rem);
     font-weight: 600;
     letter-spacing: -0.005em;
-    line-height: 1.22;
+    line-height: 1.2;
     text-wrap: balance;
   }
 
@@ -1848,6 +1863,11 @@ const phoneDisplay = rawPhone.replace(/^(\+\d{2})(\d{4})(\d{6})$/, '$1 $2 $3');
     gap: var(--form-gap) 16px;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: start;
+  }
+
+  .project-grid[data-has-org-type='true'] {
+    gap: var(--form-gap) 12px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .project-summary {
@@ -2133,12 +2153,16 @@ const phoneDisplay = rawPhone.replace(/^(\+\d{2})(\d{4})(\d{6})$/, '$1 $2 $3');
       gap: 10px;
     }
 
-    .service-option:last-child {
+    .service-option {
       display: flex;
       justify-content: center;
-      gap: 8px;
-      grid-column: 1 / -1;
+      gap: 6px;
+      padding-inline: 6px;
       min-height: 48px;
+    }
+
+    .service-option__title {
+      font-size: 0.76rem;
     }
   }
 
@@ -2173,6 +2197,7 @@ const phoneDisplay = rawPhone.replace(/^(\+\d{2})(\d{4})(\d{6})$/, '$1 $2 $3');
     }
 
     .project-grid,
+    .project-grid[data-has-org-type='true'],
     .details-grid {
       grid-template-columns: minmax(0, 1fr);
     }

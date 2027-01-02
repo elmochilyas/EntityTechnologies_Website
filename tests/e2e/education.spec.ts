@@ -31,7 +31,7 @@ test('education page returns 200, renders all 7 sections, 4 audiences, 7 service
   // Single H1 and exact copy
   await expect(page.locator('h1')).toHaveCount(1);
   await expect(page.locator('h1')).toContainText('Supporting Schools, Academies and Multi-Academy Trusts');
-  await expect(page.getByText('Smarter technology for a connected education environment.')).toBeVisible();
+  await expect(page.getByText('Smarter technology for connected learning.')).toBeVisible();
 
   // All 7 sections present
   await expect(page.locator('[data-education-hero]')).toBeVisible();
@@ -106,15 +106,15 @@ test('navigation shows active Education link on desktop and mobile', async ({ pa
   await expect(footerLink).toHaveAttribute('aria-current', 'page');
 });
 
-test('education CTAs route to /contact?sector=education with sector badge and org type select', async ({ page }) => {
+test('education CTAs route to /contact?sector=education with Education option tile checked and org type select', async ({ page }) => {
   await page.goto('/education');
   const heroPrimary = page.locator('[data-education-hero] a.button--primary');
   await expect(heroPrimary).toHaveAttribute('href', '/contact?sector=education');
   await heroPrimary.click();
 
   await expect(page).toHaveURL(/\/contact\?sector=education/);
-  await expect(page.locator('[data-sector-badge]')).toBeVisible();
-  await expect(page.locator('[data-sector-badge]')).toContainText('Education');
+  const eduTile = page.locator('[data-sector-choice="education"]');
+  await expect(eduTile).toBeChecked();
   await expect(page.locator('#enquiry-org-type')).toBeVisible();
 
   // Sector must NOT preselect any technical service
@@ -122,18 +122,70 @@ test('education CTAs route to /contact?sector=education with sector badge and or
   await expect(page.locator('[data-service-choice="cloud-solutions"]')).not.toBeChecked();
   await expect(page.locator('[data-service-choice="it-infrastructure"]')).not.toBeChecked();
 
-  // Select org type + service and confirm Step 2 summary retains context
+  // Proceeding with ONLY Education works and keeps Education (+ org type) in Step 2 summary
   await page.locator('#enquiry-org-type').selectOption('multi-academy-trust');
+  await page.locator('[data-step-next]').click();
+  await expect(page.locator('[data-summary-text]')).toContainText('Education (Multi-Academy Trust)');
+
+  // Selecting an additional technical service appends it cleanly
+  await page.locator('[data-step-edit]').click();
   await page.locator('[data-service-choice="it-infrastructure"]').check();
   await page.locator('[data-step-next]').click();
   await expect(page.locator('[data-summary-text]')).toContainText('Education (Multi-Academy Trust)');
   await expect(page.locator('[data-summary-text]')).toContainText('IT Infrastructure');
 
-  // Return and dismiss sector badge cleanly
+  // Unchecking Education tile hides Organisation type cleanly
   await page.locator('[data-step-edit]').click();
-  await page.locator('[data-clear-sector]').click();
-  await expect(page.locator('[data-sector-badge]')).toBeHidden();
+  await eduTile.uncheck();
   await expect(page.locator('#enquiry-org-type')).toBeHidden();
+
+  // Toggling Education directly on /contact reveals Organisation type in place
+  await page.goto('/contact');
+  await expect(page.locator('#enquiry-org-type')).toBeHidden();
+  await page.locator('[data-sector-choice="education"]').check();
+  await expect(page.locator('#enquiry-org-type')).toBeVisible();
+});
+
+test('education page keeps balanced section sizing across desktop, laptop and mobile', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop', 'Explicit viewport sizing checks run once from desktop project.');
+
+  for (const vp of [
+    { width: 1440, height: 900 },
+    { width: 1366, height: 768 },
+  ]) {
+    await page.setViewportSize(vp);
+    await page.goto('/education', { waitUntil: 'networkidle' });
+    const metrics = await page.evaluate(() => {
+      const h = (sel: string) => document.querySelector<HTMLElement>(sel)?.getBoundingClientRect().height ?? 0;
+      const bottom = (sel: string) => document.querySelector<HTMLElement>(sel)?.getBoundingClientRect().bottom ?? 0;
+      return {
+        heroPlusBenefits: bottom('.education-benefits'),
+        introH: h('#education-introduction'),
+        audiencesH: h('#who-we-support'),
+        servicesH: h('#education-services'),
+      };
+    });
+    expect(metrics.heroPlusBenefits, `${vp.width}x${vp.height} hero + benefits`).toBeLessThanOrEqual(vp.height + 24);
+    expect(metrics.audiencesH, `${vp.width}x${vp.height} audiences compact`).toBeLessThanOrEqual(680);
+    expect(metrics.servicesH, `${vp.width}x${vp.height} services compact`).toBeLessThanOrEqual(760);
+  }
+
+  for (const vp of [
+    { width: 390, height: 844 },
+    { width: 320, height: 568 },
+  ]) {
+    await page.setViewportSize(vp);
+    await page.goto('/education', { waitUntil: 'networkidle' });
+    const mobile = await page.evaluate(() => {
+      const actionBottom = document.querySelector<HTMLElement>('[data-education-hero] .button--primary')?.getBoundingClientRect().bottom ?? Infinity;
+      const visualTop = document.querySelector<HTMLElement>('[data-education-hero] .hero-media')?.getBoundingClientRect().top ?? Infinity;
+      const overflow = document.documentElement.scrollWidth > window.innerWidth;
+      return { actionBottom, visualTop, overflow };
+    });
+    expect(mobile.actionBottom, `${vp.width}x${vp.height} primary CTA visible`).toBeLessThan(568);
+    expect(mobile.visualTop, `${vp.width}x${vp.height} hero photo near top`).toBeLessThan(540);
+    expect(mobile.overflow, `${vp.width}x${vp.height} overflow`).toBe(false);
+  }
 });
 
 test('education page passes WCAG 2.2 AA axe-core scan', async ({ page }) => {

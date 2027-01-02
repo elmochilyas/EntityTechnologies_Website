@@ -119,7 +119,7 @@ const serviceLinks: Record<
   .edu-services__lead {
     display: flex;
     flex-direction: column;
-    gap: 1.5rem;
+    gap: 1.2rem;
     min-width: 0;
   }
 
@@ -129,6 +129,7 @@ const serviceLinks: Record<
     border: 1px solid #dce6f0;
     border-radius: var(--page-radius, 14px);
     box-shadow: 0 10px 24px -16px rgb(15 35 54 / 14%);
+    max-height: 19.5rem;
     overflow: hidden;
     width: 100%;
   }
@@ -155,10 +156,10 @@ const serviceLinks: Record<
   .edu-service-link {
     align-items: center;
     display: grid;
-    gap: 1rem;
+    gap: 0.85rem;
     grid-template-columns: auto minmax(0, 1fr) auto;
     min-height: 44px;
-    padding: 1.05rem 0.75rem;
+    padding: 0.68rem 0.65rem;
     text-decoration: none;
     transition: background-color 160ms ease, border-color 160ms ease;
     border-radius: 8px;
@@ -177,13 +178,13 @@ const serviceLinks: Record<
     align-items: center;
     background: var(--color-light-blue);
     border: 1px solid var(--color-light-blue-border);
-    border-radius: 10px;
+    border-radius: 9px;
     color: var(--color-blue);
     display: inline-flex;
-    height: 40px;
+    height: 36px;
     justify-content: center;
     transition: background-color 160ms ease, color 160ms ease;
-    width: 40px;
+    width: 36px;
   }
 
   .edu-service-link:hover .edu-service-icon {
@@ -243,34 +244,48 @@ const serviceLinks: Record<
     }
   }
 
-  @media (max-width: 959px) {
+  @media (min-width: 640px) and (max-width: 959px) {
     .edu-services__grid {
-      gap: 1.75rem;
+      gap: 1.5rem;
       grid-template-columns: 1fr;
     }
 
+    .edu-services__lead {
+      align-items: center;
+      display: grid;
+      gap: 1.5rem;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    }
+
     .edu-services__media {
-      aspect-ratio: 16 / 9;
-      max-width: 34rem;
+      aspect-ratio: 16 / 10;
+      max-height: 15rem;
+      max-width: none;
     }
   }
 
   @media (max-width: 639px) {
     .edu-services {
-      padding-block: var(--space-section-mobile);
+      padding-block: var(--page-section-pad);
+    }
+
+    .edu-services__grid {
+      gap: 1.25rem;
+      grid-template-columns: 1fr;
     }
 
     .edu-services__media {
-      aspect-ratio: 16 / 10;
+      aspect-ratio: 16 / 9;
       border-radius: 12px;
+      max-height: none;
       max-width: none;
     }
 
     .edu-service-link {
       align-items: start;
-      gap: 0.75rem;
+      gap: 0.65rem;
       grid-template-columns: auto minmax(0, 1fr) auto;
-      padding: 0.9rem 0.25rem;
+      padding: 0.68rem 0.2rem;
     }
 
     .edu-service-icon {

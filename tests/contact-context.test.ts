@@ -84,5 +84,9 @@ describe('contact context', () => {
 
     const invalidSector = resolveContactContext(new URLSearchParams('sector=retail'), []);
     expect(invalidSector.sector).toBeNull();
+
+    const serviceAlias = resolveContactContext(new URLSearchParams('service=education'), []);
+    expect(serviceAlias.sector).toBe('education');
+    expect(serviceAlias.services).toEqual([]);
   });
 });

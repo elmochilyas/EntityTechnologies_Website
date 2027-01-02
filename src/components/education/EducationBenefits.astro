@@ -31,12 +31,12 @@ const { content } = Astro.props;
   .education-benefits {
     background: var(--color-graphite);
     color: var(--color-white);
-    padding-block: 2rem;
+    padding-block: 1.35rem;
   }
 
   .education-benefits__grid {
     display: grid;
-    gap: 1.75rem 2rem;
+    gap: 1.25rem 1.75rem;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     list-style: none;
     margin: 0;
@@ -90,7 +90,7 @@ const { content } = Astro.props;
       flex-direction: column;
       justify-content: center;
       min-height: var(--benefits-dock-height);
-      padding-block: clamp(0.4rem, 0.85svh, 0.8rem);
+      padding-block: clamp(0.75rem, 1.2svh, 1.1rem);
     }
 
     .education-benefits__grid {
@@ -125,7 +125,7 @@ const { content } = Astro.props;
 
   @media (max-width: 639px) {
     .education-benefits {
-      padding-block: 1.4rem;
+      padding-block: 1.15rem;
     }
 
     .education-benefits__grid {

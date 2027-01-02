@@ -70,14 +70,15 @@ export interface ContactContext {
 }
 
 export function resolveContactContext(searchParams: URLSearchParams, offers: PublishedOffer[]): ContactContext {
-  const serviceResult = serviceSlugSchema.safeParse(searchParams.get('service'));
+  const rawService = searchParams.get('service');
+  const serviceResult = serviceSlugSchema.safeParse(rawService);
   const explicitService = serviceResult.success ? serviceResult.data : null;
 
   const typeResult = enquiryTypeSchema.safeParse(searchParams.get('type'));
   const type = typeResult.success ? typeResult.data : null;
 
   const sectorResult = enquirySectorSchema.safeParse(searchParams.get('sector'));
-  const sector = sectorResult.success ? sectorResult.data : null;
+  const sector = sectorResult.success ? sectorResult.data : (rawService === 'education' ? 'education' : null);
 
   const orgTypeResult = educationOrganisationTypeSchema.safeParse(searchParams.get('organisationType'));
   const organisationType = sector === 'education' && orgTypeResult.success ? orgTypeResult.data : null;

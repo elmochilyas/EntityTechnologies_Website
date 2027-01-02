@@ -1,7 +1,14 @@
 /* Shared layout system for Cloud Solutions, IT Infrastructure and Education pages. */
-.cloud-page,
-.infra-page,
 .education-page {
+  --page-section-pad: clamp(3rem, 4.2vw, 3.85rem);
+  --page-heading-gap: clamp(1.35rem, 2vw, 1.75rem);
+  --page-card-gap: clamp(1rem, 1.6vw, 1.35rem);
+  --page-radius: 14px;
+  --page-heading: clamp(1.85rem, 2.2vw, 2.25rem);
+}
+
+.cloud-page,
+.infra-page {
   --page-section-pad: clamp(4rem, 5vw, 5rem);
   --page-heading-gap: clamp(1.5rem, 2.2vw, 2rem);
   --page-card-gap: clamp(1.5rem, 2vw, 1.75rem);
@@ -51,6 +58,31 @@
 .infra-page > .editorial-cta,
 .education-page > .editorial-cta {
   padding-block: var(--page-section-pad);
+}
+
+@media (min-width: 960px) {
+  .education-page .editorial-cta__card {
+    min-height: 19rem;
+  }
+
+  .education-page .editorial-cta__copy {
+    padding: clamp(1.85rem, 3vw, 2.65rem);
+  }
+}
+
+/* Keep the 2-column photographic CTA balanced on tablet while hiding media on mobile. */
+@media (min-width: 680px) and (max-width: 860px) {
+  .education-page > .editorial-cta .editorial-cta__card {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  }
+
+  .education-page > .editorial-cta .editorial-cta__copy {
+    padding: 1.75rem 1.85rem;
+  }
+
+  .education-page > .editorial-cta .editorial-cta__media {
+    display: flex;
+  }
 }
 
 /* Shared Timeline (connectorStyle="cable") visual refinements. */
@@ -171,21 +203,31 @@
 
 @media (max-width: 1023px) {
   .cloud-page,
-  .infra-page,
-  .education-page {
+  .infra-page {
     --page-section-pad: clamp(3rem, 5.5vw, 4rem);
     --page-heading: clamp(1.75rem, 3.6vw, 2.125rem);
+  }
+
+  .education-page {
+    --page-section-pad: clamp(2.5rem, 4.5vw, 3rem);
+    --page-heading: clamp(1.65rem, 3.2vw, 2rem);
   }
 }
 
 @media (max-width: 639px) {
   .cloud-page,
-  .infra-page,
-  .education-page {
+  .infra-page {
     --page-section-pad: clamp(2.25rem, 8vw, 2.75rem);
     --page-heading-gap: 1.25rem;
     --page-card-gap: 1rem;
     --page-heading: clamp(1.625rem, 6.2vw, 1.875rem);
+  }
+
+  .education-page {
+    --page-section-pad: clamp(2rem, 6.5vw, 2.4rem);
+    --page-heading-gap: 1.1rem;
+    --page-card-gap: 0.85rem;
+    --page-heading: clamp(1.5rem, 5.8vw, 1.75rem);
   }
 
   .cloud-page .section-heading h2,
