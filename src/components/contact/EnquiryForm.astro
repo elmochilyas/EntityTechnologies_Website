@@ -695,12 +695,16 @@ const phoneDisplay = rawPhone.replace(/^(\+\d{2})(\d{4})(\d{6})$/, '$1 $2 $3');
     let activeOfferName = initialMeta.offerName;
 
     const getSelectedServices = () => allServiceInputs.filter((input) => input.checked).map((input) => input.value);
-    const getPreferredContact = () => preferredContactInputs.find((input) => input.checked)?.value ?? 'either';
-
-    const syncAggregateTile = () => {
-      if (!aggregateInput) return;
-      aggregateInput.checked = serviceInputs.length > 0 && serviceInputs.every((input) => input.checked);
+    const getSubmittedServices = () => {
+      if (aggregateInput?.checked) {
+        return ['access-control', 'cloud-solutions', 'it-infrastructure'];
+      }
+      const selected = getSelectedServices();
+      if (selected.length > 0) return selected;
+      if (sectorInput?.value === 'education') return ['unsure'];
+      return [];
     };
+    const getPreferredContact = () => preferredContactInputs.find((input) => input.checked)?.value ?? 'either';
 
     const syncPhoneRequirement = () => {
       const requiresPhone = getPreferredContact() === 'phone';
@@ -767,6 +771,7 @@ const phoneDisplay = rawPhone.replace(/^(\+\d{2})(\d{4})(\d{6})$/, '$1 $2 $3');
         const keepCapability =
           Boolean(capabilityInput.value) &&
           !selected.includes('unsure') &&
+          !aggregateInput?.checked &&
           (!initialMeta.capabilityService || selected.includes(initialMeta.capabilityService));
         if (!keepCapability && capabilityInput.value) {
           capabilityInput.value = '';
@@ -778,6 +783,7 @@ const phoneDisplay = rawPhone.replace(/^(\+\d{2})(\d{4})(\d{6})$/, '$1 $2 $3');
         const keepOffer =
           Boolean(offerInput.value) &&
           !selected.includes('unsure') &&
+          !aggregateInput?.checked &&
           (!initialMeta.offerService || selected.includes(initialMeta.offerService));
         if (!keepOffer && offerInput.value) {
           offerInput.value = '';
@@ -797,9 +803,10 @@ const phoneDisplay = rawPhone.replace(/^(\+\d{2})(\d{4})(\d{6})$/, '$1 $2 $3');
       if (!summaryTextEl) return;
       const selectedServices = getSelectedServices();
       const allRealSelected = serviceInputs.length > 0 && serviceInputs.every((input) => input.checked);
-      const serviceText = allRealSelected
-        ? 'Multiple Services'
-        : selectedServices.map((val) => SERVICE_LABELS[val] ?? val).join(', ');
+      const serviceText =
+        aggregateInput?.checked || allRealSelected
+          ? 'Multiple Services'
+          : selectedServices.map((val) => SERVICE_LABELS[val] ?? val).join(', ');
       const parts: string[] = [];
       if (sectorInput?.value === 'education') {
         const orgLabel = orgTypeSelect?.value ? ORG_TYPE_LABELS[orgTypeSelect.value] : null;
@@ -869,7 +876,6 @@ const phoneDisplay = rawPhone.replace(/^(\+\d{2})(\d{4})(\d{6})$/, '$1 $2 $3');
     // Initialize the enhanced two-step UI without blocking the zero-JS stacked layout.
     shell.dataset.enhanced = 'true';
     goToStep(1, false);
-    syncAggregateTile();
     updateContextBadges();
     syncPhoneRequirement();
 
@@ -929,19 +935,14 @@ const phoneDisplay = rawPhone.replace(/^(\+\d{2})(\d{4})(\d{6})$/, '$1 $2 $3');
       if (target instanceof HTMLInputElement && target === aggregateInput) {
         if (aggregateInput.checked) {
           serviceInputs.forEach((input) => {
-            input.checked = true;
-          });
-          if (unsureInput) unsureInput.checked = false;
-        } else {
-          serviceInputs.forEach((input) => {
             input.checked = false;
           });
+          if (unsureInput) unsureInput.checked = false;
         }
-        syncAggregateTile();
         setFieldError('services', null);
         updateContextBadges();
-        const selected = getSelectedServices();
-        emitAnalytics('entity:service-selected', { services: selected, serviceCount: selected.length });
+        const submitted = getSubmittedServices();
+        emitAnalytics('entity:service-selected', { services: submitted, serviceCount: submitted.length });
       }
 
       if (target instanceof HTMLInputElement && target.name === 'services') {
@@ -949,10 +950,11 @@ const phoneDisplay = rawPhone.replace(/^(\+\d{2})(\d{4})(\d{6})$/, '$1 $2 $3');
           serviceInputs.forEach((input) => {
             input.checked = false;
           });
-        } else if (target !== unsureInput && target.checked && unsureInput) {
-          unsureInput.checked = false;
+          if (aggregateInput) aggregateInput.checked = false;
+        } else if (target !== unsureInput && target.checked) {
+          if (unsureInput) unsureInput.checked = false;
+          if (aggregateInput) aggregateInput.checked = false;
         }
-        syncAggregateTile();
         setFieldError('services', null);
         updateContextBadges();
         const selected = getSelectedServices();
@@ -987,8 +989,9 @@ const phoneDisplay = rawPhone.replace(/^(\+\d{2})(\d{4})(\d{6})$/, '$1 $2 $3');
 
     const validateStep1 = (): boolean => {
       const selected = getSelectedServices();
+      const hasMultiple = Boolean(aggregateInput?.checked);
       const hasSector = sectorInput?.value === 'education';
-      if (selected.length === 0 && !hasSector) {
+      if (selected.length === 0 && !hasMultiple && !hasSector) {
         setFieldError('services', 'Please choose at least one service area, Education, or Not Sure Yet.');
         serviceInputs[0]?.focus();
         return false;
@@ -1098,10 +1101,10 @@ const phoneDisplay = rawPhone.replace(/^(\+\d{2})(\d{4})(\d{6})$/, '$1 $2 $3');
     stepNextBtn?.addEventListener('click', () => {
       clearAllErrors();
       if (!validateStep1()) return;
-      const selected = getSelectedServices();
+      const submitted = getSubmittedServices();
       const stepDetail = {
-        services: selected,
-        serviceCount: selected.length,
+        services: submitted,
+        serviceCount: submitted.length,
         sector: sectorInput?.value || null,
         organisationType: orgTypeSelect?.value || null,
         hasType: Boolean(projectType.value),
@@ -1168,13 +1171,7 @@ const phoneDisplay = rawPhone.replace(/^(\+\d{2})(\d{4})(\d{6})$/, '$1 $2 $3');
         return;
       }
 
-      const selectedServices = getSelectedServices();
-      const submittedServices =
-        selectedServices.length > 0
-          ? selectedServices
-          : String(data.get('sector') ?? '').trim() === 'education'
-            ? ['unsure']
-            : [];
+      const submittedServices = getSubmittedServices();
       const fullName = `${firstNameInput?.value.trim() ?? ''} ${lastNameInput?.value.trim() ?? ''}`.trim();
       const payload = {
         fullName,
@@ -1204,8 +1201,8 @@ const phoneDisplay = rawPhone.replace(/^(\+\d{2})(\d{4})(\d{6})$/, '$1 $2 $3');
       if (stepBackBtn) stepBackBtn.disabled = true;
 
       emitAnalytics('entity:enquiry-attempted', {
-        services: selectedServices,
-        serviceCount: selectedServices.length,
+        services: submittedServices,
+        serviceCount: submittedServices.length,
         sector: payload.sector,
         organisationType: payload.organisationType,
         hasType: Boolean(payload.type),
@@ -1272,8 +1269,8 @@ const phoneDisplay = rawPhone.replace(/^(\+\d{2})(\d{4})(\d{6})$/, '$1 $2 $3');
         }
 
         emitAnalytics('entity:enquiry-success', {
-          services: selectedServices,
-          serviceCount: selectedServices.length,
+          services: submittedServices,
+          serviceCount: submittedServices.length,
           sector: payload.sector,
           organisationType: payload.organisationType,
           notificationPending: Boolean(result.data?.notificationPending),

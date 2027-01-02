@@ -134,6 +134,18 @@ test('education CTAs route to /contact?sector=education with Education option ti
   await expect(page.locator('[data-summary-text]')).toContainText('Education (Multi-Academy Trust)');
   await expect(page.locator('[data-summary-text]')).toContainText('IT Infrastructure');
 
+  // Selecting Education + Multiple Services keeps only those two checked (not individual services)
+  await page.locator('[data-step-edit]').click();
+  await page.locator('[data-service-aggregate]').check();
+  await expect(eduTile).toBeChecked();
+  await expect(page.locator('[data-service-aggregate]')).toBeChecked();
+  for (const value of ['access-control', 'cloud-solutions', 'it-infrastructure']) {
+    await expect(page.locator(`[data-service-choice="${value}"]`)).not.toBeChecked();
+  }
+  await page.locator('[data-step-next]').click();
+  await expect(page.locator('[data-summary-text]')).toContainText('Education (Multi-Academy Trust)');
+  await expect(page.locator('[data-summary-text]')).toContainText('Multiple Services');
+
   // Unchecking Education tile hides Organisation type cleanly
   await page.locator('[data-step-edit]').click();
   await eduTile.uncheck();

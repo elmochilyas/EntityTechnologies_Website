@@ -357,13 +357,14 @@ test('contact route provides single-screen two-step enquiry with contextual pref
   await projectType.selectOption('consultation');
   await expect(page.locator('[data-capability-badge]')).toContainText('Magnetic locks');
 
-  // Not Sure Yet is mutually exclusive; Multiple Services selects every real service.
+  // Not Sure Yet and Multiple Services are mutually exclusive; Multiple Services stands on its own.
   await page.locator('[data-unsure-choice="true"]').check();
   await expect(page.locator('[data-service-choice="access-control"]')).not.toBeChecked();
   await expect(page.locator('[data-capability-badge]')).toBeHidden();
   await page.locator('[data-service-aggregate]').check();
+  await expect(page.locator('[data-service-aggregate]')).toBeChecked();
   for (const value of ['access-control', 'cloud-solutions', 'it-infrastructure']) {
-    await expect(page.locator(`[data-service-choice="${value}"]`)).toBeChecked();
+    await expect(page.locator(`[data-service-choice="${value}"]`)).not.toBeChecked();
   }
   await expect(page.locator('[data-unsure-choice="true"]')).not.toBeChecked();
   await page.locator('[data-unsure-choice="true"]').check();
@@ -371,7 +372,10 @@ test('contact route provides single-screen two-step enquiry with contextual pref
   for (const value of ['access-control', 'cloud-solutions', 'it-infrastructure']) {
     await expect(page.locator(`[data-service-choice="${value}"]`)).not.toBeChecked();
   }
+  await page.locator('[data-service-aggregate]').check();
+  await expect(page.locator('[data-unsure-choice="true"]')).not.toBeChecked();
   await page.locator('[data-service-choice="cloud-solutions"]').check();
+  await expect(page.locator('[data-service-aggregate]')).not.toBeChecked();
   await expect(page.locator('[data-unsure-choice="true"]')).not.toBeChecked();
 
   await page.locator('#enquiry-location').fill('10 High Street, Manchester');
