@@ -13,41 +13,34 @@ const { content, id = 'education-services' } = Astro.props;
 
 const serviceLinks: Record<
   EducationServicesContent['items'][number]['id'],
-  { href: string; ariaLabel: string; analyticsLabel: string }
+  { href: string; analyticsLabel: string }
 > = {
   'it-infrastructure-upgrades': {
     href: '/it-infrastructure#networking',
-    ariaLabel: 'Explore IT infrastructure and network upgrades',
     analyticsLabel: 'education-service-networking',
   },
   'wifi-design-installation': {
     href: '/it-infrastructure#wifi',
-    ariaLabel: 'Explore Wi-Fi design and installation services',
     analyticsLabel: 'education-service-wifi',
   },
   'cctv-access-control': {
     href: '/access-control',
-    ariaLabel: 'Explore CCTV and access control solutions',
     analyticsLabel: 'education-service-access-cctv',
   },
   'microsoft-365-cloud-migrations': {
     href: '/cloud-solutions#capabilities',
-    ariaLabel: 'Explore Microsoft 365 and cloud migration services',
     analyticsLabel: 'education-service-cloud',
   },
   'structured-cabling': {
     href: '/it-infrastructure#structured-cabling',
-    ariaLabel: 'Explore structured cabling installations',
     analyticsLabel: 'education-service-cabling',
   },
   'infrastructure-modernisation': {
     href: '/it-infrastructure#scenarios',
-    ariaLabel: 'Explore infrastructure modernisation options',
     analyticsLabel: 'education-service-modernisation',
   },
   'ongoing-support': {
     href: '/contact?sector=education&type=support',
-    ariaLabel: 'Discuss ongoing maintenance and technical support for education',
     analyticsLabel: 'education-service-support',
   },
 };
@@ -88,7 +81,6 @@ const serviceLinks: Record<
             <a
               class="edu-service-link"
               href={link.href}
-              aria-label={link.ariaLabel}
               data-analytics-event="service_cta_click"
               data-analytics-label={link.analyticsLabel}
             >

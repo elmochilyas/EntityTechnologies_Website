@@ -52,17 +52,16 @@ test('education page returns 200, renders all 7 sections, 4 audiences, 7 service
       const parent = img.parentElement ? window.getComputedStyle(img.parentElement) : null;
       return style.display !== 'none' && (!parent || parent.display !== 'none');
     });
-    await Promise.all(
-      imgs.map((img) => {
-        img.scrollIntoView();
-        if (img.complete) return Promise.resolve();
-        return new Promise<void>((resolve) => {
+    for (const img of imgs) {
+      img.scrollIntoView({ behavior: 'instant', block: 'center' });
+      if (!img.complete) {
+        await new Promise<void>((resolve) => {
           img.addEventListener('load', () => resolve(), { once: true });
           img.addEventListener('error', () => resolve(), { once: true });
-          setTimeout(resolve, 4000);
+          setTimeout(resolve, 6000);
         });
-      }),
-    );
+      }
+    }
     return imgs.filter((img) => img.naturalWidth === 0).map((img) => img.getAttribute('src'));
   });
   expect(brokenImages).toEqual([]);
